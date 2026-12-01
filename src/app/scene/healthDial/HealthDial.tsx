@@ -18,17 +18,24 @@ type Props = {
   healthMax: number
   /** Team rim color (red / blue). */
   rimColor: string
+  /** Current stamina (shown as a bar under the health number). */
+  stamina: number
+  /** Configurable stamina max. */
+  staminaMax: number
   defeated?: boolean
 }
 
 /**
  * Option A — Base Dial / Number Window.
  * Reusable miniature-base health counter; independent of the gladiator mesh.
+ * Stamina pips sit under the number window and yaw with the camera face.
  */
 export function HealthDial({
   health,
   healthMax,
   rimColor,
+  stamina,
+  staminaMax,
   defeated = false,
 }: Props) {
   const faceRef = useRef<THREE.Group>(null)
@@ -236,8 +243,59 @@ export function HealthDial({
               />
             </mesh>
           ))}
+
+          {/* Stamina bar — directly under the health number, faces camera with dial */}
+          <StaminaBar stamina={stamina} staminaMax={staminaMax} />
         </group>
       </group>
+    </group>
+  )
+}
+
+function StaminaBar({
+  stamina,
+  staminaMax,
+}: {
+  stamina: number
+  staminaMax: number
+}) {
+  const count = Math.max(1, Math.round(staminaMax))
+  const pipW = 0.048
+  const gap = 0.012
+  const totalW = count * pipW + (count - 1) * gap
+  const startX = -totalW / 2 + pipW / 2
+  const y = -0.145
+  const z = 0.05
+
+  return (
+    <group>
+      {/* Bronze tray under the number window */}
+      <mesh position={[0, y, z - 0.008]} castShadow>
+        <boxGeometry args={[totalW + 0.04, 0.055, 0.04]} />
+        <meshStandardMaterial
+          color={BRONZE}
+          roughness={0.5}
+          metalness={0.65}
+        />
+      </mesh>
+      {Array.from({ length: count }, (_, i) => {
+        const filled = i < stamina
+        return (
+          <mesh
+            key={i}
+            position={[startX + i * (pipW + gap), y, z + 0.012]}
+          >
+            <boxGeometry args={[pipW, 0.032, 0.022]} />
+            <meshStandardMaterial
+              color={filled ? '#c9a227' : '#2a2218'}
+              roughness={filled ? 0.35 : 0.85}
+              metalness={filled ? 0.55 : 0.1}
+              emissive={filled ? '#c9a227' : '#000000'}
+              emissiveIntensity={filled ? 0.18 : 0}
+            />
+          </mesh>
+        )
+      })}
     </group>
   )
 }

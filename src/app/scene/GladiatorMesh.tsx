@@ -29,10 +29,6 @@ export function GladiatorMesh({
     onSelect(gladiator.id)
   }
 
-  const stamCount = gladiator.staminaMax
-  const stamSpacing = 0.14
-  const stamStart = -((stamCount - 1) * stamSpacing) / 2
-
   return (
     <group
       ref={group}
@@ -45,11 +41,13 @@ export function GladiatorMesh({
         document.body.style.cursor = 'auto'
       }}
     >
-      {/* Premium base dial (team rim + HP window) — independent of pawn mesh */}
+      {/* Premium base dial (HP window + stamina) — independent of pawn mesh */}
       <HealthDial
         health={gladiator.health}
         healthMax={gladiator.healthMax}
         rimColor={teamColor}
+        stamina={gladiator.stamina}
+        staminaMax={gladiator.staminaMax}
         defeated={gladiator.defeated}
       />
 
@@ -75,23 +73,6 @@ export function GladiatorMesh({
           opacity={opacity}
         />
       </mesh>
-
-      {/* Stamina pips sit on the rear of the base so they don't cover the dial */}
-      {Array.from({ length: stamCount }, (_, i) => {
-        const filled = i < gladiator.stamina
-        return (
-          <mesh
-            key={`s${i}`}
-            position={[stamStart + i * stamSpacing, 0.08, -0.34]}
-          >
-            <boxGeometry args={[0.1, 0.05, 0.08]} />
-            <meshBasicMaterial
-              color={filled ? '#c9a227' : '#2a2620'}
-              toneMapped={false}
-            />
-          </mesh>
-        )
-      })}
 
       {selected && !gladiator.defeated && (
         <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
