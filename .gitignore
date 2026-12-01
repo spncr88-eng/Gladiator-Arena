@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# High-res Tripo / source meshes stay local (often 100MB+)
+# Optimized runtime GLBs under public/models/ ARE committed.
+source-models/**
+!source-models/README.md
+!source-models/.gitkeep

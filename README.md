@@ -36,8 +36,14 @@ Open the URL Vite prints (default `http://localhost:5173`).
 ## Layout
 
 ```
-src/data/       Gladiator defs, stamina, arena layout
-src/rules/      Pure state (no React / Three)
-src/app/ui/     React panels
-src/app/scene/  R3F canvas, hexes, placeholders
+src/data/                 Gladiator defs, stamina, arena layout
+src/rules/                Pure state (no React / Three)
+src/app/ui/               React panels
+src/app/scene/            R3F canvas, hexes, placeholders
+source-models/            High-res Tripo GLBs (local only, gitignored)
+public/models/gladiators/ Browser-ready optimized heroes
+tools/miniatures/         Optimize scripts (local asset agent)
+docs/asset-sync-workflow.md
 ```
+
+Local Desktop agent pushes optimized assets on branch `assets/miniatures`. Cloud agents pull that branch — see `docs/asset-sync-workflow.md`.
