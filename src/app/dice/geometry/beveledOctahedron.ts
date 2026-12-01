@@ -55,10 +55,10 @@ export function createBeveledOctahedron(
     if (withUv) {
       // Equilateral triangle centered on the texture so glyphs drawn at
       // (0.5, 0.5) sit in the inradius and don't clip at face edges.
-      // Circumradius ~0.44 → inradius ~0.22 of the texture.
+      // Circumradius ~0.46 → inradius ~0.23 of the texture.
       const cx = 0.5
       const cy = 0.5
-      const R = 0.44
+      const R = 0.46
       const topU = cx
       const topV = cy + R
       const blU = cx - R * 0.8660254

@@ -23,31 +23,31 @@ export function drawCombatSymbol(
     return
   }
 
-  // Safe drawing radius (texture units) inside the UV triangle inradius
-  const safe = s * 0.2
+  // UV triangle inradius ≈ 0.23·s — keep all ink inside ~0.18·s
+  const safe = s * 0.18
 
   if (symbol === 'hit') {
-    drawGladius(ctx, safe * 1.55, 0)
+    drawGladius(ctx, safe * 1.7, 0)
   } else if (symbol === 'doubleHit') {
-    drawGladius(ctx, safe * 1.15, -safe * 0.55)
-    drawGladius(ctx, safe * 1.15, safe * 0.55)
+    // Smaller pair + tighter spacing so both stay inside the triangle
+    drawGladius(ctx, safe * 1.15, -safe * 0.42)
+    drawGladius(ctx, safe * 1.15, safe * 0.42)
   } else if (symbol === 'critical') {
-    drawBurst(ctx, safe * 1.7)
+    drawBurst(ctx, safe * 1.55)
     drawGladius(ctx, safe * 1.2, 0)
   } else if (symbol === 'precision') {
-    drawPrecision(ctx, safe * 1.65)
+    drawPrecision(ctx, safe * 1.6)
   } else if (symbol === 'poise') {
-    drawPoise(ctx, safe * 1.55)
+    drawPoise(ctx, safe * 1.5)
   } else if (symbol === 'hitPoise') {
-    // Stack tightly so both stay inside the triangle
     ctx.save()
-    ctx.translate(0, -safe * 0.35)
+    ctx.translate(0, -safe * 0.32)
     drawGladius(ctx, safe * 1.05, 0)
     ctx.restore()
     ctx.save()
-    ctx.translate(0, safe * 0.55)
-    ctx.scale(0.78, 0.78)
-    drawPoise(ctx, safe * 1.15)
+    ctx.translate(0, safe * 0.5)
+    ctx.scale(0.75, 0.75)
+    drawPoise(ctx, safe * 1.1)
     ctx.restore()
   }
 

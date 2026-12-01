@@ -71,14 +71,14 @@ function paintMarble(
   }
   ctx.globalAlpha = 1
 
-  // Engraved well — matches UV triangle inradius (~0.22)
+  // Engraved well — matches UV triangle inradius (~0.23)
   const well = ctx.createRadialGradient(
     size / 2,
     size / 2,
-    size * 0.06,
+    size * 0.05,
     size / 2,
     size / 2,
-    size * 0.22,
+    size * 0.2,
   )
   well.addColorStop(0, 'rgba(0,0,0,0.18)')
   well.addColorStop(1, 'rgba(0,0,0,0)')
@@ -88,7 +88,7 @@ function paintMarble(
 
 const cache = new Map<string, THREE.CanvasTexture>()
 /** Bump when glyph layout / UVs change so hot-reload picks up new art. */
-const TEX_VERSION = 'v2-fit'
+const TEX_VERSION = 'v3-fit'
 
 export function faceTexture(
   color: DieColor,
