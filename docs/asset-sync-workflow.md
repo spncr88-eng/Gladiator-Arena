@@ -14,7 +14,7 @@ Cloud agents cannot read `C:\Users\…`. Large Tripo sources stay local. We sync
 | `public/models/props/` | Codex | Yes | Terrain / décor |
 | `public/models/arena/` | Codex | Yes | Floor/wall/stone art |
 | `tools/miniatures/` | Codex + local helpers | Yes | Optimize/package scripts |
-| `src/app/scene/**` | Codex | Yes | Load, ground, light, and present models |
+| `src/app/scene/**` | Codex presentation; shared interaction/hex contracts | Yes | Load, ground, light, and present models; preserve Cursor-owned input semantics |
 
 ## Branches (avoid stepping on each other)
 
@@ -31,7 +31,7 @@ See root **`AGENTS.md`** for the permanent Cursor ↔ Codex charter.
 1. Prefer shipping runtime models on **`codex/arena-visuals`** (or a Codex topic branch) **with** the scene/rendering changes that use them.
 2. If a local Desktop helper optimizes heavy GLBs, it may push to `assets/miniatures`; Codex then merges/implements — Cursor should not be the default “wire the GLB” owner.
 3. Local helpers **must not** edit gameplay rules (`src/rules/**`) unless asked.
-4. Never force-push shared branches if the other agent has already pulled; prefer new commits.
+4. Never force-push shared branches. Synchronize published history with merges; rebase only unpublished local commits that no peer depends on.
 5. GitHub is the single source of truth. Cursor Cloud has verified read/write; Codex should also push/pull via GitHub and confirm remotes after push.
 
 ## Repository URL
@@ -57,6 +57,8 @@ optional optimize drop branch: assets/miniatures
 ```bash
 git fetch origin
 git checkout codex/arena-visuals
+git pull --ff-only origin codex/arena-visuals
+git merge origin/cursor/combat-d8-overhaul-a424
 git merge origin/assets/miniatures   # if models landed there
 # implement/load in GladiatorMesh / HexBoard / décor scenes
 npm run dev   # verify in the actual game client
@@ -66,10 +68,10 @@ git push origin codex/arena-visuals
 
 ## Cursor pull (gameplay tip)
 
-Cursor normally waits for a visual PR into the shared tip. If only models are needed temporarily:
+Cursor reviews the visual PR into the shared tip. Keep runtime assets and their implementation together. Coordinate any temporary asset-only import with Codex; avoid copying the entire models directory over newer assets.
 
 ```bash
 git fetch origin
+# after review, integrate without rewriting either agent's commits:
 git merge origin/codex/arena-visuals
-# or path-limited: git checkout origin/codex/arena-visuals -- public/models
 ```
