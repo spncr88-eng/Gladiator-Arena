@@ -31,19 +31,13 @@ Cloud agents cannot read `C:\Users\…`. Local Desktop agents can. We sync **fin
 
 ## Repository URL
 
-**Not configured yet on this Cloud VM** (`git remote` is empty).
-
-Spencer (or local agent) must create a GitHub repo and add it as `origin`, then both sides use the same URL.
-
-Suggested repo name: `gladiator-arena` (private).
-
-After remote exists, document it here:
-
 ```
-origin: <PASTE_GITHUB_HTTPS_OR_SSH_URL>
+origin: https://github.com/spncr88-eng/Gladiator-Arena.git
 default game branch: cursor/combat-d8-overhaul-a424  (until main is published)
 asset branch: assets/miniatures
 ```
+
+Cloud agents may not have GitHub credentials. First push is done from Spencer’s PC / local Desktop agent (GitHub Desktop, `gh`, or Cursor local git).
 
 ## Local agent setup (Desktop Cursor)
 
