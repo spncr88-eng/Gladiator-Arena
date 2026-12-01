@@ -135,8 +135,8 @@ export function GladiatorMesh({
     onSelect(gladiator.id)
   }
 
-  // Sit sculpted base on the flat tile top (tiny lift kills z-fight).
-  const groundY = STONE_TILE_TOP_Y + 0.008
+  // Keep sculpted bases fully on top of the hex surface.
+  const groundY = STONE_TILE_TOP_Y + 0.05
 
   return (
     <group
