@@ -28,3 +28,31 @@ dist-ssr
 source-models/**
 !source-models/README.md
 !source-models/.gitkeep
+
+# Secrets & local env (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+credentials.json
+**/secrets/**
+
+# Agent / IDE scratch (local only)
+.cursor/
+!.cursor/rules/
+agent-tools/
+*.canvas.tsx
+
+# OS / junk
+Thumbs.db
+Desktop.ini
+
+# Unnecessary generated / cache
+coverage/
+.turbo/
+.cache/
+*.tmp
+*.bak
+*.orig

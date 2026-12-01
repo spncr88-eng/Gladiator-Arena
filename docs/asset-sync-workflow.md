@@ -18,8 +18,11 @@ Cloud agents cannot read `C:\Users\…`. Local Desktop agents can. We sync **fin
 
 | Branch | Owner | Touches |
 |--------|--------|---------|
-| `cursor/combat-d8-overhaul-a424` (or future `main`) | Cloud / game agents | `src/`, rules, UI, dice |
+| `cursor/combat-d8-overhaul-a424` (or future `main`) | **Cursor** — gameplay | `src/rules`, UI, dice, combat |
+| **`codex/arena-visuals`** | **Codex** — arena graphics | `src/app/scene` visuals, `public/models/arena/**` |
 | **`assets/miniatures`** | **Local asset agent only** | Prefer only `public/models/**`, `tools/miniatures/**`, docs |
+
+See root **`AGENTS.md`** for parallel Cursor + Codex ownership, worktrees, and PR integration.
 
 ### Rules
 
