@@ -97,7 +97,7 @@ Prefer changes only under:
 4. **Don’t discard** uncommitted work in another worktree; don’t `git clean -fdx` another agent’s tree.
 5. Prefer **merge or rebase onto latest Cursor game branch** before asking for integration — resolve only in owned paths.
 6. If both must touch the same file: smallest possible diff; call it out in the PR; prefer Cursor to land gameplay first, then Codex rebases.
-7. Cloud agents may lack GitHub **write** credentials — push from Spencer’s machine when needed.
+7. **GitHub is the single source of truth.** Cursor Cloud has **verified read/write** access to this repository. Always `git fetch` relevant branches before starting work, commit completed work regularly, `git push` and **confirm the push succeeded**, and report sync/credential failures immediately. Do not rely on offline-only local tips.
 
 ### Recommended Codex worktree (local or VM)
 
@@ -152,10 +152,12 @@ Cursor continues in the primary checkout on `cursor/combat-d8-overhaul-a424`.
 
 | Item | Value |
 |------|--------|
-| Latest working game (local) | `cursor/combat-d8-overhaul-a424` @ `81a7271` (+ later setup commits) |
-| `origin/main` | Behind local game branch (push pending credentials) |
-| Codex branch | `codex/arena-visuals` forked at baseline |
-| Worktrees | Primary = Cursor; `/agent/gladiator-arena-codex` = Codex (if present) |
+| Latest working game | `cursor/combat-d8-overhaul-a424` (includes handoff + baseline; fetch before starting) |
+| Visual baseline tag | `baseline/codex-arena-v1` → `81a7271` (do not rewrite) |
+| `origin/main` | Behind the game tip visually (capsule/HealthDial era); publish when Spencer asks |
+| Codex branch | `codex/arena-visuals` (rebase onto Cursor game tip after merges) |
+| Cursor Cloud GitHub | **Verified R/W** — fetch / commit / push from Cloud; GitHub is SoT |
 | Asset branch (models only) | `assets/miniatures` (see `docs/asset-sync-workflow.md`) |
+| Handoff | `DEVELOPMENT_HANDOFF.md` on the game tip |
 
 When in doubt: **preserve gameplay**, **preserve approved art**, **narrow diffs**, **screenshot before expand**.
