@@ -1,6 +1,7 @@
 import { Suspense, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
 import type { GameState } from '../../rules'
 import { HexBoard } from './HexBoard'
@@ -57,27 +58,53 @@ export function ArenaScene({
     return map
   }, [state.gladiators])
 
+  const closeCam =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('cam') === 'close'
+
   return (
     <Canvas
       shadows
-      camera={{ position: [8, 11, 10], fov: 40, near: 0.1, far: 80 }}
+      camera={{
+        position: closeCam ? [2.2, 2.4, 2.8] : [8, 11, 10],
+        fov: closeCam ? 35 : 40,
+        near: 0.1,
+        far: 80,
+      }}
       onPointerMissed={onClearSelection}
       style={{ width: '100%', height: '100%', display: 'block' }}
+      gl={{
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.55,
+      }}
     >
-      <color attach="background" args={['#1c1a17']} />
-      {/* Restrained neutral fill — textures already carry warm sandstone */}
-      <ambientLight intensity={stoneUnlit ? 0 : 0.42} />
+      <color attach="background" args={['#2a241c']} />
+      {/* Warm key sunlight + strong neutral fill — maps stay white-tint */}
+      <ambientLight intensity={stoneUnlit ? 0 : 1.15} color="#f7f3eb" />
       <directionalLight
         castShadow={!stoneUnlit}
-        position={[7, 14, 5]}
-        intensity={stoneUnlit ? 0 : 0.95}
-        color="#fff6ea"
+        position={[11, 20, 8]}
+        intensity={stoneUnlit ? 0 : 2.6}
+        color="#ffd19a"
         shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.00025}
-      />
+        shadow-bias={-0.00012}
+        shadow-normalBias={0.02}
+      >
+        <orthographicCamera
+          attach="shadow-camera"
+          args={[-12, 12, 12, -12, 0.5, 40]}
+        />
+      </directionalLight>
       <hemisphereLight
-        args={['#d8dce4', '#4a4036', stoneUnlit ? 0 : 0.28]}
+        args={['#f0f4fa', '#8a7a64', stoneUnlit ? 0 : 0.7]}
       />
+      {!stoneUnlit && (
+        <directionalLight
+          position={[-8, 10, -6]}
+          intensity={0.55}
+          color="#e8eef6"
+        />
+      )}
 
       <Suspense fallback={null}>
         <HexBoard
@@ -103,9 +130,9 @@ export function ArenaScene({
         enablePan={false}
         minPolarAngle={Math.PI / 6}
         maxPolarAngle={Math.PI / 2.4}
-        minDistance={6}
+        minDistance={closeCam ? 1.2 : 6}
         maxDistance={22}
-        target={[0, 0, 0]}
+        target={closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
       />
     </Canvas>
   )

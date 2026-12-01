@@ -7,10 +7,14 @@ export const ARENA_CONFIG = {
   radius: 4,
   /** World units from hex center to flat edge. */
   hexSize: 1,
-  /** 1v1 starting positions. */
+  /**
+   * 1v1 starting positions.
+   * Temporarily on the seven-hex stone test cluster so bases can be
+   * evaluated flush on tile tops (restore outer spawns with full board).
+   */
   spawns: {
-    'gla-a1': { q: -3, r: 0 },
-    'gla-b1': { q: 3, r: 0 },
+    'gla-a1': { q: -1, r: 0 },
+    'gla-b1': { q: 1, r: 0 },
   } satisfies Record<string, HexCoord>,
 } as const
 

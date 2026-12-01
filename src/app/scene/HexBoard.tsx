@@ -4,8 +4,10 @@ import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
 import {
+  TILE_METRICS,
   createBeveledFlatTopHexGeometry,
   rotateHexUvs,
+  tileSurfaceY,
 } from './beveledHexGeometry'
 import { hexKey, hexToWorld } from './hexMath'
 import {
@@ -19,6 +21,9 @@ import {
 const SIDE_COLOR = '#6e5842'
 
 const STONE_URLS = STONE_TOP_FILES.map((f) => `${STONE_TOP_BASE}/${f}`)
+
+/** World Y of flat stone tops — miniatures sit flush here. */
+export const STONE_TILE_TOP_Y = tileSurfaceY(ARENA_CONFIG.hexSize, TILE_METRICS)
 
 function StoneHex({
   hex,
@@ -53,7 +58,7 @@ function StoneHex({
       : new THREE.MeshStandardMaterial({
           map,
           color: 0xffffff,
-          roughness: 0.9,
+          roughness: 0.82,
           metalness: 0,
         })
     const side = unlit
@@ -69,14 +74,11 @@ function StoneHex({
     return [top, side]
   }, [map, unlit])
 
-  // Top of tile near prior play surface so miniatures stay grounded
-  const y = ARENA_CONFIG.hexSize * 0.02 * 0.5
-
   return (
     <group>
       <mesh
         geometry={geometry}
-        position={[position[0], y, position[2]]}
+        position={[position[0], 0, position[2]]}
         material={materials}
         castShadow={!unlit}
         receiveShadow={!unlit}
@@ -90,7 +92,7 @@ function StoneHex({
       />
       {highlight && (
         <mesh
-          position={[position[0], y + ARENA_CONFIG.hexSize * 0.02, position[2]]}
+          position={[position[0], STONE_TILE_TOP_Y + 0.012, position[2]]}
           rotation={[-Math.PI / 2, 0, 0]}
           onClick={handleClick}
         >
@@ -121,12 +123,7 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
   )
 
   const baseGeometry = useMemo(
-    () =>
-      createBeveledFlatTopHexGeometry(ARENA_CONFIG.hexSize, {
-        outerScale: 0.985,
-        bevelScale: 0.008,
-        heightScale: 0.02,
-      }),
+    () => createBeveledFlatTopHexGeometry(ARENA_CONFIG.hexSize, TILE_METRICS),
     [],
   )
 
@@ -166,7 +163,11 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
   return (
     <group>
       {/* Existing ground — unchanged for this isolated top-texture test */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.001, 0]}
+        receiveShadow
+      >
         <circleGeometry args={[floorR, 48]} />
         <meshStandardMaterial color="#3a342c" roughness={1} />
       </mesh>
