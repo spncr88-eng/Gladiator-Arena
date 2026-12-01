@@ -1,0 +1,13 @@
+{
+  "purpose": "Dedicated cut sandstone for existing tile bevels and sides only",
+  "source": "Original procedural Blender material; no external assets or generated AI media",
+  "generator": "tools/arena/bake_tile_edges.py",
+  "resolution": [1024, 1024],
+  "maps": {
+    "sandstone-edge-color.png": "sRGB base color, no baked lighting",
+    "sandstone-edge-normal.png": "linear tangent-space normal, OpenGL +Y",
+    "sandstone-edge-roughness.png": "linear roughness"
+  },
+  "repeatPeriod": "0.6 times game hexSize along both surface axes",
+  "preserved": "All approved original textures, top UVs, tile centers, top height and logical board dimensions"
+}

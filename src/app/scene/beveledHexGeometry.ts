@@ -108,75 +108,48 @@ export function createBeveledFlatTopHexGeometry(
   }
   const topCount = index.length
 
-  // --- Bevel ring (group 1): strip UVs — u along edge, v across chamfer ---
+  // Rounded three-strip arris, within the original top and outer radii.
+  // A single world-space texel density continues from bevel onto the side.
+  const textureSize = 0.6 * cellRadius
+  const bevelSegments = 3
+  const edgePhase = (i: number) => ({ u: i * 0.213, v: 0.13 + (i % 3) * 0.09 })
+  const profile = Array.from({ length: bevelSegments + 1 }, (_, j) => {
+    const angle = (j / bevelSegments) * Math.PI / 2
+    return { r: topR + (outerR - topR) * Math.sin(angle), y: yTop - (yTop - yBevel) * (1 - Math.cos(angle)) }
+  })
+  const distances = [0]
+  for (let j = 1; j < profile.length; j++) {
+    distances[j] = distances[j - 1] + Math.hypot(profile[j].r - profile[j - 1].r, profile[j].y - profile[j - 1].y)
+  }
+  const addStrip = (i: number, upperR: number, upperY: number, lowerR: number, lowerY: number, v0: number, v1: number) => {
+    const p0 = corner(upperR, i)
+    const p1 = corner(upperR, (i + 1) % 6)
+    const p2 = corner(lowerR, (i + 1) % 6)
+    const p3 = corner(lowerR, i)
+    const normal = new THREE.Vector3(p3.x - p0.x, lowerY - upperY, p3.z - p0.z)
+      .cross(new THREE.Vector3(p1.x - p0.x, 0, p1.z - p0.z)).normalize()
+    const { u } = edgePhase(i)
+    const span = edgeLen / textureSize
+    const a = pushVertex(p0.x, upperY, p0.z, normal.x, normal.y, normal.z, u, v0)
+    const b = pushVertex(p1.x, upperY, p1.z, normal.x, normal.y, normal.z, u + span, v0)
+    const c = pushVertex(p2.x, lowerY, p2.z, normal.x, normal.y, normal.z, u + span, v1)
+    const d = pushVertex(p3.x, lowerY, p3.z, normal.x, normal.y, normal.z, u, v1)
+    index.push(a, d, b, b, d, c)
+  }
   const bevelStart = index.length
   for (let i = 0; i < 6; i++) {
-    const i1 = (i + 1) % 6
-    const inner0 = corner(topR, i)
-    const inner1 = corner(topR, i1)
-    const outer0 = corner(outerR, i)
-    const outer1 = corner(outerR, i1)
-
-    // Face normal from the bevel quad
-    const e1x = inner1.x - inner0.x
-    const e1z = inner1.z - inner0.z
-    const e2x = outer0.x - inner0.x
-    const e2y = yBevel - yTop
-    const e2z = outer0.z - inner0.z
-    let nx = 0 * e2z - e1z * e2y
-    let ny = e1z * e2x - e1x * e2z
-    let nz = e1x * e2y - 0 * e2x
-    const midX = (inner0.x + outer0.x + inner1.x + outer1.x) * 0.25
-    const midZ = (inner0.z + outer0.z + inner1.z + outer1.z) * 0.25
-    if (nx * midX + nz * midZ < 0) {
-      nx = -nx
-      ny = -ny
-      nz = -nz
+    for (let j = 0; j < bevelSegments; j++) {
+      addStrip(i, profile[j].r, profile[j].y, profile[j + 1].r, profile[j + 1].y,
+        edgePhase(i).v + distances[j] / textureSize,
+        edgePhase(i).v + distances[j + 1] / textureSize)
     }
-    const nl = Math.hypot(nx, ny, nz) || 1
-    nx /= nl
-    ny /= nl
-    nz /= nl
-
-    // World-scaled U along the edge + phase per face (RepeatWrapping on S).
-    const uSpan = edgeLen / 1.15
-    const u0 = (i * 0.23) % 1
-    const u1 = u0 + uSpan
-    // Only a thin V band of the edge map — mapping 0..1 across a ~1.6cm
-    // chamfer was crushing the whole texture into a blurry smear.
-    const bevelWorld = Math.hypot(bevel, bevel * bevelDrop)
-    const v0 = 0.08 + (i % 3) * 0.05
-    const v1 = v0 + Math.min(0.18, bevelWorld / 0.35)
-    const a = pushVertex(inner0.x, yTop, inner0.z, nx, ny, nz, u0, v0)
-    const b = pushVertex(inner1.x, yTop, inner1.z, nx, ny, nz, u1, v0)
-    const c = pushVertex(outer1.x, yBevel, outer1.z, nx, ny, nz, u1, v1)
-    const d = pushVertex(outer0.x, yBevel, outer0.z, nx, ny, nz, u0, v1)
-    index.push(a, d, b, b, d, c)
   }
   const bevelCount = index.length - bevelStart
 
-  // --- Sides (group 2): strip UVs — u along edge, v down the face ---
   const sideStart = index.length
   for (let i = 0; i < 6; i++) {
-    const i1 = (i + 1) % 6
-    const p0 = corner(outerR, i)
-    const p1 = corner(outerR, i1)
-    const nx = (p0.x + p1.x) * 0.5
-    const nz = (p0.z + p1.z) * 0.5
-    const nl = Math.hypot(nx, nz) || 1
-    const nnx = nx / nl
-    const nnz = nz / nl
-
-    const uSpan = edgeLen / 1.15
-    const u0 = ((i + 0.5) * 0.23) % 1
-    const u1 = u0 + uSpan
-    // Vertical grains stay roughly isotropic vs edge length
-    const vSpan = Math.max(0.35, (yBevel - yBottom) / edgeLen)
-    const a = pushVertex(p0.x, yBevel, p0.z, nnx, 0, nnz, u0, 0)
-    const b = pushVertex(p1.x, yBevel, p1.z, nnx, 0, nnz, u1, 0)
-    const c = pushVertex(p1.x, yBottom, p1.z, nnx, 0, nnz, u1, vSpan)
-    const d = pushVertex(p0.x, yBottom, p0.z, nnx, 0, nnz, u0, vSpan)
-    index.push(a, d, b, b, d, c)
+    const v = edgePhase(i).v + distances[bevelSegments] / textureSize
+    addStrip(i, outerR, yBevel, outerR, yBottom, v, v + (yBevel - yBottom) / textureSize)
   }
   const sideCount = index.length - sideStart
 
@@ -219,13 +192,16 @@ export function rotateHexUvs(
 ): THREE.BufferGeometry {
   const geo = geometry.clone()
   const uv = geo.getAttribute('uv') as THREE.BufferAttribute
-  const normal = geo.getAttribute('normal') as THREE.BufferAttribute
+  const topGroup = geo.groups.find((group) => group.materialIndex === 0)!
+  const topVertices = new Set<number>()
+  for (let i = topGroup.start; i < topGroup.start + topGroup.count; i++) {
+    topVertices.add(geo.index!.getX(i))
+  }
   const angle = ((steps % 6) * Math.PI) / 3
   const c = Math.cos(angle)
   const s = Math.sin(angle)
-  for (let i = 0; i < uv.count; i++) {
-    // Strictly upward normals = flat top only (bevels lean outward)
-    if (normal.getY(i) < 0.95) continue
+  // Material membership is reliable even for almost-horizontal rounded bevels.
+  for (const i of topVertices) {
     const u = uv.getX(i) - 0.5
     const v = uv.getY(i) - 0.5
     uv.setXY(i, 0.5 + u * c - v * s, 0.5 + u * s + v * c)

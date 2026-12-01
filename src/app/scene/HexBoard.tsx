@@ -18,8 +18,8 @@ import {
 } from './stoneTopAssignment'
 
 const STONE_URLS = STONE_TOP_FILES.map((f) => `${STONE_TOP_BASE}/${f}`)
-/** Quiet averaged edge map derived from stone_edge_color (no face cracks). */
-const STONE_EDGE_URL = '/models/arena/original/stone_edge_quiet.png'
+const EDGE_BASE = '/models/arena/tile-edges/sandstone-edge-'
+const EDGE_URLS = ['color', 'normal', 'roughness'].map((channel) => `${EDGE_BASE}${channel}.png`)
 
 /** World Y of flat stone tops — miniatures sit flush here. */
 export const STONE_TILE_TOP_Y = tileSurfaceY(ARENA_CONFIG.hexSize, TILE_METRICS)
@@ -30,6 +30,8 @@ function StoneHex({
   geometry,
   topMap,
   edgeMap,
+  edgeNormal,
+  edgeRoughness,
   unlit,
   highlight,
   onHexClick,
@@ -39,6 +41,8 @@ function StoneHex({
   geometry: THREE.BufferGeometry
   topMap: THREE.Texture
   edgeMap: THREE.Texture
+  edgeNormal: THREE.Texture
+  edgeRoughness: THREE.Texture
   unlit: boolean
   highlight: boolean
   onHexClick?: (hex: HexCoord) => void
@@ -64,7 +68,7 @@ function StoneHex({
           metalness: 0,
         })
     // Independent edge materials — quieter than tops, no face cracks
-    const mkEdge = () =>
+    const mkEdge = (normalStrength: number) =>
       unlit
         ? new THREE.MeshBasicMaterial({
             map: edgeMap,
@@ -74,11 +78,14 @@ function StoneHex({
         : new THREE.MeshStandardMaterial({
             map: edgeMap,
             color: 0xffffff,
-            roughness: 0.9,
+            normalMap: edgeNormal,
+            normalScale: new THREE.Vector2(normalStrength, normalStrength),
+            roughnessMap: edgeRoughness,
+            roughness: 1,
             metalness: 0,
           })
-    return [top, mkEdge(), mkEdge()]
-  }, [topMap, edgeMap, unlit])
+    return [top, mkEdge(0.35), mkEdge(0.65)]
+  }, [topMap, edgeMap, edgeNormal, edgeRoughness, unlit])
 
   return (
     <group>
@@ -133,9 +140,9 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
     [],
   )
 
-  const maps = useTexture([...STONE_URLS, STONE_EDGE_URL])
+  const maps = useTexture([...STONE_URLS, ...EDGE_URLS])
 
-  const { preparedTops, edgeMap } = useMemo(() => {
+  const { preparedTops, edgeMap, edgeNormal, edgeRoughness } = useMemo(() => {
     const tops = maps.slice(0, STONE_URLS.length).map((t) => {
       t.colorSpace = THREE.SRGBColorSpace
       t.wrapS = THREE.ClampToEdgeWrapping
@@ -148,15 +155,16 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
       t.needsUpdate = true
       return t
     })
-    const edge = maps[STONE_URLS.length]
-    edge.colorSpace = THREE.SRGBColorSpace
-    edge.wrapS = THREE.RepeatWrapping
-    edge.wrapT = THREE.ClampToEdgeWrapping
-    edge.anisotropy = 8
-    edge.generateMipmaps = true
-    edge.flipY = true
-    edge.needsUpdate = true
-    return { preparedTops: tops, edgeMap: edge }
+    const edges = maps.slice(STONE_URLS.length)
+    edges.forEach((edge, i) => {
+      edge.colorSpace = i === 0 ? THREE.SRGBColorSpace : THREE.NoColorSpace
+      edge.wrapS = edge.wrapT = THREE.RepeatWrapping
+      edge.anisotropy = 8
+      edge.generateMipmaps = true
+      edge.flipY = true
+      edge.needsUpdate = true
+    })
+    return { preparedTops: tops, edgeMap: edges[0], edgeNormal: edges[1], edgeRoughness: edges[2] }
   }, [maps])
 
   const tiles = useMemo(() => {
@@ -197,6 +205,8 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
           geometry={geometry}
           topMap={preparedTops[textureIndex]}
           edgeMap={edgeMap}
+          edgeNormal={edgeNormal}
+          edgeRoughness={edgeRoughness}
           unlit={unlit}
           highlight={legalSet.has(hexKey(hex))}
           onHexClick={onHexClick}
