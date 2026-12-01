@@ -264,14 +264,14 @@ function StaminaBar({
   const gap = 0.012
   const totalW = count * pipW + (count - 1) * gap
   const startX = -totalW / 2 + pipW / 2
-  const y = -0.145
-  const z = 0.05
+  const y = -0.128
+  const z = 0.052
 
   return (
     <group>
       {/* Bronze tray under the number window */}
       <mesh position={[0, y, z - 0.008]} castShadow>
-        <boxGeometry args={[totalW + 0.04, 0.055, 0.04]} />
+        <boxGeometry args={[Math.max(totalW + 0.04, 0.28), 0.05, 0.038]} />
         <meshStandardMaterial
           color={BRONZE}
           roughness={0.5}
