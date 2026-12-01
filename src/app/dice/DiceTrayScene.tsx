@@ -1,4 +1,5 @@
-import { Canvas } from '@react-three/fiber'
+import { useLayoutEffect } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import { Physics, RigidBody } from '@react-three/rapier'
 import type { RedDistributionId } from '../../data'
 import type { RolledFace } from '../../rules'
@@ -11,11 +12,24 @@ type Props = {
   onDieSettled: (id: number) => void
 }
 
+/** Overhead angle into the felt tray (not a side cutaway). */
+function CameraRig() {
+  const { camera } = useThree()
+  useLayoutEffect(() => {
+    camera.position.set(0, 9.6, 4.0)
+    camera.up.set(0, 1, 0)
+    camera.lookAt(0, 0, 0)
+    camera.updateProjectionMatrix()
+  }, [camera])
+  return null
+}
+
 function TrayBox() {
   const w = TRAY.halfW * 2
   const d = TRAY.halfD * 2
-  const wallH = TRAY.wallH
-  const wallT = 0.2
+  const wallVisualH = 0.85
+  const wallT = 0.22
+  const lidY = TRAY.wallH + 0.04
 
   return (
     <group>
@@ -26,17 +40,17 @@ function TrayBox() {
         </mesh>
       </RigidBody>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-        <planeGeometry args={[w - 0.3, d - 0.3]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow>
+        <planeGeometry args={[w - 0.35, d - 0.35]} />
         <meshStandardMaterial color="#2c4a38" roughness={1} />
       </mesh>
 
       {(
         [
-          [0, wallH / 2, -d / 2 + wallT / 2, w, wallH, wallT],
-          [0, wallH / 2, d / 2 - wallT / 2, w, wallH, wallT],
-          [-w / 2 + wallT / 2, wallH / 2, 0, wallT, wallH, d],
-          [w / 2 - wallT / 2, wallH / 2, 0, wallT, wallH, d],
+          [0, wallVisualH / 2, -d / 2 + wallT / 2, w, wallVisualH, wallT],
+          [0, wallVisualH / 2, d / 2 - wallT / 2, w, wallVisualH, wallT],
+          [-w / 2 + wallT / 2, wallVisualH / 2, 0, wallT, wallVisualH, d],
+          [w / 2 - wallT / 2, wallVisualH / 2, 0, wallT, wallVisualH, d],
         ] as const
       ).map((wall, i) => (
         <RigidBody key={i} type="fixed" restitution={0.2} friction={0.6}>
@@ -47,8 +61,25 @@ function TrayBox() {
         </RigidBody>
       ))}
 
+      {/* Tall invisible walls + lid keep dice in during the toss */}
+      {(
+        [
+          [0, TRAY.wallH / 2, -d / 2 + 0.05, w, TRAY.wallH, 0.1],
+          [0, TRAY.wallH / 2, d / 2 - 0.05, w, TRAY.wallH, 0.1],
+          [-w / 2 + 0.05, TRAY.wallH / 2, 0, 0.1, TRAY.wallH, d],
+          [w / 2 - 0.05, TRAY.wallH / 2, 0, 0.1, TRAY.wallH, d],
+        ] as const
+      ).map((wall, i) => (
+        <RigidBody key={`inv-${i}`} type="fixed" restitution={0.15} friction={0.5}>
+          <mesh position={[wall[0], wall[1], wall[2]]} visible={false}>
+            <boxGeometry args={[wall[3], wall[4], wall[5]]} />
+            <meshBasicMaterial transparent opacity={0} />
+          </mesh>
+        </RigidBody>
+      ))}
+
       <RigidBody type="fixed" restitution={0.05} friction={0.2}>
-        <mesh position={[0, wallH + 0.04, 0]} visible={false}>
+        <mesh position={[0, lidY, 0]} visible={false}>
           <boxGeometry args={[w - 0.08, 0.1, d - 0.08]} />
           <meshBasicMaterial transparent opacity={0} />
         </mesh>
@@ -66,18 +97,19 @@ export function DiceTrayScene({
   return (
     <Canvas
       shadows
-      camera={{ position: [0, 6.5, 5.5], fov: 30, near: 0.1, far: 50 }}
+      camera={{ position: [0, 9.6, 4.0], fov: 30, near: 0.1, far: 60 }}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
       <color attach="background" args={['#1a1612']} />
-      <ambientLight intensity={0.55} />
+      <CameraRig />
+      <ambientLight intensity={0.6} />
       <directionalLight
         castShadow
-        position={[4, 8, 3]}
-        intensity={1.35}
+        position={[3, 10, 2]}
+        intensity={1.4}
         shadow-mapSize={[512, 512]}
       />
-      <pointLight position={[-2, 3, 2]} intensity={0.35} color="#ffd0a0" />
+      <pointLight position={[-2, 4, 2]} intensity={0.4} color="#ffd0a0" />
 
       <Physics gravity={[0, -18, 0]}>
         <TrayBox />

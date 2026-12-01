@@ -17,8 +17,8 @@ import { edgeMaterial, faceTexture } from './materials/faceTexture'
 import { playClackSound } from './diceSound'
 
 export const TRAY = {
-  halfW: 2.8,
-  halfD: 2.2,
+  halfW: 2.15,
+  halfD: 1.7,
   wallH: 2.5,
 } as const
 
@@ -117,8 +117,8 @@ export function CombatDie({
     snapping.current = false
     tossStartedAt.current = performance.now()
 
-    const x = (Math.random() - 0.5) * 1.4 + ((id % 3) - 1) * 0.4
-    const z = (Math.random() - 0.5) * 1.0
+    const x = (Math.random() - 0.5) * 0.9 + ((id % 3) - 1) * 0.35
+    const z = (Math.random() - 0.5) * 0.7
     body.setTranslation({ x, y: 1.15 + Math.random() * 0.3, z }, true)
     body.setRotation(
       {
@@ -154,7 +154,7 @@ export function CombatDie({
     if (!body) return
 
     const t = body.translation()
-    const margin = 0.4
+    const margin = 0.55
     if (
       Math.abs(t.x) > TRAY.halfW - margin ||
       Math.abs(t.z) > TRAY.halfD - margin ||
@@ -163,9 +163,9 @@ export function CombatDie({
     ) {
       body.setTranslation(
         {
-          x: THREE.MathUtils.clamp(t.x, -TRAY.halfW + 0.5, TRAY.halfW - 0.5),
+          x: THREE.MathUtils.clamp(t.x, -TRAY.halfW + 0.65, TRAY.halfW - 0.65),
           y: Math.max(0.5, Math.min(t.y, TRAY.wallH - 0.4)),
-          z: THREE.MathUtils.clamp(t.z, -TRAY.halfD + 0.5, TRAY.halfD - 0.5),
+          z: THREE.MathUtils.clamp(t.z, -TRAY.halfD + 0.65, TRAY.halfD - 0.65),
         },
         true,
       )
