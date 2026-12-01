@@ -1,0 +1,7 @@
+Use the new roman_arena_original_textures folder as the authoritative source for arena tile tops. These ten PNG textures were extracted directly from the original arena concept I approved, perspective-corrected, and padded for proper UV sampling. They are not concept art to redraw.
+
+Read README.md and manifest.json. Look at references/original_arena.png and previews/texture_preview.jpg. Use the ten stone_top PNG files exactly as supplied, without regenerating textures, drawing new cracks, random tinting, sharpening, or substituting procedural materials. The previews are not game textures.
+
+Keep the existing gameplay grid and all gameplay behavior unchanged. Test seven connected hexes using exact regular geometry and the specified UV mapping. First show an unlit/base-color screenshot to verify correct mapping and narrow seams, then a normally lit screenshot with thin modeled bevels, realistic shadows and restrained lighting. Preserve the original warm color without doubling it through orange lighting or material tint. Use a stable variation and 60-degree UV rotation per cell. Do not modify the wall, arena decorations or gladiators yet. Do not apply the old tile-top pack alongside these new files. Leave ground and side materials unchanged during the first test.
+
+Show the test from the actual gameplay camera before applying the new material to the entire arena. If something looks wrong, inspect the geometry, UV alignment, texture color space, lighting and tone mapping before altering the textures.

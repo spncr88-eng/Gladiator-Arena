@@ -16,6 +16,8 @@ type Props = {
   onMoveTo: (hex: HexCoord) => void
   /** Playtest yaw offsets (radians) keyed by gladiator id. */
   yawOffsets: Record<string, number>
+  /** Stone-top diagnostic: base-color only (no lighting on tiles). */
+  stoneUnlit?: boolean
 }
 
 export function ArenaScene({
@@ -26,6 +28,7 @@ export function ArenaScene({
   onClearSelection,
   onMoveTo,
   yawOffsets,
+  stoneUnlit = false,
 }: Props) {
   const attackSet = new Set(attackTargetIds)
 
@@ -62,18 +65,26 @@ export function ArenaScene({
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
       <color attach="background" args={['#1c1a17']} />
-      <ambientLight intensity={0.55} />
+      {/* Restrained neutral fill — textures already carry warm sandstone */}
+      <ambientLight intensity={stoneUnlit ? 0 : 0.42} />
       <directionalLight
-        castShadow
-        position={[6, 12, 4]}
-        intensity={1.15}
-        shadow-mapSize={[1024, 1024]}
+        castShadow={!stoneUnlit}
+        position={[7, 14, 5]}
+        intensity={stoneUnlit ? 0 : 0.95}
+        color="#fff6ea"
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.00025}
       />
-      <hemisphereLight args={['#c8d0e0', '#3a342c', 0.35]} />
-
-      <HexBoard legalHexes={legalHexes} onHexClick={onMoveTo} />
+      <hemisphereLight
+        args={['#d8dce4', '#4a4036', stoneUnlit ? 0 : 0.28]}
+      />
 
       <Suspense fallback={null}>
+        <HexBoard
+          legalHexes={legalHexes}
+          onHexClick={onMoveTo}
+          unlit={stoneUnlit}
+        />
         {state.gladiators.map((g) => (
           <GladiatorMesh
             key={g.id}

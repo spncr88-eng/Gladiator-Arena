@@ -1,20 +1,39 @@
 import { useMemo } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
+import { useTexture } from '@react-three/drei'
+import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
-import { hexKey, hexesInRadius, hexToWorld } from './hexMath'
+import {
+  createBeveledFlatTopHexGeometry,
+  rotateHexUvs,
+} from './beveledHexGeometry'
+import { hexKey, hexToWorld } from './hexMath'
+import {
+  STONE_TEST_CLUSTER,
+  STONE_TOP_FILES,
+  STONE_TOP_BASE,
+  assignStoneTop,
+} from './stoneTopAssignment'
 
-const HEX_Y = 0.04
+/** Neutral warm stone for tile sides — not from the original pack. */
+const SIDE_COLOR = '#6e5842'
 
-function FlatHex({
+const STONE_URLS = STONE_TOP_FILES.map((f) => `${STONE_TOP_BASE}/${f}`)
+
+function StoneHex({
   hex,
   position,
-  color,
+  geometry,
+  map,
+  unlit,
   highlight,
   onHexClick,
 }: {
   hex: HexCoord
   position: [number, number, number]
-  color: string
+  geometry: THREE.BufferGeometry
+  map: THREE.Texture
+  unlit: boolean
   highlight: boolean
   onHexClick?: (hex: HexCoord) => void
 }) {
@@ -24,11 +43,43 @@ function FlatHex({
     onHexClick(hex)
   }
 
+  const materials = useMemo(() => {
+    const top = unlit
+      ? new THREE.MeshBasicMaterial({
+          map,
+          color: 0xffffff,
+          toneMapped: false,
+        })
+      : new THREE.MeshStandardMaterial({
+          map,
+          color: 0xffffff,
+          roughness: 0.9,
+          metalness: 0,
+        })
+    const side = unlit
+      ? new THREE.MeshBasicMaterial({
+          color: SIDE_COLOR,
+          toneMapped: false,
+        })
+      : new THREE.MeshStandardMaterial({
+          color: SIDE_COLOR,
+          roughness: 0.95,
+          metalness: 0,
+        })
+    return [top, side]
+  }, [map, unlit])
+
+  // Top of tile near prior play surface so miniatures stay grounded
+  const y = ARENA_CONFIG.hexSize * 0.02 * 0.5
+
   return (
     <group>
       <mesh
-        position={[position[0], HEX_Y, position[2]]}
-        rotation={[0, Math.PI / 6, 0]}
+        geometry={geometry}
+        position={[position[0], y, position[2]]}
+        material={materials}
+        castShadow={!unlit}
+        receiveShadow={!unlit}
         onClick={handleClick}
         onPointerOver={() => {
           if (highlight) document.body.style.cursor = 'pointer'
@@ -36,16 +87,10 @@ function FlatHex({
         onPointerOut={() => {
           document.body.style.cursor = 'auto'
         }}
-      >
-        <cylinderGeometry
-          args={[ARENA_CONFIG.hexSize * 0.95, ARENA_CONFIG.hexSize * 0.95, 0.08, 6]}
-        />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0.05} />
-      </mesh>
-
+      />
       {highlight && (
         <mesh
-          position={[position[0], HEX_Y + 0.06, position[2]]}
+          position={[position[0], y + ARENA_CONFIG.hexSize * 0.02, position[2]]}
           rotation={[-Math.PI / 2, 0, 0]}
           onClick={handleClick}
         >
@@ -65,37 +110,79 @@ function FlatHex({
 type Props = {
   legalHexes: HexCoord[]
   onHexClick: (hex: HexCoord) => void
+  /** Diagnostic: MeshBasicMaterial, no lighting contribution. */
+  unlit?: boolean
 }
 
-export function HexBoard({ legalHexes, onHexClick }: Props) {
-  const cells = useMemo(() => hexesInRadius(ARENA_CONFIG.radius), [])
+export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
   const legalSet = useMemo(
     () => new Set(legalHexes.map(hexKey)),
     [legalHexes],
   )
 
+  const baseGeometry = useMemo(
+    () =>
+      createBeveledFlatTopHexGeometry(ARENA_CONFIG.hexSize, {
+        outerScale: 0.985,
+        bevelScale: 0.008,
+        heightScale: 0.02,
+      }),
+    [],
+  )
+
+  const maps = useTexture(STONE_URLS)
+
+  const preparedMaps = useMemo(() => {
+    return maps.map((t) => {
+      t.colorSpace = THREE.SRGBColorSpace
+      t.wrapS = THREE.ClampToEdgeWrapping
+      t.wrapT = THREE.ClampToEdgeWrapping
+      t.anisotropy = 8
+      t.generateMipmaps = true
+      t.flipY = true
+      t.needsUpdate = true
+      return t
+    })
+  }, [maps])
+
+  const tiles = useMemo(() => {
+    return STONE_TEST_CLUSTER.map((hex) => {
+      const neighbors = STONE_TEST_CLUSTER.filter(
+        (n) => n.q !== hex.q || n.r !== hex.r,
+      )
+      const { textureIndex, uvSteps } = assignStoneTop(hex, neighbors)
+      const geometry = rotateHexUvs(baseGeometry, uvSteps)
+      return {
+        hex,
+        position: hexToWorld(hex, ARENA_CONFIG.hexSize),
+        textureIndex,
+        geometry,
+      }
+    })
+  }, [baseGeometry])
+
+  const floorR = ARENA_CONFIG.radius * ARENA_CONFIG.hexSize * 2.2
+
   return (
     <group>
+      {/* Existing ground — unchanged for this isolated top-texture test */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <circleGeometry args={[ARENA_CONFIG.radius * ARENA_CONFIG.hexSize * 2.2, 48]} />
+        <circleGeometry args={[floorR, 48]} />
         <meshStandardMaterial color="#3a342c" roughness={1} />
       </mesh>
 
-      {cells.map((hex) => {
-        const pos = hexToWorld(hex, ARENA_CONFIG.hexSize)
-        const checker = (hex.q + hex.r + 100) % 2 === 0
-        const highlight = legalSet.has(hexKey(hex))
-        return (
-          <FlatHex
-            key={hexKey(hex)}
-            hex={hex}
-            position={pos}
-            color={checker ? '#6b5f4a' : '#5a5040'}
-            highlight={highlight}
-            onHexClick={onHexClick}
-          />
-        )
-      })}
+      {tiles.map(({ hex, position, textureIndex, geometry }) => (
+        <StoneHex
+          key={hexKey(hex)}
+          hex={hex}
+          position={position}
+          geometry={geometry}
+          map={preparedMaps[textureIndex]}
+          unlit={unlit}
+          highlight={legalSet.has(hexKey(hex))}
+          onHexClick={onHexClick}
+        />
+      ))}
     </group>
   )
 }

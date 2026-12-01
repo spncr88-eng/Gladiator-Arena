@@ -28,6 +28,10 @@ export default function App() {
   const [state, setState] = useState<GameState>(() => createInitialState())
   /** Playtest miniature yaw offsets (radians) by gladiator id. */
   const [yawOffsets, setYawOffsets] = useState<Record<string, number>>({})
+  /** `?stoneUnlit=1` — base-color verify for original stone tops. */
+  const stoneUnlit =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('stoneUnlit') === '1'
 
   const dispatch = (intent: Parameters<typeof applyIntent>[1]) => {
     setState((s) => {
@@ -131,6 +135,7 @@ export default function App() {
             onClearSelection={onClearSelection}
             onMoveTo={onMoveTo}
             yawOffsets={yawOffsets}
+            stoneUnlit={stoneUnlit}
           />
         </div>
 
