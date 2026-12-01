@@ -8,11 +8,13 @@ export const STONE_UV_RADIUS = 236 / 512
  * Outer scale stays fixed so neighboring hexes keep narrow aligned seams.
  */
 export const TILE_METRICS = {
-  /** Outer corner radius as fraction of cell radius — seam alignment. */
-  outerScale: 0.985,
   /**
-   * Bevel width — ~60% thinner than the previous 0.045 chamfer
-   * (refined stone edge that still catches light).
+   * Outer corner radius — tighter to the cell so seams read as narrow
+   * sandstone separations, not heavy gray outlines.
+   */
+  outerScale: 0.992,
+  /**
+   * Bevel width — keep the thin refined chamfer (no chunky edges).
    */
   bevelScale: 0.016,
   /** Full tile thickness (bottom → top). Unchanged for silhouette. */

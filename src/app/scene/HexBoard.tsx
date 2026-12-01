@@ -59,10 +59,11 @@ function StoneHex({
       : new THREE.MeshStandardMaterial({
           map: topMap,
           color: 0xffffff,
-          roughness: 0.82,
+          // Lower roughness lets warm tonal variation and scratches read
+          roughness: 0.72,
           metalness: 0,
         })
-    // Independent edge materials — quiet map only, never the top stone maps
+    // Independent edge materials — quieter than tops, no face cracks
     const mkEdge = () =>
       unlit
         ? new THREE.MeshBasicMaterial({
@@ -73,7 +74,7 @@ function StoneHex({
         : new THREE.MeshStandardMaterial({
             map: edgeMap,
             color: 0xffffff,
-            roughness: 0.94,
+            roughness: 0.9,
             metalness: 0,
           })
     return [top, mkEdge(), mkEdge()]
@@ -139,15 +140,16 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
       t.colorSpace = THREE.SRGBColorSpace
       t.wrapS = THREE.ClampToEdgeWrapping
       t.wrapT = THREE.ClampToEdgeWrapping
-      t.anisotropy = 8
+      t.anisotropy = 16
       t.generateMipmaps = true
+      t.minFilter = THREE.LinearMipmapLinearFilter
+      t.magFilter = THREE.LinearFilter
       t.flipY = true
       t.needsUpdate = true
       return t
     })
     const edge = maps[STONE_URLS.length]
     edge.colorSpace = THREE.SRGBColorSpace
-    // U runs along each face with a fractional span + phase; repeat on S only
     edge.wrapS = THREE.RepeatWrapping
     edge.wrapT = THREE.ClampToEdgeWrapping
     edge.anisotropy = 8
@@ -183,7 +185,8 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
         receiveShadow
       >
         <circleGeometry args={[floorR, 48]} />
-        <meshStandardMaterial color="#3a342c" roughness={1} />
+        {/* Warm dark fill in seams — avoids heavy gray outlining */}
+        <meshStandardMaterial color="#5a4330" roughness={1} metalness={0} />
       </mesh>
 
       {tiles.map(({ hex, position, textureIndex, geometry }) => (
