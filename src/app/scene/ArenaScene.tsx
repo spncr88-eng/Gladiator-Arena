@@ -62,12 +62,15 @@ export function ArenaScene({
   const closeCam =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cam') === 'close'
+  const wallCam =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('cam') === 'wall'
 
   return (
     <Canvas
       shadows
       camera={{
-        position: closeCam ? [2.2, 2.4, 2.8] : [8, 11, 10],
+        position: wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [8, 11, 10],
         fov: closeCam ? 35 : 40,
         near: 0.1,
         far: 80,
@@ -133,9 +136,9 @@ export function ArenaScene({
         enablePan={false}
         minPolarAngle={Math.PI / 6}
         maxPolarAngle={Math.PI / 2.4}
-        minDistance={closeCam ? 1.2 : 6}
+        minDistance={closeCam || wallCam ? 1.2 : 6}
         maxDistance={22}
-        target={closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
+        target={wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
       />
     </Canvas>
   )

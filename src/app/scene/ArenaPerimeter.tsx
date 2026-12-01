@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG } from '../../data'
+import { RomanWallDetails } from './RomanWallDetails'
 
 const MODEL = '/models/arena/perimeter/circular-perimeter.glb'
 const MAPS = ['color', 'normal', 'roughness'].map((channel) =>
@@ -47,5 +48,8 @@ export function ArenaPerimeter({ unlit = false }: { unlit?: boolean }) {
     textures.forEach((texture) => texture.dispose())
   }, [materials, textures])
 
-  return <primitive object={root} scale={ARENA_CONFIG.hexSize} dispose={null} />
+  return <>
+    <primitive object={root} scale={ARENA_CONFIG.hexSize} dispose={null} />
+    <RomanWallDetails unlit={unlit} />
+  </>
 }
