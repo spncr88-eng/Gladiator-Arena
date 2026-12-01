@@ -19,13 +19,16 @@ type CombatTotals = {
   damage: number
   criticals: number
   precision: number
-  poise: number
 }
 
 const COLOR_CLASS: Record<string, string> = {
   red: 'die-face red',
   black: 'die-face black',
   blue: 'die-face blue',
+  green: 'die-face green',
+  bronze: 'die-face bronze',
+  silver: 'die-face silver',
+  gold: 'die-face gold',
 }
 
 const COMBAT_SYMBOLS: FaceSymbol[] = [
@@ -34,8 +37,17 @@ const COMBAT_SYMBOLS: FaceSymbol[] = [
   'doubleHit',
   'critical',
   'precision',
-  'poise',
-  'hitPoise',
+  'recover',
+  'kick',
+  'sand',
+  'instinct',
+  'reroll',
+  'lock',
+  'commit',
+  'special',
+  'wild',
+  'shield',
+  'doubleShield',
 ]
 
 function randomInitiativeFace(): string {
@@ -111,7 +123,6 @@ export function DiceTray({ event }: Props) {
       damage: event.totalDamage,
       criticals: event.criticals,
       precision: event.precision,
-      poise: event.poise,
     })
     setGroups(event.groups.map((g) => ({ label: g.label, color: g.color })))
 
@@ -166,7 +177,7 @@ export function DiceTray({ event }: Props) {
       <h2>{title}</h2>
       {faces.length === 0 ? (
         <p className="muted">
-          Initiative (blue d6) and Power/Finesse D8s appear here when you roll.
+          Initiative (blue d6) and combat D8s appear here when you roll.
         </p>
       ) : (
         <div className="dice-groups">
@@ -201,10 +212,6 @@ export function DiceTray({ event }: Props) {
               <div className="stat-row">
                 <span className="label">Precision</span>
                 <span className="value">{totals.precision}</span>
-              </div>
-              <div className="stat-row">
-                <span className="label">Poise</span>
-                <span className="value">{totals.poise}</span>
               </div>
             </div>
           )}

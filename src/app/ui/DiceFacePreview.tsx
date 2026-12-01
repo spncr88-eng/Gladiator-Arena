@@ -8,11 +8,11 @@ import {
 } from '../dice/symbols/glyphImages'
 
 const BLUE_FACES: FaceSymbol[] = [
-  'hit',
+  'recover',
   'precision',
-  'poise',
-  'critical',
-  'hitPoise',
+  'kick',
+  'sand',
+  'instinct',
 ]
 
 const BLACK_FACES: FaceSymbol[] = ['blank', 'hit', 'critical']
@@ -25,15 +25,19 @@ const GREEN_FACES: FaceSymbol[] = [
   'wild',
 ]
 
+const BRONZE_FACES: FaceSymbol[] = ['blank', 'shield']
+const SILVER_FACES: FaceSymbol[] = ['blank', 'shield']
+const GOLD_FACES: FaceSymbol[] = ['blank', 'shield', 'doubleShield']
+
 const COMPARE: { color: DieColor; symbol: FaceSymbol; label: string }[] = [
   { color: 'red', symbol: 'hit', label: 'Red Hit' },
   { color: 'black', symbol: 'hit', label: 'Black Hit' },
-  { color: 'blue', symbol: 'hit', label: 'Blue Hit' },
+  { color: 'blue', symbol: 'kick', label: 'Blue Kick' },
   { color: 'green', symbol: 'special', label: 'Green Special' },
-  { color: 'red', symbol: 'critical', label: 'Red Crit' },
-  { color: 'black', symbol: 'critical', label: 'Black Crit' },
-  { color: 'green', symbol: 'wild', label: 'Green Wild' },
-  { color: 'green', symbol: 'reroll', label: 'Green Reroll' },
+  { color: 'bronze', symbol: 'shield', label: 'Bronze Shield' },
+  { color: 'silver', symbol: 'shield', label: 'Silver Shield' },
+  { color: 'gold', symbol: 'doubleShield', label: 'Gold ×2 Shield' },
+  { color: 'green', symbol: 'lock', label: 'Green Lock' },
 ]
 
 function FaceCell({
@@ -72,50 +76,47 @@ function FaceCell({
   )
 }
 
-/** Side-by-side sheet of all four die colors. */
+function FaceRow({
+  title,
+  color,
+  faces,
+}: {
+  title: string
+  color: DieColor
+  faces: FaceSymbol[]
+}) {
+  return (
+    <>
+      <h3 className="face-preview-sub">{title}</h3>
+      <div className="face-preview-row">
+        {faces.map((symbol) => (
+          <FaceCell
+            key={`${color}-${symbol}`}
+            color={color}
+            symbol={symbol}
+            caption={FACE_LABELS[symbol]}
+          />
+        ))}
+      </div>
+    </>
+  )
+}
+
+/** Side-by-side sheet of all seven die colors. */
 export function DiceFacePreview() {
   return (
     <aside className="panel face-preview-panel">
       <h2>Face preview</h2>
       <p className="muted tiny">
-        Same texture pipeline as the 3D dice · four-color set
+        Same texture pipeline as the 3D dice · seven-type set
       </p>
 
-      <h3 className="face-preview-sub">Black Martial</h3>
-      <div className="face-preview-row">
-        {BLACK_FACES.map((symbol) => (
-          <FaceCell
-            key={`b-${symbol}`}
-            color="black"
-            symbol={symbol}
-            caption={FACE_LABELS[symbol]}
-          />
-        ))}
-      </div>
-
-      <h3 className="face-preview-sub">Green Mastery</h3>
-      <div className="face-preview-row">
-        {GREEN_FACES.map((symbol) => (
-          <FaceCell
-            key={`g-${symbol}`}
-            color="green"
-            symbol={symbol}
-            caption={FACE_LABELS[symbol]}
-          />
-        ))}
-      </div>
-
-      <h3 className="face-preview-sub">Blue Finesse</h3>
-      <div className="face-preview-row">
-        {BLUE_FACES.map((symbol) => (
-          <FaceCell
-            key={`bl-${symbol}`}
-            color="blue"
-            symbol={symbol}
-            caption={FACE_LABELS[symbol]}
-          />
-        ))}
-      </div>
+      <FaceRow title="Blue Finesse" color="blue" faces={BLUE_FACES} />
+      <FaceRow title="Black Martial" color="black" faces={BLACK_FACES} />
+      <FaceRow title="Green Mastery" color="green" faces={GREEN_FACES} />
+      <FaceRow title="Bronze Armor" color="bronze" faces={BRONZE_FACES} />
+      <FaceRow title="Silver Armor" color="silver" faces={SILVER_FACES} />
+      <FaceRow title="Gold Armor" color="gold" faces={GOLD_FACES} />
 
       <h3 className="face-preview-sub">Set cohesion</h3>
       <div className="face-preview-row">

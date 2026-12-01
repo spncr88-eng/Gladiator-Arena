@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import type { HexCoord, RedDistributionId } from '../data'
+import type { GoldDistributionId, HexCoord, RedDistributionId } from '../data'
 import {
   applyIntent,
   attackTargets,
@@ -100,7 +100,7 @@ export default function App() {
       <header className="top-bar">
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
-          Power &amp; Finesse D8s · Option {state.playtest.redDistribution} · HP
+          Seven D8 types · Red Option {state.playtest.redDistribution} · HP
           combat
         </p>
         <div className="header-actions">
@@ -144,12 +144,27 @@ export default function App() {
             onGreenCount={(n) =>
               dispatch({ type: 'setGreenDiceCount', count: n })
             }
+            onBronzeCount={(n) =>
+              dispatch({ type: 'setBronzeDiceCount', count: n })
+            }
+            onSilverCount={(n) =>
+              dispatch({ type: 'setSilverDiceCount', count: n })
+            }
+            onGoldCount={(n) =>
+              dispatch({ type: 'setGoldDiceCount', count: n })
+            }
+            onGoldDistribution={(d: GoldDistributionId) =>
+              dispatch({ type: 'setGoldDistribution', distribution: d })
+            }
           />
           <DiceFacePreview />
           <PlaytestPanel
             playtest={state.playtest}
             onDistribution={(d: RedDistributionId) =>
               dispatch({ type: 'setRedDistribution', distribution: d })
+            }
+            onGoldDistribution={(d: GoldDistributionId) =>
+              dispatch({ type: 'setGoldDistribution', distribution: d })
             }
             onRedCount={(n) => dispatch({ type: 'setRedDiceCount', count: n })}
             onBlueCount={(n) =>
@@ -160,6 +175,15 @@ export default function App() {
             }
             onGreenCount={(n) =>
               dispatch({ type: 'setGreenDiceCount', count: n })
+            }
+            onBronzeCount={(n) =>
+              dispatch({ type: 'setBronzeDiceCount', count: n })
+            }
+            onSilverCount={(n) =>
+              dispatch({ type: 'setSilverDiceCount', count: n })
+            }
+            onGoldCount={(n) =>
+              dispatch({ type: 'setGoldDiceCount', count: n })
             }
           />
           <DiceTray event={state.diceEvent} />

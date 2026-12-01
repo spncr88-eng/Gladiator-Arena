@@ -1,4 +1,4 @@
-import { FACE_LABELS, WEAPON_DEFS } from '../data'
+import { FACE_LABELS, offensiveDiceTotal, WEAPON_DEFS } from '../data'
 import {
   playtestPool,
   rollDicePool,
@@ -10,7 +10,8 @@ import type { CombatResult, GladiatorState, PlaytestState } from './types'
 
 /**
  * Mixed weapon / playtest pool → direct damage to health.
- * Crit / Precision / Poise are recorded; special effects deferred.
+ * Crit / Precision recorded; Special / Instinct / Kick / armor deferred.
+ * Blue no longer contributes conventional weapon damage.
  */
 export function resolveWeaponAttack(
   attacker: GladiatorState,
@@ -20,9 +21,9 @@ export function resolveWeaponAttack(
 ): CombatResult {
   const weapon = WEAPON_DEFS[attacker.weaponId]
   const weaponName = weapon?.name ?? attacker.weaponId
-  // Prefer playtest mixed pool when any dice are configured
+  // Prefer playtest mixed pool when any offensive dice are configured
   const pool =
-    playtest.redDiceCount + playtest.blueDiceCount > 0
+    offensiveDiceTotal(playtest) > 0
       ? playtestPool(playtest)
       : (weapon?.dice ?? [])
   const rolls: RolledFace[] = rollDicePool(pool, playtest, rng)
@@ -40,7 +41,7 @@ export function resolveWeaponAttack(
     totalDamage: summary.totalDamage,
     criticals: summary.criticals,
     precision: summary.precision,
-    poise: summary.poise,
+    poise: 0,
     defenderHealthBefore: defender.health,
     defenderHealthAfter: healthAfter,
     defeated,
@@ -54,7 +55,7 @@ export function formatCombatResult(result: CombatResult): string[] {
   const lines = [
     `${result.attackerName} attacks ${result.defenderName} with ${result.weaponName}`,
     `  Dice: ${faces || '(none)'}`,
-    `  Damage ${result.totalDamage} · Crit ${result.criticals} · Precision ${result.precision} · Poise ${result.poise}`,
+    `  Damage ${result.totalDamage} · Crit ${result.criticals} · Precision ${result.precision}`,
     `  ${result.defenderName} HP ${result.defenderHealthBefore} → ${result.defenderHealthAfter}`,
   ]
   if (result.defeated) {

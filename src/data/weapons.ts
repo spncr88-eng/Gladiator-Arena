@@ -1,8 +1,8 @@
-import type { DieColor } from './dice'
+import type { OffensiveDieColor } from './dice'
 
 /** One entry in a weapon's attack pool (supports mixed colors). */
 export type DicePoolEntry = {
-  color: DieColor
+  color: OffensiveDieColor
   count: number
 }
 

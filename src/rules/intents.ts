@@ -1,5 +1,6 @@
 import {
   clampDiceCount,
+  type GoldDistributionId,
   type HexCoord,
   type RedDistributionId,
   type TeamId,
@@ -40,6 +41,10 @@ export type Intent =
   | { type: 'setBlueDiceCount'; count: number }
   | { type: 'setBlackDiceCount'; count: number }
   | { type: 'setGreenDiceCount'; count: number }
+  | { type: 'setBronzeDiceCount'; count: number }
+  | { type: 'setSilverDiceCount'; count: number }
+  | { type: 'setGoldDiceCount'; count: number }
+  | { type: 'setGoldDistribution'; distribution: GoldDistributionId }
 
 export type IntentError = {
   ok: false
@@ -156,6 +161,64 @@ export function applyIntent(
             playtest: { ...state.playtest, greenDiceCount: count },
           },
           `Playtest: green dice count → ${count}`,
+        ),
+      }
+    }
+
+    case 'setBronzeDiceCount': {
+      const count = clampDiceCount(intent.count)
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: { ...state.playtest, bronzeDiceCount: count },
+          },
+          `Playtest: bronze armor dice → ${count}`,
+        ),
+      }
+    }
+
+    case 'setSilverDiceCount': {
+      const count = clampDiceCount(intent.count)
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: { ...state.playtest, silverDiceCount: count },
+          },
+          `Playtest: silver armor dice → ${count}`,
+        ),
+      }
+    }
+
+    case 'setGoldDiceCount': {
+      const count = clampDiceCount(intent.count)
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: { ...state.playtest, goldDiceCount: count },
+          },
+          `Playtest: gold armor dice → ${count}`,
+        ),
+      }
+    }
+
+    case 'setGoldDistribution': {
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: {
+              ...state.playtest,
+              goldDistribution: intent.distribution,
+            },
+          },
+          `Playtest: gold armor table → ${intent.distribution}`,
         ),
       }
     }

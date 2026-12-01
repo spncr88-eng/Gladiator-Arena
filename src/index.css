@@ -9,6 +9,10 @@
   --die-red: #d44a3a;
   --die-black: #9a9a9a;
   --die-blue: #4a8fd4;
+  --die-green: #3cb878;
+  --die-bronze: #c49a5a;
+  --die-silver: #c0c6ce;
+  --die-gold: #e0c060;
   --font: 'Segoe UI', system-ui, sans-serif;
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
@@ -180,7 +184,16 @@ body {
   color: #9a9aa8 !important;
 }
 .die-green {
-  color: #3cb878 !important;
+  color: var(--die-green) !important;
+}
+.die-bronze {
+  color: var(--die-bronze) !important;
+}
+.die-silver {
+  color: var(--die-silver) !important;
+}
+.die-gold {
+  color: var(--die-gold) !important;
 }
 
 .divider {
@@ -441,6 +454,21 @@ body {
   border: 1px solid #062818;
   color: #e8dcc0;
 }
+.die-face.bronze {
+  background: linear-gradient(145deg, #c49a5a, #8a5a28);
+  border: 1px solid #5a3a18;
+  color: #1a1208;
+}
+.die-face.silver {
+  background: linear-gradient(145deg, #d8dde4, #8a9098);
+  border: 1px solid #5a6068;
+  color: #1a1c20;
+}
+.die-face.gold {
+  background: linear-gradient(145deg, #f0d878, #b8860b);
+  border: 1px solid #7a5a08;
+  color: #2a1e08;
+}
 .die-face.locked {
   box-shadow: 0 0 0 2px #c4a060, inset 0 -2px 0 rgba(0, 0, 0, 0.25);
 }
@@ -449,6 +477,11 @@ body {
 }
 .die-face.consumed {
   opacity: 0.55;
+}
+.die-face.sand-removed {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+  text-decoration: line-through;
 }
 button.die-face {
   font: inherit;

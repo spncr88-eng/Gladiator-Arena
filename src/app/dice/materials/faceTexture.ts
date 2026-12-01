@@ -1,29 +1,36 @@
 import * as THREE from 'three'
-import type { DieColor, FaceSymbol } from '../../../data'
+import { isArmorDieColor, type DieColor, type FaceSymbol } from '../../../data'
 import { drawCombatSymbol } from '../symbols/drawSymbol'
 import { ensureFinesseGlyphs } from '../symbols/glyphImages'
 
-// Begin loading reference-traced Finesse glyphs ASAP; bust cache when ready
+// Begin loading reference-traced Precision glyph ASAP; bust cache when ready
 void ensureFinesseGlyphs().then(() => {
   clearFaceTextureCache()
 })
 
-/** Higher-res for detailed Finesse / Mastery glyphs. */
+/** Higher-res for detailed skill / mastery / armor glyphs. */
 function textureSize(color: DieColor): number {
-  return color === 'blue' || color === 'green' ? 512 : 256
+  return color === 'blue' || color === 'green' || isArmorDieColor(color)
+    ? 512
+    : 256
 }
 
-const BODY: Record<
-  DieColor,
-  { base: string; vein: string; highlight: string; paleVeins?: boolean }
-> = {
+type BodySpec = {
+  base: string
+  vein: string
+  highlight: string
+  paleVeins?: boolean
+  metallic?: boolean
+}
+
+const BODY: Record<DieColor, BodySpec> = {
   // LOCKED red palette — do not retune
   red: {
     base: '#6e1518',
     vein: '#3a0a0c',
     highlight: '#a82830',
   },
-  // Rich sapphire with pale marble veining (matches Finesse reference)
+  // Rich sapphire with pale marble veining
   blue: {
     base: '#123f86',
     vein: '#b7d0ef',
@@ -44,6 +51,30 @@ const BODY: Record<
     highlight: '#1f8a58',
     paleVeins: true,
   },
+  // Polished bronze
+  bronze: {
+    base: '#8a5a28',
+    vein: '#c49a5a',
+    highlight: '#d4a574',
+    paleVeins: true,
+    metallic: true,
+  },
+  // Polished silver
+  silver: {
+    base: '#8a9098',
+    vein: '#d8dde4',
+    highlight: '#f0f2f5',
+    paleVeins: true,
+    metallic: true,
+  },
+  // Polished gold
+  gold: {
+    base: '#b8860b',
+    vein: '#f0d878',
+    highlight: '#ffe9a0',
+    paleVeins: true,
+    metallic: true,
+  },
 }
 
 function paintMarble(
@@ -55,7 +86,6 @@ function paintMarble(
   ctx.fillStyle = c.base
   ctx.fillRect(0, 0, size, size)
 
-  // Soft radial polish — same treatment for both colors
   const polish = ctx.createRadialGradient(
     size * 0.35,
     size * 0.3,
@@ -64,15 +94,21 @@ function paintMarble(
     size * 0.5,
     size * 0.75,
   )
-  polish.addColorStop(0, 'rgba(255,255,255,0.18)')
-  polish.addColorStop(0.45, 'rgba(255,255,255,0.04)')
-  polish.addColorStop(1, 'rgba(0,0,0,0.35)')
+  if (c.metallic) {
+    polish.addColorStop(0, 'rgba(255,255,255,0.42)')
+    polish.addColorStop(0.35, 'rgba(255,255,255,0.12)')
+    polish.addColorStop(0.7, 'rgba(0,0,0,0.12)')
+    polish.addColorStop(1, 'rgba(0,0,0,0.38)')
+  } else {
+    polish.addColorStop(0, 'rgba(255,255,255,0.18)')
+    polish.addColorStop(0.45, 'rgba(255,255,255,0.04)')
+    polish.addColorStop(1, 'rgba(0,0,0,0.35)')
+  }
   ctx.fillStyle = polish
   ctx.fillRect(0, 0, size, size)
 
   if (c.paleVeins) {
-    // Pale organic marble veins (blue only) — same rhythm as red, light ink
-    ctx.globalAlpha = 0.32
+    ctx.globalAlpha = c.metallic ? 0.22 : 0.32
     ctx.strokeStyle = c.vein
     ctx.lineWidth = Math.max(1.6, size / 160)
     for (let i = 0; i < 7; i++) {
@@ -89,7 +125,7 @@ function paintMarble(
       )
       ctx.stroke()
     }
-    ctx.globalAlpha = 0.14
+    ctx.globalAlpha = c.metallic ? 0.18 : 0.14
     ctx.strokeStyle = c.highlight
     ctx.lineWidth = Math.max(1.1, size / 220)
     for (let i = 0; i < 4; i++) {
@@ -138,7 +174,6 @@ function paintMarble(
   }
   ctx.globalAlpha = 1
 
-  // Engraved well
   const well = ctx.createRadialGradient(
     size / 2,
     size / 2,
@@ -154,8 +189,7 @@ function paintMarble(
 }
 
 const cache = new Map<string, THREE.CanvasTexture>()
-/** Blue Finesse glyph refresh; red keys stay on prior art via locked drawers. */
-const TEX_VERSION = 'v8-four-colors'
+const TEX_VERSION = 'v9-skill-armor'
 
 export function clearFaceTextureCache(): void {
   for (const tex of cache.values()) {
@@ -190,6 +224,14 @@ export function faceTexture(
 
 export function edgeMaterial(color: DieColor): THREE.MeshStandardMaterial {
   const c = BODY[color]
+  if (c.metallic) {
+    return new THREE.MeshStandardMaterial({
+      color: c.base,
+      roughness: 0.22,
+      metalness: 0.72,
+      flatShading: false,
+    })
+  }
   const glossy = color === 'black' || color === 'green' || color === 'blue'
   return new THREE.MeshStandardMaterial({
     color: c.base,

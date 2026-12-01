@@ -1,5 +1,9 @@
 import type { FaceSymbol } from '../../../data'
-import { drawPoiseGlyph, drawPrecisionGlyph } from './drawFinesse'
+import {
+  drawDoubleShieldGlyph,
+  drawShieldGlyph,
+} from './drawArmor'
+import { drawPrecisionGlyph } from './drawFinesse'
 import {
   drawCommitGlyph,
   drawLockGlyph,
@@ -7,6 +11,12 @@ import {
   drawSpecialGlyph,
   drawWildGlyph,
 } from './drawMastery'
+import {
+  drawInstinctGlyph,
+  drawKickGlyph,
+  drawRecoverGlyph,
+  drawSandGlyph,
+} from './drawSkill'
 import { glyphImages } from './glyphImages'
 
 const IVORY = '#e8dcc0'
@@ -18,7 +28,7 @@ const GOLD_DARK = '#a8883a'
  * Face UVs are an equilateral triangle centered at (0.5, 0.5).
  *
  * Hit / Double Hit / Critical use the locked gladius art shared with red dice.
- * Precision / Poise prefer reference-traced glyph bitmaps when loaded.
+ * Precision prefers reference-traced glyph bitmap when loaded.
  */
 export function drawCombatSymbol(
   ctx: CanvasRenderingContext2D,
@@ -48,23 +58,14 @@ export function drawCombatSymbol(
     if (!stampGlyph(ctx, glyphImages.precision, safe * 3.15)) {
       drawPrecisionGlyph(ctx, safe * 2.35)
     }
-  } else if (symbol === 'poise') {
-    if (!stampGlyph(ctx, glyphImages.poise, safe * 3.1)) {
-      drawPoiseGlyph(ctx, safe * 2.3)
-    }
-  } else if (symbol === 'hitPoise') {
-    ctx.save()
-    ctx.translate(-safe * 0.5, -safe * 0.08)
-    ctx.scale(0.72, 0.72)
-    drawGladius(ctx, safe * 1.45, 0)
-    ctx.restore()
-    ctx.save()
-    ctx.translate(safe * 0.48, safe * 0.14)
-    if (!stampGlyph(ctx, glyphImages.poise, safe * 2.25)) {
-      ctx.scale(0.7, 0.7)
-      drawPoiseGlyph(ctx, safe * 1.7)
-    }
-    ctx.restore()
+  } else if (symbol === 'recover') {
+    drawRecoverGlyph(ctx, safe * 2.35)
+  } else if (symbol === 'kick') {
+    drawKickGlyph(ctx, safe * 2.4)
+  } else if (symbol === 'sand') {
+    drawSandGlyph(ctx, safe * 2.4)
+  } else if (symbol === 'instinct') {
+    drawInstinctGlyph(ctx, safe * 2.4)
   } else if (symbol === 'reroll') {
     drawRerollGlyph(ctx, safe * 2.4)
   } else if (symbol === 'lock') {
@@ -75,6 +76,10 @@ export function drawCombatSymbol(
     drawSpecialGlyph(ctx, safe * 2.4)
   } else if (symbol === 'wild') {
     drawWildGlyph(ctx, safe * 2.35)
+  } else if (symbol === 'shield') {
+    drawShieldGlyph(ctx, safe * 2.35)
+  } else if (symbol === 'doubleShield') {
+    drawDoubleShieldGlyph(ctx, safe * 2.4)
   }
 
   ctx.restore()

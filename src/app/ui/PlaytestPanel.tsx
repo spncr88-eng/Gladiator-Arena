@@ -1,13 +1,18 @@
-import type { RedDistributionId } from '../../data'
+import type { GoldDistributionId, RedDistributionId } from '../../data'
+import { GOLD_DISTRIBUTION_LABELS } from '../../data'
 import type { PlaytestState } from '../../rules'
 
 type Props = {
   playtest: PlaytestState
   onDistribution: (d: RedDistributionId) => void
+  onGoldDistribution: (d: GoldDistributionId) => void
   onRedCount: (n: number) => void
   onBlueCount: (n: number) => void
   onBlackCount: (n: number) => void
   onGreenCount: (n: number) => void
+  onBronzeCount: (n: number) => void
+  onSilverCount: (n: number) => void
+  onGoldCount: (n: number) => void
 }
 
 const TABLE_BLURBS: Record<RedDistributionId, string> = {
@@ -19,16 +24,20 @@ const TABLE_BLURBS: Record<RedDistributionId, string> = {
 export function PlaytestPanel({
   playtest,
   onDistribution,
+  onGoldDistribution,
   onRedCount,
   onBlueCount,
   onBlackCount,
   onGreenCount,
+  onBronzeCount,
+  onSilverCount,
+  onGoldCount,
 }: Props) {
   return (
     <aside className="panel">
       <h2>Playtest</h2>
       <p className="muted tiny">
-        Four-color pool counts (drive combat attacks) · red table options.
+        Offensive + armor pool counts · red/gold table options.
       </p>
 
       <div className="stat-row">
@@ -49,23 +58,77 @@ export function PlaytestPanel({
         </span>
       </div>
       <p className="muted tiny">{TABLE_BLURBS[playtest.redDistribution]}</p>
+
+      <div className="stat-row">
+        <span className="label">Gold table</span>
+        <span className="value toggle-row">
+          {(['doubleHeavy', 'singleHeavy'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={
+                playtest.goldDistribution === id ? 'chip active' : 'chip'
+              }
+              onClick={() => onGoldDistribution(id)}
+            >
+              {id === 'doubleHeavy' ? 'A' : 'B'}
+            </button>
+          ))}
+        </span>
+      </div>
+      <p className="muted tiny">
+        {GOLD_DISTRIBUTION_LABELS[playtest.goldDistribution]}
+      </p>
+
       <p className="muted tiny">
         Black Martial: 1 blank · 6 hit · 1 crit · avg 0.875
       </p>
       <p className="muted tiny">
-        Blue Finesse: 4 hit · 1 crit · 1 Precision · 1 Poise · 1 Hit+Poise · avg
-        0.75
+        Blue Finesse: 2 Recover · 2 Precision · 2 Kick · 1 Sand · 1 Instinct
       </p>
       <p className="muted tiny">
         Green Mastery: 2 Reroll · 2 Lock · 2 Commit · 1 Special · 1 Wild
       </p>
+      <p className="muted tiny">
+        Bronze 4/4 · Silver 3/5 · Gold A 3/3/2 · Gold B 3/4/1
+      </p>
 
+      <div className="muted tiny" style={{ marginTop: '0.35rem' }}>
+        Offensive
+      </div>
       {(
         [
           ['Red', playtest.redDiceCount, onRedCount, 'die-red'],
           ['Black', playtest.blackDiceCount, onBlackCount, 'die-black'],
           ['Blue', playtest.blueDiceCount, onBlueCount, 'die-blue'],
           ['Green', playtest.greenDiceCount, onGreenCount, 'die-green'],
+        ] as const
+      ).map(([label, value, onCount, cls]) => (
+        <div className="stat-row" key={label}>
+          <span className={`label ${cls}`}>{label}</span>
+          <span className="value toggle-row">
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={value === n ? 'chip active' : 'chip'}
+                onClick={() => onCount(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </span>
+        </div>
+      ))}
+
+      <div className="muted tiny" style={{ marginTop: '0.35rem' }}>
+        Armor
+      </div>
+      {(
+        [
+          ['Bronze', playtest.bronzeDiceCount, onBronzeCount, 'die-bronze'],
+          ['Silver', playtest.silverDiceCount, onSilverCount, 'die-silver'],
+          ['Gold', playtest.goldDiceCount, onGoldCount, 'die-gold'],
         ] as const
       ).map(([label, value, onCount, cls]) => (
         <div className="stat-row" key={label}>

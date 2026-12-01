@@ -46,8 +46,12 @@ export {
   rollCustomDie,
   rollDicePool,
   playtestPool,
+  playtestArmorPool,
+  playtestAllPool,
   weaponAttackPool,
   totalDamage,
+  totalProtection,
+  partitionRolls,
   summarizeRolls,
   type RolledFace,
   type RollSummary,
@@ -62,6 +66,27 @@ export {
   isGreenAbilityFace,
   type AbilitySession,
 } from './greenAbilities'
+export {
+  createBlueAbilitySession,
+  applyRecover,
+  applyPrecision,
+  applyKick,
+  applySand,
+  applyInstinctPlaceholder,
+  resolveKickPlan,
+  filterArmorPoolAfterSand,
+  isBlueAbilityFace,
+  PLAYTEST_DEFENSIVE_ABILITIES,
+  type BlueAbilitySession,
+  type KickPlan,
+} from './blueAbilities'
+export {
+  absorbDamage,
+  totalArmorProtection,
+  canCancelOrForceRerollAttackDie,
+  type ArmorAbsorbResult,
+  type ActiveDefenseKind,
+} from './armorResolve'
 export {
   canSacrificeAttribute,
   legalSacrificeAttributes,

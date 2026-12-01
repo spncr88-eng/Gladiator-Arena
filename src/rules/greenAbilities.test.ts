@@ -11,15 +11,20 @@ import {
   applyWild,
   createAbilitySession,
 } from './greenAbilities'
+import { canCancelOrForceRerollAttackDie } from './armorResolve'
 import { createMatchRng } from './state'
 import type { RolledFace } from './diceRoll'
 
 const settings = {
   redDistribution: 'E' as const,
+  goldDistribution: 'doubleHeavy' as const,
   redDiceCount: 0,
   blueDiceCount: 0,
   blackDiceCount: 0,
   greenDiceCount: 0,
+  bronzeDiceCount: 0,
+  silverDiceCount: 0,
+  goldDiceCount: 0,
 }
 
 function face(
@@ -27,8 +32,8 @@ function face(
 ): RolledFace {
   return {
     damage: 0,
+    protection: 0,
     grantsPrecision: false,
-    grantsPoise: false,
     isCritical: false,
     faceIndex: 0,
     ...partial,
@@ -82,7 +87,7 @@ describe('green abilities', () => {
     expect(again.ok).toBe(false)
   })
 
-  it('locks another die with a bronze-protect marker', () => {
+  it('locks another die against cancel and forced reroll', () => {
     const session = createAbilitySession(
       [
         face({ color: 'green', symbol: 'lock', faceIndex: 2 }),
@@ -94,6 +99,18 @@ describe('green abilities', () => {
     expect(ok.ok).toBe(true)
     if (!ok.ok) return
     expect(ok.session.lockedIndices).toEqual([1])
+    expect(
+      canCancelOrForceRerollAttackDie(ok.session.lockedIndices, 1, 'block'),
+    ).toBe(false)
+    expect(
+      canCancelOrForceRerollAttackDie(ok.session.lockedIndices, 1, 'parry'),
+    ).toBe(false)
+    expect(
+      canCancelOrForceRerollAttackDie(ok.session.lockedIndices, 1, 'forcedReroll'),
+    ).toBe(false)
+    expect(
+      canCancelOrForceRerollAttackDie(ok.session.lockedIndices, 0, 'block'),
+    ).toBe(true)
   })
 
   it('commit spends stamina and adds one die; second commit blocked', () => {
@@ -109,7 +126,6 @@ describe('green abilities', () => {
     expect(session.rolls).toHaveLength(2)
     expect(session.stamina).toBe(2)
     expect(session.commitCount).toBe(1)
-    // Second commit face would also be blocked by maxCommitPerAttack
     session = {
       ...session,
       rolls: [

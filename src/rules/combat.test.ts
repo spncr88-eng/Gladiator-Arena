@@ -17,6 +17,13 @@ import { applyIntent } from './intents'
 import { createMatchRng, createInitialState } from './state'
 import { hexDistance } from './hex'
 
+const emptyArmor = {
+  bronzeDiceCount: 0,
+  silverDiceCount: 0,
+  goldDiceCount: 0,
+  goldDistribution: 'doubleHeavy' as const,
+}
+
 describe('red distributions', () => {
   it('Option C, D, and E each have 8 faces with expected counts', () => {
     expect(RED_DISTRIBUTION_C).toHaveLength(8)
@@ -56,37 +63,29 @@ describe('red distributions', () => {
 })
 
 describe('blue finesse distribution', () => {
-  it('has the Finesse face table and 0.75 average damage', () => {
+  it('is personal skill with no weapon damage faces', () => {
     expect(BLUE_FINESSE_DISTRIBUTION).toHaveLength(8)
     const count = (symbol: string) =>
       BLUE_FINESSE_DISTRIBUTION.filter((f) => f.symbol === symbol).length
-    expect(count('hit')).toBe(4)
-    expect(count('critical')).toBe(1)
-    expect(count('precision')).toBe(1)
-    expect(count('poise')).toBe(1)
-    expect(count('hitPoise')).toBe(1)
+    expect(count('recover')).toBe(2)
+    expect(count('precision')).toBe(2)
+    expect(count('kick')).toBe(2)
+    expect(count('sand')).toBe(1)
+    expect(count('instinct')).toBe(1)
+    expect(count('hit')).toBe(0)
+    expect(count('critical')).toBe(0)
     expect(count('blank')).toBe(0)
-    expect(count('doubleHit')).toBe(0)
 
     const avg =
       BLUE_FINESSE_DISTRIBUTION.reduce((s, f) => s + f.damage, 0) /
       BLUE_FINESSE_DISTRIBUTION.length
-    expect(avg).toBe(0.75)
+    expect(avg).toBe(0)
 
     const precision = BLUE_FINESSE_DISTRIBUTION.find(
       (f) => f.symbol === 'precision',
     )!
     expect(precision.grantsPrecision).toBe(true)
     expect(precision.damage).toBe(0)
-
-    const poise = BLUE_FINESSE_DISTRIBUTION.find((f) => f.symbol === 'poise')!
-    expect(poise.grantsPoise).toBe(true)
-
-    const hitPoise = BLUE_FINESSE_DISTRIBUTION.find(
-      (f) => f.symbol === 'hitPoise',
-    )!
-    expect(hitPoise.damage).toBe(1)
-    expect(hitPoise.grantsPoise).toBe(true)
   })
 })
 
@@ -99,6 +98,7 @@ describe('rollCustomDie', () => {
       blueDiceCount: 0,
       blackDiceCount: 0,
       greenDiceCount: 0,
+      ...emptyArmor,
     }
     const allowed = new Set(RED_DISTRIBUTION_C.map((f) => f.symbol))
     for (let i = 0; i < 40; i++) {
@@ -128,6 +128,7 @@ describe('weapon attack', () => {
         blueDiceCount: 0,
         blackDiceCount: 0,
         greenDiceCount: 0,
+        ...emptyArmor,
       },
       gladiators: state.gladiators.map((g) => {
         if (g.id === 'gla-a1') return { ...g, position: { q: 0, r: 0 } }
@@ -171,9 +172,6 @@ describe('weapon attack', () => {
       expect(viaIntent.state.diceEvent.precision).toBe(
         viaIntent.state.lastCombat!.precision,
       )
-      expect(viaIntent.state.diceEvent.poise).toBe(
-        viaIntent.state.lastCombat!.poise,
-      )
     }
     expect(viaIntent.state.hasAttacked).toBe(true)
     const def = viaIntent.state.gladiators.find((g) => g.id === 'gla-b1')!
@@ -182,7 +180,7 @@ describe('weapon attack', () => {
     expect(def.red).toBe(defender.red)
   })
 
-  it('rolls mixed red and blue pools together', () => {
+  it('rolls mixed red and blue pools together without blue damage', () => {
     const rng = createMatchRng(21)
     const state = createInitialState()
     const attacker = state.gladiators[0]!
@@ -193,6 +191,7 @@ describe('weapon attack', () => {
       blueDiceCount: 2,
       blackDiceCount: 0,
       greenDiceCount: 0,
+      ...emptyArmor,
     }
     const result = resolveWeaponAttack(attacker, defender, playtest, rng)
     expect(result.rolls).toHaveLength(4)
@@ -200,9 +199,11 @@ describe('weapon attack', () => {
     expect(result.rolls.filter((r) => r.color === 'blue')).toHaveLength(2)
     const summary = summarizeRolls(result.rolls)
     expect(result.totalDamage).toBe(summary.totalDamage)
+    expect(result.rolls.filter((r) => r.color === 'blue').every((r) => r.damage === 0)).toBe(
+      true,
+    )
     expect(result.criticals).toBe(summary.criticals)
     expect(result.precision).toBe(summary.precision)
-    expect(result.poise).toBe(summary.poise)
   })
 
   it('rejects non-adjacent targets', () => {
@@ -234,10 +235,12 @@ describe('playtest settings', () => {
     const rng = createMatchRng(1)
     let state = createInitialState()
     expect(state.playtest.redDistribution).toBe('E')
+    expect(state.playtest.goldDistribution).toBe('doubleHeavy')
     expect(state.playtest.redDiceCount).toBe(3)
     expect(state.playtest.blueDiceCount).toBe(0)
     expect(state.playtest.blackDiceCount).toBe(0)
     expect(state.playtest.greenDiceCount).toBe(0)
+    expect(state.playtest.bronzeDiceCount).toBe(0)
 
     const d = applyIntent(
       state,
@@ -283,11 +286,29 @@ describe('playtest settings', () => {
     expect(green.ok).toBe(true)
     if (!green.ok) return
 
-    const pool = rollDicePool(
-      playtestPool(green.state.playtest),
-      green.state.playtest,
+    const bronze = applyIntent(
+      green.state,
+      { type: 'setBronzeDiceCount', count: 2 },
       rng,
     )
-    expect(pool).toHaveLength(12)
+    expect(bronze.ok).toBe(true)
+    if (!bronze.ok) return
+
+    const goldTable = applyIntent(
+      bronze.state,
+      { type: 'setGoldDistribution', distribution: 'singleHeavy' },
+      rng,
+    )
+    expect(goldTable.ok).toBe(true)
+    if (!goldTable.ok) return
+    expect(goldTable.state.playtest.goldDistribution).toBe('singleHeavy')
+
+    const pool = rollDicePool(
+      playtestPool(goldTable.state.playtest),
+      goldTable.state.playtest,
+      rng,
+    )
+    // red clamped to 8 + blue 2 + black 1 + green 1
+    expect(pool.length).toBe(8 + 2 + 1 + 1)
   })
 })

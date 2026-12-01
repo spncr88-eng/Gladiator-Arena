@@ -1,13 +1,14 @@
 import { useLayoutEffect } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Physics, RigidBody } from '@react-three/rapier'
-import type { RedDistributionId } from '../../data'
+import type { GoldDistributionId, RedDistributionId } from '../../data'
 import type { RolledFace } from '../../rules'
 import { CombatDie, TRAY } from './CombatDie'
 
 type Props = {
   rolls: RolledFace[]
   redDistribution: RedDistributionId
+  goldDistribution: GoldDistributionId
   tossNonce: number
   onDieSettled: (id: number) => void
 }
@@ -91,6 +92,7 @@ function TrayBox() {
 export function DiceTrayScene({
   rolls,
   redDistribution,
+  goldDistribution,
   tossNonce,
   onDieSettled,
 }: Props) {
@@ -119,6 +121,7 @@ export function DiceTrayScene({
             id={id}
             result={roll}
             redDistribution={redDistribution}
+            goldDistribution={goldDistribution}
             tossNonce={tossNonce}
             onSettled={onDieSettled}
           />

@@ -1,5 +1,6 @@
 import {
   facesForColor,
+  isArmorDieColor,
   type DieColor,
   type DicePoolEntry,
   type PlaytestSettings,
@@ -11,8 +12,8 @@ export type RolledFace = {
   color: DieColor
   symbol: import('../data').FaceSymbol
   damage: number
+  protection: number
   grantsPrecision: boolean
-  grantsPoise: boolean
   isCritical: boolean
   /** Index into the color's 8-face table (for matching 3D orientation). */
   faceIndex: number
@@ -20,17 +21,23 @@ export type RolledFace = {
 
 export type RollSummary = {
   totalDamage: number
+  totalProtection: number
   criticals: number
   precision: number
-  poise: number
   blanks: number
   hits: number
   doubleHits: number
+  recovers: number
+  kicks: number
+  sands: number
+  instincts: number
   rerolls: number
   locks: number
   commits: number
   specials: number
   wilds: number
+  shields: number
+  doubleShields: number
 }
 
 export function rollCustomDie(
@@ -38,7 +45,11 @@ export function rollCustomDie(
   settings: PlaytestSettings,
   rng: Rng,
 ): RolledFace {
-  const faces = facesForColor(color, settings.redDistribution)
+  const faces = facesForColor(
+    color,
+    settings.redDistribution,
+    settings.goldDistribution,
+  )
   if (faces.length !== 8) {
     throw new Error(`Expected 8 faces, got ${faces.length}`)
   }
@@ -48,8 +59,8 @@ export function rollCustomDie(
     color,
     symbol: face.symbol,
     damage: face.damage,
+    protection: face.protection ?? 0,
     grantsPrecision: !!face.grantsPrecision,
-    grantsPoise: !!face.grantsPoise,
     isCritical: !!face.isCritical,
     faceIndex,
   }
@@ -59,7 +70,7 @@ export function rollCustomDie(
  * Resolve a mixed pool. Playtest counts drive the dice box + combat when set.
  */
 export function rollDicePool(
-  pool: readonly DicePoolEntry[],
+  pool: readonly DicePoolEntry[] | readonly { color: DieColor; count: number }[],
   settings: PlaytestSettings,
   rng: Rng,
 ): RolledFace[] {
@@ -72,9 +83,11 @@ export function rollDicePool(
   return results
 }
 
-/** Build the roll pool from playtest color counts (dice box + combat). */
-export function playtestPool(settings: PlaytestSettings): DicePoolEntry[] {
-  const pool: DicePoolEntry[] = []
+/** Offensive roll pool from playtest color counts (dice box + combat). */
+export function playtestPool(
+  settings: PlaytestSettings,
+): { color: DieColor; count: number }[] {
+  const pool: { color: DieColor; count: number }[] = []
   if (settings.redDiceCount > 0) {
     pool.push({ color: 'red', count: settings.redDiceCount })
   }
@@ -90,6 +103,30 @@ export function playtestPool(settings: PlaytestSettings): DicePoolEntry[] {
   return pool
 }
 
+/** Armor roll pool from playtest armor counts. */
+export function playtestArmorPool(
+  settings: PlaytestSettings,
+): { color: DieColor; count: number }[] {
+  const pool: { color: DieColor; count: number }[] = []
+  if (settings.bronzeDiceCount > 0) {
+    pool.push({ color: 'bronze', count: settings.bronzeDiceCount })
+  }
+  if (settings.silverDiceCount > 0) {
+    pool.push({ color: 'silver', count: settings.silverDiceCount })
+  }
+  if (settings.goldDiceCount > 0) {
+    pool.push({ color: 'gold', count: settings.goldDiceCount })
+  }
+  return pool
+}
+
+/** Combined offensive + armor pool for the dice testing tray. */
+export function playtestAllPool(
+  settings: PlaytestSettings,
+): { color: DieColor; count: number }[] {
+  return [...playtestPool(settings), ...playtestArmorPool(settings)]
+}
+
 export function weaponAttackPool(weaponId: string): readonly DicePoolEntry[] {
   const weapon = WEAPON_DEFS[weaponId]
   if (!weapon) throw new Error(`Unknown weapon: ${weaponId}`)
@@ -99,35 +136,64 @@ export function weaponAttackPool(weaponId: string): readonly DicePoolEntry[] {
 export function summarizeRolls(rolls: readonly RolledFace[]): RollSummary {
   const summary: RollSummary = {
     totalDamage: 0,
+    totalProtection: 0,
     criticals: 0,
     precision: 0,
-    poise: 0,
     blanks: 0,
     hits: 0,
     doubleHits: 0,
+    recovers: 0,
+    kicks: 0,
+    sands: 0,
+    instincts: 0,
     rerolls: 0,
     locks: 0,
     commits: 0,
     specials: 0,
     wilds: 0,
+    shields: 0,
+    doubleShields: 0,
   }
   for (const r of rolls) {
     summary.totalDamage += r.damage
+    summary.totalProtection += r.protection
     if (r.isCritical) summary.criticals++
     if (r.grantsPrecision) summary.precision++
-    if (r.grantsPoise) summary.poise++
     if (r.symbol === 'blank') summary.blanks++
-    if (r.symbol === 'hit' || r.symbol === 'hitPoise') summary.hits++
+    if (r.symbol === 'hit') summary.hits++
     if (r.symbol === 'doubleHit') summary.doubleHits++
+    if (r.symbol === 'recover') summary.recovers++
+    if (r.symbol === 'kick') summary.kicks++
+    if (r.symbol === 'sand') summary.sands++
+    if (r.symbol === 'instinct') summary.instincts++
     if (r.symbol === 'reroll') summary.rerolls++
     if (r.symbol === 'lock') summary.locks++
     if (r.symbol === 'commit') summary.commits++
     if (r.symbol === 'special') summary.specials++
     if (r.symbol === 'wild') summary.wilds++
+    if (r.symbol === 'shield') summary.shields++
+    if (r.symbol === 'doubleShield') summary.doubleShields++
   }
   return summary
 }
 
 export function totalDamage(rolls: readonly RolledFace[]): number {
   return summarizeRolls(rolls).totalDamage
+}
+
+export function totalProtection(rolls: readonly RolledFace[]): number {
+  return summarizeRolls(rolls).totalProtection
+}
+
+export function partitionRolls(rolls: readonly RolledFace[]): {
+  offensive: RolledFace[]
+  armor: RolledFace[]
+} {
+  const offensive: RolledFace[] = []
+  const armor: RolledFace[] = []
+  for (const r of rolls) {
+    if (isArmorDieColor(r.color)) armor.push(r)
+    else offensive.push(r)
+  }
+  return { offensive, armor }
 }

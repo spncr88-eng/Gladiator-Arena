@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
-import { facesForColor, type RedDistributionId } from '../../data'
+import {
+  facesForColor,
+  isArmorDieColor,
+  type GoldDistributionId,
+  type RedDistributionId,
+} from '../../data'
 import type { RolledFace } from '../../rules'
 import { createBeveledOctahedron } from './geometry/beveledOctahedron'
 import { edgeMaterial, faceTexture } from './materials/faceTexture'
@@ -28,6 +33,7 @@ type Props = {
   /** Predetermined rules result — animation must end showing this face. */
   result: RolledFace
   redDistribution: RedDistributionId
+  goldDistribution: GoldDistributionId
   tossNonce: number
   onSettled: (id: number) => void
 }
@@ -66,6 +72,7 @@ export function CombatDie({
   id,
   result,
   redDistribution,
+  goldDistribution,
   tossNonce,
   onSettled,
 }: Props) {
@@ -97,17 +104,22 @@ export function CombatDie({
   )
 
   const materials = useMemo(() => {
-    const table = facesForColor(result.color, redDistribution)
+    const table = facesForColor(
+      result.color,
+      redDistribution,
+      goldDistribution,
+    )
+    const metallic = isArmorDieColor(result.color)
     const faceMats = table.map((f) => {
       return new THREE.MeshStandardMaterial({
         map: faceTexture(result.color, f.symbol),
-        roughness: 0.32,
-        metalness: 0.18,
+        roughness: metallic ? 0.24 : 0.32,
+        metalness: metallic ? 0.65 : 0.18,
       })
     })
     return [...faceMats, edgeMaterial(result.color)]
-    // glyphGen rematerializes blue Finesse faces once reference bitmaps load
-  }, [result.color, redDistribution, glyphGen])
+    // glyphGen rematerializes Precision faces once reference bitmaps load
+  }, [result.color, redDistribution, goldDistribution, glyphGen])
 
   useEffect(() => {
     return () => {

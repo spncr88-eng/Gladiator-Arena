@@ -1,17 +1,29 @@
 import {
   DEFAULT_GREEN_ABILITY_CONFIG,
   WILD_CHOICES,
-  type DieColor,
   type FaceSymbol,
   type GreenAbilityConfig,
+  type OffensiveDieColor,
   type PlaytestSettings,
 } from '../data'
 import { rollCustomDie, type RolledFace } from './diceRoll'
 import type { Rng } from './rng'
 
+/**
+ * Green Weapon Mastery ability resolution (attacker-side, before defender responds).
+ *
+ * Lock protects an attack result from:
+ * - defender-forced rerolls
+ * - cancel via Block / Heavy Block / Parry / other active defensive reactions
+ * Armor may still absorb damage produced by a locked die.
+ */
 export type AbilitySession = {
   rolls: RolledFace[]
-  /** Die indices protected from defender-forced rerolls. */
+  /**
+   * Die indices whose results are locked:
+   * cannot be forcibly rerolled or canceled by active defenses.
+   * Armor absorption still applies.
+   */
   lockedIndices: number[]
   /** How many times each die index has been voluntarily rerolled. */
   voluntaryRerollCounts: number[]
@@ -152,7 +164,7 @@ export function applyLock(
     ...next,
     log: [
       ...next.log,
-      `Lock: die ${targetIndex + 1} (${target.color}/${target.symbol}) protected`,
+      `Lock: die ${targetIndex + 1} (${target.color}/${target.symbol}) protected from cancel / forced reroll (armor may still absorb)`,
     ],
   }
   return { ok: true, session: next }
@@ -161,7 +173,7 @@ export function applyLock(
 export function applyCommit(
   session: AbilitySession,
   sourceIndex: number,
-  color: DieColor,
+  color: OffensiveDieColor,
   settings: PlaytestSettings,
   rng: Rng,
 ): { ok: true; session: AbilitySession } | { ok: false; error: string } {

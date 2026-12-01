@@ -54,10 +54,6 @@ export function CombatPanel({ combat }: Props) {
             <span className="value">{combat.precision}</span>
           </div>
           <div className="stat-row">
-            <span className="label">Poise</span>
-            <span className="value">{combat.poise}</span>
-          </div>
-          <div className="stat-row">
             <span className="label">Defender HP</span>
             <span className="value">
               {combat.defenderHealthBefore} → {combat.defenderHealthAfter}
