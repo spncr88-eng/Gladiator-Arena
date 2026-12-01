@@ -92,7 +92,8 @@ export function CombatDie({
   const qBlend = useRef(new THREE.Quaternion())
 
   const { geometry, faceNormals } = useMemo(
-    () => createBeveledOctahedron(0.42, 0.07),
+    // Slightly less bevel → larger triangular faces for glyphs
+    () => createBeveledOctahedron(0.42, 0.05),
     [],
   )
 
