@@ -114,8 +114,8 @@ export function PowerDiceBox({
 
   const refreshSummary = (
     nextRolls: RolledFace[],
-    green: AbilitySession | null,
-    blue: BlueAbilitySession | null,
+    _green: AbilitySession | null,
+    _blue: BlueAbilitySession | null,
   ) => {
     const { offensive, armor } = partitionRolls(nextRolls)
     const base = summarizeRolls(nextRolls)
