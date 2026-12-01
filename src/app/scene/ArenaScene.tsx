@@ -76,16 +76,16 @@ export function ArenaScene({
       gl={{
         toneMapping: THREE.ACESFilmicToneMapping,
         // Mid exposure — brighter than the first dark pass, softer than the last push
-        toneMappingExposure: 1.32,
+        toneMappingExposure: 1.26,
       }}
     >
       <color attach="background" args={['#2a241c']} />
       {/* Warm sun + neutral fill — maps stay white-tint */}
-      <ambientLight intensity={stoneUnlit ? 0 : 0.88} color="#f4f0e8" />
+      <ambientLight intensity={stoneUnlit ? 0 : 0.84} color="#f4f0e8" />
       <directionalLight
         castShadow={!stoneUnlit}
         position={[10, 18, 7]}
-        intensity={stoneUnlit ? 0 : 1.85}
+        intensity={stoneUnlit ? 0 : 1.78}
         color="#ffd9a3"
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.00015}
