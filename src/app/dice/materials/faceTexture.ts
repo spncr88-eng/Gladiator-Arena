@@ -190,10 +190,11 @@ export function faceTexture(
 
 export function edgeMaterial(color: DieColor): THREE.MeshStandardMaterial {
   const c = BODY[color]
+  const glossy = color === 'black' || color === 'green' || color === 'blue'
   return new THREE.MeshStandardMaterial({
     color: c.base,
-    roughness: color === 'blue' ? 0.26 : 0.28,
-    metalness: color === 'blue' ? 0.24 : 0.22,
+    roughness: glossy ? (color === 'black' ? 0.18 : 0.26) : 0.28,
+    metalness: glossy ? (color === 'black' ? 0.35 : 0.24) : 0.22,
     flatShading: false,
   })
 }
