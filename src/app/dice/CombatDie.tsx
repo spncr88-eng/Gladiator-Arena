@@ -9,10 +9,7 @@ import {
   type RedDistributionId,
 } from '../../data'
 import type { RolledFace } from '../../rules'
-import {
-  createBeveledOctahedron,
-  rotationFromTo,
-} from './geometry/beveledOctahedron'
+import { createBeveledOctahedron } from './geometry/beveledOctahedron'
 import { edgeMaterial, faceTexture } from './materials/faceTexture'
 import { playClackSound } from './diceSound'
 
@@ -21,6 +18,11 @@ export const TRAY = {
   halfD: 1.7,
   wallH: 2.5,
 } as const
+
+/** Free tumble before we start steering toward the rules face. */
+const FREE_FLIGHT_MS = 520
+/** Hard cap so combat stays snappy. */
+const MAX_TOSS_MS = 2400
 
 type Props = {
   id: number
@@ -37,6 +39,36 @@ function facesFor(color: DieColor, redDist: RedDistributionId) {
     : BLUE_FINESSE_DISTRIBUTION
 }
 
+/**
+ * Shortest rotation from `current` that puts `localFaceNormal` pointing +Y.
+ * Preserves the in-air twist as much as possible (no arbitrary Y re-spin).
+ */
+function orientFaceUp(
+  current: THREE.Quaternion,
+  localFaceNormal: THREE.Vector3,
+  out = new THREE.Quaternion(),
+): THREE.Quaternion {
+  const worldNormal = localFaceNormal
+    .clone()
+    .applyQuaternion(current)
+    .normalize()
+  const up = new THREE.Vector3(0, 1, 0)
+  // Degenerate when already aligned / anti-aligned
+  if (worldNormal.dot(up) > 0.9995) {
+    return out.copy(current)
+  }
+  if (worldNormal.dot(up) < -0.9995) {
+    // 180° flip around a stable axis perpendicular to up
+    const axis = new THREE.Vector3(1, 0, 0)
+    return out
+      .setFromAxisAngle(axis, Math.PI)
+      .multiply(current)
+      .normalize()
+  }
+  const delta = new THREE.Quaternion().setFromUnitVectors(worldNormal, up)
+  return out.copy(delta).multiply(current).normalize()
+}
+
 export function CombatDie({
   id,
   result,
@@ -51,9 +83,13 @@ export function CombatDie({
   const reportedNonce = useRef(-1)
   const tossStartedAt = useRef(0)
   const lastClack = useRef(0)
-  const snapping = useRef(false)
+  const locking = useRef(false)
   const onSettledRef = useRef(onSettled)
   onSettledRef.current = onSettled
+
+  const qCurrent = useRef(new THREE.Quaternion())
+  const qDesired = useRef(new THREE.Quaternion())
+  const qBlend = useRef(new THREE.Quaternion())
 
   const { geometry, faceNormals } = useMemo(
     () => createBeveledOctahedron(0.42, 0.07),
@@ -78,17 +114,13 @@ export function CombatDie({
     }
   }, [materials])
 
-  const snapToResult = (body: RapierRigidBody) => {
+  const lockToResult = (body: RapierRigidBody) => {
     const targetNormal = faceNormals[result.faceIndex]
     if (!targetNormal) return
-    // Rotate so this face normal points up (+Y)
-    const qAlign = rotationFromTo(targetNormal, new THREE.Vector3(0, 1, 0))
-    // Extra spin around Y for variety
-    const qSpin = new THREE.Quaternion().setFromAxisAngle(
-      new THREE.Vector3(0, 1, 0),
-      (id * 0.7) % (Math.PI * 2),
-    )
-    const q = qSpin.multiply(qAlign)
+    const rot = body.rotation()
+    qCurrent.current.set(rot.x, rot.y, rot.z, rot.w)
+    orientFaceUp(qCurrent.current, targetNormal, qDesired.current)
+    const q = qDesired.current
     body.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true)
     body.setLinvel({ x: 0, y: 0, z: 0 }, true)
     body.setAngvel({ x: 0, y: 0, z: 0 }, true)
@@ -98,13 +130,12 @@ export function CombatDie({
     if (reportedNonce.current === nonce) return
     settledRef.current = true
     reportedNonce.current = nonce
-    snapping.current = true
-    snapToResult(body)
-    // Brief settle then report
+    locking.current = true
+    lockToResult(body)
     window.setTimeout(() => {
-      snapping.current = false
+      locking.current = false
       onSettledRef.current(id)
-    }, 80)
+    }, 60)
   }
 
   useEffect(() => {
@@ -114,7 +145,7 @@ export function CombatDie({
     settledRef.current = false
     stillFrames.current = 0
     reportedNonce.current = -1
-    snapping.current = false
+    locking.current = false
     tossStartedAt.current = performance.now()
 
     const x = (Math.random() - 0.5) * 0.9 + ((id % 3) - 1) * 0.35
@@ -148,10 +179,13 @@ export function CombatDie({
     body.wakeUp()
   }, [tossNonce, id])
 
-  useFrame(() => {
-    if (tossNonce === 0 || settledRef.current || snapping.current) return
+  useFrame((_, delta) => {
+    if (tossNonce === 0 || settledRef.current || locking.current) return
     const body = bodyRef.current
     if (!body) return
+
+    const targetNormal = faceNormals[result.faceIndex]
+    if (!targetNormal) return
 
     const t = body.translation()
     const margin = 0.55
@@ -169,20 +203,60 @@ export function CombatDie({
         },
         true,
       )
-      const lv = body.linvel()
-      body.setLinvel({ x: lv.x * -0.2, y: Math.min(lv.y, 0.2), z: lv.z * -0.2 }, true)
+      const bounce = body.linvel()
+      body.setLinvel(
+        { x: bounce.x * -0.2, y: Math.min(bounce.y, 0.2), z: bounce.z * -0.2 },
+        true,
+      )
     }
 
     const lv = body.linvel()
     const av = body.angvel()
-    const speed =
-      Math.hypot(lv.x, lv.y, lv.z) + Math.hypot(av.x, av.y, av.z) * 0.04
-    if (speed < 0.4) stillFrames.current += 1
+    const linSpeed = Math.hypot(lv.x, lv.y, lv.z)
+    const angSpeed = Math.hypot(av.x, av.y, av.z)
+    const speed = linSpeed + angSpeed * 0.04
+    if (speed < 0.45) stillFrames.current += 1
     else stillFrames.current = 0
 
     const elapsed = performance.now() - tossStartedAt.current
-    // Quick settle — combat shouldn't wait long
-    if (stillFrames.current > 12 || elapsed > 2200) {
+    const rot = body.rotation()
+    qCurrent.current.set(rot.x, rot.y, rot.z, rot.w)
+    orientFaceUp(qCurrent.current, targetNormal, qDesired.current)
+
+    const worldUpness = targetNormal
+      .clone()
+      .applyQuaternion(qCurrent.current)
+      .normalize()
+      .dot(new THREE.Vector3(0, 1, 0))
+
+    // After free flight, ease the die toward the predetermined face using the
+    // shortest path from its *current* orientation — no last-second teleport.
+    if (elapsed > FREE_FLIGHT_MS) {
+      const settle = THREE.MathUtils.clamp(
+        (elapsed - FREE_FLIGHT_MS) / 900,
+        0,
+        1,
+      )
+      const slow = 1 - THREE.MathUtils.clamp(speed / 4, 0, 1)
+      // Stronger as time passes and motion dies down
+      const steer = THREE.MathUtils.clamp(settle * 0.55 + slow * 0.7, 0, 1)
+      const rate = 1.2 + steer * 7.5
+      const alpha = 1 - Math.exp(-rate * Math.min(delta, 0.05))
+      qBlend.current.copy(qCurrent.current).slerp(qDesired.current, alpha)
+      const q = qBlend.current
+      body.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true)
+
+      // Bleed angular velocity so physics doesn't fight the steer
+      const damp = 1 - steer * 0.22
+      body.setAngvel(
+        { x: av.x * damp, y: av.y * damp, z: av.z * damp },
+        true,
+      )
+    }
+
+    const aligned = worldUpness > 0.96
+    const resting = stillFrames.current > 10 && speed < 0.5
+    if ((aligned && resting) || elapsed > MAX_TOSS_MS) {
       finish(body, tossNonce)
     }
   })
