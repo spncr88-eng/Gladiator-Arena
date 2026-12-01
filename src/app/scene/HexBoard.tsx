@@ -18,7 +18,8 @@ import {
 } from './stoneTopAssignment'
 
 const STONE_URLS = STONE_TOP_FILES.map((f) => `${STONE_TOP_BASE}/${f}`)
-const STONE_EDGE_URL = '/models/arena/original/stone_edge_color.png'
+/** Quiet averaged edge map derived from stone_edge_color (no face cracks). */
+const STONE_EDGE_URL = '/models/arena/original/stone_edge_quiet.png'
 
 /** World Y of flat stone tops — miniatures sit flush here. */
 export const STONE_TILE_TOP_Y = tileSurfaceY(ARENA_CONFIG.hexSize, TILE_METRICS)
@@ -61,6 +62,7 @@ function StoneHex({
           roughness: 0.82,
           metalness: 0,
         })
+    // Independent edge materials — quiet map only, never the top stone maps
     const mkEdge = () =>
       unlit
         ? new THREE.MeshBasicMaterial({
@@ -71,10 +73,9 @@ function StoneHex({
         : new THREE.MeshStandardMaterial({
             map: edgeMap,
             color: 0xffffff,
-            roughness: 0.88,
+            roughness: 0.94,
             metalness: 0,
           })
-    // Independent materials for bevel + vertical sides (shared edge map, own UVs)
     return [top, mkEdge(), mkEdge()]
   }, [topMap, edgeMap, unlit])
 

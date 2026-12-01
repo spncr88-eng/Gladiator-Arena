@@ -1,2 +1,6 @@
-NOTE: The chat attachment stone_edge_color.png was not present in the agent uploads folder.
-This file is a temporary crop from references/original_arena.png for edge mapping until the dedicated asset is re-supplied.
+stone_edge_color.png — original edge source (interim crop from original_arena.png;
+  the dedicated chat attachment was not received).
+
+stone_edge_quiet.png — derived from stone_edge_color.png by heavy averaging +
+  micro-grain only, to remove face cracks/damage for bevels and vertical sides.
+  Same sandstone palette; not a new invented style.
