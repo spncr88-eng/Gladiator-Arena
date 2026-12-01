@@ -40,7 +40,11 @@ function FlatHex({
         <cylinderGeometry
           args={[ARENA_CONFIG.hexSize * 0.95, ARENA_CONFIG.hexSize * 0.95, 0.08, 6]}
         />
-        <meshStandardMaterial color={color} roughness={0.85} metalness={0.05} />
+        <meshStandardMaterial
+          color={color}
+          roughness={0.95}
+          metalness={0}
+        />
       </mesh>
 
       {highlight && (
@@ -51,9 +55,9 @@ function FlatHex({
         >
           <circleGeometry args={[ARENA_CONFIG.hexSize * 0.55, 6]} />
           <meshBasicMaterial
-            color="#d4c45a"
+            color="#e8c96a"
             transparent
-            opacity={0.55}
+            opacity={0.5}
             toneMapped={false}
           />
         </mesh>
@@ -61,6 +65,12 @@ function FlatHex({
     </group>
   )
 }
+
+/** Packed arena sand — warm, matte, slight checker so hexes stay readable. */
+const SAND_A = '#c9a66b'
+const SAND_B = '#b8925a'
+const SAND_FLOOR = '#a8824e'
+const SAND_RIM = '#8f6e3f'
 
 type Props = {
   legalHexes: HexCoord[]
@@ -73,12 +83,19 @@ export function HexBoard({ legalHexes, onHexClick }: Props) {
     () => new Set(legalHexes.map(hexKey)),
     [legalHexes],
   )
+  const floorR = ARENA_CONFIG.radius * ARENA_CONFIG.hexSize * 2.2
 
   return (
     <group>
+      {/* Outer packed sand under the hex grid */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <circleGeometry args={[ARENA_CONFIG.radius * ARENA_CONFIG.hexSize * 2.2, 48]} />
-        <meshStandardMaterial color="#3a342c" roughness={1} />
+        <circleGeometry args={[floorR, 48]} />
+        <meshStandardMaterial color={SAND_FLOOR} roughness={1} metalness={0} />
+      </mesh>
+      {/* Soft darker rim so the pit reads as a sandy bowl */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, 0]} receiveShadow>
+        <ringGeometry args={[floorR * 0.92, floorR * 1.08, 48]} />
+        <meshStandardMaterial color={SAND_RIM} roughness={1} metalness={0} />
       </mesh>
 
       {cells.map((hex) => {
@@ -90,7 +107,7 @@ export function HexBoard({ legalHexes, onHexClick }: Props) {
             key={hexKey(hex)}
             hex={hex}
             position={pos}
-            color={checker ? '#6b5f4a' : '#5a5040'}
+            color={checker ? SAND_A : SAND_B}
             highlight={highlight}
             onHexClick={onHexClick}
           />

@@ -61,15 +61,15 @@ export function ArenaScene({
       onPointerMissed={onClearSelection}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
-      <color attach="background" args={['#1c1a17']} />
-      <ambientLight intensity={0.55} />
+      <color attach="background" args={['#2a241c']} />
+      <ambientLight intensity={0.6} />
       <directionalLight
         castShadow
         position={[6, 12, 4]}
-        intensity={1.15}
+        intensity={1.2}
         shadow-mapSize={[1024, 1024]}
       />
-      <hemisphereLight args={['#c8d0e0', '#3a342c', 0.35]} />
+      <hemisphereLight args={['#e8dcc8', '#8f6e3f', 0.4]} />
 
       <HexBoard legalHexes={legalHexes} onHexClick={onMoveTo} />
 
