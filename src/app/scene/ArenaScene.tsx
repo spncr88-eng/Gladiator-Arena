@@ -75,8 +75,8 @@ export function ArenaScene({
       style={{ width: '100%', height: '100%', display: 'block' }}
       gl={{
         toneMapping: THREE.ACESFilmicToneMapping,
-        // Mid exposure — brighter than the first dark pass, softer than the last push
-        toneMappingExposure: 1.20,
+        // Slightly dimmer full-floor presentation; preserve the warm light rig.
+        toneMappingExposure: 1.10,
       }}
     >
       <color attach="background" args={['#2a241c']} />

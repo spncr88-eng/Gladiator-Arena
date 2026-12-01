@@ -9,12 +9,12 @@ import {
   rotateHexUvs,
   tileSurfaceY,
 } from './beveledHexGeometry'
-import { hexKey, hexToWorld } from './hexMath'
+import { hexesInRadius, hexKey, hexToWorld } from './hexMath'
 import {
   STONE_TEST_CLUSTER,
   STONE_TOP_FILES,
   STONE_TOP_BASE,
-  assignStoneTop,
+  assignStoneBoard,
 } from './stoneTopAssignment'
 
 const STONE_URLS = STONE_TOP_FILES.map((f) => `${STONE_TOP_BASE}/${f}`)
@@ -191,17 +191,18 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
   }, [maps])
 
   const tiles = useMemo(() => {
-    return STONE_TEST_CLUSTER.map((hex) => {
-      const neighbors = STONE_TEST_CLUSTER.filter(
-        (n) => n.q !== hex.q || n.r !== hex.r,
-      )
-      const { textureIndex, uvSteps } = assignStoneTop(hex, neighbors)
-      const geometry = rotateHexUvs(baseGeometry, uvSteps)
+    // Retain the approved diagnostic while rendering the existing gameplay disk
+    // by default. This never changes board dimensions or logical coordinates.
+    const diagnostic = typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('stoneTest') === '1'
+    const hexes = diagnostic ? STONE_TEST_CLUSTER : hexesInRadius(ARENA_CONFIG.radius)
+    const rotations = Array.from({ length: 6 }, (_, step) => rotateHexUvs(baseGeometry, step))
+    return assignStoneBoard(hexes).map(({ hex, textureIndex, uvSteps }) => {
       return {
         hex,
         position: hexToWorld(hex, ARENA_CONFIG.hexSize),
         textureIndex,
-        geometry,
+        geometry: rotations[uvSteps],
       }
     })
   }, [baseGeometry])
