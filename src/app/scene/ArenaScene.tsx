@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import type { HexCoord } from '../../data'
@@ -43,15 +44,17 @@ export function ArenaScene({
 
       <HexBoard legalHexes={legalHexes} onHexClick={onMoveTo} />
 
-      {state.gladiators.map((g) => (
-        <GladiatorMesh
-          key={g.id}
-          gladiator={g}
-          selected={state.selectedId === g.id}
-          attackTarget={attackSet.has(g.id)}
-          onSelect={onSelect}
-        />
-      ))}
+      <Suspense fallback={null}>
+        {state.gladiators.map((g) => (
+          <GladiatorMesh
+            key={g.id}
+            gladiator={g}
+            selected={state.selectedId === g.id}
+            attackTarget={attackSet.has(g.id)}
+            onSelect={onSelect}
+          />
+        ))}
+      </Suspense>
 
       <OrbitControls
         makeDefault
