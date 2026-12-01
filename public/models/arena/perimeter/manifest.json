@@ -1,0 +1,18 @@
+{
+  "boardRadius": 4,
+  "authoredHexSize": 1,
+  "gameHexSizeAtBuild": 1.0,
+  "tileCornerExtent": 7.803080417373641,
+  "innerRadius": 7.963080417373641,
+  "outerRadius": 8.343080417373642,
+  "height": 0.34,
+  "clearance": 0.16,
+  "textureRepeatWorldUnits": 0.6,
+  "meshCount": 2,
+  "triangles": 26868,
+  "upAxis": "Y",
+  "origin": "board center, bottom at Y=0",
+  "materials": "Runtime reuses /models/arena/tile-edges/sandstone-edge-* with warm tint",
+  "role": "Low circular wall foundation; decorative only, no gameplay collision or raycasts",
+  "generator": "tools/arena/build_circular_perimeter.py"
+}
