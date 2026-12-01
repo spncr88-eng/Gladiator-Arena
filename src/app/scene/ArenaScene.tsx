@@ -75,20 +75,21 @@ export function ArenaScene({
       style={{ width: '100%', height: '100%', display: 'block' }}
       gl={{
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.7,
+        // Mid exposure — brighter than the first dark pass, softer than the last push
+        toneMappingExposure: 1.32,
       }}
     >
       <color attach="background" args={['#2a241c']} />
-      {/* Warm key sunlight + strong neutral fill — maps stay white-tint */}
-      <ambientLight intensity={stoneUnlit ? 0 : 1.15} color="#f7f3eb" />
+      {/* Warm sun + neutral fill — maps stay white-tint */}
+      <ambientLight intensity={stoneUnlit ? 0 : 0.88} color="#f4f0e8" />
       <directionalLight
         castShadow={!stoneUnlit}
-        position={[11, 20, 8]}
-        intensity={stoneUnlit ? 0 : 2.6}
-        color="#ffd19a"
+        position={[10, 18, 7]}
+        intensity={stoneUnlit ? 0 : 1.85}
+        color="#ffd9a3"
         shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.00012}
-        shadow-normalBias={0.02}
+        shadow-bias={-0.00015}
+        shadow-normalBias={0.025}
       >
         <orthographicCamera
           attach="shadow-camera"
@@ -96,13 +97,13 @@ export function ArenaScene({
         />
       </directionalLight>
       <hemisphereLight
-        args={['#f0f4fa', '#8a7a64', stoneUnlit ? 0 : 0.7]}
+        args={['#edf1f7', '#7a6a56', stoneUnlit ? 0 : 0.5]}
       />
       {!stoneUnlit && (
         <directionalLight
-          position={[-8, 10, -6]}
-          intensity={0.55}
-          color="#e8eef6"
+          position={[-7, 9, -5]}
+          intensity={0.35}
+          color="#e4eaf2"
         />
       )}
 

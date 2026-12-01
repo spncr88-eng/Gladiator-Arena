@@ -103,7 +103,7 @@ function GladiatorModel({
     const outerYs = samples.filter((s) => s.r >= rCut).map((s) => s.y)
     outerYs.sort((a, b) => a - b)
     const contactY = outerYs.length
-      ? outerYs[Math.min(outerYs.length - 1, Math.floor(outerYs.length * 0.97))]!
+      ? outerYs[Math.min(outerYs.length - 1, Math.floor(outerYs.length * 0.9))]!
       : minY
     return { root: cloned, lift: -contactY }
   }, [scene, opacity])
@@ -135,8 +135,8 @@ export function GladiatorMesh({
     onSelect(gladiator.id)
   }
 
-  // Contact plane on tile top; contactY already seats the rim at local 0.
-  const groundY = STONE_TILE_TOP_Y - 0.002
+  // Slightly above tile so feet/base clear the stone (were sunk into hexes).
+  const groundY = STONE_TILE_TOP_Y + 0.02
 
   return (
     <group
