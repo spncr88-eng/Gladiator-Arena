@@ -1,0 +1,3 @@
+Cloud agent GitHub sync verification
+Created to verify read/write access.
+Safe to delete this branch and file.
