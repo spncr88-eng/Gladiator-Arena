@@ -33,7 +33,8 @@ Cloud agents cannot read `C:\Users\…`. Local Desktop agents can. We sync **fin
 
 ```
 origin: https://github.com/spncr88-eng/Gladiator-Arena.git
-default game branch: cursor/combat-d8-overhaul-a424  (until main is published)
+default game branch: main
+game work also continues on: cursor/combat-d8-overhaul-a424
 asset branch: assets/miniatures
 ```
 

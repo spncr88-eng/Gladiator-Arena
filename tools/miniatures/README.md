@@ -3,12 +3,21 @@
 Reusable pipeline for the **local asset agent**:
 
 1. Read `source-models/<name>.glb` (untouched original)
-2. Blender headless: Decimate → 30–50k faces, normalize scale/facing
-3. gltf-transform: 2K textures, WebP, Draco/Meshopt
-4. Write `public/models/gladiators/<slug>/hero.glb`
-5. Commit on branch `assets/miniatures` and push
+2. Weld, then decimate with meshoptimizer to about 40k triangles
+3. Resize textures to 2K and encode WebP
+4. Put feet on Y=0 and scale standing height to 1
+5. Write `public/models/gladiators/<slug>/hero.glb`
+6. Commit on branch `assets/miniatures` and push
 
-Scripts will land here (`optimize_glb.py`, `package_glb.mjs`) once Blender is available on the local machine.
+From this folder, after `npm install`:
+
+```bash
+node package_glb.mjs
+```
+
+That packs `gladiator_axe.glb` and `gladiator_sword_shield.glb`. Output is plain glTF plus `EXT_texture_webp` (supported by Three.js r152+). No Draco or Meshopt decoder is required.
+
+Blender is not used. The source meshes are several million triangles; meshoptimizer handles that decimation on this machine.
 
 ### Cloud agents
 
