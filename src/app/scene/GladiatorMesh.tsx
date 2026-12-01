@@ -74,8 +74,33 @@ function GladiatorModel({
 
     cloned.updateWorldMatrix(true, true)
     const box = new THREE.Box3().setFromObject(cloned)
-    // Underside of sculpted base → local y = 0
-    return { root: cloned, lift: -box.min.y }
+    const minY = box.min.y
+    const maxY = box.max.y
+    const span = Math.max(maxY - minY, 1e-6)
+    // Bottom band: concave bases have rim above absolute minY — seat on the rim.
+    const bandMax = minY + span * 0.06
+    const samples: { y: number; r: number }[] = []
+    const v = new THREE.Vector3()
+    cloned.traverse((obj) => {
+      const mesh = obj as THREE.Mesh
+      if (!mesh.isMesh || !mesh.geometry) return
+      const pos = mesh.geometry.attributes.position
+      if (!pos) return
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld)
+        if (v.y > bandMax) continue
+        samples.push({ y: v.y, r: Math.hypot(v.x, v.z) })
+      }
+    })
+    samples.sort((a, b) => a.r - b.r)
+    const rCut = samples.length
+      ? samples[Math.floor(samples.length * 0.7)]!.r
+      : 0
+    let rimY = minY
+    for (const s of samples) {
+      if (s.r >= rCut) rimY = Math.max(rimY, s.y)
+    }
+    return { root: cloned, lift: -rimY }
   }, [scene, opacity])
 
   return <primitive object={root} position={[0, lift, 0]} />
@@ -105,8 +130,8 @@ export function GladiatorMesh({
     onSelect(gladiator.id)
   }
 
-  // Sink into the tile so the sculpted base reads flush (no float).
-  const groundY = STONE_TILE_TOP_Y - 0.028
+  // Rim sits on the tile; tiny sink kills any remaining halo.
+  const groundY = STONE_TILE_TOP_Y - 0.006
 
   return (
     <group
