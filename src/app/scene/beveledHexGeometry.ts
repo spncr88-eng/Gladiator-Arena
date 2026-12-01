@@ -5,17 +5,20 @@ export const STONE_UV_RADIUS = 236 / 512
 
 /**
  * Shared tile metrics for the original-stone test.
- * Outer scale / UV formula stay fixed so hex artwork alignment is unchanged.
+ * Outer scale stays fixed so neighboring hexes keep narrow aligned seams.
  */
 export const TILE_METRICS = {
-  /** Outer corner radius as fraction of cell radius — keep for seam alignment. */
+  /** Outer corner radius as fraction of cell radius — seam alignment. */
   outerScale: 0.985,
-  /** Bevel width — chamfer wide enough to catch sun at gameplay camera. */
-  bevelScale: 0.045,
-  /** Full tile thickness (bottom → top) so sides read from gameplay cam. */
+  /**
+   * Bevel width — ~60% thinner than the previous 0.045 chamfer
+   * (refined stone edge that still catches light).
+   */
+  bevelScale: 0.016,
+  /** Full tile thickness (bottom → top). Unchanged for silhouette. */
   heightScale: 0.08,
-  /** Shallower drop → flatter chamfer that picks up the key light. */
-  bevelDrop: 0.55,
+  /** Shallower drop keeps a thin light-catching chamfer. */
+  bevelDrop: 0.65,
 } as const
 
 export type BeveledHexOptions = {
@@ -35,9 +38,12 @@ export function tileSurfaceY(
 
 /**
  * Flat-top hex prism with a narrow top bevel.
- * Local space: Y up, bottom at y=0, top at `height`, flat-top in XZ (right at +X).
- * Top-face UVs follow the texture pack (radius = top face after bevel).
- * Material groups: 0 = top+bevel (stone map), 1 = sides (neutral).
+ * Local space: Y up, bottom at y=0, top at `height`, flat-top in XZ.
+ *
+ * Material groups (independent UVs):
+ *   0 = flat top  — pack planar UV (stone_top maps)
+ *   1 = bevel     — strip UV along each edge (stone_edge map)
+ *   2 = sides+bottom — strip UV along each face (stone_edge map)
  */
 export function createBeveledFlatTopHexGeometry(
   cellRadius: number,
@@ -47,7 +53,7 @@ export function createBeveledFlatTopHexGeometry(
   const bevel = cellRadius * (options.bevelScale ?? TILE_METRICS.bevelScale)
   const height = cellRadius * (options.heightScale ?? TILE_METRICS.heightScale)
   const bevelDrop = options.bevelDrop ?? TILE_METRICS.bevelDrop
-  const topR = Math.max(outerR - bevel, cellRadius * 0.95)
+  const topR = Math.max(outerR - bevel, cellRadius * 0.97)
   const yTop = height
   const yBevel = height - bevel * bevelDrop
   const yBottom = 0
@@ -84,6 +90,9 @@ export function createBeveledFlatTopHexGeometry(
     return { x: r * Math.cos(a), z: -r * Math.sin(a) }
   }
 
+  // Edge length for a regular hex with circumradius outerR equals outerR.
+  const edgeLen = outerR
+
   // --- Top face (group 0) ---
   const centerIdx = pushVertex(0, yTop, 0, 0, 1, 0, 0.5, 0.5)
   const topRing: number[] = []
@@ -97,7 +106,8 @@ export function createBeveledFlatTopHexGeometry(
   }
   const topCount = index.length
 
-  // --- Bevel ring (group 0): outward-leaning normals catch sunlight ---
+  // --- Bevel ring (group 1): strip UVs — u along edge, v across chamfer ---
+  const bevelStart = index.length
   for (let i = 0; i < 6; i++) {
     const i1 = (i + 1) % 6
     const inner0 = corner(topR, i)
@@ -105,22 +115,15 @@ export function createBeveledFlatTopHexGeometry(
     const outer0 = corner(outerR, i)
     const outer1 = corner(outerR, i1)
 
-    const uvI0 = topUv(inner0.x, inner0.z)
-    const uvI1 = topUv(inner1.x, inner1.z)
-    const uvO0 = topUv((outer0.x / outerR) * topR, (outer0.z / outerR) * topR)
-    const uvO1 = topUv((outer1.x / outerR) * topR, (outer1.z / outerR) * topR)
-
-    // Face normal from the bevel quad (catches warm key light)
+    // Face normal from the bevel quad
     const e1x = inner1.x - inner0.x
-    const e1y = 0
     const e1z = inner1.z - inner0.z
     const e2x = outer0.x - inner0.x
     const e2y = yBevel - yTop
     const e2z = outer0.z - inner0.z
-    let nx = e1y * e2z - e1z * e2y
+    let nx = 0 * e2z - e1z * e2y
     let ny = e1z * e2x - e1x * e2z
-    let nz = e1x * e2y - e1y * e2x
-    // Ensure outward (away from center)
+    let nz = e1x * e2y - 0 * e2x
     const midX = (inner0.x + outer0.x + inner1.x + outer1.x) * 0.25
     const midZ = (inner0.z + outer0.z + inner1.z + outer1.z) * 0.25
     if (nx * midX + nz * midZ < 0) {
@@ -133,16 +136,22 @@ export function createBeveledFlatTopHexGeometry(
     ny /= nl
     nz /= nl
 
-    const a = pushVertex(inner0.x, yTop, inner0.z, nx, ny, nz, uvI0.u, uvI0.v)
-    const b = pushVertex(inner1.x, yTop, inner1.z, nx, ny, nz, uvI1.u, uvI1.v)
-    const c = pushVertex(outer1.x, yBevel, outer1.z, nx, ny, nz, uvO1.u, uvO1.v)
-    const d = pushVertex(outer0.x, yBevel, outer0.z, nx, ny, nz, uvO0.u, uvO0.v)
+    // World-scaled U along the edge (~0.85 of the map) + phase per face.
+    // Avoids stretch and clamp-edge smears; RepeatWrapping handles wrap.
+    const uSpan = edgeLen / 1.15
+    const u0 = (i * 0.23) % 1
+    const u1 = u0 + uSpan
+    // v: 0 = top lip, 1 = outer bevel lip (across the thin chamfer)
+    const a = pushVertex(inner0.x, yTop, inner0.z, nx, ny, nz, u0, 0)
+    const b = pushVertex(inner1.x, yTop, inner1.z, nx, ny, nz, u1, 0)
+    const c = pushVertex(outer1.x, yBevel, outer1.z, nx, ny, nz, u1, 1)
+    const d = pushVertex(outer0.x, yBevel, outer0.z, nx, ny, nz, u0, 1)
     index.push(a, d, b, b, d, c)
   }
-  const bevelCount = index.length - topCount
+  const bevelCount = index.length - bevelStart
 
-  // --- Sides (group 1) ---
-  const sideStartIndex = index.length
+  // --- Sides (group 2): strip UVs — u along edge, v down the face ---
+  const sideStart = index.length
   for (let i = 0; i < 6; i++) {
     const i1 = (i + 1) % 6
     const p0 = corner(outerR, i)
@@ -153,25 +162,30 @@ export function createBeveledFlatTopHexGeometry(
     const nnx = nx / nl
     const nnz = nz / nl
 
-    const a = pushVertex(p0.x, yBevel, p0.z, nnx, 0, nnz, 0, 1)
-    const b = pushVertex(p1.x, yBevel, p1.z, nnx, 0, nnz, 1, 1)
-    const c = pushVertex(p1.x, yBottom, p1.z, nnx, 0, nnz, 1, 0)
-    const d = pushVertex(p0.x, yBottom, p0.z, nnx, 0, nnz, 0, 0)
+    const uSpan = edgeLen / 1.15
+    const u0 = ((i + 0.5) * 0.23) % 1
+    const u1 = u0 + uSpan
+    // Vertical grains stay roughly isotropic vs edge length
+    const vSpan = Math.max(0.35, (yBevel - yBottom) / edgeLen)
+    const a = pushVertex(p0.x, yBevel, p0.z, nnx, 0, nnz, u0, 0)
+    const b = pushVertex(p1.x, yBevel, p1.z, nnx, 0, nnz, u1, 0)
+    const c = pushVertex(p1.x, yBottom, p1.z, nnx, 0, nnz, u1, vSpan)
+    const d = pushVertex(p0.x, yBottom, p0.z, nnx, 0, nnz, u0, vSpan)
     index.push(a, d, b, b, d, c)
   }
-  const sideCount = index.length - sideStartIndex
+  const sideCount = index.length - sideStart
 
-  // Bottom face (group 1)
+  // Bottom face (group 2)
   const botCenter = pushVertex(0, yBottom, 0, 0, -1, 0, 0.5, 0.5)
   const botRing: number[] = []
   for (let i = 0; i < 6; i++) {
     const { x, z } = corner(outerR, i)
-    botRing.push(pushVertex(x, yBottom, z, 0, -1, 0, 0, 0))
+    botRing.push(pushVertex(x, yBottom, z, 0, -1, 0, 0.5 + x * 0.5, 0.5 + z * 0.5))
   }
   for (let i = 0; i < 6; i++) {
     index.push(botCenter, botRing[(i + 1) % 6], botRing[i])
   }
-  const bottomCount = index.length - sideStartIndex - sideCount
+  const bottomCount = index.length - sideStart - sideCount
 
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute(
@@ -182,14 +196,18 @@ export function createBeveledFlatTopHexGeometry(
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
   geometry.setIndex(index)
 
-  geometry.addGroup(0, topCount + bevelCount, 0)
-  geometry.addGroup(sideStartIndex, sideCount + bottomCount, 1)
+  geometry.addGroup(0, topCount, 0)
+  geometry.addGroup(bevelStart, bevelCount, 1)
+  geometry.addGroup(sideStart, sideCount + bottomCount, 2)
 
   geometry.computeBoundingSphere()
   return geometry
 }
 
-/** Rotate top-face UVs about (0.5, 0.5) by `steps` × 60°. */
+/**
+ * Rotate only flat-top UVs about (0.5, 0.5) by `steps` × 60°.
+ * Bevel/side strip UVs are left alone.
+ */
 export function rotateHexUvs(
   geometry: THREE.BufferGeometry,
   steps: number,
@@ -201,7 +219,8 @@ export function rotateHexUvs(
   const c = Math.cos(angle)
   const s = Math.sin(angle)
   for (let i = 0; i < uv.count; i++) {
-    if (normal.getY(i) < 0.15) continue
+    // Strictly upward normals = flat top only (bevels lean outward)
+    if (normal.getY(i) < 0.95) continue
     const u = uv.getX(i) - 0.5
     const v = uv.getY(i) - 0.5
     uv.setXY(i, 0.5 + u * c - v * s, 0.5 + u * s + v * c)

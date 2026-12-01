@@ -135,8 +135,8 @@ export function GladiatorMesh({
     onSelect(gladiator.id)
   }
 
-  // Clear the sculpted miniature base above the tile surface.
-  const groundY = STONE_TILE_TOP_Y + 0.055
+  // Flush sculpted base to the flat tile top.
+  const groundY = STONE_TILE_TOP_Y
 
   return (
     <group
