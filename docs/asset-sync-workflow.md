@@ -1,63 +1,77 @@
-# Local asset agent ↔ Cloud game agents
+# 3D asset sync — local optimize helpers ↔ Codex / Cursor
 
 ## Problem
 
-Cloud agents cannot read `C:\Users\…`. Local Desktop agents can. We sync **finished** runtime assets through **Git**, not chat uploads.
+Cloud agents cannot read `C:\Users\…`. Large Tripo sources stay local. We sync **finished** runtime assets through **GitHub**, and Codex implements them **in the running game** (scene code + materials), not as orphan files for Cursor to wire.
 
 ## Folder map
 
 | Path | Who writes | In git? | Purpose |
 |------|------------|---------|---------|
-| `source-models/` | Local agent / you | **No** (gitignored except README) | 100MB+ Tripo originals |
-| `public/models/gladiators/<slug>/hero.glb` | Local agent | **Yes** | Browser-ready miniature |
-| `public/models/weapons/` | Local agent | Yes | Optional separate weapons |
-| `public/models/props/` | Local agent | Yes | Terrain / décor |
-| `tools/miniatures/` | Either | Yes | Optimize scripts |
+| `source-models/` | Local helper / Spencer | **No** (gitignored except README) | 100MB+ Tripo originals |
+| `public/models/gladiators/<slug>/hero.glb` | Codex (or local optimize → Codex integrates) | **Yes** | Browser-ready miniature |
+| `public/models/weapons/` | Codex | Yes | Weapons / attachments |
+| `public/models/props/` | Codex | Yes | Terrain / décor |
+| `public/models/arena/` | Codex | Yes | Floor/wall/stone art |
+| `tools/miniatures/` | Codex + local helpers | Yes | Optimize/package scripts |
+| `src/app/scene/**` | Codex presentation; shared interaction/hex contracts | Yes | Load, ground, light, and present models; preserve Cursor-owned input semantics |
 
-## Branches (avoid stepping on game work)
+## Branches (avoid stepping on each other)
 
 | Branch | Owner | Touches |
 |--------|--------|---------|
-| `cursor/combat-d8-overhaul-a424` (or future `main`) | **Cursor** — gameplay | `src/rules`, UI, dice, combat |
-| **`codex/arena-visuals`** | **Codex** — arena graphics | `src/app/scene` visuals, `public/models/arena/**` |
-| **`assets/miniatures`** | **Local asset agent only** | Prefer only `public/models/**`, `tools/miniatures/**`, docs |
+| `cursor/combat-d8-overhaul-a424` | **Cursor** — gameplay; also **shared integration tip** | `src/rules`, UI, dice behavior; receives visual PRs |
+| **`codex/arena-visuals`** | **Codex** — visual lead | `src/app/scene/**`, `public/models/**`, visual tooling |
+| **`assets/miniatures`** | Optional local optimize drops | Prefer `public/models/**`, `tools/miniatures/**` only |
 
-See root **`AGENTS.md`** for parallel Cursor + Codex ownership, worktrees, and PR integration.
+See root **`AGENTS.md`** for the permanent Cursor ↔ Codex charter.
 
 ### Rules
 
-1. Local asset agent **always** branches from latest `main` (or the agreed game branch) → `assets/miniatures`.
-2. Local agent **must not** edit `src/` gameplay unless asked — assets only.
-3. Cloud game agents merge `assets/miniatures` when they need new models (or rebase game branch onto it).
-4. If both touch the same day: merge is cheap because paths rarely overlap.
-5. Never force-push `assets/miniatures` if a cloud agent has already pulled it; prefer new commits.
+1. Prefer shipping runtime models on **`codex/arena-visuals`** (or a Codex topic branch) **with** the scene/rendering changes that use them.
+2. If a local Desktop helper optimizes heavy GLBs, it may push to `assets/miniatures`; Codex then merges/implements — Cursor should not be the default “wire the GLB” owner.
+3. Local helpers **must not** edit gameplay rules (`src/rules/**`) unless asked.
+4. Never force-push shared branches. Synchronize published history with merges; rebase only unpublished local commits that no peer depends on.
+5. GitHub is the single source of truth. Cursor Cloud has verified read/write; Codex should also push/pull via GitHub and confirm remotes after push.
 
 ## Repository URL
 
 ```
 origin: https://github.com/spncr88-eng/Gladiator-Arena.git
-default game branch: main
-game work also continues on: cursor/combat-d8-overhaul-a424
-asset branch: assets/miniatures
+shared game tip: cursor/combat-d8-overhaul-a424
+Codex visual tip: codex/arena-visuals
+optional optimize drop branch: assets/miniatures
 ```
 
-Cloud agents may not have GitHub credentials. First push is done from Spencer’s PC / local Desktop agent (GitHub Desktop, `gh`, or Cursor local git).
+## Local optimize helper (Desktop)
 
-## Local agent setup (Desktop Cursor)
+1. Open a clone of Gladiator Arena.
+2. Copy Tripo GLBs into `source-models/` (local disk only).
+3. Checkout `assets/miniatures` (or hand files to Codex on `codex/arena-visuals`).
+4. Optimize → write under `public/models/…`.
+5. `git add public/models tools/miniatures` → commit → `git push`.
+6. Tell Codex the branch/SHA so they can merge and implement in `src/app/scene`.
 
-1. Create GitHub repo (empty or push this project once).
-2. Open folder that contains this git repo (clone of Gladiator Arena).
-3. Copy Tripo GLBs into `source-models/` (local disk).
-4. Checkout `assets/miniatures` (create if needed).
-5. Optimize → write under `public/models/…`.
-6. `git add public/models tools/miniatures` → commit → `git push -u origin assets/miniatures`.
-
-## Cloud agent pull
+## Codex pull / implement
 
 ```bash
 git fetch origin
-git merge origin/assets/miniatures
-# or: git checkout origin/assets/miniatures -- public/models
+git checkout codex/arena-visuals
+git pull --ff-only origin codex/arena-visuals
+git merge origin/cursor/combat-d8-overhaul-a424
+git merge origin/assets/miniatures   # if models landed there
+# implement/load in GladiatorMesh / HexBoard / décor scenes
+npm run dev   # verify in the actual game client
+git push origin codex/arena-visuals
+# PR into cursor/combat-d8-overhaul-a424 when ready
 ```
 
-Then load `public/models/gladiators/<slug>/hero.glb` in `GladiatorMesh`.
+## Cursor pull (gameplay tip)
+
+Cursor reviews the visual PR into the shared tip. Keep runtime assets and their implementation together. Coordinate any temporary asset-only import with Codex; avoid copying the entire models directory over newer assets.
+
+```bash
+git fetch origin
+# after review, integrate without rewriting either agent's commits:
+git merge origin/codex/arena-visuals
+```

@@ -1,39 +1,141 @@
 # Gladiator Arena — Agent Guide (Cursor + Codex)
 
-This repository is developed by **two parallel agents**. Follow this file so gameplay and arena-visual work do not collide.
+This repository is developed by **two parallel agents** under a permanent division of responsibility. Follow this file so gameplay and visual work reinforce the same product without colliding.
 
-| Agent | Primary focus | Default branch | Default worktree |
-|-------|---------------|----------------|------------------|
-| **Cursor** | Gameplay, rules, UI, dice, combat | `cursor/combat-d8-overhaul-a424` | repo root |
-| **Codex** | Arena environment & graphical quality | `codex/arena-visuals` | separate Git worktree |
+| Agent | Role | Default branch | Default worktree |
+|-------|------|----------------|------------------|
+| **Cursor** | Gameplay development lead | `cursor/combat-d8-overhaul-a424` | repo root |
+| **Codex** | Visual development lead | `codex/arena-visuals` | separate Git worktree |
 
-**Stable baseline (do not rewrite):** tag `baseline/codex-arena-v1` → commit `81a7271`  
-(`Raise miniature bases onto hex tile tops` — approved stone tops, clean bevels, mid lighting, runtime GLBs.)
+**Shared integration branch:** `cursor/combat-d8-overhaul-a424` (until Spencer promotes a newer shared tip / `main`).  
+**Stable visual baseline (do not rewrite):** tag `baseline/codex-arena-v1` → commit `81a7271`.
 
 ---
 
-## 1. Repository map
+## 0. Game vision
+
+Gladiator Arena is a **digital tabletop board game**. The goal is to recreate the appearance and atmosphere of a **premium physical board game**: highly detailed sculpted miniatures, carefully crafted terrain, and a visually impressive arena.
+
+All visual development should reinforce that tabletop aesthetic. Gameplay should feel like pieces, dice, and cards on that table — not like an unrelated video-game HUD layered on top of unrelated art.
+
+---
+
+## 1. Permanent ownership
+
+### Codex — Visual development lead
+
+Codex owns:
+
+- Gladiator miniatures and their bases
+- Weapons, shields, armor, and decorative model details
+- Existing hex tile geometry, textures, bevels, materials, and overall appearance
+- Arena flooring, walls, gates, pillars, banners, and decorations
+- Lighting, shadows, camera presentation, and graphical quality
+- Creation, optimization, and **in-game implementation** of 3D assets
+- Overall visual consistency and graphical performance
+
+**Implementation authority:** Codex **may and should** modify the game’s rendering / presentation code to ship its work directly. Do **not** only drop standalone assets for Cursor to wire up. Codex should take ownership of the **existing** visual work (including the current stone hex tiles), preserve approved designs, and propose/implement improvements.
+
+### Cursor — Gameplay development lead
+
+Cursor owns:
+
+- Combat mechanics and dice systems (rules + playtest + dice-tray *behavior*)
+- Stamina and card systems
+- Gladiator attributes and weapon abilities (rules / data / balance)
+- Movement rules, hex grid logic, and positioning
+- Initiative, turn order, health, and damage
+- Game balance and playtesting systems
+- UI **functionality** and game state
+- AI, multiplayer, and underlying game architecture
+
+Cursor keeps **`src/rules/**` pure** — no React / Three imports in the rules engine.
+
+---
+
+## 2. Development rules (both agents)
+
+1. Keep **gameplay rules independent** of visual presentation.
+2. Preserve the **physical tabletop** board-game aesthetic.
+3. Visual improvements must **not unintentionally change gameplay** (legal hexes, distances, hit-testing, turns, damage).
+4. Gameplay improvements must **not unnecessarily alter approved visuals**.
+5. **Coordinate before** modifying shared components or changing board dimensions / hex size / spawn layout that affects both look and rules.
+6. Both agents **independently implement and test** runtime changes in the actual running game (`npm test`, `npm run build`, `npm run dev`). Offline asset renders supplement, but do not replace, in-game checks. Documentation-only changes require diff/content review; report honestly when runtime tests were not run.
+7. Maintain **separate development branches**; synchronize regularly through **GitHub** (single source of truth).
+8. Review and integrate completed work into the **shared game development branch**.
+9. **Preserve existing work**; **never force-push** shared branches (`main`, `cursor/combat-d8-overhaul-a424`, `codex/arena-visuals`).
+10. Do **not rewrite** `baseline/codex-arena-v1` or other agents’ commits.
+11. Cursor Cloud has **verified GitHub read/write**. Always `git fetch` before starting, commit regularly, `git push`, **confirm the push succeeded**, and report sync failures immediately.
+12. Do not switch, reset, clean, or stash another agent's checkout. Inspect `git worktree list` and local changes before setup; use your own worktree. Preserve local Blender sources and existing approved assets when synchronizing.
+
+---
+
+## 3. Repository map & path contract
 
 ```
 src/
+  rules/                 # Cursor — pure gameplay
+  data/                  # Cursor — defs/tables; board size/spawns = negotiate if visual impact
   app/
-    scene/          # 3D arena (Codex-primary for visuals; Cursor owns gladiator gameplay hooks)
-    dice/           # Dice 3D + materials (Cursor)
-    ui/             # HUD / panels (Cursor)
-    App.tsx         # Shell wiring (Cursor; Codex only with agreement)
-  rules/            # Match / combat / movement (Cursor — do not edit for visuals)
-  data/             # Arena config, dice data (Cursor; Codex may propose arena radius/size with review)
+    App.tsx              # Cursor shell wiring (Codex only with agreement)
+    ui/                  # Cursor — HUD / panels / game-state controls
+    dice/                # Cursor — dice tray behavior + current D8 presentation
+    scene/               # Codex-primary for presentation; Cursor only for gameplay wiring hooks
 public/
   models/
-    arena/          # Approved sandstone textures + references (Codex)
-    gladiators/     # Runtime hero.glb miniatures (shared read; local asset agent writes)
-    weapons|props/  # Optional (Codex for props/terrain décor)
-  audio/            # Theme (shared; avoid drive-by edits)
-source-models/      # GITIGNORED — oversized Tripo sources (local only)
-docs/               # Workflow docs (either; keep in sync)
+    arena/               # Codex
+    gladiators/          # Codex (runtime heroes; may receive optimized uploads via assets branch)
+    weapons|props/       # Codex
+  audio/                 # Shared — avoid drive-by edits
+source-models/           # GITIGNORED — oversized sources (local / asset pipeline only)
+tools/miniatures/        # Asset packaging scripts (Codex + local asset helpers)
+docs/                    # Shared process docs (coordinate; don’t clobber)
+AGENTS.md                # Shared charter — coordinate edits; don’t overwrite peer changes blindly
 ```
 
-### Tracked approved assets (must stay in git)
+### Codex-owned paths (prefer these for visual PRs)
+
+| Path | Notes |
+|------|--------|
+| `src/app/scene/HexBoard.tsx` | Hex tiles, materials, seams |
+| `src/app/scene/beveledHexGeometry.ts` (+ tests) | Bevel / UV geometry |
+| `src/app/scene/stoneTopAssignment.ts` | Texture variant assignment |
+| `src/app/scene/ArenaScene.tsx` | Lights, shadows, camera, canvas env |
+| `src/app/scene/GladiatorMesh.tsx` | Miniature load/grounding/materials/base presentation |
+| `src/app/scene/healthDial/**` | Base/dial presentation if reintroduced visually |
+| New files under `src/app/scene/` | Walls, décor, post FX, etc. |
+| `public/models/arena/**` | Floor/wall/terrain art |
+| `public/models/gladiators/**` | Runtime `hero.glb` and related |
+| `public/models/weapons/**`, `public/models/props/**` | Props / separate weapons |
+| `tools/miniatures/**` | Optimize/package tooling used to ship runtime models |
+
+**Seven-tile stone test:** keep `STONE_TEST_CLUSTER` (or successor diagnostic) until Spencer approves full-board rollout. Codex owns expanding stone treatment carefully without changing axial gameplay spacing.
+
+### Cursor-owned paths (prefer these for gameplay PRs)
+
+| Path | Notes |
+|------|--------|
+| `src/rules/**` | Combat, movement, intents, state, abilities |
+| `src/data/**` | Dice tables, roster attrs, stamina, playtest knobs; **coordinate** `ARENA_CONFIG` size/spawns |
+| `src/app/App.tsx` | Match shell, intent wiring |
+| `src/app/ui/**` | Panels, logs, playtest controls, functional HUD |
+| `src/app/dice/**` | Dice tray interaction, face tables wiring, roll presentation |
+| `src/app/scene/hexMath.ts` | Axial ↔ world — **shared contract**; don’t break spacing |
+
+### Shared / negotiate first (high conflict risk)
+
+| Topic | Guidance |
+|-------|----------|
+| Board radius / `hexSize` / spawn coords | Cursor owns rules impact; Codex owns look — **agree before changing** |
+| Tile top height (`STONE_TILE_TOP_Y`) & miniature grounding | Codex implements; Cursor must keep movement/selection aligned |
+| Selection / attack / move **highlights** | Cursor defines *when*; Codex owns *how they look* (prefer props/callbacks over forking rules) |
+| Facing / yaw helpers | Rules/UI may request facing; Codex owns mesh orientation presentation |
+| `ArenaScene` camera defaults | Codex; Cursor may add gameplay cameras only with agreement |
+| Dice 3D *look* vs dice *rules* | Rules/data = Cursor; if Codex restyles dice to match tabletop premium bar, coordinate so face→result mapping stays correct |
+| UI styling and health/stamina displays | Cursor owns behavior, state, input and accessibility semantics; Codex may improve appearance with coordination. Keep displayed values and actions unchanged. |
+| `AGENTS.md` / workflow docs | Either may propose; preserve published history when merging — **never wipe the other agent’s latest doc commits** |
+
+### Tracked approved assets (must stay in git unless Spencer replaces them)
 
 - `public/models/gladiators/{axe,sword-shield}/hero.glb`
 - `public/models/arena/original/stone_top/stone_0{1..10}_*_color.png`
@@ -42,7 +144,7 @@ docs/               # Workflow docs (either; keep in sync)
 
 ### Never commit
 
-- `source-models/**` (except README / .gitkeep)
+- `source-models/**` (except README / `.gitkeep`)
 - `.env*`, secrets, credentials, keys
 - `node_modules/`, `dist/`, caches, agent scratch
 
@@ -50,112 +152,133 @@ See `.gitignore`.
 
 ---
 
-## 2. Ownership (path contract)
+## 4. Conflict hotspots (read before editing)
 
-### Codex owns (visual arena)
+These are the places parallel work most often collides today:
 
-Prefer changes only under:
+1. **`GladiatorMesh.tsx`** — Was previously treated as Cursor “gameplay hooks.” Under this charter it is **Codex-owned presentation**, with Cursor limited to supplying selection/attack/facing *inputs*. Prefer extracting thin gameplay overlays if both must change often.
+2. **`ArenaScene.tsx`** — Codex presentation shell that also receives Cursor game state. Avoid Cursor drive-by lighting edits; avoid Codex changing click/selection contracts.
+3. **`ARENA_CONFIG` + temporary cluster spawns** — Visual test spawns on the 7-hex cluster affect play feel. Changing spawns or radius needs a joint note in the PR.
+4. **Health dial vs sculpted bases** — Dial is gameplay-readable HP; sculpted bases are visual. Don’t silently reintroduce dials onto Codex bases without a design decision.
+5. **Dice tray 3D** — Still Cursor-owned functionally; Codex should not rewrite dice face→damage mapping when restyling.
+6. **`assets/miniatures` vs Codex runtime models** — Local heavy optimize may still push GLBs; Codex integrates/implements in scene code. Don’t both rewrite the same `hero.glb` the same day without syncing.
+7. **Decorative geometry vs interaction** — Walls, bases, banners, invisible meshes, and effects can intercept raycasts or obscure legal targets. Cursor owns target eligibility and input semantics; Codex must preserve reachability and readability, including at supported camera angles. Visual wall placement does not create a gameplay collision rule.
+8. **Scale terminology** — `src/data/arena.ts` describes `hexSize` as center-to-flat-edge, while `hexToWorld` and beveled tile geometry use the flat-top corner-radius convention. Agree and test the contract before correcting comments or refactoring; never silently rescale the board. A screenshot-derived layout is not authoritative game geometry.
 
-| Path | Notes |
-|------|--------|
-| `src/app/scene/HexBoard.tsx` | Hex tiles, materials, seams |
-| `src/app/scene/beveledHexGeometry.ts` (+ tests) | Bevel / UV geometry |
-| `src/app/scene/stoneTopAssignment.ts` | Texture variant assignment |
-| `src/app/scene/ArenaScene.tsx` | Lights, shadows, canvas env **with care** (Cursor may share lighting taste) |
-| `public/models/arena/**` | Textures, references, props for floor/walls |
-| `public/models/props/**` | Arena décor |
-| Future: walls, banners, sand ring, post FX | New files under `scene/` + `public/models/` |
+### Coordination protocol
 
-**Seven-tile stone test:** keep `STONE_TEST_CLUSTER` until Spencer approves full-board rollout.
+Before changing a shared component, post a GitHub PR/issue note naming the branch and base SHA, affected paths, proposed prop/coordinate/input changes, and validation plan. The counterpart acknowledges the boundary change there before implementation; Spencer can resolve disagreements. Work within an unchanged owned presentation boundary can proceed independently.
 
-### Cursor owns (gameplay)
-
-| Path | Notes |
-|------|--------|
-| `src/rules/**` | Combat, movement, intents, state |
-| `src/data/**` | Spawns, dice tables, arena radius (coordinate with Codex if size changes) |
-| `src/app/App.tsx`, `src/app/ui/**` | Shell, panels, playtest |
-| `src/app/dice/**` | Dice tray, symbols, materials |
-| `src/app/scene/GladiatorMesh.tsx` | Selection, facing, combat rings — **coordinate** with Codex on Y/grounding |
-| `src/app/scene/hexMath.ts` | Axial ↔ world (shared; don’t break spacing) |
-| `src/app/scene/healthDial/**` | Legacy / unused dial |
-
-### Shared / negotiate first
-
-- `GladiatorMesh.tsx` grounding (`STONE_TILE_TOP_Y`)
-- `ArenaScene.tsx` lighting (currently tuned — don’t “improve” without a screenshot review)
-- `ARENA_CONFIG` hex size / radius
-- Anything that changes hit-testing or movement hexes
+Before editing this charter, fetch and check open PRs for overlapping changes. Build on the peer's proposal and submit a focused follow-up; do not publish a competing wholesale replacement or push directly to their branch. Record review decisions and final commit SHAs on GitHub. `DEVELOPMENT_HANDOFF.md` is historical context; this charter is the current ownership contract.
 
 ---
 
-## 3. Parallel development rules
+## 5. Architectural recommendations (make parallel work easier)
 
-1. **No force-push** to `main`, `cursor/combat-d8-overhaul-a424`, or `codex/arena-visuals`.
-2. **No rewriting** `baseline/codex-arena-v1` or other agents’ commits.
-3. **One concern per PR/commit series** — Codex: visuals only; Cursor: gameplay only.
-4. **Don’t discard** uncommitted work in another worktree; don’t `git clean -fdx` another agent’s tree.
-5. Prefer **merge or rebase onto latest Cursor game branch** before asking for integration — resolve only in owned paths.
-6. If both must touch the same file: smallest possible diff; call it out in the PR; prefer Cursor to land gameplay first, then Codex rebases.
-7. Cloud agents may lack GitHub **write** credentials — push from Spencer’s machine when needed.
+These are **recommended follow-ups** (not required to edit this file):
 
-### Recommended Codex worktree (local or VM)
+1. **Split presentation vs interaction in scene code**
+   - e.g. `GladiatorView` (Codex: mesh, materials, grounding and ring appearance) + `GladiatorInteraction` (Cursor: selection eligibility, event routing, state-to-prop adapter). Cursor supplies indicator state; Codex renders it. Keep logical position/occupancy separate from model lift, scale and cosmetic animation.
+2. **Publish a tiny visual contract module**
+   - Keep axial coordinates, board topology and gameplay dimensions in pure data/rules modules without React/Three imports. Presentation consumes them through one tested transform.
+   - Extract visual surface height, asset contact offsets and indicator styling from `HexBoard.tsx` into a presentation-only metrics module. Rules must never import that module or any scene component. Expose plain typed props/callbacks at the app boundary, not rendering objects in game state.
+3. **Keep `ARENA_CONFIG` as the only board-dimension source**
+   - Codex reads it for layout; Cursor updates it only with a coordinated PR when radius/size/spawns change.
+4. **Stable gameplay props into `ArenaScene`**
+   - Document the prop surface (`state`, `legalHexes`, `onMoveTo`, selection ids, yaw offsets). Codex may restyle internals freely if that surface stays stable.
+5. **Highlight materials as themable tokens**
+   - Cursor sets boolean/state; Codex owns color/mesh of move/attack/select indicators.
+6. **Dice face contract tests**
+   - Keep unit tests that lock faceIndex/symbol/damage so visual dice restyles can’t silently break rules.
+7. **Integration cadence**
+   - Short-lived topic branches → reviewed PR → shared game tip; merge the shared tip back into published agent branches. Rebase only unpublished local commits when no peer depends on them.
+8. **Asset manifest and visual regression fixtures**
+   - Record each runtime asset's units, origin, forward axis, footprint, contact height, source/provenance and runtime path. Retain editable source files locally and publish optimized runtime assets with the code that uses them.
+   - Capture the same seeded match, camera and lighting for before/after screenshots (including the seven-tile diagnostic). Check selection, legal movement, target clicks, miniature grounding and dice result readability in the running game.
+   - Measure triangles, draw calls, texture memory and frame time against an agreed target device; do not trade input correctness or approved art for a performance number.
+
+These are incremental refactors to agree in separate PRs, not authorization for a broad architecture rewrite as part of a visual asset change.
+
+---
+
+## 6. Branching & GitHub sync
+
+| Branch | Owner | Purpose |
+|--------|--------|---------|
+| `cursor/combat-d8-overhaul-a424` | Cursor (+ integrations) | Shared game tip / Cursor default |
+| `codex/arena-visuals` | Codex | Visual development tip |
+| `assets/miniatures` | Local asset helpers / Codex-aligned model drops | Optimized runtime models when needed |
+| `main` | Published baseline when Spencer promotes | Currently behind game tip visually |
+
+### Cursor workflow
 
 ```bash
-# From a clone that already has baseline/codex-arena-v1 (or current game tip)
 git fetch origin
-git worktree add ../gladiator-arena-codex codex/arena-visuals
-cd ../gladiator-arena-codex
-npm install
-npm run dev
+git checkout cursor/combat-d8-overhaul-a424
+git pull --ff-only origin cursor/combat-d8-overhaul-a424
+# optional topic branch: cursor/<topic>-…
+npm install && npm test && npm run dev
+# commit → push → confirm remote SHA → PR into shared tip if on a topic branch
 ```
 
-Cursor continues in the primary checkout on `cursor/combat-d8-overhaul-a424`.
+### Codex workflow
 
----
+```bash
+git fetch origin
+git worktree add ../gladiator-arena-codex codex/arena-visuals   # once
+cd ../gladiator-arena-codex
+git pull --ff-only origin codex/arena-visuals
+# preserve published history when synchronizing with the shared tip:
+git merge origin/cursor/combat-d8-overhaul-a424
+npm install && npm test && npm run build && npm run dev
+# implement visuals in-engine; commit → push → PR into shared tip
+```
 
-## 4. How Codex changes get reviewed & integrated
+### Integration
 
-1. **Codex** commits on `codex/arena-visuals` (or `codex/<topic>-…`).
-2. Spencer (or Cursor) opens a PR: `codex/arena-visuals` → `cursor/combat-d8-overhaul-a424` (or `main` once that is current).
-3. **Review checklist**
-   - Diff limited to Codex-owned paths (or explicitly negotiated files).
-   - Gameplay tests still pass: `npm test` / `npx tsc --noEmit`.
-   - No deleted approved `stone_top` textures; no regenerated cracks on bevels.
-   - Lighting not accidentally re-brightened/darkened unless requested.
-   - Screenshots of 7-hex (or full board) vs `references/original_arena.png`.
-4. **Integrate** with a normal merge commit (or rebase + FF). Do **not** squash away Cursor commits.
-5. After merge, Codex rebases `codex/arena-visuals` onto the updated game branch before the next visual pass.
+1. Agent lands work on their default/topic branch and pushes to GitHub.
+2. Open PR → `cursor/combat-d8-overhaul-a424` (or future shared tip).
+3. Review checklist:
+   - Diff stays in owned paths (or explicitly negotiated files called out).
+   - `npm test` / production build still pass.
+   - No accidental gameplay hex/math changes in visual PRs (and vice versa).
+   - Approved stone tops not deleted/regenerated; lighting changes include screenshots vs `references/original_arena.png`.
+4. Integrate published branches with a normal merge commit or fast-forward. **Do not squash away or rebase** the other agent's published history. Rebase is reserved for unpublished local commits; a rejected push requires fetching and reconciling, never force-pushing.
+5. After integration, fetch and merge the updated shared branch into the other agent's published tip before continuing. Check the actual branch/worktree rather than assuming the primary checkout is on the gameplay branch.
 
 ### Conflict policy
 
 | Conflict area | Prefer |
 |---------------|--------|
-| `rules/`, `ui/`, dice | Cursor |
-| Arena textures, HexBoard, bevel geom | Codex |
-| `ArenaScene` lighting | Latest reviewed screenshot / Spencer decision |
-| `GladiatorMesh` Y / shadows | Keep flush-on-tile behavior; Codex asks before large Y changes |
+| `src/rules/**`, `src/app/ui/**`, dice rules/behavior | Cursor |
+| Arena/miniature presentation, `public/models/**`, scene materials/lights/camera | Codex |
+| Board dimensions / spawns / hex spacing | Joint agreement (document in PR) |
+| `AGENTS.md` process text | Merge both intents; don’t discard the other’s latest sync rules |
+| `ArenaScene` lighting taste | Latest Spencer-reviewed screenshot |
 
 ---
 
-## 5. Visual quality bar (Codex)
+## 7. Visual quality bar (Codex)
 
-- Authoritative look: `public/models/arena/original/references/original_arena.png`
-- Tops: the ten `stone_top` PNGs **as supplied** — do not redraw/recolor/sharpen
-- Bevels/sides: quiet edge treatment (no top-face crack projection)
-- Keep hex math flat-top axial; don’t break gameplay spacing
-- Show 7-tile test before expanding to full radius
+- Authoritative concept: `public/models/arena/original/references/original_arena.png`
+- Tops: the ten `stone_top` PNGs **as supplied** unless Spencer authorizes replacement — do not casually redraw/recolor/sharpen
+- Bevels/sides: quiet edge treatment (no top-face crack projection onto bevels)
+- Keep hex math **flat-top axial**; don’t break gameplay spacing
+- Show 7-tile (or agreed diagnostic) before expanding to full radius
+- Optimize for tabletop readability and performance in the real client, not only offline viewers
 
 ---
 
-## 6. Current status snapshot (for agents)
+## 8. Current status snapshot
 
 | Item | Value |
 |------|--------|
-| Latest working game (local) | `cursor/combat-d8-overhaul-a424` @ `81a7271` (+ later setup commits) |
-| `origin/main` | Behind local game branch (push pending credentials) |
-| Codex branch | `codex/arena-visuals` forked at baseline |
-| Worktrees | Primary = Cursor; `/agent/gladiator-arena-codex` = Codex (if present) |
-| Asset branch (models only) | `assets/miniatures` (see `docs/asset-sync-workflow.md`) |
+| Shared / Cursor tip | `cursor/combat-d8-overhaul-a424` (fetch before work) |
+| Codex tip | `codex/arena-visuals` (merge shared tip after integrations) |
+| Visual baseline tag | `baseline/codex-arena-v1` → `81a7271` |
+| `origin/main` | Behind game tip visually until promoted |
+| Cursor Cloud GitHub | Verified R/W; GitHub is SoT |
+| Handoff context | `DEVELOPMENT_HANDOFF.md` |
+| Asset sync details | `docs/asset-sync-workflow.md` |
 
-When in doubt: **preserve gameplay**, **preserve approved art**, **narrow diffs**, **screenshot before expand**.
+When in doubt: **preserve gameplay**, **preserve approved art**, **narrow diffs**, **screenshot before expand**, **push and verify**.
