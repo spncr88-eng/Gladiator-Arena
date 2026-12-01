@@ -1,0 +1,59 @@
+{
+  "purpose": "Subtle, artwork-aligned normal and matte roughness response for approved stone tops",
+  "method": "Band-limited source luminance, compressed contrast, bounded slope; no synthetic detail",
+  "limitation": "Inferred shading aid, not measured PBR or recovered physical height; baked source lighting remains",
+  "generator": "tools/arena/derive_stone_response.py (Blender Python + bundled NumPy)",
+  "normalConvention": "Tangent space, OpenGL +Y, linear data; same UVs and 60-degree rotation as original color",
+  "resolution": [
+    512,
+    512
+  ],
+  "roughnessRange": [
+    0.8,
+    0.92
+  ],
+  "maximumNormalSlope": 0.22,
+  "displacement": false,
+  "originalColorFilesUnmodified": [
+    {
+      "file": "stone_01_weathered_crack_color.png",
+      "sha256": "bc31ee8dd94ee19af1e53ead5a68df48200a3950fc5f814417f5459fd588dbad"
+    },
+    {
+      "file": "stone_02_warm_ochre_color.png",
+      "sha256": "1cb7f3574fe5d0df59828e72e351f4cb5f39d80f6a4be2b2af94536ef1643fc1"
+    },
+    {
+      "file": "stone_03_worn_scuffs_color.png",
+      "sha256": "309c14d2fbf4ebda41f432fe9612eb40ecf69c406ddd6327896dc6239f4492df"
+    },
+    {
+      "file": "stone_04_dusty_sandstone_color.png",
+      "sha256": "2beda1417ce71ca45d66dadb7c7f9535672b057184db47d752516eabb454045d"
+    },
+    {
+      "file": "stone_05_golden_wear_color.png",
+      "sha256": "c1dc198b9e0a157cbe13981c010c6f5add83753a2fc4414b47693783b8ada717"
+    },
+    {
+      "file": "stone_06_fine_sword_scuffs_color.png",
+      "sha256": "bc3614256c4b1998a917320c829aa27386471aef25a7ac315ea5e57dedf9971e"
+    },
+    {
+      "file": "stone_07_weathered_tan_color.png",
+      "sha256": "dec331d280a3a75a46585fe0454a99a1c838c1430a597f13900fa4a823c6c137"
+    },
+    {
+      "file": "stone_08_dark_sandstone_color.png",
+      "sha256": "fb011cdc88362b5d8591cdcbd618d579511e52602b91ad5cf0975dbea2f6829d"
+    },
+    {
+      "file": "stone_09_branching_cracks_color.png",
+      "sha256": "f664538fd3f57df0e5808b4b50487388f254a5e6d2ae52fdd9db87399c8ed2bd"
+    },
+    {
+      "file": "stone_10_fine_fracture_color.png",
+      "sha256": "31040316acefac9d7a63abefe76f7ad206de435303b14ccd6e6ac52c0bf9749c"
+    }
+  ]
+}
