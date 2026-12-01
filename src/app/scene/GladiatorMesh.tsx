@@ -11,6 +11,10 @@ type Props = {
   selected: boolean
   attackTarget: boolean
   onSelect: (id: string) => void
+  /** World XZ point to face (usually the rival). Null = keep model +Z. */
+  faceWorld: [number, number] | null
+  /** Extra yaw in radians (playtest rotate). */
+  yawOffset: number
 }
 
 /** Team A = axe; team B = sword+shield (weaponId is shared test-heavy). */
@@ -19,9 +23,20 @@ const MODEL_BY_TEAM: Record<TeamId, string> = {
   B: '/models/gladiators/sword-shield/hero.glb',
 }
 
-/** Face each other across the X axis (+Z is model forward). */
-function facingYaw(team: TeamId): number {
-  return team === 'A' ? -Math.PI / 2 : Math.PI / 2
+/**
+ * Yaw so model +Z aims at (targetX, targetZ) from (fromX, fromZ).
+ * Three.js Y-up: after rotY(θ), local +Z → (sin θ, 0, cos θ).
+ */
+export function yawToward(
+  fromX: number,
+  fromZ: number,
+  targetX: number,
+  targetZ: number,
+): number {
+  const dx = targetX - fromX
+  const dz = targetZ - fromZ
+  if (dx * dx + dz * dz < 1e-8) return 0
+  return Math.atan2(dx, dz)
 }
 
 function GladiatorModel({
@@ -58,7 +73,6 @@ function GladiatorModel({
     return cloned
   }, [scene, opacity])
 
-  // Feet at Y=0, standing height = 1 — no extra offset (unlike old capsule).
   return <primitive object={root} position={[0, 0, 0]} />
 }
 
@@ -67,11 +81,18 @@ export function GladiatorMesh({
   selected,
   attackTarget,
   onSelect,
+  faceWorld,
+  yawOffset,
 }: Props) {
   const group = useRef(null)
   const [x, , z] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
   const opacity = gladiator.defeated ? 0.35 : 1
   const modelUrl = MODEL_BY_TEAM[gladiator.team]
+
+  const baseYaw = faceWorld
+    ? yawToward(x, z, faceWorld[0], faceWorld[1])
+    : 0
+  const yaw = baseYaw + yawOffset
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
@@ -91,8 +112,7 @@ export function GladiatorMesh({
         document.body.style.cursor = 'auto'
       }}
     >
-      {/* HealthDial / old team stand hidden for now — sculpted bases visible. */}
-      <group rotation={[0, facingYaw(gladiator.team), 0]}>
+      <group rotation={[0, yaw, 0]}>
         <GladiatorModel url={modelUrl} opacity={opacity} />
       </group>
 

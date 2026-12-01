@@ -1,10 +1,11 @@
-import { Suspense } from 'react'
+import { Suspense, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
-import type { HexCoord } from '../../data'
+import { ARENA_CONFIG, type HexCoord } from '../../data'
 import type { GameState } from '../../rules'
 import { HexBoard } from './HexBoard'
 import { GladiatorMesh } from './GladiatorMesh'
+import { hexToWorld } from './hexMath'
 
 type Props = {
   state: GameState
@@ -13,6 +14,8 @@ type Props = {
   onSelect: (id: string) => void
   onClearSelection: () => void
   onMoveTo: (hex: HexCoord) => void
+  /** Playtest yaw offsets (radians) keyed by gladiator id. */
+  yawOffsets: Record<string, number>
 }
 
 export function ArenaScene({
@@ -22,8 +25,34 @@ export function ArenaScene({
   onSelect,
   onClearSelection,
   onMoveTo,
+  yawOffsets,
 }: Props) {
   const attackSet = new Set(attackTargetIds)
+
+  const faceById = useMemo(() => {
+    const map = new Map<string, [number, number] | null>()
+    for (const g of state.gladiators) {
+      if (g.defeated) {
+        map.set(g.id, null)
+        continue
+      }
+      // Face nearest living fighter on the other team
+      let best: [number, number] | null = null
+      let bestDist = Infinity
+      const [x0, , z0] = hexToWorld(g.position, ARENA_CONFIG.hexSize)
+      for (const other of state.gladiators) {
+        if (other.id === g.id || other.defeated || other.team === g.team) continue
+        const [x1, , z1] = hexToWorld(other.position, ARENA_CONFIG.hexSize)
+        const d = (x1 - x0) ** 2 + (z1 - z0) ** 2
+        if (d < bestDist) {
+          bestDist = d
+          best = [x1, z1]
+        }
+      }
+      map.set(g.id, best)
+    }
+    return map
+  }, [state.gladiators])
 
   return (
     <Canvas
@@ -52,6 +81,8 @@ export function ArenaScene({
             selected={state.selectedId === g.id}
             attackTarget={attackSet.has(g.id)}
             onSelect={onSelect}
+            faceWorld={faceById.get(g.id) ?? null}
+            yawOffset={yawOffsets[g.id] ?? 0}
           />
         ))}
       </Suspense>

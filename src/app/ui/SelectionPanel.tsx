@@ -6,13 +6,20 @@ type Props = {
   moveAllowance: number | null
   redDiceCount: number
   blueDiceCount: number
+  /** Playtest: nudge miniature yaw (radians step). */
+  onRotate?: (deltaRad: number) => void
+  onResetRotation?: () => void
 }
+
+const ROTATE_STEP = Math.PI / 12 // 15°
 
 export function SelectionPanel({
   selected,
   moveAllowance,
   redDiceCount,
   blueDiceCount,
+  onRotate,
+  onResetRotation,
 }: Props) {
   if (!selected) {
     return (
@@ -88,6 +95,42 @@ export function SelectionPanel({
           />
         ))}
       </div>
+      {onRotate && (
+        <>
+          <div className="divider" />
+          <div className="stat-row">
+            <span className="label">Facing</span>
+            <span className="value toggle-row">
+              <button
+                type="button"
+                className="chip"
+                onClick={() => onRotate(-ROTATE_STEP)}
+              >
+                ↺ 15°
+              </button>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => onRotate(ROTATE_STEP)}
+              >
+                ↻ 15°
+              </button>
+              {onResetRotation && (
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={onResetRotation}
+                >
+                  Face rival
+                </button>
+              )}
+            </span>
+          </div>
+          <p className="muted tiny">
+            Auto-faces nearest enemy; buttons add a playtest offset.
+          </p>
+        </>
+      )}
     </aside>
   )
 }

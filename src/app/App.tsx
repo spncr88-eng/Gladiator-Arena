@@ -26,6 +26,8 @@ import { DiceFacePreview } from './ui/DiceFacePreview'
 export default function App() {
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useState<GameState>(() => createInitialState())
+  /** Playtest miniature yaw offsets (radians) by gladiator id. */
+  const [yawOffsets, setYawOffsets] = useState<Record<string, number>>({})
 
   const dispatch = (intent: Parameters<typeof applyIntent>[1]) => {
     setState((s) => {
@@ -128,6 +130,7 @@ export default function App() {
             onSelect={onSceneSelect}
             onClearSelection={onClearSelection}
             onMoveTo={onMoveTo}
+            yawOffsets={yawOffsets}
           />
         </div>
 
@@ -210,6 +213,21 @@ export default function App() {
             }
             redDiceCount={state.playtest.redDiceCount}
             blueDiceCount={state.playtest.blueDiceCount}
+            onRotate={(delta) => {
+              if (!selected) return
+              setYawOffsets((prev) => ({
+                ...prev,
+                [selected.id]: (prev[selected.id] ?? 0) + delta,
+              }))
+            }}
+            onResetRotation={() => {
+              if (!selected) return
+              setYawOffsets((prev) => {
+                const next = { ...prev }
+                delete next[selected.id]
+                return next
+              })
+            }}
           />
           <RosterPanel
             gladiators={state.gladiators}
