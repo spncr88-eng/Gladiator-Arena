@@ -1,0 +1,189 @@
+import { useMemo, useRef, useState } from 'react'
+import type { HexCoord, RedDistributionId } from '../data'
+import {
+  applyIntent,
+  attackTargets,
+  createInitialState,
+  createMatchRng,
+  getSelectedGladiator,
+  legalMoves,
+  movementAllowance,
+  type GameState,
+  type Rng,
+} from '../rules'
+import { ArenaScene } from './scene/ArenaScene'
+import { SelectionPanel } from './ui/SelectionPanel'
+import { RosterPanel } from './ui/RosterPanel'
+import { TurnPanel } from './ui/TurnPanel'
+import { CombatLog } from './ui/CombatLog'
+import { CombatPanel } from './ui/CombatPanel'
+import { DiceTray } from './ui/DiceTray'
+import { PlaytestPanel } from './ui/PlaytestPanel'
+import { PowerDiceBox } from './ui/PowerDiceBox'
+import { BackgroundMusic } from './ui/BackgroundMusic'
+
+export default function App() {
+  const rngRef = useRef<Rng>(createMatchRng(42))
+  const [state, setState] = useState<GameState>(() => createInitialState())
+
+  const dispatch = (intent: Parameters<typeof applyIntent>[1]) => {
+    setState((s) => {
+      const result = applyIntent(s, intent, rngRef.current)
+      return result.ok ? result.state : s
+    })
+  }
+
+  const onSelect = (id: string) => dispatch({ type: 'select', id })
+  const onClearSelection = () => dispatch({ type: 'select', id: null })
+  const onActivate = (id: string) =>
+    dispatch({ type: 'selectActivatingGladiator', gladiatorId: id })
+
+  const onMoveTo = (hex: HexCoord) => {
+    setState((s) => {
+      const id = s.activeGladiatorId
+      if (!id) return s
+      const result = applyIntent(
+        s,
+        { type: 'move', gladiatorId: id, to: hex },
+        rngRef.current,
+      )
+      return result.ok ? result.state : s
+    })
+  }
+
+  const onSceneSelect = (id: string) => {
+    setState((s) => {
+      if (s.phase === 'matchOver') return s
+      if (s.activeGladiatorId) {
+        const attack = applyIntent(
+          s,
+          {
+            type: 'attack',
+            attackerId: s.activeGladiatorId,
+            defenderId: id,
+          },
+          rngRef.current,
+        )
+        if (attack.ok) return attack.state
+      }
+      const activate = applyIntent(
+        s,
+        { type: 'selectActivatingGladiator', gladiatorId: id },
+        rngRef.current,
+      )
+      if (activate.ok) return activate.state
+      const select = applyIntent(s, { type: 'select', id }, rngRef.current)
+      return select.ok ? select.state : s
+    })
+  }
+
+  const selected = getSelectedGladiator(state)
+  const moveId = state.activeGladiatorId
+  const legalHexes = useMemo(
+    () => (moveId ? legalMoves(state, moveId) : []),
+    [state, moveId],
+  )
+  const targets = useMemo(
+    () => (moveId ? attackTargets(state, moveId) : []),
+    [state, moveId],
+  )
+  const allowance =
+    moveId && selected?.id === moveId
+      ? movementAllowance(state, moveId)
+      : selected
+        ? movementAllowance(state, selected.id)
+        : null
+
+  return (
+    <div className="app-shell">
+      <header className="top-bar">
+        <h1>Gladiator Arena</h1>
+        <p className="subtitle">
+          Power &amp; Finesse D8s · Option {state.playtest.redDistribution} · HP
+          combat
+        </p>
+        <div className="header-actions">
+          <BackgroundMusic />
+          <button
+            type="button"
+            className="reset-link"
+            onClick={() => {
+              const playtest = state.playtest
+              rngRef.current = createMatchRng(Date.now() % 1_000_000)
+              setState({ ...createInitialState(), playtest: { ...playtest } })
+            }}
+          >
+            Reset match
+          </button>
+        </div>
+      </header>
+
+      <div className="main-row">
+        <div className="scene-wrap">
+          <ArenaScene
+            state={state}
+            legalHexes={legalHexes}
+            attackTargetIds={targets.map((t) => t.id)}
+            onSelect={onSceneSelect}
+            onClearSelection={onClearSelection}
+            onMoveTo={onMoveTo}
+          />
+        </div>
+
+        <div className="side-col">
+          <PowerDiceBox
+            playtest={state.playtest}
+            onRedCount={(n) => dispatch({ type: 'setRedDiceCount', count: n })}
+            onBlueCount={(n) =>
+              dispatch({ type: 'setBlueDiceCount', count: n })
+            }
+          />
+          <PlaytestPanel
+            playtest={state.playtest}
+            onDistribution={(d: RedDistributionId) =>
+              dispatch({ type: 'setRedDistribution', distribution: d })
+            }
+            onRedCount={(n) => dispatch({ type: 'setRedDiceCount', count: n })}
+            onBlueCount={(n) =>
+              dispatch({ type: 'setBlueDiceCount', count: n })
+            }
+          />
+          <DiceTray event={state.diceEvent} />
+          <TurnPanel
+            state={state}
+            onRollInitiative={() => dispatch({ type: 'rollInitiative' })}
+            onChooseOrder={(actFirst) =>
+              dispatch({ type: 'chooseInitiativeOrder', actFirst })
+            }
+            onEndActivation={() => dispatch({ type: 'endActivation' })}
+            onBeginNextRound={() => dispatch({ type: 'beginNextRound' })}
+          />
+          <CombatPanel combat={state.lastCombat} />
+          <SelectionPanel
+            selected={selected}
+            moveAllowance={
+              state.activeGladiatorId &&
+              selected?.id === state.activeGladiatorId &&
+              !state.hasMoved
+                ? allowance
+                : selected
+                  ? 0
+                  : null
+            }
+            redDiceCount={state.playtest.redDiceCount}
+            blueDiceCount={state.playtest.blueDiceCount}
+          />
+          <RosterPanel
+            gladiators={state.gladiators}
+            selectedId={state.selectedId}
+            activeGladiatorId={state.activeGladiatorId}
+            stateForQueries={state}
+            onSelect={onSelect}
+            onActivate={onActivate}
+          />
+          <CombatLog entries={state.log} />
+        </div>
+      </div>
+    </div>
+  )
+}

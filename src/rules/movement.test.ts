@@ -1,0 +1,198 @@
+import { describe, expect, it } from 'vitest'
+import type { HexCoord } from '../data'
+import { applyIntent } from './intents'
+import { hexKey } from './hex'
+import { legalMoves, movementAllowance } from './movement'
+import { createInitialState, createMatchRng } from './state'
+import type { GameState, GladiatorState } from './types'
+
+function keys(hexes: HexCoord[]): Set<string> {
+  return new Set(hexes.map(hexKey))
+}
+
+/** Force activation phase so the named gladiator can move. */
+function readyToMove(
+  base: GameState,
+  id: string,
+): GameState {
+  return {
+    ...base,
+    phase: 'activation',
+    actingFirst: base.gladiators.find((g) => g.id === id)!.team,
+    actingTeam: base.gladiators.find((g) => g.id === id)!.team,
+    activeGladiatorId: id,
+    hasMoved: false,
+    activatedIds: [],
+  }
+}
+
+function withPositions(
+  positions: Record<string, HexCoord>,
+  blueOverrides: Record<string, number> = {},
+): GameState {
+  const state = createInitialState()
+  return readyToMove(
+    {
+      ...state,
+      gladiators: state.gladiators.map((g) => ({
+        ...g,
+        position: positions[g.id] ?? g.position,
+        blue: blueOverrides[g.id] ?? g.blue,
+      })),
+    },
+    Object.keys(positions)[0] ?? 'gla-a1',
+  )
+}
+
+function aloneAt(
+  id: string,
+  position: HexCoord,
+  blue: number,
+): GameState {
+  const state = createInitialState()
+  const others = state.gladiators
+    .filter((g) => g.id !== id)
+    .map((g, i) => ({
+      ...g,
+      position: { q: 20, r: i } as HexCoord,
+    }))
+  const self = state.gladiators.find((g) => g.id === id)!
+  return readyToMove(
+    {
+      ...state,
+      gladiators: [{ ...self, position, blue }, ...others],
+    },
+    id,
+  )
+}
+
+describe('movementAllowance', () => {
+  it('equals remaining blue dice', () => {
+    const state = createInitialState()
+    const g = state.gladiators[0]!
+    expect(movementAllowance(state, g.id)).toBe(g.blue)
+  })
+})
+
+describe('legalMoves', () => {
+  it('returns empty outside an activation move window', () => {
+    const state = createInitialState()
+    expect(legalMoves(state, 'gla-a1')).toEqual([])
+  })
+
+  it('returns empty when blue is 0', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    expect(legalMoves(state, 'gla-a1')).toEqual([])
+  })
+
+  it('includes all adjacent empty hexes when blue is 1', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 1)
+    const moves = keys(legalMoves(state, 'gla-a1'))
+    expect(moves).toEqual(
+      keys([
+        { q: 1, r: 0 },
+        { q: 1, r: -1 },
+        { q: 0, r: -1 },
+        { q: -1, r: 0 },
+        { q: -1, r: 1 },
+        { q: 0, r: 1 },
+      ]),
+    )
+  })
+
+  it('does not include the current hex', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 2)
+    expect(keys(legalMoves(state, 'gla-a1')).has('0,0')).toBe(false)
+  })
+
+  it('cannot enter occupied hexes', () => {
+    const state = withPositions(
+      {
+        'gla-a1': { q: 0, r: 0 },
+        'gla-b1': { q: 1, r: 0 },
+      },
+      { 'gla-a1': 2 },
+    )
+    expect(keys(legalMoves(state, 'gla-a1')).has('1,0')).toBe(false)
+  })
+
+  it('cannot path through an occupied hex on the only short route', () => {
+    // Only length-2 path to (2,0) is through (1,0); occupy it.
+    const state = withPositions(
+      {
+        'gla-a1': { q: 0, r: 0 },
+        'gla-b1': { q: 1, r: 0 },
+      },
+      { 'gla-a1': 2 },
+    )
+    const moves = keys(legalMoves(state, 'gla-a1'))
+    expect(moves.has('1,0')).toBe(false)
+    expect(moves.has('2,0')).toBe(false)
+  })
+
+  it('stays within arena bounds', () => {
+    const state = aloneAt('gla-a1', { q: 4, r: 0 }, 2)
+    const moves = legalMoves(state, 'gla-a1')
+    for (const m of moves) {
+      expect(
+        Math.max(Math.abs(m.q), Math.abs(m.r), Math.abs(m.q + m.r)),
+      ).toBeLessThanOrEqual(4)
+    }
+    expect(keys(moves).has('5,0')).toBe(false)
+  })
+
+  it('respects blue allowance as max steps', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 2)
+    const moves = legalMoves(state, 'gla-a1')
+    for (const m of moves) {
+      const dist =
+        (Math.abs(m.q) + Math.abs(m.q + m.r) + Math.abs(m.r)) / 2
+      expect(dist).toBeLessThanOrEqual(2)
+      expect(dist).toBeGreaterThan(0)
+    }
+    expect(keys(moves).has('3,0')).toBe(false)
+    expect(keys(moves).has('2,0')).toBe(true)
+  })
+})
+
+describe('applyIntent move', () => {
+  it('moves onto a legal hex and rejects illegal', () => {
+    const rng = createMatchRng(1)
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 1)
+    const ok = applyIntent(
+      state,
+      { type: 'move', gladiatorId: 'gla-a1', to: { q: 1, r: 0 } },
+      rng,
+    )
+    expect(ok.ok).toBe(true)
+    if (ok.ok) {
+      const moved = ok.state.gladiators.find(
+        (g) => g.id === 'gla-a1',
+      ) as GladiatorState
+      expect(moved.position).toEqual({ q: 1, r: 0 })
+      expect(ok.state.hasMoved).toBe(true)
+      expect(legalMoves(ok.state, 'gla-a1')).toEqual([])
+    }
+
+    const blocked = applyIntent(
+      state,
+      { type: 'move', gladiatorId: 'gla-a1', to: { q: 2, r: 0 } },
+      rng,
+    )
+    expect(blocked.ok).toBe(false)
+
+    const occupiedTarget = withPositions(
+      {
+        'gla-a1': { q: 0, r: 0 },
+        'gla-b1': { q: 1, r: 0 },
+      },
+      { 'gla-a1': 2 },
+    )
+    const intoOccupied = applyIntent(
+      occupiedTarget,
+      { type: 'move', gladiatorId: 'gla-a1', to: { q: 1, r: 0 } },
+      rng,
+    )
+    expect(intoOccupied.ok).toBe(false)
+  })
+})

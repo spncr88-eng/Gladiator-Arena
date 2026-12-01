@@ -1,0 +1,360 @@
+import {
+  clampDiceCount,
+  type HexCoord,
+  type RedDistributionId,
+  type TeamId,
+} from '../data'
+import { formatCombatResult, resolveWeaponAttack } from './combat'
+import { hexEquals } from './hex'
+import {
+  formatRoll,
+  otherTeam,
+  resolveInitiative,
+} from './initiative'
+import { isLegalMove } from './movement'
+import {
+  canActivate,
+  canMove,
+  isAttackTarget,
+} from './queries'
+import type { Rng } from './rng'
+import {
+  advanceAfterActivation,
+  appendLog,
+  applyWinnerIfAny,
+  beginNextRound,
+} from './turn'
+import type { DiceTrayEvent, GameState, GladiatorId } from './types'
+
+export type Intent =
+  | { type: 'select'; id: GladiatorId | null }
+  | { type: 'rollInitiative' }
+  | { type: 'chooseInitiativeOrder'; actFirst: boolean }
+  | { type: 'selectActivatingGladiator'; gladiatorId: GladiatorId }
+  | { type: 'move'; gladiatorId: GladiatorId; to: HexCoord }
+  | { type: 'attack'; attackerId: GladiatorId; defenderId: GladiatorId }
+  | { type: 'endActivation' }
+  | { type: 'beginNextRound' }
+  | { type: 'setRedDistribution'; distribution: RedDistributionId }
+  | { type: 'setRedDiceCount'; count: number }
+  | { type: 'setBlueDiceCount'; count: number }
+
+export type IntentError = {
+  ok: false
+  error: string
+}
+
+export type IntentSuccess = {
+  ok: true
+  state: GameState
+}
+
+export type IntentResult = IntentSuccess | IntentError
+
+function pushDiceEvent(
+  state: GameState,
+  event: DiceTrayEvent extends infer E
+    ? E extends { id: number }
+      ? Omit<E, 'id'>
+      : never
+    : never,
+): GameState {
+  return {
+    ...state,
+    diceEvent: { ...event, id: state.nextDiceEventId } as DiceTrayEvent,
+    nextDiceEventId: state.nextDiceEventId + 1,
+  }
+}
+
+export function applyIntent(
+  state: GameState,
+  intent: Intent,
+  rng: Rng,
+): IntentResult {
+  switch (intent.type) {
+    case 'select': {
+      if (intent.id === null) {
+        return { ok: true, state: { ...state, selectedId: null } }
+      }
+      const exists = state.gladiators.some((g) => g.id === intent.id)
+      if (!exists) {
+        return { ok: false, error: 'Unknown gladiator' }
+      }
+      if (state.selectedId === intent.id) {
+        return { ok: true, state: { ...state, selectedId: null } }
+      }
+      return { ok: true, state: { ...state, selectedId: intent.id } }
+    }
+
+    case 'setRedDistribution': {
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: {
+              ...state.playtest,
+              redDistribution: intent.distribution,
+            },
+          },
+          `Playtest: red die distribution → Option ${intent.distribution}`,
+        ),
+      }
+    }
+
+    case 'setRedDiceCount': {
+      const count = clampDiceCount(intent.count)
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: { ...state.playtest, redDiceCount: count },
+          },
+          `Playtest: red dice count → ${count}`,
+        ),
+      }
+    }
+
+    case 'setBlueDiceCount': {
+      const count = clampDiceCount(intent.count)
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: { ...state.playtest, blueDiceCount: count },
+          },
+          `Playtest: blue dice count → ${count}`,
+        ),
+      }
+    }
+
+    case 'rollInitiative': {
+      if (state.phase !== 'initiative') {
+        return { ok: false, error: 'Not in initiative phase' }
+      }
+      const { rolls, winner, rerolls } = resolveInitiative(state, rng)
+      let next: GameState = {
+        ...state,
+        phase: 'chooseOrder',
+        initiativeRolls: rolls,
+        initiativeWinner: winner,
+      }
+      next = pushDiceEvent(next, {
+        kind: 'initiative',
+        groups: rolls.map((r) => {
+          const name =
+            state.gladiators.find((g) => g.id === r.gladiatorId)?.name ??
+            r.gladiatorId
+          return {
+            label: `${name} (T${r.team})`,
+            color: 'blue' as const,
+            values: r.dice,
+          }
+        }),
+      })
+      for (const roll of rolls) {
+        const name =
+          state.gladiators.find((g) => g.id === roll.gladiatorId)?.name ??
+          roll.gladiatorId
+        next = appendLog(next, formatRoll(roll, name))
+      }
+      if (rerolls > 0) {
+        next = appendLog(
+          next,
+          `Initiative tied ${rerolls} time(s); rerolled until decisive.`,
+        )
+      }
+      next = appendLog(
+        next,
+        `Team ${winner} wins initiative — choose to act first or second.`,
+      )
+      return { ok: true, state: next }
+    }
+
+    case 'chooseInitiativeOrder': {
+      if (state.phase !== 'chooseOrder') {
+        return { ok: false, error: 'Not choosing initiative order' }
+      }
+      if (!state.initiativeWinner) {
+        return { ok: false, error: 'No initiative winner' }
+      }
+      const winner = state.initiativeWinner
+      const actingFirst: TeamId = intent.actFirst
+        ? winner
+        : otherTeam(winner)
+      let next: GameState = {
+        ...state,
+        phase: 'activation',
+        actingFirst,
+        actingTeam: actingFirst,
+        activatedIds: [],
+        activeGladiatorId: null,
+        hasMoved: false,
+        hasAttacked: false,
+      }
+      next = appendLog(
+        next,
+        `Team ${winner} chooses to act ${intent.actFirst ? 'first' : 'second'}. Team ${actingFirst} activates first.`,
+      )
+      return { ok: true, state: next }
+    }
+
+    case 'selectActivatingGladiator': {
+      if (!canActivate(state, intent.gladiatorId)) {
+        return { ok: false, error: 'Cannot activate that gladiator' }
+      }
+      const g = state.gladiators.find((x) => x.id === intent.gladiatorId)!
+      let next: GameState = {
+        ...state,
+        activeGladiatorId: intent.gladiatorId,
+        selectedId: intent.gladiatorId,
+        hasMoved: false,
+        hasAttacked: false,
+      }
+      next = appendLog(next, `${g.name} activates.`)
+      return { ok: true, state: next }
+    }
+
+    case 'move': {
+      const gladiator = state.gladiators.find((g) => g.id === intent.gladiatorId)
+      if (!gladiator) {
+        return { ok: false, error: 'Unknown gladiator' }
+      }
+      if (!canMove(state, intent.gladiatorId)) {
+        return { ok: false, error: 'Not allowed to move now' }
+      }
+      if (!isLegalMove(state, intent.gladiatorId, intent.to)) {
+        return { ok: false, error: 'Illegal move' }
+      }
+      if (hexEquals(gladiator.position, intent.to)) {
+        return { ok: false, error: 'Already there' }
+      }
+
+      const gladiators = state.gladiators.map((g) =>
+        g.id === intent.gladiatorId
+          ? { ...g, position: { ...intent.to } }
+          : g,
+      )
+      let next: GameState = {
+        ...state,
+        gladiators,
+        selectedId: intent.gladiatorId,
+        hasMoved: true,
+      }
+      next = appendLog(
+        next,
+        `${gladiator.name} moves to (${intent.to.q}, ${intent.to.r}).`,
+      )
+      return { ok: true, state: next }
+    }
+
+    case 'attack': {
+      const attacker = state.gladiators.find((g) => g.id === intent.attackerId)
+      const defender = state.gladiators.find((g) => g.id === intent.defenderId)
+      if (!attacker || !defender) {
+        return { ok: false, error: 'Unknown gladiator' }
+      }
+      if (!isAttackTarget(state, intent.attackerId, intent.defenderId)) {
+        return { ok: false, error: 'Illegal attack target' }
+      }
+
+      const result = resolveWeaponAttack(
+        attacker,
+        defender,
+        state.playtest,
+        rng,
+      )
+
+      const gladiators = state.gladiators.map((g) => {
+        if (g.id !== defender.id) return g
+        return {
+          ...g,
+          health: result.defenderHealthAfter,
+          defeated: result.defeated,
+        }
+      })
+
+      let next: GameState = {
+        ...state,
+        gladiators,
+        hasAttacked: true,
+        lastCombat: result,
+        selectedId: intent.attackerId,
+      }
+
+      const redRolls = result.rolls.filter((r) => r.color === 'red')
+      const blueRolls = result.rolls.filter((r) => r.color === 'blue')
+      const groups: {
+        label: string
+        color: 'red' | 'blue'
+        symbols: typeof result.rolls[number]['symbol'][]
+        damages: number[]
+      }[] = []
+      if (redRolls.length) {
+        groups.push({
+          label: `${attacker.name} · Power`,
+          color: 'red',
+          symbols: redRolls.map((r) => r.symbol),
+          damages: redRolls.map((r) => r.damage),
+        })
+      }
+      if (blueRolls.length) {
+        groups.push({
+          label: `${attacker.name} · Finesse`,
+          color: 'blue',
+          symbols: blueRolls.map((r) => r.symbol),
+          damages: blueRolls.map((r) => r.damage),
+        })
+      }
+      next = pushDiceEvent(next, {
+        kind: 'combat',
+        totalDamage: result.totalDamage,
+        criticals: result.criticals,
+        precision: result.precision,
+        poise: result.poise,
+        groups,
+      })
+
+      for (const line of formatCombatResult(result)) {
+        next = appendLog(next, line)
+      }
+
+      next = applyWinnerIfAny(next)
+      return { ok: true, state: next }
+    }
+
+    case 'endActivation': {
+      if (state.phase !== 'activation' || !state.activeGladiatorId) {
+        return { ok: false, error: 'No active gladiator' }
+      }
+      const id = state.activeGladiatorId
+      const g = state.gladiators.find((x) => x.id === id)
+      let next: GameState = {
+        ...state,
+        activatedIds: state.activatedIds.includes(id)
+          ? state.activatedIds
+          : [...state.activatedIds, id],
+      }
+      next = appendLog(next, `${g?.name ?? id} ends activation.`)
+      next = advanceAfterActivation(next)
+      return { ok: true, state: next }
+    }
+
+    case 'beginNextRound': {
+      if (state.phase !== 'betweenRound') {
+        return { ok: false, error: 'Not between rounds' }
+      }
+      return { ok: true, state: beginNextRound(state) }
+    }
+
+    default: {
+      const _exhaustive: never = intent
+      return {
+        ok: false,
+        error: `Unhandled intent: ${JSON.stringify(_exhaustive)}`,
+      }
+    }
+  }
+}

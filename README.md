@@ -1,0 +1,43 @@
+# Gladiator Arena
+
+Browser digital tabletop prototype: 3D hex arena, pure TypeScript rules engine, React + React Three Fiber presentation.
+
+## Current playtest build
+
+**1v1** red power-dice experiment (Armada-inspired):
+
+- Custom **8-sided red dice** (blank / hit / double / crit) — Option **C** or **D** in Playtest panel
+- Weapon pool: **Test Heavy** rolls 1–5 red dice (default 3) → damage to **HP** (max 6)
+- Initiative still uses blue d6; arena / movement / turns unchanged
+- No opposed defense, crit effects, or stamina reactions yet
+
+## Setup
+
+```bash
+npm install
+```
+
+## Run
+
+```bash
+npm run dev
+```
+
+Open the URL Vite prints (default `http://localhost:5173`).
+
+## Scripts
+
+| Command        | Purpose              |
+|----------------|----------------------|
+| `npm run dev`  | Local dev server     |
+| `npm run build`| Typecheck + production build |
+| `npm test`     | Vitest unit tests    |
+
+## Layout
+
+```
+src/data/       Gladiator defs, stamina, arena layout
+src/rules/      Pure state (no React / Three)
+src/app/ui/     React panels
+src/app/scene/  R3F canvas, hexes, placeholders
+```

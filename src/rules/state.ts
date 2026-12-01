@@ -1,0 +1,85 @@
+import {
+  ARENA_CONFIG,
+  DEFAULT_PLAYTEST,
+  GLADIATOR_DEFS,
+  HEALTH_DEFAULTS,
+  STAMINA_CONFIG,
+} from '../data'
+import { applyIntent } from './intents'
+import { createRng, type Rng } from './rng'
+import type { GameState, GladiatorId, GladiatorState } from './types'
+
+const DEFAULT_SEED = 42
+
+/** Create initial match state from data defs (round 1, initiative phase). */
+export function createInitialState(): GameState {
+  const gladiators: GladiatorState[] = GLADIATOR_DEFS.map((def) => {
+    const spawn = ARENA_CONFIG.spawns[def.id as keyof typeof ARENA_CONFIG.spawns]
+    if (!spawn) {
+      throw new Error(`Missing spawn for gladiator ${def.id}`)
+    }
+    return {
+      id: def.id,
+      name: def.name,
+      team: def.team,
+      accent: def.accent,
+      position: { ...spawn },
+      red: def.red,
+      black: def.black,
+      blue: def.blue,
+      stamina: STAMINA_CONFIG.matchStart,
+      staminaMax: STAMINA_CONFIG.max,
+      health: HEALTH_DEFAULTS.start,
+      healthMax: HEALTH_DEFAULTS.max,
+      weaponId: def.weaponId,
+      defeated: false,
+    }
+  })
+
+  return {
+    gladiators,
+    selectedId: null,
+    phase: 'initiative',
+    round: 1,
+    initiativeRolls: null,
+    initiativeWinner: null,
+    actingFirst: null,
+    actingTeam: null,
+    activatedIds: [],
+    activeGladiatorId: null,
+    hasMoved: false,
+    hasAttacked: false,
+    lastCombat: null,
+    winner: null,
+    playtest: { ...DEFAULT_PLAYTEST },
+    diceEvent: null,
+    nextDiceEventId: 1,
+    log: [
+      {
+        id: 0,
+        text: 'Round 1 — 1v1 red power dice — roll initiative.',
+      },
+    ],
+    nextLogId: 1,
+  }
+}
+
+export function createMatchRng(seed = DEFAULT_SEED): Rng {
+  return createRng(seed)
+}
+
+export function selectGladiator(
+  state: GameState,
+  id: GladiatorId | null,
+  rng: Rng = createMatchRng(),
+): GameState {
+  const result = applyIntent(state, { type: 'select', id }, rng)
+  return result.ok ? result.state : state
+}
+
+export function getSelectedGladiator(
+  state: GameState,
+): GladiatorState | null {
+  if (!state.selectedId) return null
+  return state.gladiators.find((g) => g.id === state.selectedId) ?? null
+}
