@@ -1,5 +1,12 @@
 import type { FaceSymbol } from '../../../data'
 import { drawPoiseGlyph, drawPrecisionGlyph } from './drawFinesse'
+import {
+  drawCommitGlyph,
+  drawLockGlyph,
+  drawRerollGlyph,
+  drawSpecialGlyph,
+  drawWildGlyph,
+} from './drawMastery'
 import { glyphImages } from './glyphImages'
 
 const IVORY = '#e8dcc0'
@@ -58,6 +65,16 @@ export function drawCombatSymbol(
       drawPoiseGlyph(ctx, safe * 1.7)
     }
     ctx.restore()
+  } else if (symbol === 'reroll') {
+    drawRerollGlyph(ctx, safe * 2.4)
+  } else if (symbol === 'lock') {
+    drawLockGlyph(ctx, safe * 2.35)
+  } else if (symbol === 'commit') {
+    drawCommitGlyph(ctx, safe * 2.4)
+  } else if (symbol === 'special') {
+    drawSpecialGlyph(ctx, safe * 2.4)
+  } else if (symbol === 'wild') {
+    drawWildGlyph(ctx, safe * 2.35)
   }
 
   ctx.restore()

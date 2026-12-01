@@ -2,12 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
-import {
-  BLUE_FINESSE_DISTRIBUTION,
-  RED_DISTRIBUTIONS,
-  type DieColor,
-  type RedDistributionId,
-} from '../../data'
+import { facesForColor, type RedDistributionId } from '../../data'
 import type { RolledFace } from '../../rules'
 import { createBeveledOctahedron } from './geometry/beveledOctahedron'
 import { edgeMaterial, faceTexture } from './materials/faceTexture'
@@ -35,12 +30,6 @@ type Props = {
   redDistribution: RedDistributionId
   tossNonce: number
   onSettled: (id: number) => void
-}
-
-function facesFor(color: DieColor, redDist: RedDistributionId) {
-  return color === 'red'
-    ? RED_DISTRIBUTIONS[redDist]
-    : BLUE_FINESSE_DISTRIBUTION
 }
 
 /**
@@ -108,7 +97,7 @@ export function CombatDie({
   )
 
   const materials = useMemo(() => {
-    const table = facesFor(result.color, redDistribution)
+    const table = facesForColor(result.color, redDistribution)
     const faceMats = table.map((f) => {
       return new THREE.MeshStandardMaterial({
         map: faceTexture(result.color, f.symbol),

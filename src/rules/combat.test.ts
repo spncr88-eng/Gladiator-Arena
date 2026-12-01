@@ -97,6 +97,8 @@ describe('rollCustomDie', () => {
       redDistribution: 'C' as const,
       redDiceCount: 3,
       blueDiceCount: 0,
+      blackDiceCount: 0,
+      greenDiceCount: 0,
     }
     const allowed = new Set(RED_DISTRIBUTION_C.map((f) => f.symbol))
     for (let i = 0; i < 40; i++) {
@@ -120,7 +122,13 @@ describe('weapon attack', () => {
       actingTeam: 'A',
       activeGladiatorId: 'gla-a1',
       hasAttacked: false,
-      playtest: { redDistribution: 'C', redDiceCount: 5, blueDiceCount: 0 },
+      playtest: {
+        redDistribution: 'C',
+        redDiceCount: 5,
+        blueDiceCount: 0,
+        blackDiceCount: 0,
+        greenDiceCount: 0,
+      },
       gladiators: state.gladiators.map((g) => {
         if (g.id === 'gla-a1') return { ...g, position: { q: 0, r: 0 } }
         return { ...g, position: { q: 1, r: 0 }, health: 2 }
@@ -183,6 +191,8 @@ describe('weapon attack', () => {
       redDistribution: 'E' as const,
       redDiceCount: 2,
       blueDiceCount: 2,
+      blackDiceCount: 0,
+      greenDiceCount: 0,
     }
     const result = resolveWeaponAttack(attacker, defender, playtest, rng)
     expect(result.rolls).toHaveLength(4)
@@ -226,6 +236,8 @@ describe('playtest settings', () => {
     expect(state.playtest.redDistribution).toBe('E')
     expect(state.playtest.redDiceCount).toBe(3)
     expect(state.playtest.blueDiceCount).toBe(0)
+    expect(state.playtest.blackDiceCount).toBe(0)
+    expect(state.playtest.greenDiceCount).toBe(0)
 
     const d = applyIntent(
       state,
@@ -255,11 +267,27 @@ describe('playtest settings', () => {
     if (!blue.ok) return
     expect(blue.state.playtest.blueDiceCount).toBe(2)
 
-    const pool = rollDicePool(
-      playtestPool(blue.state.playtest),
-      blue.state.playtest,
+    const black = applyIntent(
+      blue.state,
+      { type: 'setBlackDiceCount', count: 1 },
       rng,
     )
-    expect(pool).toHaveLength(10)
+    expect(black.ok).toBe(true)
+    if (!black.ok) return
+
+    const green = applyIntent(
+      black.state,
+      { type: 'setGreenDiceCount', count: 1 },
+      rng,
+    )
+    expect(green.ok).toBe(true)
+    if (!green.ok) return
+
+    const pool = rollDicePool(
+      playtestPool(green.state.playtest),
+      green.state.playtest,
+      rng,
+    )
+    expect(pool).toHaveLength(12)
   })
 })

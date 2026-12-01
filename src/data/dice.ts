@@ -3,7 +3,7 @@
  * Geometry / materials / animation live under app/dice; this module is pure data.
  */
 
-export type DieColor = 'red' | 'blue'
+export type DieColor = 'red' | 'blue' | 'black' | 'green'
 
 export type FaceSymbol =
   | 'blank'
@@ -13,12 +13,17 @@ export type FaceSymbol =
   | 'precision'
   | 'poise'
   | 'hitPoise'
+  | 'reroll'
+  | 'lock'
+  | 'commit'
+  | 'special'
+  | 'wild'
 
 export type DieFace = {
   symbol: FaceSymbol
   /** Raw HP damage for the current ruleset. */
   damage: number
-  /** Distinct tactical flags (effects deferred). */
+  /** Distinct tactical flags (effects deferred / ability hooks). */
   grantsPrecision?: boolean
   grantsPoise?: boolean
   isCritical?: boolean
@@ -49,6 +54,11 @@ const HIT_POISE: DieFace = {
   damage: 1,
   grantsPoise: true,
 }
+const REROLL: DieFace = { symbol: 'reroll', damage: 0 }
+const LOCK: DieFace = { symbol: 'lock', damage: 0 }
+const COMMIT: DieFace = { symbol: 'commit', damage: 0 }
+const SPECIAL: DieFace = { symbol: 'special', damage: 0 }
+const WILD: DieFace = { symbol: 'wild', damage: 0 }
 
 /** Option C — 3 blank · 2 hit · 2 double · 1 crit */
 export const RED_DISTRIBUTION_C: readonly DieFace[] = [
@@ -113,6 +123,43 @@ export const BLUE_FINESSE_DISTRIBUTION: readonly DieFace[] = [
   HIT_POISE,
 ]
 
+/**
+ * Black Martial D8 — reliable, no doubles.
+ * 1 blank · 6 hit · 1 crit · avg damage 0.875
+ */
+export const BLACK_MARTIAL_DISTRIBUTION: readonly DieFace[] = [
+  BLANK,
+  HIT,
+  HIT,
+  HIT,
+  HIT,
+  HIT,
+  HIT,
+  CRIT,
+]
+
+/**
+ * Green Weapon Mastery D8 — utility only (no damage faces).
+ * 2 Reroll · 2 Lock · 2 Commit · 1 Special · 1 Wild
+ */
+export const GREEN_MASTERY_DISTRIBUTION: readonly DieFace[] = [
+  REROLL,
+  REROLL,
+  LOCK,
+  LOCK,
+  COMMIT,
+  COMMIT,
+  SPECIAL,
+  WILD,
+]
+
+export const DIE_COLOR_LABELS: Record<DieColor, string> = {
+  red: 'Power',
+  blue: 'Finesse',
+  black: 'Martial',
+  green: 'Mastery',
+}
+
 export const FACE_LABELS: Record<FaceSymbol, string> = {
   blank: 'Blank',
   hit: 'Hit',
@@ -121,9 +168,14 @@ export const FACE_LABELS: Record<FaceSymbol, string> = {
   precision: 'Precision',
   poise: 'Poise',
   hitPoise: 'Hit + Poise',
+  reroll: 'Reroll',
+  lock: 'Lock',
+  commit: 'Commit',
+  special: 'Special',
+  wild: 'Wild',
 }
 
-/** Compact UI glyphs (SVG art used on 3D faces). */
+/** Compact UI glyphs (3D faces use vector art). */
 export const FACE_GLYPHS: Record<FaceSymbol, string> = {
   blank: '—',
   hit: '⚔',
@@ -132,4 +184,32 @@ export const FACE_GLYPHS: Record<FaceSymbol, string> = {
   precision: '🗡️',
   poise: '↩',
   hitPoise: '⚔↩',
+  reroll: '↻',
+  lock: '⛨',
+  commit: '⚡',
+  special: '⚜',
+  wild: '✦',
 }
+
+export const GREEN_ABILITY_SYMBOLS: readonly FaceSymbol[] = [
+  'reroll',
+  'lock',
+  'commit',
+  'special',
+  'wild',
+] as const
+
+/** Choices Wild can convert into (not Wild itself). */
+export const WILD_CHOICES: readonly FaceSymbol[] = [
+  'reroll',
+  'lock',
+  'commit',
+  'special',
+] as const
+
+export const COMMIT_COLOR_CHOICES: readonly DieColor[] = [
+  'red',
+  'black',
+  'blue',
+  'green',
+] as const

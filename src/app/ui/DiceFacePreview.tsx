@@ -15,13 +15,25 @@ const BLUE_FACES: FaceSymbol[] = [
   'hitPoise',
 ]
 
+const BLACK_FACES: FaceSymbol[] = ['blank', 'hit', 'critical']
+
+const GREEN_FACES: FaceSymbol[] = [
+  'reroll',
+  'lock',
+  'commit',
+  'special',
+  'wild',
+]
+
 const COMPARE: { color: DieColor; symbol: FaceSymbol; label: string }[] = [
   { color: 'red', symbol: 'hit', label: 'Red Hit' },
+  { color: 'black', symbol: 'hit', label: 'Black Hit' },
   { color: 'blue', symbol: 'hit', label: 'Blue Hit' },
+  { color: 'green', symbol: 'special', label: 'Green Special' },
   { color: 'red', symbol: 'critical', label: 'Red Crit' },
-  { color: 'blue', symbol: 'critical', label: 'Blue Crit' },
-  { color: 'blue', symbol: 'precision', label: 'Precision' },
-  { color: 'blue', symbol: 'poise', label: 'Poise' },
+  { color: 'black', symbol: 'critical', label: 'Black Crit' },
+  { color: 'green', symbol: 'wild', label: 'Green Wild' },
+  { color: 'green', symbol: 'reroll', label: 'Green Reroll' },
 ]
 
 function FaceCell({
@@ -60,24 +72,51 @@ function FaceCell({
   )
 }
 
-/** Side-by-side sheet of blue Finesse faces + red/blue cohesion check. */
+/** Side-by-side sheet of all four die colors. */
 export function DiceFacePreview() {
   return (
     <aside className="panel face-preview-panel">
-      <h2>Blue face preview</h2>
+      <h2>Face preview</h2>
       <p className="muted tiny">
-        Same texture pipeline as the 3D dice · compare to reference art
+        Same texture pipeline as the 3D dice · four-color set
       </p>
+
+      <h3 className="face-preview-sub">Black Martial</h3>
+      <div className="face-preview-row">
+        {BLACK_FACES.map((symbol) => (
+          <FaceCell
+            key={`b-${symbol}`}
+            color="black"
+            symbol={symbol}
+            caption={FACE_LABELS[symbol]}
+          />
+        ))}
+      </div>
+
+      <h3 className="face-preview-sub">Green Mastery</h3>
+      <div className="face-preview-row">
+        {GREEN_FACES.map((symbol) => (
+          <FaceCell
+            key={`g-${symbol}`}
+            color="green"
+            symbol={symbol}
+            caption={FACE_LABELS[symbol]}
+          />
+        ))}
+      </div>
+
+      <h3 className="face-preview-sub">Blue Finesse</h3>
       <div className="face-preview-row">
         {BLUE_FACES.map((symbol) => (
           <FaceCell
-            key={symbol}
+            key={`bl-${symbol}`}
             color="blue"
             symbol={symbol}
             caption={FACE_LABELS[symbol]}
           />
         ))}
       </div>
+
       <h3 className="face-preview-sub">Set cohesion</h3>
       <div className="face-preview-row">
         {COMPARE.map((c) => (

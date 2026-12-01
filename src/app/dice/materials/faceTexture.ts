@@ -8,9 +8,9 @@ void ensureFinesseGlyphs().then(() => {
   clearFaceTextureCache()
 })
 
-/** Red stays at the proven resolution; blue gets sharper Finesse glyphs. */
+/** Higher-res for detailed Finesse / Mastery glyphs. */
 function textureSize(color: DieColor): number {
-  return color === 'blue' ? 512 : 256
+  return color === 'blue' || color === 'green' ? 512 : 256
 }
 
 const BODY: Record<
@@ -28,6 +28,20 @@ const BODY: Record<
     base: '#123f86',
     vein: '#b7d0ef',
     highlight: '#2f6db8',
+    paleVeins: true,
+  },
+  // Polished black obsidian
+  black: {
+    base: '#121214',
+    vein: '#3a3a42',
+    highlight: '#6a6a72',
+    paleVeins: true,
+  },
+  // Deep emerald / jade
+  green: {
+    base: '#0d4a32',
+    vein: '#8ecfad',
+    highlight: '#1f8a58',
     paleVeins: true,
   },
 }
@@ -141,7 +155,7 @@ function paintMarble(
 
 const cache = new Map<string, THREE.CanvasTexture>()
 /** Blue Finesse glyph refresh; red keys stay on prior art via locked drawers. */
-const TEX_VERSION = 'v7-finesse-bitmaps'
+const TEX_VERSION = 'v8-four-colors'
 
 export function clearFaceTextureCache(): void {
   for (const tex of cache.values()) {

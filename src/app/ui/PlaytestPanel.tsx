@@ -6,6 +6,8 @@ type Props = {
   onDistribution: (d: RedDistributionId) => void
   onRedCount: (n: number) => void
   onBlueCount: (n: number) => void
+  onBlackCount: (n: number) => void
+  onGreenCount: (n: number) => void
 }
 
 const TABLE_BLURBS: Record<RedDistributionId, string> = {
@@ -19,12 +21,14 @@ export function PlaytestPanel({
   onDistribution,
   onRedCount,
   onBlueCount,
+  onBlackCount,
+  onGreenCount,
 }: Props) {
   return (
     <aside className="panel">
       <h2>Playtest</h2>
       <p className="muted tiny">
-        Red Power table + mixed pool counts (also drives combat attacks).
+        Four-color pool counts (drive combat attacks) · red table options.
       </p>
 
       <div className="stat-row">
@@ -46,40 +50,40 @@ export function PlaytestPanel({
       </div>
       <p className="muted tiny">{TABLE_BLURBS[playtest.redDistribution]}</p>
       <p className="muted tiny">
+        Black Martial: 1 blank · 6 hit · 1 crit · avg 0.875
+      </p>
+      <p className="muted tiny">
         Blue Finesse: 4 hit · 1 crit · 1 Precision · 1 Poise · 1 Hit+Poise · avg
         0.75
       </p>
+      <p className="muted tiny">
+        Green Mastery: 2 Reroll · 2 Lock · 2 Commit · 1 Special · 1 Wild
+      </p>
 
-      <div className="stat-row">
-        <span className="label die-red">Red</span>
-        <span className="value toggle-row">
-          {[0, 1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={playtest.redDiceCount === n ? 'chip active' : 'chip'}
-              onClick={() => onRedCount(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </span>
-      </div>
-      <div className="stat-row">
-        <span className="label die-blue">Blue</span>
-        <span className="value toggle-row">
-          {[0, 1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={playtest.blueDiceCount === n ? 'chip active' : 'chip'}
-              onClick={() => onBlueCount(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </span>
-      </div>
+      {(
+        [
+          ['Red', playtest.redDiceCount, onRedCount, 'die-red'],
+          ['Black', playtest.blackDiceCount, onBlackCount, 'die-black'],
+          ['Blue', playtest.blueDiceCount, onBlueCount, 'die-blue'],
+          ['Green', playtest.greenDiceCount, onGreenCount, 'die-green'],
+        ] as const
+      ).map(([label, value, onCount, cls]) => (
+        <div className="stat-row" key={label}>
+          <span className={`label ${cls}`}>{label}</span>
+          <span className="value toggle-row">
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={value === n ? 'chip active' : 'chip'}
+                onClick={() => onCount(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </span>
+        </div>
+      ))}
     </aside>
   )
 }

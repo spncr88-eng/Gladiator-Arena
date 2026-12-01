@@ -176,6 +176,12 @@ body {
 .die-blue {
   color: var(--die-blue) !important;
 }
+.die-black {
+  color: #9a9aa8 !important;
+}
+.die-green {
+  color: #3cb878 !important;
+}
 
 .divider {
   height: 1px;
@@ -425,6 +431,29 @@ body {
   border: 1px solid #0a1e42;
   color: #e8dcc0;
 }
+.die-face.black {
+  background: linear-gradient(145deg, #3a3a42, #121214);
+  border: 1px solid #0a0a0c;
+  color: #e8dcc0;
+}
+.die-face.green {
+  background: linear-gradient(145deg, #1f8a58, #0d4a32);
+  border: 1px solid #062818;
+  color: #e8dcc0;
+}
+.die-face.locked {
+  box-shadow: 0 0 0 2px #c4a060, inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+.die-face.ability {
+  cursor: pointer;
+}
+.die-face.consumed {
+  opacity: 0.55;
+}
+button.die-face {
+  font: inherit;
+  padding: 0;
+}
 
 .die-face.rolling {
   animation: die-shake 0.08s linear infinite;
@@ -599,6 +628,28 @@ body {
   margin-top: 0.35rem;
   padding-top: 0.25rem;
   border-top: 1px solid var(--panel-border);
+}
+
+.ability-notice {
+  margin: 0.35rem 0;
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.ability-menu {
+  margin: 0.35rem 0 0.5rem;
+}
+
+.toggle-row.wrap {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.ability-log {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
 }
 
 .die-inline.blue {

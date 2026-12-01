@@ -53,6 +53,16 @@ export {
   type RollSummary,
 } from './diceRoll'
 export {
+  createAbilitySession,
+  applyReroll,
+  applyLock,
+  applyCommit,
+  applyWild,
+  applySpecialPlaceholder,
+  isGreenAbilityFace,
+  type AbilitySession,
+} from './greenAbilities'
+export {
   canSacrificeAttribute,
   legalSacrificeAttributes,
   applySacrifice,

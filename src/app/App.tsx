@@ -138,6 +138,12 @@ export default function App() {
             onBlueCount={(n) =>
               dispatch({ type: 'setBlueDiceCount', count: n })
             }
+            onBlackCount={(n) =>
+              dispatch({ type: 'setBlackDiceCount', count: n })
+            }
+            onGreenCount={(n) =>
+              dispatch({ type: 'setGreenDiceCount', count: n })
+            }
           />
           <DiceFacePreview />
           <PlaytestPanel
@@ -148,6 +154,12 @@ export default function App() {
             onRedCount={(n) => dispatch({ type: 'setRedDiceCount', count: n })}
             onBlueCount={(n) =>
               dispatch({ type: 'setBlueDiceCount', count: n })
+            }
+            onBlackCount={(n) =>
+              dispatch({ type: 'setBlackDiceCount', count: n })
+            }
+            onGreenCount={(n) =>
+              dispatch({ type: 'setGreenDiceCount', count: n })
             }
           />
           <DiceTray event={state.diceEvent} />

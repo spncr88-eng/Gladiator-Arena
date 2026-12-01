@@ -1,19 +1,15 @@
 import {
-  BLUE_FINESSE_DISTRIBUTION,
-  RED_DISTRIBUTIONS,
+  facesForColor,
   type DieColor,
-  type DieFace,
   type DicePoolEntry,
-  type FaceSymbol,
   type PlaytestSettings,
-  type RedDistributionId,
   WEAPON_DEFS,
 } from '../data'
 import type { Rng } from './rng'
 
 export type RolledFace = {
   color: DieColor
-  symbol: FaceSymbol
+  symbol: import('../data').FaceSymbol
   damage: number
   grantsPrecision: boolean
   grantsPoise: boolean
@@ -30,14 +26,11 @@ export type RollSummary = {
   blanks: number
   hits: number
   doubleHits: number
-}
-
-function tableFor(
-  color: DieColor,
-  redDistribution: RedDistributionId,
-): readonly DieFace[] {
-  if (color === 'red') return RED_DISTRIBUTIONS[redDistribution]
-  return BLUE_FINESSE_DISTRIBUTION
+  rerolls: number
+  locks: number
+  commits: number
+  specials: number
+  wilds: number
 }
 
 export function rollCustomDie(
@@ -45,7 +38,7 @@ export function rollCustomDie(
   settings: PlaytestSettings,
   rng: Rng,
 ): RolledFace {
-  const faces = tableFor(color, settings.redDistribution)
+  const faces = facesForColor(color, settings.redDistribution)
   if (faces.length !== 8) {
     throw new Error(`Expected 8 faces, got ${faces.length}`)
   }
@@ -63,8 +56,7 @@ export function rollCustomDie(
 }
 
 /**
- * Resolve a mixed pool. Playtest counts override weapon entries for red/blue
- * when provided via `effectivePoolFromPlaytest`.
+ * Resolve a mixed pool. Playtest counts drive the dice box + combat when set.
  */
 export function rollDicePool(
   pool: readonly DicePoolEntry[],
@@ -80,14 +72,20 @@ export function rollDicePool(
   return results
 }
 
-/** Build the roll pool from playtest red/blue counts (dice box + combat). */
+/** Build the roll pool from playtest color counts (dice box + combat). */
 export function playtestPool(settings: PlaytestSettings): DicePoolEntry[] {
   const pool: DicePoolEntry[] = []
   if (settings.redDiceCount > 0) {
     pool.push({ color: 'red', count: settings.redDiceCount })
   }
+  if (settings.blackDiceCount > 0) {
+    pool.push({ color: 'black', count: settings.blackDiceCount })
+  }
   if (settings.blueDiceCount > 0) {
     pool.push({ color: 'blue', count: settings.blueDiceCount })
+  }
+  if (settings.greenDiceCount > 0) {
+    pool.push({ color: 'green', count: settings.greenDiceCount })
   }
   return pool
 }
@@ -107,6 +105,11 @@ export function summarizeRolls(rolls: readonly RolledFace[]): RollSummary {
     blanks: 0,
     hits: 0,
     doubleHits: 0,
+    rerolls: 0,
+    locks: 0,
+    commits: 0,
+    specials: 0,
+    wilds: 0,
   }
   for (const r of rolls) {
     summary.totalDamage += r.damage
@@ -116,6 +119,11 @@ export function summarizeRolls(rolls: readonly RolledFace[]): RollSummary {
     if (r.symbol === 'blank') summary.blanks++
     if (r.symbol === 'hit' || r.symbol === 'hitPoise') summary.hits++
     if (r.symbol === 'doubleHit') summary.doubleHits++
+    if (r.symbol === 'reroll') summary.rerolls++
+    if (r.symbol === 'lock') summary.locks++
+    if (r.symbol === 'commit') summary.commits++
+    if (r.symbol === 'special') summary.specials++
+    if (r.symbol === 'wild') summary.wilds++
   }
   return summary
 }

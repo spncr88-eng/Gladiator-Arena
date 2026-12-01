@@ -38,6 +38,8 @@ export type Intent =
   | { type: 'setRedDistribution'; distribution: RedDistributionId }
   | { type: 'setRedDiceCount'; count: number }
   | { type: 'setBlueDiceCount'; count: number }
+  | { type: 'setBlackDiceCount'; count: number }
+  | { type: 'setGreenDiceCount'; count: number }
 
 export type IntentError = {
   ok: false
@@ -126,6 +128,34 @@ export function applyIntent(
             playtest: { ...state.playtest, blueDiceCount: count },
           },
           `Playtest: blue dice count → ${count}`,
+        ),
+      }
+    }
+
+    case 'setBlackDiceCount': {
+      const count = clampDiceCount(intent.count)
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: { ...state.playtest, blackDiceCount: count },
+          },
+          `Playtest: black dice count → ${count}`,
+        ),
+      }
+    }
+
+    case 'setGreenDiceCount': {
+      const count = clampDiceCount(intent.count)
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: { ...state.playtest, greenDiceCount: count },
+          },
+          `Playtest: green dice count → ${count}`,
         ),
       }
     }
