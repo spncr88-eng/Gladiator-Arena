@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#e8dcc0" stroke="#a8883a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Finesse Precision glyph — clenched hand + dagger down-left + strike accents -->
+  <g transform="translate(50 50) rotate(-35) scale(0.95)">
+    <path d="M0-40 L6.5-12 L6.5 2 L-6.5 2 L-6.5-12 Z"/>
+    <line x1="0" y1="-36" x2="0" y2="0" stroke="#a8883a" stroke-width="1.8" opacity="0.7"/>
+    <rect x="-12" y="2" width="24" height="5"/>
+    <path d="M-9 7 Q-14 14 -11 24 Q-6 32 4 33 Q14 32 15 22 Q16 12 10 8 L8 7 Z"/>
+    <path d="M-6 8 Q-10 2 -4 0 Q2-1 5 4 Q2 9 -4 10 Z"/>
+    <rect x="-4" y="5" width="8" height="5"/>
+    <path d="M-8 32 Q-10 42 -4 48 Q4 52 12 48 Q16 42 12 34 Q4 30 -8 32 Z"/>
+    <path d="M-6 37 Q2 40 11 37 M-5 43 Q3 46 10 43" fill="none" stroke="#a8883a" stroke-width="2.2" opacity="0.85"/>
+    <path d="M-8 14 Q2 15 11 13 M-8 19 Q2 20 11 18 M-8 24 Q2 25 11 23" fill="none" stroke="#a8883a" stroke-width="2" opacity="0.75"/>
+  </g>
+  <g fill="#e8dcc0" stroke="#a8883a" stroke-width="1">
+    <path d="M18 42 L25 45 L20 49 Z" transform="translate(0 0)"/>
+    <path d="M12 52 L19 54 L14 59 Z"/>
+    <path d="M22 58 L29 55 L25 63 Z"/>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
@@ -12,6 +12,10 @@ import type { RolledFace } from '../../rules'
 import { createBeveledOctahedron } from './geometry/beveledOctahedron'
 import { edgeMaterial, faceTexture } from './materials/faceTexture'
 import { playClackSound } from './diceSound'
+import {
+  ensureFinesseGlyphs,
+  whenFinesseGlyphsReady,
+} from './symbols/glyphImages'
 
 export const TRAY = {
   halfW: 2.15,
@@ -90,6 +94,12 @@ export function CombatDie({
   const qCurrent = useRef(new THREE.Quaternion())
   const qDesired = useRef(new THREE.Quaternion())
   const qBlend = useRef(new THREE.Quaternion())
+  const [glyphGen, setGlyphGen] = useState(0)
+
+  useEffect(() => {
+    void ensureFinesseGlyphs()
+    return whenFinesseGlyphsReady(() => setGlyphGen((g) => g + 1))
+  }, [])
 
   const { geometry, faceNormals } = useMemo(
     // Slightly less bevel → larger triangular faces for glyphs
@@ -107,7 +117,8 @@ export function CombatDie({
       })
     })
     return [...faceMats, edgeMaterial(result.color)]
-  }, [result.color, redDistribution])
+    // glyphGen rematerializes blue Finesse faces once reference bitmaps load
+  }, [result.color, redDistribution, glyphGen])
 
   useEffect(() => {
     return () => {

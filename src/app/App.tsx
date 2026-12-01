@@ -21,6 +21,7 @@ import { DiceTray } from './ui/DiceTray'
 import { PlaytestPanel } from './ui/PlaytestPanel'
 import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
+import { DiceFacePreview } from './ui/DiceFacePreview'
 
 export default function App() {
   const rngRef = useRef<Rng>(createMatchRng(42))
@@ -138,6 +139,7 @@ export default function App() {
               dispatch({ type: 'setBlueDiceCount', count: n })
             }
           />
+          <DiceFacePreview />
           <PlaytestPanel
             playtest={state.playtest}
             onDistribution={(d: RedDistributionId) =>
