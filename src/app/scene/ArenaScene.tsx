@@ -62,18 +62,18 @@ export function ArenaScene({
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
       <color attach="background" args={['#2a241c']} />
-      <ambientLight intensity={0.6} />
+      <ambientLight intensity={0.58} />
       <directionalLight
         castShadow
         position={[6, 12, 4]}
-        intensity={1.2}
+        intensity={1.15}
         shadow-mapSize={[1024, 1024]}
       />
-      <hemisphereLight args={['#e8dcc8', '#8f6e3f', 0.4]} />
-
-      <HexBoard legalHexes={legalHexes} onHexClick={onMoveTo} />
+      {/* Ground bounce matches miniature base dirt (#7a644d-ish) */}
+      <hemisphereLight args={['#e4d8c4', '#7a644d', 0.42]} />
 
       <Suspense fallback={null}>
+        <HexBoard legalHexes={legalHexes} onHexClick={onMoveTo} />
         {state.gladiators.map((g) => (
           <GladiatorMesh
             key={g.id}
