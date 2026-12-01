@@ -77,8 +77,12 @@ function GladiatorModel({
     const minY = box.min.y
     const maxY = box.max.y
     const span = Math.max(maxY - minY, 1e-6)
-    // Bottom band: concave bases have rim above absolute minY — seat on the rim.
-    const bandMax = minY + span * 0.06
+    /**
+     * Concave sculpted bases: seat on the high outer underside (≈p90 of
+     * bottom-band outer verts), not absolute minY, or the rim floats.
+     */
+    // Wider bottom band + high outer percentile ≈ visible sand-island shore.
+    const bandMax = minY + span * 0.18
     const samples: { y: number; r: number }[] = []
     const v = new THREE.Vector3()
     cloned.traverse((obj) => {
@@ -94,13 +98,14 @@ function GladiatorModel({
     })
     samples.sort((a, b) => a.r - b.r)
     const rCut = samples.length
-      ? samples[Math.floor(samples.length * 0.7)]!.r
+      ? samples[Math.floor(samples.length * 0.78)]!.r
       : 0
-    let rimY = minY
-    for (const s of samples) {
-      if (s.r >= rCut) rimY = Math.max(rimY, s.y)
-    }
-    return { root: cloned, lift: -rimY }
+    const outerYs = samples.filter((s) => s.r >= rCut).map((s) => s.y)
+    outerYs.sort((a, b) => a - b)
+    const contactY = outerYs.length
+      ? outerYs[Math.min(outerYs.length - 1, Math.floor(outerYs.length * 0.97))]!
+      : minY
+    return { root: cloned, lift: -contactY }
   }, [scene, opacity])
 
   return <primitive object={root} position={[0, lift, 0]} />
@@ -130,8 +135,8 @@ export function GladiatorMesh({
     onSelect(gladiator.id)
   }
 
-  // Rim sits on the tile; tiny sink kills any remaining halo.
-  const groundY = STONE_TILE_TOP_Y - 0.006
+  // Contact plane on tile top; contactY already seats the rim at local 0.
+  const groundY = STONE_TILE_TOP_Y - 0.002
 
   return (
     <group
@@ -150,32 +155,16 @@ export function GladiatorMesh({
       </group>
 
       {!gladiator.defeated && (
-        <>
-          {/* Tight dark disc for immediate contact */}
-          <mesh
-            position={[0, 0.0015, 0]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            renderOrder={-1}
-          >
-            <circleGeometry args={[0.36, 32]} />
-            <meshBasicMaterial
-              color="#120c08"
-              transparent
-              opacity={0.38}
-              depthWrite={false}
-            />
-          </mesh>
-          <ContactShadows
-            position={[0, 0.0005, 0]}
-            opacity={0.72}
-            scale={1.2}
-            blur={0.95}
-            far={0.55}
-            resolution={512}
-            frames={48}
-            color="#140c06"
-          />
-        </>
+        <ContactShadows
+          position={[0, 0.001, 0]}
+          opacity={0.78}
+          scale={1.15}
+          blur={0.85}
+          far={0.5}
+          resolution={512}
+          frames={64}
+          color="#100a06"
+        />
       )}
 
       {selected && !gladiator.defeated && (

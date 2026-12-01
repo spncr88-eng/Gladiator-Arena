@@ -75,7 +75,7 @@ export function ArenaScene({
       style={{ width: '100%', height: '100%', display: 'block' }}
       gl={{
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.55,
+        toneMappingExposure: 1.7,
       }}
     >
       <color attach="background" args={['#2a241c']} />
