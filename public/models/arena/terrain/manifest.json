@@ -1,0 +1,20 @@
+{
+  "boardRadius": 4,
+  "authoredHexSize": 1,
+  "upAxis": "Y",
+  "origin": "board center",
+  "wallInnerRadius": 7.963080417373641,
+  "surfaceHeightRange": [
+    0.015590012073516846,
+    0.032760925590991974
+  ],
+  "texturePeriod": 2.5,
+  "boundaryEdges": 54,
+  "meshes": 2,
+  "pebbles": 380,
+  "triangles": 39856,
+  "source": "https://polyhaven.com/a/sandy_gravel_02",
+  "license": "CC0-1.0",
+  "author": "Dario Barresi",
+  "generator": "tools/arena/build_terrain_border.py"
+}

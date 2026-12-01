@@ -6,6 +6,7 @@ import { ARENA_CONFIG, type HexCoord } from '../../data'
 import type { GameState } from '../../rules'
 import { HexBoard } from './HexBoard'
 import { ArenaPerimeter } from './ArenaPerimeter'
+import { ArenaTerrain } from './ArenaTerrain'
 import { GladiatorMesh } from './GladiatorMesh'
 import { hexToWorld } from './hexMath'
 
@@ -118,6 +119,7 @@ export function ArenaScene({
           unlit={stoneUnlit}
         />
         <ArenaPerimeter unlit={stoneUnlit} />
+        <ArenaTerrain unlit={stoneUnlit} />
         {state.gladiators.map((g) => (
           <GladiatorMesh
             key={g.id}
