@@ -136,16 +136,19 @@ export function createBeveledFlatTopHexGeometry(
     ny /= nl
     nz /= nl
 
-    // World-scaled U along the edge (~0.85 of the map) + phase per face.
-    // Avoids stretch and clamp-edge smears; RepeatWrapping handles wrap.
+    // World-scaled U along the edge + phase per face (RepeatWrapping on S).
     const uSpan = edgeLen / 1.15
     const u0 = (i * 0.23) % 1
     const u1 = u0 + uSpan
-    // v: 0 = top lip, 1 = outer bevel lip (across the thin chamfer)
-    const a = pushVertex(inner0.x, yTop, inner0.z, nx, ny, nz, u0, 0)
-    const b = pushVertex(inner1.x, yTop, inner1.z, nx, ny, nz, u1, 0)
-    const c = pushVertex(outer1.x, yBevel, outer1.z, nx, ny, nz, u1, 1)
-    const d = pushVertex(outer0.x, yBevel, outer0.z, nx, ny, nz, u0, 1)
+    // Only a thin V band of the edge map — mapping 0..1 across a ~1.6cm
+    // chamfer was crushing the whole texture into a blurry smear.
+    const bevelWorld = Math.hypot(bevel, bevel * bevelDrop)
+    const v0 = 0.08 + (i % 3) * 0.05
+    const v1 = v0 + Math.min(0.18, bevelWorld / 0.35)
+    const a = pushVertex(inner0.x, yTop, inner0.z, nx, ny, nz, u0, v0)
+    const b = pushVertex(inner1.x, yTop, inner1.z, nx, ny, nz, u1, v0)
+    const c = pushVertex(outer1.x, yBevel, outer1.z, nx, ny, nz, u1, v1)
+    const d = pushVertex(outer0.x, yBevel, outer0.z, nx, ny, nz, u0, v1)
     index.push(a, d, b, b, d, c)
   }
   const bevelCount = index.length - bevelStart
