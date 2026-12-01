@@ -2,10 +2,9 @@ import { useMemo, useRef } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { ARENA_CONFIG, TEAM_COLORS, type TeamId } from '../../data'
+import { ARENA_CONFIG, type TeamId } from '../../data'
 import type { GladiatorState } from '../../rules'
 import { hexToWorld } from './hexMath'
-import { HealthDial } from './healthDial/HealthDial'
 
 type Props = {
   gladiator: GladiatorState
@@ -46,7 +45,6 @@ function GladiatorModel({
         const next = mat.clone()
         next.transparent = opacity < 1
         next.opacity = opacity
-        // Keep depth writes when fully opaque so overlapping armor sorts cleanly
         next.depthWrite = opacity >= 1
         return next
       }
@@ -72,7 +70,6 @@ export function GladiatorMesh({
 }: Props) {
   const group = useRef(null)
   const [x, , z] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
-  const teamColor = TEAM_COLORS[gladiator.team]
   const opacity = gladiator.defeated ? 0.35 : 1
   const modelUrl = MODEL_BY_TEAM[gladiator.team]
 
@@ -94,18 +91,7 @@ export function GladiatorMesh({
         document.body.style.cursor = 'auto'
       }}
     >
-      {/* Nudge dial above sculpted miniature base (do not rescale the hero). */}
-      <group position={[0, 0.12, 0]}>
-        <HealthDial
-          health={gladiator.health}
-          healthMax={gladiator.healthMax}
-          rimColor={teamColor}
-          stamina={gladiator.stamina}
-          staminaMax={gladiator.staminaMax}
-          defeated={gladiator.defeated}
-        />
-      </group>
-
+      {/* HealthDial / old team stand hidden for now — sculpted bases visible. */}
       <group rotation={[0, facingYaw(gladiator.team), 0]}>
         <GladiatorModel url={modelUrl} opacity={opacity} />
       </group>
