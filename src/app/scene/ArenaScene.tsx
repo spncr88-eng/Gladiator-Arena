@@ -7,6 +7,11 @@ import type { GameState } from '../../rules'
 import { HexBoard } from './HexBoard'
 import { GladiatorMesh } from './GladiatorMesh'
 import { hexToWorld } from './hexMath'
+import { TableSurface } from './TableSurface'
+import {
+  TableDiceStation,
+  type DiceStationState,
+} from './TableDiceStation'
 
 type Props = {
   state: GameState
@@ -19,6 +24,8 @@ type Props = {
   yawOffsets: Record<string, number>
   /** Stone-top diagnostic: base-color only (no lighting on tiles). */
   stoneUnlit?: boolean
+  /** Live dice tray + controls on the table beside the arena. */
+  diceStation?: DiceStationState | null
 }
 
 export function ArenaScene({
@@ -30,6 +37,7 @@ export function ArenaScene({
   onMoveTo,
   yawOffsets,
   stoneUnlit = false,
+  diceStation = null,
 }: Props) {
   const attackSet = new Set(attackTargetIds)
 
@@ -66,26 +74,27 @@ export function ArenaScene({
     <Canvas
       shadows
       camera={{
-        position: closeCam ? [2.2, 2.4, 2.8] : [8, 11, 10],
+        // Default frames arena + table dice station to the right
+        position: closeCam ? [2.2, 2.4, 2.8] : [10, 13, 12],
         fov: closeCam ? 35 : 40,
         near: 0.1,
-        far: 80,
+        far: 100,
       }}
       onPointerMissed={onClearSelection}
       style={{ width: '100%', height: '100%', display: 'block' }}
       gl={{
         toneMapping: THREE.ACESFilmicToneMapping,
         // Mid exposure — brighter than the first dark pass, softer than the last push
-        toneMappingExposure: 1.20,
+        toneMappingExposure: 1.2,
       }}
     >
       <color attach="background" args={['#2a241c']} />
       {/* Warm sun + neutral fill — maps stay white-tint */}
-      <ambientLight intensity={stoneUnlit ? 0 : 0.80} color="#f4f0e8" />
+      <ambientLight intensity={stoneUnlit ? 0 : 0.8} color="#f4f0e8" />
       <directionalLight
         castShadow={!stoneUnlit}
         position={[10, 18, 7]}
-        intensity={stoneUnlit ? 0 : 1.70}
+        intensity={stoneUnlit ? 0 : 1.7}
         color="#ffd9a3"
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.00015}
@@ -93,7 +102,7 @@ export function ArenaScene({
       >
         <orthographicCamera
           attach="shadow-camera"
-          args={[-12, 12, 12, -12, 0.5, 40]}
+          args={[-18, 18, 18, -18, 0.5, 50]}
         />
       </directionalLight>
       <hemisphereLight
@@ -106,6 +115,8 @@ export function ArenaScene({
           color="#e4eaf2"
         />
       )}
+
+      <TableSurface />
 
       <Suspense fallback={null}>
         <HexBoard
@@ -124,6 +135,7 @@ export function ArenaScene({
             yawOffset={yawOffsets[g.id] ?? 0}
           />
         ))}
+        {diceStation && <TableDiceStation station={diceStation} />}
       </Suspense>
 
       <OrbitControls
@@ -142,8 +154,8 @@ export function ArenaScene({
         minPolarAngle={Math.PI / 6}
         maxPolarAngle={Math.PI / 2.4}
         minDistance={closeCam ? 1.2 : 6}
-        maxDistance={22}
-        target={closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
+        maxDistance={32}
+        target={closeCam ? [1.2, 0.05, 0] : [3.5, 0, 0]}
       />
     </Canvas>
   )
