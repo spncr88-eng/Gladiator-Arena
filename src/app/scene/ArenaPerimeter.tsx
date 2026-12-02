@@ -5,14 +5,23 @@ import { ARENA_CONFIG } from '../../data'
 import { RomanWallDetails } from './RomanWallDetails'
 import { ModularWallTest } from './ModularWallTest'
 import { modularWallTestEnabled, trimOriginalWall } from './modularWallGeometry'
+import { CompleteArenaPerimeter } from './CompleteArenaPerimeter'
 
 const MODEL = '/models/arena/perimeter/circular-perimeter.glb'
 const MAPS = ['color', 'normal', 'roughness'].map((channel) =>
   `/models/arena/tile-edges/sandstone-edge-${channel}.png`,
 )
 
-/** Low decorative wall foundation. Never intercepts gameplay picking. */
+/** Complete approved kit; historical comparisons remain explicitly opt-in. */
 export function ArenaPerimeter({ unlit = false }: { unlit?: boolean }) {
+  const mode = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('walls') : null
+  return mode === 'original' || mode === 'sculpt-v1' || mode === 'three-bay'
+    ? <LegacyArenaPerimeter unlit={unlit} />
+    : <CompleteArenaPerimeter unlit={unlit} />
+}
+
+/** Earlier perimeter kept intact for visual comparisons. */
+function LegacyArenaPerimeter({ unlit = false }: { unlit?: boolean }) {
   const { scene } = useGLTF(MODEL)
   const sources = useTexture(MAPS)
   const test = modularWallTestEnabled()

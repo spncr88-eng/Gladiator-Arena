@@ -10,6 +10,7 @@ import { ArenaTerrain } from './ArenaTerrain'
 import { GladiatorMesh } from './GladiatorMesh'
 import { hexToWorld } from './hexMath'
 import { TableSurface } from './TableSurface'
+import { CharacterMats } from './CharacterMats'
 import {
   TableDiceStation,
   type DiceStationState,
@@ -74,12 +75,16 @@ export function ArenaScene({
   const wallJoint =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cam') === 'wall-joint'
+  const gateView = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('cam') : null
+  const gateSide = gateView === 'gate-east' ? 1 : gateView === 'gate-west' ? -1 : 0
+  const sheetSide = gateView === 'sheet-a' ? -1 : gateView === 'sheet' || gateView === 'sheet-b' ? 1 : 0
 
   return (
     <Canvas
       shadows
       camera={{
-        position: wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [16, 20, 18],
+        position: sheetSide ? [15 * sheetSide, 5.6, -0.8] : gateSide ? [1.4 * gateSide, 3.9, 3 * gateSide] : wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [16, 20, 18],
         fov: wallOverview ? 45 : closeCam ? 35 : 40,
         near: 0.1,
         far: 100,
@@ -88,8 +93,8 @@ export function ArenaScene({
       style={{ width: '100%', height: '100%', display: 'block' }}
       gl={{
         toneMapping: THREE.ACESFilmicToneMapping,
-        // Slightly dimmer full-floor presentation; preserve the warm light rig.
-        toneMappingExposure: 1.10,
+        // Slightly dimmer overall presentation; preserve the warm light rig.
+        toneMappingExposure: 0.98,
       }}
     >
       <color attach="background" args={['#2a241c']} />
@@ -124,6 +129,8 @@ export function ArenaScene({
       <TableSurface />
 
       <Suspense fallback={null}>
+        <CharacterMats />
+        {/* Freeform drag places pieces; no legal-move hex highlights. */}
         <HexBoard legalHexes={[]} onHexClick={() => {}} unlit={stoneUnlit} />
         <ArenaPerimeter unlit={stoneUnlit} />
         <ArenaTerrain unlit={stoneUnlit} />
@@ -156,9 +163,9 @@ export function ArenaScene({
         panSpeed={1.1}
         minPolarAngle={Math.PI / 6}
         maxPolarAngle={Math.PI / 2.4}
-        minDistance={closeCam || wallCam || wallOverview || wallJoint ? 1.2 : 6}
+        minDistance={closeCam || wallCam || wallOverview || wallJoint || gateSide || sheetSide ? 1.2 : 6}
         maxDistance={40}
-        target={wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [2, 0, 1]}
+        target={sheetSide ? [10.8 * sheetSide, 0, -0.8] : gateSide ? [8.1 * gateSide, 1, 0] : wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [2, 0, 1]}
       />
     </Canvas>
   )

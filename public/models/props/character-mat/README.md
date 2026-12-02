@@ -1,0 +1,45 @@
+# Empty tabletop character mats
+
+Uses Spencer's **second** supplied image, `ChatGPT Image Dec 1, 2026, 11_39_35 PM-1.png`.
+The populated example is not used. `character-sheet.png` is a byte-for-byte copy:
+1536×1024, 2,797,337 bytes, SHA-256
+`9ba21af0524f0904e23fdcaa800d25cb36b3c2f92a14317156ffd667091b7c22`.
+No regeneration, retouching, cropping or texture resizing.
+
+Two physical flat player boards sit in the existing side strips of the table,
+facing their respective players. Each has the original 3:2 art, a thin rounded
+dark backing, a matte lit surface and cast/received shadows. Illustrated recesses
+are printed artwork, not extruded geometry. All game-piece spaces remain empty.
+
+## Placement contract
+
+`src/app/scene/characterMatLayout.ts` is the presentation source of truth:
+
+- Image face 5.4 × 3.6; backing adds a 0.025 rim on each side; thickness 0.05.
+- Underside rests at TABLE.topY (-0.02); image surface Y=0.031.
+- Player A center (-10.8,-0.8) in X/Z, yaw -π/2; B (+10.8,-0.8), yaw +π/2.
+- Existing table/dice-station dimensions and positions are unchanged. Backings
+  have at least 0.375 tabletop-edge clearance and 0.175 arena-base clearance
+  along X. Tray bounds do not intersect either mat.
+
+`CHARACTER_MAT_SLOTS` records pixel centers for eight spaces per dice row, six
+stamina spaces, six focus spaces, portrait and equipment areas.
+`characterMatPoint(player,pixel)` converts these to world surface-contact points.
+Future separate pieces should add their half-height above the returned surface.
+Dice pockets are approximately 0.18–0.20 world units wide, so inventory/display
+pieces need a suitable scale distinct from the large rolling-tray dice.
+
+No inventories, live stats, snap/drop logic, physics colliders or gameplay effects
+are introduced. Mat meshes opt out of gameplay raycasting. Coordinate subsequent
+rules/state/input behavior with Cursor; Codex owns its visual implementation.
+
+## Preview and verification
+
+- Default game: both mats on the table. `?cam=sheet` / `?cam=sheet-b`: player B
+  close view; `?cam=sheet-a`: player A close view.
+- 83 tests pass, including clearance, image aspect, slot bounds and orientation.
+  Production build passes; lint has no errors and existing warnings.
+- Actual game inspected at board distance and both close views; image orientation
+  and empty spaces verified. Inspection tabs have no browser console errors.
+  Existing tabletop dice roll completes after adding the mats.
+- `review/` contains actual game screenshots.

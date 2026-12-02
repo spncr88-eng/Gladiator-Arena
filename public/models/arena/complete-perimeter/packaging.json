@@ -1,0 +1,106 @@
+{
+  "highTriangles": 4820758,
+  "lowTriangles": 780018,
+  "lodDistance": 12,
+  "lodHysteresis": 0.12,
+  "bytes": 57782848,
+  "textureReport": [
+    {
+      "name": "red_velvet_banner_3d_model_normal",
+      "approvedBytesPreserved": true,
+      "sha256": "1ee7d079e02e9cdfe3ebdaadd4883f40d73958090d112318d7cd60a1d312e6b9"
+    },
+    {
+      "name": "red_velvet_banner_3d_model_basecolor",
+      "approvedBytesPreserved": true,
+      "sha256": "55b40ee5d94a28ca9b7b43c8b337aa117528e72bc8642655ee78d386965453dd"
+    },
+    {
+      "name": "red_velvet_banner_3d_model_rm",
+      "approvedBytesPreserved": true,
+      "sha256": "cf89868a9e87b04cf24e21d770e8664f075787b060018184ede376778ebcaa9e"
+    },
+    {
+      "name": "ancient_stone_door_3d_model_normal",
+      "newGateDerivative": true,
+      "size": 2048,
+      "sha256": "427ef32830fa088b6b005bfc2a75f061c2cb469cbb70084bd922c544cb981206"
+    },
+    {
+      "name": "ancient_stone_door_3d_model_basecolor",
+      "newGateDerivative": true,
+      "size": 2048,
+      "sha256": "4a584fbcf237ecdac7e8d5fa2dfb2af01d31b55f421a86b150e86c0492a67293"
+    },
+    {
+      "name": "ancient_stone_door_3d_model_rm",
+      "newGateDerivative": true,
+      "size": 1024,
+      "sha256": "17bbe962889ac4cb74c32735ca675167323a00d56f1d40f7dcdd12820ecfd82d"
+    },
+    {
+      "name": "golden_laurel_wreath_3d_model_normal",
+      "approvedBytesPreserved": true,
+      "sha256": "06561c2a490b4417b04a38294c012ad7d1c6312e6e7fd66a885410a976314624"
+    },
+    {
+      "name": "golden_laurel_wreath_3d_model_basecolor",
+      "approvedBytesPreserved": true,
+      "sha256": "7f32fb432d77b7ac2f61586df6cc3f4ff2b416739ffc9397338f35c0d8b3ce66"
+    },
+    {
+      "name": "golden_laurel_wreath_3d_model_rm",
+      "approvedBytesPreserved": true,
+      "sha256": "7a7034e853f03f2586f262cdb5a83d098e77f9fe1000b45216fba82d79fe4fbc"
+    },
+    {
+      "name": "lion_head_relief_3d_model_normal",
+      "approvedBytesPreserved": true,
+      "sha256": "3759de4102fd8d9ac0eecf5bd077a903d576e80ac8a764f6cb93032135d56844"
+    },
+    {
+      "name": "lion_head_relief_3d_model_basecolor",
+      "approvedBytesPreserved": true,
+      "sha256": "31cc247503310dacd3595b17c02c44f17c04420aff6a444477130973090a14e5"
+    },
+    {
+      "name": "lion_head_relief_3d_model_rm",
+      "approvedBytesPreserved": true,
+      "sha256": "8634b8656659b743d7832844d60df70a767b9202471fb94d38d3e066a33623de"
+    },
+    {
+      "name": "stone_pillar_3d_model_normal",
+      "approvedBytesPreserved": true,
+      "sha256": "9ea29be97de9cabb5f26a9af62c216a1ca52f23e7e60bd198a5c76de3b222b39"
+    },
+    {
+      "name": "stone_pillar_3d_model_basecolor",
+      "approvedBytesPreserved": true,
+      "sha256": "ccaa940764b3f6d03052e159588eb18d72ffec2aa9ea7a05387c167485bafa0b"
+    },
+    {
+      "name": "stone_pillar_3d_model_rm_roughness_floor_074",
+      "approvedBytesPreserved": true,
+      "sha256": "3628e8d2e89e55bc076a03c8db7eff04858da5cb77ad362b949ab3983ac1bbc7"
+    },
+    {
+      "name": "stone_pedestal_3d_model_normal",
+      "approvedBytesPreserved": true,
+      "sha256": "935f028106e4f974082ce7b40071dc803f07a93d76128bc61abd1c68e92bb0d5"
+    },
+    {
+      "name": "stone_pedestal_3d_model_basecolor",
+      "approvedBytesPreserved": true,
+      "sha256": "57823f2b24e794045f00dbb7a0a883fb8ed658ad278660251d43dc8823d3403c"
+    },
+    {
+      "name": "stone_pedestal_3d_model_rm_roughness_floor_074",
+      "approvedBytesPreserved": true,
+      "sha256": "e1be0bb1b80e222b4fedb944efae8511288c285b4d33602059a020a2743ed993"
+    }
+  ],
+  "uniqueMeshes": 12,
+  "approvedHighDetailGeometryPreserved": true,
+  "distantRatioTarget": 0.15,
+  "distantErrorLimit": 0.002
+}
