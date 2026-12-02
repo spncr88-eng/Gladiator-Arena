@@ -80,12 +80,15 @@ export function ArenaScene({
   const wallJoint =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cam') === 'wall-joint'
+  const gateView = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('cam') : null
+  const gateSide = gateView === 'gate-east' ? 1 : gateView === 'gate-west' ? -1 : 0
 
   return (
     <Canvas
       shadows
       camera={{
-        position: wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [16, 20, 18],
+        position: gateSide ? [1.4 * gateSide, 3.9, 3 * gateSide] : wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [16, 20, 18],
         fov: wallOverview ? 45 : closeCam ? 35 : 40,
         near: 0.1,
         far: 100,
@@ -166,9 +169,9 @@ export function ArenaScene({
         panSpeed={1.1}
         minPolarAngle={Math.PI / 6}
         maxPolarAngle={Math.PI / 2.4}
-        minDistance={closeCam || wallCam || wallOverview || wallJoint ? 1.2 : 6}
+        minDistance={closeCam || wallCam || wallOverview || wallJoint || gateSide ? 1.2 : 6}
         maxDistance={40}
-        target={wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [2, 0, 1]}
+        target={gateSide ? [8.1 * gateSide, 1, 0] : wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [2, 0, 1]}
       />
     </Canvas>
   )

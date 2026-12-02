@@ -1,5 +1,9 @@
 # First Arena: three-bay approval test
 
+**Preserved historical approval asset.** The completed default perimeter is now
+documented in `../complete-perimeter/README.md`. Use `?walls=three-bay` to compare
+this earlier test. The following records its original three-bay scope.
+
 Uses Spencer's six Tripo exports from `source-models/First Arena`. The full-size
 source GLBs remain unmodified and outside Git. Their names, hashes and working
 triangle counts are in `preparation.json`. The source named **stone pedestal**

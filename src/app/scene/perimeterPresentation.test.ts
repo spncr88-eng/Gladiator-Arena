@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import * as THREE from 'three'
+import { createPerimeterPresentation } from './perimeterPresentation'
+
+describe('decorative perimeter LODs', () => {
+  function fixture() {
+    const scene = new THREE.Group()
+    const source = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())
+    source.name = 'gate_00'
+    source.position.set(8,1,0)
+    source.scale.setScalar(2)
+    const distant = source.clone()
+    distant.name = 'gate_00_LOD1'
+    distant.position.x += .01 // LOD quantization need not use identical origins.
+    distant.userData = {lod:1,sourceNode:source.name}
+    scene.add(source,distant)
+    return {scene,source,distant}
+  }
+  it('preserves both exported transforms without mutating the cached scene', () => {
+    const {scene,source,distant} = fixture()
+    const {root} = createPerimeterPresentation(scene)
+    root.updateMatrixWorld(true)
+    const lod = root.children[0] as THREE.LOD
+    expect(lod.levels[0].object.matrixWorld.elements).toEqual(source.matrixWorld.elements)
+    expect(lod.levels[1].object.matrixWorld.elements).toEqual(distant.matrixWorld.elements)
+    expect(scene.children).toEqual([source,distant])
+    expect((lod.levels[0].object as THREE.Mesh).geometry).toBe(source.geometry)
+  })
+  it('switches detail with camera distance and never intercepts a gameplay ray', () => {
+    const {scene} = fixture()
+    const {root} = createPerimeterPresentation(scene)
+    const lod = root.children[0] as THREE.LOD
+    root.updateMatrixWorld(true)
+    const camera = new THREE.PerspectiveCamera()
+    camera.position.set(8,1,4)
+    camera.updateMatrixWorld(true)
+    lod.update(camera)
+    expect(lod.getCurrentLevel()).toBe(0)
+    camera.position.z = 30
+    camera.updateMatrixWorld(true)
+    lod.update(camera)
+    expect(lod.getCurrentLevel()).toBe(1)
+    const ray = new THREE.Raycaster(new THREE.Vector3(8,1,4),new THREE.Vector3(0,0,-1))
+    expect(ray.intersectObject(root,true)).toHaveLength(0)
+  })
+  it('shares unlit material conversions while retaining cached materials', () => {
+    const {scene,source} = fixture()
+    const original = source.material
+    const {root,materials} = createPerimeterPresentation(scene,true)
+    expect(materials).toHaveLength(1)
+    expect(materials[0]).toBeInstanceOf(THREE.MeshBasicMaterial)
+    expect(source.material).toBe(original)
+    root.traverse(obj=>{
+      if(obj instanceof THREE.Mesh) expect(obj.castShadow || obj.receiveShadow).toBe(false)
+    })
+  })
+})
