@@ -74,8 +74,8 @@ export function ArenaScene({
     <Canvas
       shadows
       camera={{
-        // Default frames arena + table dice station to the right
-        position: closeCam ? [2.2, 2.4, 2.8] : [10, 13, 12],
+        // Default frames arena + corner dice station
+        position: closeCam ? [2.2, 2.4, 2.8] : [11, 14, 13],
         fov: closeCam ? 35 : 40,
         near: 0.1,
         far: 100,
@@ -155,7 +155,7 @@ export function ArenaScene({
         maxPolarAngle={Math.PI / 2.4}
         minDistance={closeCam ? 1.2 : 6}
         maxDistance={32}
-        target={closeCam ? [1.2, 0.05, 0] : [3.5, 0, 0]}
+        target={closeCam ? [1.2, 0.05, 0] : [4, 0, 2]}
       />
     </Canvas>
   )

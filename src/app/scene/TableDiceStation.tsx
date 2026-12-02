@@ -27,11 +27,16 @@ export type DiceStationState = {
   controls: DiceStationControls
 }
 
-/** World placement: right of the 7-hex cluster on the tabletop. */
+/**
+ * World placement: near the +X / +Z table corner, inset from the edges
+ * so the tray doesn't kiss the rim.
+ */
+const TRAY_SCALE = 0.92
+const EDGE_INSET = 1.65
 export const DICE_STATION_POS: [number, number, number] = [
-  8.2,
+  TABLE.width / 2 - EDGE_INSET - TRAY.halfW * TRAY_SCALE,
   TABLE.topY + 0.04,
-  0.4,
+  TABLE.depth / 2 - EDGE_INSET - TRAY.halfD * TRAY_SCALE,
 ]
 
 const MAX = 8
@@ -88,7 +93,7 @@ export function TableDiceStation({ station }: Props) {
   return (
     <group position={DICE_STATION_POS}>
       {/* Scale tray slightly so it reads as a table accessory */}
-      <group scale={0.92}>
+      <group scale={TRAY_SCALE}>
         <DiceTrayContents
           rolls={station.rolls}
           redDistribution={playtest.redDistribution}
@@ -98,8 +103,9 @@ export function TableDiceStation({ station }: Props) {
         />
       </group>
 
+      {/* Controls sit toward the arena so they stay on the tabletop */}
       <Html
-        position={[TRAY.halfW * 0.92 + 1.55, 1.15, 0]}
+        position={[-(TRAY.halfW * TRAY_SCALE + 1.45), 1.15, 0]}
         distanceFactor={10}
         style={{ pointerEvents: 'auto', userSelect: 'none' }}
         zIndexRange={[40, 0]}
