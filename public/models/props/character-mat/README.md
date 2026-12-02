@@ -24,10 +24,10 @@ are printed artwork, not extruded geometry. All game-piece spaces remain empty.
   tint the burgundy accents in `characterMatMaterial.ts` before normal lighting.
   Red-dominance masking preserves gold, stone and text. All four use the same
   original PNG; no new generated textures or generation credits.
-- Yellow uses darker golden ochre faction fabric with the master's original
-  gold SPQR/wreaths, typography, laurels and metallic icons. There is no black-ink
-  replacement. A one-source-pixel dark umber outline and subtle 1.5-pixel shadow
-  affect only neighboring fabric around lettering/laurels, preserving the gold.
+- Yellow follows Spencer's latest single-board reference: bright amber-yellow
+  banners/title bars with near-black SPQR, title lettering and decorative laurels.
+  Source shading remains in the ink. Sculpted equipment/dice icons and frames
+  stay gold; the icon plaque backgrounds use a deeper amber for contrast.
   Explicit faction-panel bounds exclude stone engraving and weathering from
   the treatment. Other seats, source PNG and printed layout remain unchanged.
 - A small depth offset prevents the printed face fighting its backing at distant
