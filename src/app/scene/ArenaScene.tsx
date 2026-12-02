@@ -5,6 +5,8 @@ import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
 import type { GameState } from '../../rules'
 import { HexBoard } from './HexBoard'
+import { ArenaPerimeter } from './ArenaPerimeter'
+import { ArenaTerrain } from './ArenaTerrain'
 import { GladiatorMesh } from './GladiatorMesh'
 import { hexToWorld } from './hexMath'
 
@@ -61,13 +63,22 @@ export function ArenaScene({
   const closeCam =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cam') === 'close'
+  const wallCam =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('cam') === 'wall'
+  const wallOverview =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('cam') === 'wall-overview'
+  const wallJoint =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('cam') === 'wall-joint'
 
   return (
     <Canvas
       shadows
       camera={{
-        position: closeCam ? [2.2, 2.4, 2.8] : [8, 11, 10],
-        fov: closeCam ? 35 : 40,
+        position: wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [8, 11, 10],
+        fov: wallOverview ? 45 : closeCam ? 35 : 40,
         near: 0.1,
         far: 80,
       }}
@@ -75,8 +86,8 @@ export function ArenaScene({
       style={{ width: '100%', height: '100%', display: 'block' }}
       gl={{
         toneMapping: THREE.ACESFilmicToneMapping,
-        // Mid exposure — brighter than the first dark pass, softer than the last push
-        toneMappingExposure: 1.20,
+        // Slightly dimmer full-floor presentation; preserve the warm light rig.
+        toneMappingExposure: 1.10,
       }}
     >
       <color attach="background" args={['#2a241c']} />
@@ -113,6 +124,8 @@ export function ArenaScene({
           onHexClick={onMoveTo}
           unlit={stoneUnlit}
         />
+        <ArenaPerimeter unlit={stoneUnlit} />
+        <ArenaTerrain unlit={stoneUnlit} />
         {state.gladiators.map((g) => (
           <GladiatorMesh
             key={g.id}
@@ -131,9 +144,9 @@ export function ArenaScene({
         enablePan={false}
         minPolarAngle={Math.PI / 6}
         maxPolarAngle={Math.PI / 2.4}
-        minDistance={closeCam ? 1.2 : 6}
+        minDistance={closeCam || wallCam || wallOverview || wallJoint ? 1.2 : 6}
         maxDistance={22}
-        target={closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
+        target={wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
       />
     </Canvas>
   )

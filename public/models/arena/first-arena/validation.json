@@ -1,0 +1,199 @@
+{
+  "bytes": 45956924,
+  "triangles": 1054193,
+  "minimumRadius": 7.825741541178503,
+  "tileMaximumRadius": 7.803080417,
+  "clearance": 0.022661124178502412,
+  "nodes": [
+    {
+      "name": "banner_relief",
+      "minR": 7.928559282678458,
+      "minY": 0.2001345306634903,
+      "maxY": 1.2797645330429077
+    },
+    {
+      "name": "laurel_relief",
+      "minR": 7.904569222440588,
+      "minY": 0.5300506124997206,
+      "maxY": 0.9181137313342027
+    },
+    {
+      "name": "lion_relief",
+      "minR": 7.868384831890582,
+      "minY": 0.2800000011920929,
+      "maxY": 0.9599576592445374
+    },
+    {
+      "name": "Shared_pillar_1",
+      "minR": 7.825741566890212,
+      "minY": 0.012000000104308128,
+      "maxY": 1.3739999532699585
+    },
+    {
+      "name": "Shared_pillar_2",
+      "minR": 7.825741694234517,
+      "minY": 0.012000000104308128,
+      "maxY": 1.3739999532699585
+    },
+    {
+      "name": "Shared_pillar_3",
+      "minR": 7.8257416614613176,
+      "minY": 0.012000000104308128,
+      "maxY": 1.3739999532699585
+    },
+    {
+      "name": "Shared_pillar_4",
+      "minR": 7.825741541178503,
+      "minY": 0.012000000104308128,
+      "maxY": 1.3739999532699585
+    },
+    {
+      "name": "Wall_bay_1",
+      "minR": 7.989972770188246,
+      "minY": -0.005997740295672016,
+      "maxY": 1.253997688745105
+    },
+    {
+      "name": "Wall_bay_2",
+      "minR": 7.9899729426352915,
+      "minY": -0.005997740295672016,
+      "maxY": 1.253997688745105
+    },
+    {
+      "name": "Wall_bay_3",
+      "minR": 7.989972640560436,
+      "minY": -0.005997740295672016,
+      "maxY": 1.253997688745105
+    }
+  ],
+  "textures": [
+    {
+      "name": "red_velvet_banner_3d_model_normal",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2029674,
+      "format": "webp"
+    },
+    {
+      "name": "red_velvet_banner_3d_model_basecolor",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 4681546,
+      "format": "webp"
+    },
+    {
+      "name": "red_velvet_banner_3d_model_rm",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 851398,
+      "format": "webp"
+    },
+    {
+      "name": "golden_laurel_wreath_3d_model_normal",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1397460,
+      "format": "webp"
+    },
+    {
+      "name": "golden_laurel_wreath_3d_model_basecolor",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 3564036,
+      "format": "webp"
+    },
+    {
+      "name": "golden_laurel_wreath_3d_model_rm",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1121722,
+      "format": "webp"
+    },
+    {
+      "name": "lion_head_relief_3d_model_normal",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2690710,
+      "format": "webp"
+    },
+    {
+      "name": "lion_head_relief_3d_model_basecolor",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 3879368,
+      "format": "webp"
+    },
+    {
+      "name": "lion_head_relief_3d_model_rm",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 963238,
+      "format": "webp"
+    },
+    {
+      "name": "stone_pillar_3d_model_normal",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 3251884,
+      "format": "webp"
+    },
+    {
+      "name": "stone_pillar_3d_model_basecolor",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 3351898,
+      "format": "webp"
+    },
+    {
+      "name": "stone_pillar_3d_model_rm_roughness_floor_074",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 251374,
+      "format": "webp"
+    },
+    {
+      "name": "stone_pedestal_3d_model_normal",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2065768,
+      "format": "webp"
+    },
+    {
+      "name": "stone_pedestal_3d_model_basecolor",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 7826212,
+      "format": "webp"
+    },
+    {
+      "name": "stone_pedestal_3d_model_rm_roughness_floor_074",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 237972,
+      "format": "webp"
+    }
+  ],
+  "transport": {
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 1,
+    "numHints": 0,
+    "messages": [
+      {
+        "code": "UNSUPPORTED_EXTENSION",
+        "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
+        "severity": 2,
+        "pointer": "/extensionsUsed/0"
+      }
+    ],
+    "truncated": false
+  },
+  "decoded": {
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "numHints": 0,
+    "messages": [],
+    "truncated": false
+  }
+}

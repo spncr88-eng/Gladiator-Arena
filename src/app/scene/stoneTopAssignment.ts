@@ -1,4 +1,5 @@
 import type { HexCoord } from '../../data'
+import { hexDistance, hexKey, hexNeighbors } from '../../rules'
 
 /** Texture filenames 01–10 from the original artwork pack (1-indexed ids). */
 export const STONE_TOP_FILES = [
@@ -83,4 +84,36 @@ export function assignStoneTop(hex: HexCoord, neighbors: HexCoord[]): {
 
 export function stoneTopUrl(textureIndex: number): string {
   return `${STONE_TOP_BASE}/${STONE_TOP_FILES[textureIndex]}`
+}
+
+/** Extend outward from the approved seven without changing their artwork/rotation. */
+export function assignStoneBoard(hexes: HexCoord[]) {
+  const assignments = new Map<string, ReturnType<typeof assignStoneTop>>()
+  for (const hex of STONE_TEST_CLUSTER) {
+    assignments.set(hexKey(hex), assignStoneTop(hex, STONE_TEST_CLUSTER.filter(
+      (other) => hexKey(other) !== hexKey(hex),
+    )))
+  }
+  // Canonical ring order keeps the result independent of enumeration order and
+  // preserves existing inner rings when a presentation diagnostic uses more cells.
+  const ordered = [...hexes].sort((a, b) =>
+    hexDistance(a, { q: 0, r: 0 }) - hexDistance(b, { q: 0, r: 0 }) || a.q - b.q || a.r - b.r,
+  )
+  for (const hex of ordered) {
+    if (assignments.has(hexKey(hex))) continue
+    const occupied = new Set(hexNeighbors(hex).map((neighbor) => assignments.get(hexKey(neighbor))?.textureIndex))
+    const rank = (ids: number[]) => [...ids].sort((a, b) =>
+      hash2(hex.q, hex.r, a + 100) - hash2(hex.q, hex.r, b + 100),
+    )
+    // Rank within each class so conspicuous fractures actually remain uncommon.
+    const preferRare = hash2(hex.q, hex.r, 3) % 100 < 12
+    const ranked = preferRare
+      ? [...rank(RARE_IDS), ...rank(COMMON_IDS)]
+      : [...rank(COMMON_IDS), ...rank(RARE_IDS)]
+    assignments.set(hexKey(hex), {
+      textureIndex: ranked.find((id) => !occupied.has(id))!,
+      uvSteps: hash2(hex.q, hex.r, 11) % 6,
+    })
+  }
+  return hexes.map((hex) => ({ hex, ...assignments.get(hexKey(hex))! }))
 }

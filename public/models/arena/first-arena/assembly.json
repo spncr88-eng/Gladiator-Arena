@@ -1,0 +1,37 @@
+{
+  "bayCount": 3,
+  "pillarCount": 4,
+  "guideRadius": 8.35,
+  "innerRadius": 7.99,
+  "bayAngleDegrees": 22.5,
+  "wallHeight": 1.26,
+  "pillarHeight": 1.38,
+  "groundContact": -0.006,
+  "sourceFrontFit": [
+    -0.11198271823410828,
+    -0.06743918460972216,
+    -0.05478433731717932
+  ],
+  "pillarFoundation": {
+    "groundContact": 0.012,
+    "widthMultiplier": 1.04,
+    "profile": "Original stepped plinth restored; 4% wider foot, eased into unchanged shaft",
+    "capitalAndUpperShaftUnchanged": true,
+    "atlasUVsUnchanged": true
+  },
+  "decorations": [
+    "laurel",
+    "lion",
+    "banner"
+  ],
+  "gateStatus": "Preserved in Blender source; not placed in the game",
+  "originalUVsPreserved": true,
+  "sourceGLBsUnmodified": true,
+  "uniqueTriangles": {
+    "wall": 55350,
+    "pillar": 124505,
+    "lion": 167076,
+    "laurel": 123828,
+    "banner": 99219
+  }
+}

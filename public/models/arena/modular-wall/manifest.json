@@ -1,0 +1,113 @@
+{
+  "sourceTriangles": 4792908,
+  "uniquePanelTriangles": 174572,
+  "uniquePillarTriangles": 30336,
+  "panels": 3,
+  "pillars": 4,
+  "radius": 8.35,
+  "bayAngleDegrees": 22.5,
+  "scale": 4.491831961896365,
+  "height": 1.3810154972597957,
+  "uvs": "Original Tripo atlas, unchanged; only hidden cut faces capped",
+  "textures": "Original 4096px base color, tangent normal and packed roughness/metalness",
+  "circleAngularRangeDegrees": [
+    101.25,
+    168.75
+  ],
+  "sourceFile": "ancient stone wall 3d model.glb",
+  "sourceUnmodified": true,
+  "paidGenerationUsed": false,
+  "circularRefinement": {
+    "innerPlinthRadius": 7.99,
+    "panelGuideRadius": 8.35,
+    "panels": 3,
+    "pillars": 4,
+    "bayAngleDegrees": 22.5,
+    "sourceUVsPreserved": true,
+    "sourceTexturesResized": false,
+    "method": "Measured source bow correction, cylindrical stone plinth, curved shared pillar feet",
+    "sourceBowPolynomial": [
+      -0.05085729132761653,
+      0.006836056115325557,
+      -0.23234058326347098,
+      -0.0022058788444910687,
+      0.9795783602293622
+    ],
+    "groundContactY": -0.006,
+    "plinthMaximumFrontRadialDeviation": 0.002156079341710255,
+    "uniqueBaseTriangles": 12215,
+    "uniquePanelTriangles": 174572
+  },
+  "runtimeValidation": {
+    "bytes": 27231652,
+    "nodes": [
+      "Circular_plinth_1",
+      "Circular_plinth_2",
+      "Circular_plinth_3",
+      "Panel_1",
+      "Panel_2",
+      "Panel_3",
+      "Pillar_1",
+      "Pillar_2",
+      "Pillar_3",
+      "Pillar_4",
+      "Stone_ledge_1",
+      "Stone_ledge_2",
+      "Stone_ledge_3"
+    ],
+    "triangles": 851179,
+    "minimumRadius": 7.914547707171217,
+    "tileMaximumRadius": 7.803080417,
+    "clearance": 0.11146729017121704,
+    "minY": -0.006000000052154064,
+    "maxY": 1.3750154972076416,
+    "circularEdge": [
+      {
+        "bay": 1,
+        "sampledBins": 45,
+        "minRadius": 7.989999874779633,
+        "maxRadius": 7.990559387343983
+      },
+      {
+        "bay": 2,
+        "sampledBins": 45,
+        "minRadius": 7.990000033279626,
+        "maxRadius": 7.9905594100109285
+      },
+      {
+        "bay": 3,
+        "sampledBins": 45,
+        "minRadius": 7.989999763775357,
+        "maxRadius": 7.9905594867495
+      }
+    ],
+    "textures": [
+      {
+        "name": "ancient_stone_wall_3d_model_normal",
+        "width": 4096,
+        "height": 4096,
+        "format": "webp"
+      },
+      {
+        "name": "ancient_stone_wall_3d_model_basecolor",
+        "width": 4096,
+        "height": 4096,
+        "format": "jpeg"
+      },
+      {
+        "name": "ancient_stone_wall_3d_model_rm",
+        "width": 4096,
+        "height": 4096,
+        "format": "jpeg"
+      }
+    ],
+    "validation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    }
+  }
+}
