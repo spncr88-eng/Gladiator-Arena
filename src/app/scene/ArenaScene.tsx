@@ -18,11 +18,9 @@ import {
 
 type Props = {
   state: GameState
-  legalHexes: HexCoord[]
-  attackTargetIds: string[]
   onSelect: (id: string) => void
   onClearSelection: () => void
-  onMoveTo: (hex: HexCoord) => void
+  onPlace: (id: string, hex: HexCoord) => void
   /** Playtest yaw offsets (radians) keyed by gladiator id. */
   yawOffsets: Record<string, number>
   /** Stone-top diagnostic: base-color only (no lighting on tiles). */
@@ -33,17 +31,13 @@ type Props = {
 
 export function ArenaScene({
   state,
-  legalHexes,
-  attackTargetIds,
   onSelect,
   onClearSelection,
-  onMoveTo,
+  onPlace,
   yawOffsets,
   stoneUnlit = false,
   diceStation = null,
 }: Props) {
-  const attackSet = new Set(attackTargetIds)
-
   const faceById = useMemo(() => {
     const map = new Map<string, [number, number] | null>()
     for (const g of state.gladiators) {
@@ -138,11 +132,8 @@ export function ArenaScene({
 
       <Suspense fallback={null}>
         <CharacterMats />
-        <HexBoard
-          legalHexes={legalHexes}
-          onHexClick={onMoveTo}
-          unlit={stoneUnlit}
-        />
+        {/* Freeform drag places pieces; no legal-move hex highlights. */}
+        <HexBoard legalHexes={[]} onHexClick={() => {}} unlit={stoneUnlit} />
         <ArenaPerimeter unlit={stoneUnlit} />
         <ArenaTerrain unlit={stoneUnlit} />
         {state.gladiators.map((g) => (
@@ -150,8 +141,8 @@ export function ArenaScene({
             key={g.id}
             gladiator={g}
             selected={state.selectedId === g.id}
-            attackTarget={attackSet.has(g.id)}
             onSelect={onSelect}
+            onPlace={onPlace}
             faceWorld={faceById.get(g.id) ?? null}
             yawOffset={yawOffsets[g.id] ?? 0}
           />

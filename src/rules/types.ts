@@ -8,6 +8,8 @@ import type { RolledFace } from './diceRoll'
 export type GladiatorId = string
 
 export type Phase =
+  /** Free tabletop placement — grab/drag pieces like TTS. */
+  | 'table'
   | 'initiative'
   | 'chooseOrder'
   | 'activation'

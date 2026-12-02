@@ -84,7 +84,7 @@ export function beginNextRound(state: GameState): GameState {
     {
       ...state,
       gladiators,
-      phase: 'initiative',
+      phase: 'table',
       round: nextRound,
       initiativeRolls: null,
       initiativeWinner: null,
@@ -98,6 +98,6 @@ export function beginNextRound(state: GameState): GameState {
       diceEvent: null,
       selectedId: null,
     },
-    `Round ${nextRound} — roll initiative.`,
+    `Round ${nextRound} — free tabletop placement.`,
   )
 }

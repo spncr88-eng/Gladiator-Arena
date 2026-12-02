@@ -1,17 +1,19 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { ARENA_CONFIG, type TeamId } from '../../data'
+import { ARENA_CONFIG, type HexCoord, type TeamId } from '../../data'
 import type { GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
-import { hexToWorld } from './hexMath'
+import { hexToWorld, worldToHex } from './hexMath'
 
 type Props = {
   gladiator: GladiatorState
   selected: boolean
-  attackTarget: boolean
   onSelect: (id: string) => void
+  /** Free tabletop place onto a hex (TTS-style drag drop). */
+  onPlace: (id: string, hex: HexCoord) => void
   /** World XZ point to face (usually the rival). Null = keep model +Z. */
   faceWorld: [number, number] | null
   /** Extra yaw in radians (playtest rotate). */
@@ -23,6 +25,9 @@ const MODEL_BY_TEAM: Record<TeamId, string> = {
   A: '/models/gladiators/axe/hero.glb',
   B: '/models/gladiators/sword-shield/hero.glb',
 }
+
+const DRAG_LIFT = 0.55
+const DRAG_THRESHOLD_PX = 4
 
 /**
  * Yaw so model +Z aims at (targetX, targetZ) from (fromX, fromZ).
@@ -111,43 +116,132 @@ function GladiatorModel({
   return <primitive object={root} position={[0, lift, 0]} />
 }
 
+type OrbitLike = { enabled: boolean }
+
 export function GladiatorMesh({
   gladiator,
   selected,
-  attackTarget,
   onSelect,
+  onPlace,
   faceWorld,
   yawOffset,
 }: Props) {
-  const group = useRef(null)
-  const [x, , z] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
+  const group = useRef<THREE.Group>(null)
+  const { camera, gl, controls } = useThree()
+  const [dragWorld, setDragWorld] = useState<{ x: number; z: number } | null>(
+    null,
+  )
+  const dragging = useRef(false)
+  const moved = useRef(false)
+  const pointerStart = useRef({ x: 0, y: 0 })
+  const controlsWasEnabled = useRef(true)
+  const groundPlane = useMemo(
+    () => new THREE.Plane(new THREE.Vector3(0, 1, 0), -STONE_TILE_TOP_Y),
+    [],
+  )
+  const raycaster = useMemo(() => new THREE.Raycaster(), [])
+  const hitPoint = useMemo(() => new THREE.Vector3(), [])
+
+  const [hexX, , hexZ] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
   const opacity = gladiator.defeated ? 0.35 : 1
   const modelUrl = MODEL_BY_TEAM[gladiator.team]
+  const groundY = STONE_TILE_TOP_Y + 0.05
+
+  const x = dragWorld?.x ?? hexX
+  const z = dragWorld?.z ?? hexZ
+  const y = dragWorld ? groundY + DRAG_LIFT : groundY
 
   const baseYaw = faceWorld
     ? yawToward(x, z, faceWorld[0], faceWorld[1])
     : 0
   const yaw = baseYaw + yawOffset
 
-  const handleClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation()
-    if (gladiator.defeated) return
-    onSelect(gladiator.id)
+  const projectToGround = (clientX: number, clientY: number) => {
+    const rect = gl.domElement.getBoundingClientRect()
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    )
+    raycaster.setFromCamera(ndc, camera)
+    if (!raycaster.ray.intersectPlane(groundPlane, hitPoint)) return null
+    return { x: hitPoint.x, z: hitPoint.z }
   }
 
-  // Keep sculpted bases fully on top of the hex surface.
-  const groundY = STONE_TILE_TOP_Y + 0.05
+  const onPlaceRef = useRef(onPlace)
+  onPlaceRef.current = onPlace
+  const projectRef = useRef(projectToGround)
+  projectRef.current = projectToGround
+  const gladiatorIdRef = useRef(gladiator.id)
+  gladiatorIdRef.current = gladiator.id
+
+  useEffect(() => {
+    const finish = (clientX: number, clientY: number) => {
+      if (!dragging.current) return
+      dragging.current = false
+      document.body.style.cursor = 'auto'
+      const orbit = controls as OrbitLike | null
+      if (orbit) orbit.enabled = controlsWasEnabled.current
+
+      const ground = projectRef.current(clientX, clientY)
+      setDragWorld(null)
+      if (!ground || !moved.current) {
+        moved.current = false
+        return
+      }
+      moved.current = false
+      const hex = worldToHex(ground.x, ground.z, ARENA_CONFIG.hexSize)
+      onPlaceRef.current(gladiatorIdRef.current, hex)
+    }
+    const onMove = (ev: PointerEvent) => {
+      if (!dragging.current) return
+      const dx = ev.clientX - pointerStart.current.x
+      const dy = ev.clientY - pointerStart.current.y
+      if (dx * dx + dy * dy > DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX) {
+        moved.current = true
+      }
+      const ground = projectRef.current(ev.clientX, ev.clientY)
+      if (ground) setDragWorld(ground)
+      document.body.style.cursor = 'grabbing'
+    }
+    const onUp = (ev: PointerEvent) => finish(ev.clientX, ev.clientY)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+  }, [controls])
+
+  const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
+    if (gladiator.defeated) return
+    if (e.button !== 0) return
+    e.stopPropagation()
+    dragging.current = true
+    moved.current = false
+    pointerStart.current = { x: e.clientX, y: e.clientY }
+    onSelect(gladiator.id)
+    const orbit = controls as OrbitLike | null
+    controlsWasEnabled.current = orbit?.enabled ?? true
+    if (orbit) orbit.enabled = false
+    document.body.style.cursor = 'grabbing'
+    const ground = projectToGround(e.clientX, e.clientY)
+    if (ground) setDragWorld(ground)
+  }
 
   return (
     <group
       ref={group}
-      position={[x, groundY, z]}
-      onClick={handleClick}
+      position={[x, y, z]}
+      onPointerDown={handlePointerDown}
       onPointerOver={() => {
-        if (!gladiator.defeated) document.body.style.cursor = 'pointer'
+        if (!gladiator.defeated && !dragging.current) {
+          document.body.style.cursor = 'grab'
+        }
       }}
       onPointerOut={() => {
-        document.body.style.cursor = 'auto'
+        if (!dragging.current) document.body.style.cursor = 'auto'
       }}
     >
       <group rotation={[0, yaw, 0]}>
@@ -167,17 +261,10 @@ export function GladiatorMesh({
         />
       )}
 
-      {selected && !gladiator.defeated && (
+      {(selected || dragWorld) && !gladiator.defeated && (
         <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.48, 0.58, 32]} />
           <meshBasicMaterial color="#f5e6a0" toneMapped={false} />
-        </mesh>
-      )}
-
-      {attackTarget && (
-        <mesh position={[0, 0.007, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.52, 0.64, 32]} />
-          <meshBasicMaterial color="#e05040" toneMapped={false} />
         </mesh>
       )}
     </group>

@@ -11,7 +11,7 @@ import type { GameState, GladiatorId, GladiatorState } from './types'
 
 const DEFAULT_SEED = 42
 
-/** Create initial match state from data defs (round 1, initiative phase). */
+/** Create initial match state from data defs (free tabletop placement). */
 export function createInitialState(): GameState {
   const gladiators: GladiatorState[] = GLADIATOR_DEFS.map((def) => {
     const spawn = ARENA_CONFIG.spawns[def.id as keyof typeof ARENA_CONFIG.spawns]
@@ -39,7 +39,7 @@ export function createInitialState(): GameState {
   return {
     gladiators,
     selectedId: null,
-    phase: 'initiative',
+    phase: 'table',
     round: 1,
     initiativeRolls: null,
     initiativeWinner: null,
@@ -57,7 +57,7 @@ export function createInitialState(): GameState {
     log: [
       {
         id: 0,
-        text: 'Round 1 — 1v1 red power dice — roll initiative.',
+        text: 'Tabletop mode — drag miniatures onto any empty hex. Use the dice box to roll.',
       },
     ],
     nextLogId: 1,
