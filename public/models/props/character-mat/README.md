@@ -24,6 +24,11 @@ are printed artwork, not extruded geometry. All game-piece spaces remain empty.
   tint the burgundy accents in `characterMatMaterial.ts` before normal lighting.
   Red-dominance masking preserves gold, stone and text. All four use the same
   original PNG; no new generated textures or generation credits.
+- Yellow uses warm golden fabric with black SPQR/wreaths, GLADIATOR and
+  STAMINA/FOCUS lettering/laurels, matching Spencer's readability reference.
+  Source-pixel regions limit this ink recolor to those marks; gold architectural
+  trim, fringes and sculpted equipment/dice icons remain gold. Other seats are
+  unaffected. The source PNG and printed layout remain unchanged.
 - A small depth offset prevents the printed face fighting its backing at distant
   camera angles, without changing slot contact heights.
 - Table depth grew from 18 to 26; width/height are unchanged. Backings have at
