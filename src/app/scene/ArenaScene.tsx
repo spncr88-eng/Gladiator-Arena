@@ -9,6 +9,11 @@ import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
 import { GladiatorMesh } from './GladiatorMesh'
 import { hexToWorld } from './hexMath'
+import { TableSurface } from './TableSurface'
+import {
+  TableDiceStation,
+  type DiceStationState,
+} from './TableDiceStation'
 
 type Props = {
   state: GameState
@@ -21,6 +26,8 @@ type Props = {
   yawOffsets: Record<string, number>
   /** Stone-top diagnostic: base-color only (no lighting on tiles). */
   stoneUnlit?: boolean
+  /** Live dice tray + controls on the table beside the arena. */
+  diceStation?: DiceStationState | null
 }
 
 export function ArenaScene({
@@ -32,6 +39,7 @@ export function ArenaScene({
   onMoveTo,
   yawOffsets,
   stoneUnlit = false,
+  diceStation = null,
 }: Props) {
   const attackSet = new Set(attackTargetIds)
 
@@ -77,10 +85,10 @@ export function ArenaScene({
     <Canvas
       shadows
       camera={{
-        position: wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [8, 11, 10],
+        position: wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [16, 20, 18],
         fov: wallOverview ? 45 : closeCam ? 35 : 40,
         near: 0.1,
-        far: 80,
+        far: 100,
       }}
       onPointerMissed={onClearSelection}
       style={{ width: '100%', height: '100%', display: 'block' }}
@@ -92,19 +100,19 @@ export function ArenaScene({
     >
       <color attach="background" args={['#2a241c']} />
       {/* Warm sun + neutral fill — maps stay white-tint */}
-      <ambientLight intensity={stoneUnlit ? 0 : 0.80} color="#f4f0e8" />
+      <ambientLight intensity={stoneUnlit ? 0 : 0.8} color="#f4f0e8" />
       <directionalLight
         castShadow={!stoneUnlit}
         position={[10, 18, 7]}
-        intensity={stoneUnlit ? 0 : 1.70}
+        intensity={stoneUnlit ? 0 : 1.7}
         color="#ffd9a3"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[3072, 3072]}
         shadow-bias={-0.00015}
         shadow-normalBias={0.025}
       >
         <orthographicCamera
           attach="shadow-camera"
-          args={[-12, 12, 12, -12, 0.5, 40]}
+          args={[-18, 18, 18, -18, 0.5, 50]}
         />
       </directionalLight>
       <hemisphereLight
@@ -117,6 +125,8 @@ export function ArenaScene({
           color="#e4eaf2"
         />
       )}
+
+      <TableSurface />
 
       <Suspense fallback={null}>
         <HexBoard
@@ -137,16 +147,27 @@ export function ArenaScene({
             yawOffset={yawOffsets[g.id] ?? 0}
           />
         ))}
+        {diceStation && <TableDiceStation station={diceStation} />}
       </Suspense>
 
       <OrbitControls
         makeDefault
-        enablePan={false}
+        enablePan
+        // Middle-mouse drag slides the view across the board (no tilt/turn).
+        // Keep left-drag rotate and scroll zoom as they are.
+        mouseButtons={{
+          LEFT: THREE.MOUSE.ROTATE,
+          MIDDLE: THREE.MOUSE.PAN,
+          RIGHT: THREE.MOUSE.PAN,
+        }}
+        // Pan in the ground plane (Y-up), not screen-space tilt.
+        screenSpacePanning={false}
+        panSpeed={1.1}
         minPolarAngle={Math.PI / 6}
         maxPolarAngle={Math.PI / 2.4}
         minDistance={closeCam || wallCam || wallOverview || wallJoint ? 1.2 : 6}
-        maxDistance={22}
-        target={wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
+        maxDistance={40}
+        target={wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [2, 0, 1]}
       />
     </Canvas>
   )
