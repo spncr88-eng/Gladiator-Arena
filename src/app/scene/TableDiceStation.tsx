@@ -1,10 +1,34 @@
+import { useLayoutEffect, useState, type ComponentProps } from 'react'
 import { Html } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import type { GoldDistributionId, PlaytestSettings } from '../../data'
 import type { RolledFace } from '../../rules'
 import { DiceTrayContents } from '../dice/DiceTrayContents'
 import { TRAY } from '../dice/CombatDie'
 import type { TrayFrame } from '../dice/trayFrame'
 import { TABLE } from './TableSurface'
+
+/**
+ * Drei Html can apply a wrong distanceFactor scale on the first layout pass
+ * (fixed only after the camera moves). Defer mount one frame and remount when
+ * the canvas size settles so fresh loads match post-orbit sizing.
+ */
+function StableHtml(props: ComponentProps<typeof Html>) {
+  const { camera, invalidate, size } = useThree()
+  const [ready, setReady] = useState(false)
+  useLayoutEffect(() => {
+    setReady(false)
+    const id = requestAnimationFrame(() => {
+      camera.updateProjectionMatrix()
+      camera.updateMatrixWorld()
+      invalidate()
+      setReady(true)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [camera, invalidate, size.width, size.height])
+  if (!ready) return null
+  return <Html key={`${size.width}x${size.height}`} {...props} />
+}
 
 export type DiceStationControls = {
   playtest: PlaytestSettings
@@ -114,7 +138,7 @@ export function TableDiceStation({ station }: Props) {
       </group>
 
       {/* Keep controls beside the outer tray edge, clear of playable hexes. */}
-      <Html
+      <StableHtml
         center
         position={[TRAY.halfW * TRAY_SCALE + 0.5, 2.5, 0]}
         distanceFactor={10}
@@ -204,7 +228,7 @@ export function TableDiceStation({ station }: Props) {
             {rolling ? 'Rolling…' : `Roll ${totalDice || 0}`}
           </button>
         </div>
-      </Html>
+      </StableHtml>
     </group>
   )
 }
