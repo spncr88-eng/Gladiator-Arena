@@ -6,14 +6,20 @@ import { TRAY } from '../dice/trayFrame'
 import { ARENA_CONFIG } from '../../data'
 
 describe('character mat placement contract', () => {
-  it('fits both boards on the existing tabletop outside the arena and dice tray', () => {
+  it('fits four boards on the square tabletop outside the arena and dice tray', () => {
+    expect(TABLE.width).toBe(TABLE.depth)
+    expect(Object.values(CHARACTER_MAT_PLACEMENTS).map(p => p.accent).sort())
+      .toEqual(['blue', 'green', 'red', 'yellow'])
     const arenaRadius = ARENA_CONFIG.radius * ARENA_CONFIG.hexSize * 2.2
     for (const placement of Object.values(CHARACTER_MAT_PLACEMENTS)) {
-      // Mats are quarter-turned: their depth runs along world X.
-      const halfX = MAT.depth / 2 + MAT.rim, halfZ = MAT.width / 2 + MAT.rim
+      const c = Math.abs(Math.cos(placement.yaw)), s = Math.abs(Math.sin(placement.yaw))
+      const halfX = c * (MAT.width / 2 + MAT.rim) + s * (MAT.depth / 2 + MAT.rim)
+      const halfZ = s * (MAT.width / 2 + MAT.rim) + c * (MAT.depth / 2 + MAT.rim)
       expect(Math.abs(placement.x) + halfX).toBeLessThan(TABLE.width / 2)
       expect(Math.abs(placement.z) + halfZ).toBeLessThan(TABLE.depth / 2)
-      expect(Math.abs(placement.x) - halfX).toBeGreaterThan(arenaRadius)
+      const nearestX = Math.max(0, Math.abs(placement.x) - halfX)
+      const nearestZ = Math.max(0, Math.abs(placement.z) - halfZ)
+      expect(Math.hypot(nearestX, nearestZ)).toBeGreaterThan(arenaRadius)
       const [trayX,,trayZ] = DICE_STATION_FRAME.origin
       const separateX = Math.abs(placement.x - trayX) > halfX + TRAY.halfW * DICE_STATION_FRAME.scale
       const separateZ = Math.abs(placement.z - trayZ) > halfZ + TRAY.halfD * DICE_STATION_FRAME.scale
@@ -22,12 +28,14 @@ describe('character mat placement contract', () => {
   })
   it('places every artwork slot on the mat face and preserves the image aspect', () => {
     expect(MAT.width / MAT.depth).toBe(MAT.imageWidth / MAT.imageHeight)
-    for (const player of ['A','B'] as MatPlayer[]) {
+    for (const player of Object.keys(CHARACTER_MAT_PLACEMENTS) as MatPlayer[]) {
       const placement = CHARACTER_MAT_PLACEMENTS[player]
       for (const slots of Object.values(CHARACTER_MAT_SLOTS)) for (const pixel of slots) {
         const [x,y,z] = characterMatPoint(player,pixel)
-        expect(Math.abs(x-placement.x)).toBeLessThan(MAT.depth/2)
-        expect(Math.abs(z-placement.z)).toBeLessThan(MAT.width/2)
+        const dx = x - placement.x, dz = z - placement.z
+        const c = Math.cos(placement.yaw), s = Math.sin(placement.yaw)
+        expect(Math.abs(c * dx - s * dz)).toBeLessThan(MAT.width/2)
+        expect(Math.abs(s * dx + c * dz)).toBeLessThan(MAT.depth/2)
         expect(y).toBe(MAT.surfaceY)
       }
     }
@@ -35,5 +43,7 @@ describe('character mat placement contract', () => {
   it('faces each sheet toward its player outside the table', () => {
     expect(characterMatPoint('A',[768,1024])[0]).toBeLessThan(CHARACTER_MAT_PLACEMENTS.A.x)
     expect(characterMatPoint('B',[768,1024])[0]).toBeGreaterThan(CHARACTER_MAT_PLACEMENTS.B.x)
+    expect(characterMatPoint('C',[768,1024])[2]).toBeLessThan(CHARACTER_MAT_PLACEMENTS.C.z)
+    expect(characterMatPoint('D',[768,1024])[2]).toBeGreaterThan(CHARACTER_MAT_PLACEMENTS.D.z)
   })
 })
