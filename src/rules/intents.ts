@@ -6,7 +6,7 @@ import {
   type TeamId,
 } from '../data'
 import { formatCombatResult, resolveWeaponAttack } from './combat'
-import { hexEquals } from './hex'
+import { hexEquals, inArena } from './hex'
 import {
   formatRoll,
   otherTeam,
@@ -29,6 +29,8 @@ import type { DiceTrayEvent, GameState, GladiatorId } from './types'
 
 export type Intent =
   | { type: 'select'; id: GladiatorId | null }
+  /** Free tabletop placement (TTS-style) onto any empty arena hex. */
+  | { type: 'place'; gladiatorId: GladiatorId; to: HexCoord }
   | { type: 'rollInitiative' }
   | { type: 'chooseInitiativeOrder'; actFirst: boolean }
   | { type: 'selectActivatingGladiator'; gladiatorId: GladiatorId }
@@ -91,6 +93,52 @@ export function applyIntent(
         return { ok: true, state: { ...state, selectedId: null } }
       }
       return { ok: true, state: { ...state, selectedId: intent.id } }
+    }
+
+    case 'place': {
+      if (state.phase === 'matchOver') {
+        return { ok: false, error: 'Match is over' }
+      }
+      const gladiator = state.gladiators.find((g) => g.id === intent.gladiatorId)
+      if (!gladiator) {
+        return { ok: false, error: 'Unknown gladiator' }
+      }
+      if (gladiator.defeated) {
+        return { ok: false, error: 'Cannot place a defeated gladiator' }
+      }
+      if (!inArena(intent.to)) {
+        return { ok: false, error: 'Hex is outside the arena' }
+      }
+      if (hexEquals(gladiator.position, intent.to)) {
+        return {
+          ok: true,
+          state: { ...state, selectedId: intent.gladiatorId },
+        }
+      }
+      const occupied = state.gladiators.some(
+        (g) =>
+          !g.defeated &&
+          g.id !== intent.gladiatorId &&
+          hexEquals(g.position, intent.to),
+      )
+      if (occupied) {
+        return { ok: false, error: 'Hex is occupied' }
+      }
+      const gladiators = state.gladiators.map((g) =>
+        g.id === intent.gladiatorId
+          ? { ...g, position: { ...intent.to } }
+          : g,
+      )
+      let next: GameState = {
+        ...state,
+        gladiators,
+        selectedId: intent.gladiatorId,
+      }
+      next = appendLog(
+        next,
+        `${gladiator.name} placed on (${intent.to.q}, ${intent.to.r}).`,
+      )
+      return { ok: true, state: next }
     }
 
     case 'setRedDistribution': {

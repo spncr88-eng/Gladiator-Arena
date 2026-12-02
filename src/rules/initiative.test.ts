@@ -76,7 +76,7 @@ describe('resolveInitiative', () => {
 describe('activation flow', () => {
   it('rolls initiative, chooses order, alternates activations', () => {
     const rng = createMatchRng(7)
-    let state = createInitialState()
+    let state: GameState = { ...createInitialState(), phase: 'initiative' }
 
     const rolled = applyIntent(state, { type: 'rollInitiative' }, rng)
     expect(rolled.ok).toBe(true)
@@ -195,7 +195,7 @@ describe('activation flow', () => {
     const next = applyIntent(state, { type: 'beginNextRound' }, rng)
     expect(next.ok).toBe(true)
     if (!next.ok) return
-    expect(next.state.phase).toBe('initiative')
+    expect(next.state.phase).toBe('table')
     expect(next.state.round).toBe(2)
     expect(next.state.activatedIds).toEqual([])
     expect(next.state.gladiators.every((g) => g.stamina === 3)).toBe(true)
