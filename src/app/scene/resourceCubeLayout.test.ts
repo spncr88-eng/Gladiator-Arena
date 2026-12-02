@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { CHARACTER_MAT, CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
+import { TABLE } from './TableSurface'
+import { DICE_STATION_FRAME } from './TableDiceStation'
+import { initialResourceCubes, RESOURCE_CUBE, RESOURCE_SLOTS, resourceCubeDrop } from './resourceCubeLayout'
+
+describe('manual resource cube placement', () => {
+  it('starts six cubes of each kind per sheet, fitting the illustrated square wells', () => {
+    const cubes = initialResourceCubes()
+    expect(cubes).toHaveLength(48)
+    for (const player of Object.keys(CHARACTER_MAT_PLACEMENTS)) for (const kind of ['stamina', 'focus']) {
+      expect(cubes.filter(c => c.id.startsWith(`${player}-${kind}`))).toHaveLength(6)
+    }
+    expect(RESOURCE_CUBE.edge).toBeLessThan(40 * CHARACTER_MAT.width / CHARACTER_MAT.imageWidth)
+    for (const cube of cubes) expect(resourceCubeDrop(cube, cube.position.x, cube.position.z, cubes)).toEqual(cube.position)
+  })
+  it('snaps to matching vacant slots across all four sheet orientations', () => {
+    const cubes = initialResourceCubes()
+    for (const slot of RESOURCE_SLOTS) {
+      const cube = cubes.find(c => c.kind === slot.kind)!
+      const result = resourceCubeDrop(cube, slot.x + 0.02, slot.z - 0.02, [cube])!
+      expect(result.slot).toBe(slot.id)
+      expect([result.x, result.z, result.surfaceY, result.yaw]).toEqual([slot.x, slot.z, slot.surfaceY, slot.yaw])
+    }
+  })
+  it('rejects occupied slots and the wrong resource row without mutating any cube', () => {
+    const cubes = initialResourceCubes(), before = structuredClone(cubes)
+    for (const id of ['A-stamina-1', 'A-focus-0']) {
+      const target = cubes.find(c => c.id === id)!
+      expect(resourceCubeDrop(cubes[0], target.position.x, target.position.z, cubes)).toBeNull()
+    }
+    expect(cubes).toEqual(before)
+  })
+  it('allows table parking and rejects stacking, arena, tray and off-table drops', () => {
+    const cubes = initialResourceCubes(), cube = cubes[0]
+    const parked = resourceCubeDrop(cube, -11, 6, cubes)!
+    expect(parked).toEqual({ x: -11, z: 6, surfaceY: TABLE.topY, yaw: 0, slot: null })
+    const parkedCube = { ...cube, position: parked }
+    expect(resourceCubeDrop(cubes[1], -11, 6, [parkedCube, cubes[1]])).toBeNull()
+    const [trayX, , trayZ] = DICE_STATION_FRAME.origin
+    for (const [x, z] of [[0, 0], [8.8, 0], [13, 6], [-6, -13], [trayX, trayZ], [NaN, 4]]) {
+      expect(resourceCubeDrop(cube, x, z, cubes)).toBeNull()
+    }
+  })
+})

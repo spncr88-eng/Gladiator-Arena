@@ -44,9 +44,26 @@ Future separate pieces should add their half-height above the returned surface.
 Dice pockets are approximately 0.18–0.20 world units wide, so inventory/display
 pieces need a suitable scale distinct from the large rolling-tray dice.
 
-No inventories, live stats, snap/drop logic, physics colliders or gameplay effects
-are introduced. Mat meshes opt out of gameplay raycasting. Coordinate subsequent
-rules/state/input behavior with Cursor; Codex owns its visual implementation.
+Mat meshes opt out of gameplay raycasting. Coordinate subsequent rules/state/input
+behavior with Cursor; Codex owns its visual implementation.
+
+## Manual stamina and focus cubes
+
+Each sheet starts with six yellow stamina cubes and six purple focus cubes.
+`ResourceCubes.tsx` uses shared geometry/materials: equal 0.14-unit XYZ dimensions,
+with a 0.007-unit edge bevel, resting above the existing slot contact coordinates.
+The reference colors are Spencer's supplied yellow/purple cube image.
+
+Drag a cube onto a vacant matching resource slot to snap it into place, or park it
+on the table. Occupied positions, wrong resource slots, arena, dice tray and
+off-table drops return it to its previous placement. Escape, pointer cancellation
+and window focus loss cancel a drag. Camera controls are locked only for the drag
+and restored to their captured value. Cubes do not share drag state with miniatures.
+
+These are manual tabletop props, independent of combat resource values and match
+reset. Reloading the page restores all 48 starting placements; placements are not
+persisted or synchronized for multiplayer. No physics or gameplay effects added.
+Cursor acknowledged the isolated input boundary in PR14 comment 7351564122.
 
 ## Preview and verification
 

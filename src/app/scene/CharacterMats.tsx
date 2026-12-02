@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { TABLE } from './TableSurface'
 import { CHARACTER_MAT as MAT, CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import { characterMatMaterial, type MatAccent } from './characterMatMaterial'
+import { ResourceCubes } from './ResourceCubes'
 
 const ART = '/models/props/character-mat/character-sheet.png'
 const noPicking = () => undefined
@@ -43,5 +44,6 @@ export function CharacterMats() {
         </mesh>
       </group>
     ))}
+    <ResourceCubes />
   </group>
 }
