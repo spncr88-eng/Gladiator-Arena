@@ -24,12 +24,14 @@ are printed artwork, not extruded geometry. All game-piece spaces remain empty.
   tint the burgundy accents in `characterMatMaterial.ts` before normal lighting.
   Red-dominance masking preserves gold, stone and text. All four use the same
   original PNG; no new generated textures or generation credits.
-- Yellow follows Spencer's latest single-board reference: bright amber-yellow
-  banners/title bars with near-black SPQR, title lettering and decorative laurels.
-  Source shading remains in the ink. Sculpted equipment/dice icons and frames
-  stay gold; the icon plaque backgrounds use a deeper amber for contrast.
+- Yellow follows Spencer's December 2 gold-lettered reference: rich amber-gold
+  banners and darker title bars with pale gold SPQR, lettering and laurels.
+  Original glyph shapes and relief shading are retained, with thin dark umber
+  outlines/shadows on neighboring fabric. Sculpted equipment/dice icons and frames
+  stay gold; the icon plaque backgrounds use deeper amber for contrast.
   Explicit faction-panel bounds exclude stone engraving and weathering from
   the treatment. Other seats, source PNG and printed layout remain unchanged.
+  `review/yellow-gold/` contains matching-camera before/after game screenshots.
 - A small depth offset prevents the printed face fighting its backing at distant
   camera angles, without changing slot contact heights.
 - Table depth grew from 18 to 26; width/height are unchanged. Backings have at

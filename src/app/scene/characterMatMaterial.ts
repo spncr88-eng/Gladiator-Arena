@@ -4,8 +4,8 @@ export type MatAccent = 'red' | 'blue' | 'green' | 'yellow'
 
 /** Tint only the deep red fabric/enamel of the supplied art, before lighting.
  * One unchanged texture serves all seats; stone, gold, ink and slot geometry
- * keep the original color. Yellow follows the latest reference: amber-yellow
- * fabric, near-black title/banner lettering and gold sculpted icons/frames.
+ * keep the original color. Yellow follows the latest reference: rich amber-gold
+ * fabric, pale gold lettering/laurels and gold sculpted icons/frames.
  * Source intensity retains the fabric's folds/patina.
  */
 export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
@@ -21,7 +21,7 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
     // Spencer's four-board reference: navy, forest emerald and amber gold.
     blue: { color: '#0b3b70', gain: 0.95 },
     green: { color: '#07533b', gain: 0.4 },
-    yellow: { color: '#ffb414', gain: 4.0 },
+    yellow: { color: '#ffb51b', gain: 2.25 },
   } as const
   const tint = new THREE.Color(palette[accent].color)
   tint.multiplyScalar(palette[accent].gain / Math.max(tint.r, tint.g, tint.b))
@@ -40,6 +40,17 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
             * (1.0 - smoothstep(bounds.zw - vec2(0.5), bounds.zw + vec2(0.5), p));
           return inside.x * inside.y;
         }
+      `)
+      .replace('#include <map_pars_fragment>', `
+        #include <map_pars_fragment>
+        #ifdef USE_MAP
+          float originalGold(vec2 uv) {
+            vec3 color = texture2D(map, uv).rgb;
+            float red = (color.r - max(color.g, color.b)) / max(color.r, 0.0001);
+            return (1.0 - smoothstep(0.60, 0.78, red))
+              * smoothstep(0.02, 0.07, color.r);
+          }
+        #endif
       `)
       .replace('#include <map_fragment>', `
         #include <map_fragment>
@@ -66,11 +77,12 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
           vec3 dyed = matAccent * art.r;
           // The reference's icon plaques have deeper amber backgrounds so
           // their unchanged gold metal relief remains distinct from the cloth.
-          if (yellowDetail > 0.5 && p.x > 800.0 && p.x < 950.0) dyed *= 0.6;
+          if (yellowDetail > 0.5 && p.x > 800.0 && p.x < 950.0) dyed *= 0.8;
+          if (yellowDetail > 0.5 && p.y > 190.0 && p.x < 750.0) dyed *= 0.48;
           diffuseColor.rgb = mix(art, dyed, accentMask);
           if (yellowDetail > 0.5) {
-            // The reference has dark SPQR, titles and their decorative laurels,
-            // but keeps the separate sculpted equipment/dice emblems gold.
+            // Restore the master lettering, with warm ivory highlights over
+            // its original gold relief. Stone engraving is outside these bounds.
             float labels = inkRegion(p, vec4(108.0, 12.0, 232.0, 135.0))
               + inkRegion(p, vec4(1303.0, 12.0, 1420.0, 135.0))
               + inkRegion(p, vec4(109.0, 211.0, 279.0, 239.0))
@@ -84,13 +96,25 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
               + inkRegion(p, vec4(660.0, 795.0, 694.0, 837.0));
             float lettering = (1.0 - smoothstep(0.60, 0.78, redDominance))
               * smoothstep(0.02, 0.07, art.r);
-            // Retain a trace of the original relief shading in the dark ink.
-            vec3 ink = vec3(0.007, 0.004, 0.0015) + art * 0.012;
-            diffuseColor.rgb = mix(diffuseColor.rgb, ink, min(labels, 1.0) * lettering);
+            vec3 paleGold = min(art.r * vec3(1.65, 1.42, 0.95), vec3(1.0));
+            diffuseColor.rgb = mix(diffuseColor.rgb, paleGold, min(labels, 1.0) * lettering);
+            if (labels > 0.0 && accentMask > 0.0) {
+              vec2 pixel = vec2(1.0 / 1536.0, 1.0 / 1024.0);
+              float goldHere = originalGold(vMapUv);
+              float outline = max(
+                max(originalGold(vMapUv + vec2(pixel.x, 0.0)),
+                    originalGold(vMapUv - vec2(pixel.x, 0.0))),
+                max(originalGold(vMapUv + vec2(0.0, pixel.y)),
+                    originalGold(vMapUv - vec2(0.0, pixel.y))));
+              float shadow = originalGold(vMapUv + vec2(-1.5, 1.5) * pixel);
+              float contrast = min(labels, 1.0) * accentMask
+                * max(max(0.0, outline - goldHere) * 0.75, max(0.0, shadow - goldHere) * 0.3);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.016, 0.004), contrast);
+            }
           }
         #endif
       `)
   }
-  material.customProgramCacheKey = () => 'character-mat-accent-v4'
+  material.customProgramCacheKey = () => 'character-mat-accent-v5'
   return material
 }
