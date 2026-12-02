@@ -40,8 +40,8 @@ import {
   type RolledFace,
   type RollSummary,
 } from '../../rules'
-import { DiceTrayScene } from '../dice/DiceTrayScene'
 import { playTossSound } from '../dice/diceSound'
+import type { DiceStationState } from '../scene/TableDiceStation'
 
 type Props = {
   playtest: PlaytestSettings
@@ -53,6 +53,11 @@ type Props = {
   onSilverCount: (n: number) => void
   onGoldCount: (n: number) => void
   onGoldDistribution: (d: GoldDistributionId) => void
+  /**
+   * When set, the physical tray + count/roll controls live on the table
+   * in the arena scene; this panel keeps ability results only.
+   */
+  onStationChange?: (station: DiceStationState) => void
 }
 
 const MAX = 8
@@ -77,6 +82,7 @@ export function PowerDiceBox({
   onSilverCount,
   onGoldCount,
   onGoldDistribution,
+  onStationChange,
 }: Props) {
   const rngRef = useRef(createMatchRng(Date.now() % 1_000_000))
   const [tossNonce, setTossNonce] = useState(0)
@@ -165,6 +171,48 @@ export function PowerDiceBox({
     setTossNonce((n) => n + 1)
     window.setTimeout(() => setRolling(false), 2800)
   }
+
+  const rollRef = useRef(roll)
+  rollRef.current = roll
+
+  useEffect(() => {
+    if (!onStationChange) return
+    onStationChange({
+      rolls,
+      tossNonce,
+      onDieSettled,
+      controls: {
+        playtest,
+        rolling,
+        totalDice,
+        onRedCount,
+        onBlueCount,
+        onBlackCount,
+        onGreenCount,
+        onBronzeCount,
+        onSilverCount,
+        onGoldCount,
+        onGoldDistribution,
+        onRoll: () => rollRef.current(),
+      },
+    })
+  }, [
+    onStationChange,
+    rolls,
+    tossNonce,
+    onDieSettled,
+    playtest,
+    rolling,
+    totalDice,
+    onRedCount,
+    onBlueCount,
+    onBlackCount,
+    onGreenCount,
+    onBronzeCount,
+    onSilverCount,
+    onGoldCount,
+    onGoldDistribution,
+  ])
 
   const startGreenAbility = (index: number) => {
     if (!greenSession || rolling) return
@@ -474,78 +522,93 @@ export function PowerDiceBox({
     ...(blueSession?.log ?? []),
   ]
 
+  const tableMode = !!onStationChange
+
   return (
     <aside className="panel dice-box-panel">
-      <h2>Dice box</h2>
+      <h2>{tableMode ? 'Dice results' : 'Dice box'}</h2>
       <p className="muted tiny">
-        Seven D8 types · offensive + armor · abilities after settle
+        {tableMode
+          ? 'Tray + roll controls are on the table beside the arena.'
+          : 'Seven D8 types · offensive + armor · abilities after settle'}
       </p>
 
-      <div className="dice-box-viewport">
-        <DiceTrayScene
-          rolls={rolls}
-          redDistribution={playtest.redDistribution}
-          goldDistribution={playtest.goldDistribution}
-          tossNonce={tossNonce}
-          onDieSettled={onDieSettled}
-        />
-      </div>
+      {!tableMode && (
+        <>
+          <div className="dice-box-viewport">
+            {/* Isolated canvas fallback if table station is not bound */}
+            <div className="dice-box-fallback muted tiny">
+              Use the table dice station in the arena view.
+            </div>
+          </div>
 
-      <div className="dice-box-controls">
-        <div className="muted tiny">Offensive</div>
-        {colorRow('Red', 'die-red', playtest.redDiceCount, onRedCount)}
-        {colorRow('Black', 'die-black', playtest.blackDiceCount, onBlackCount)}
-        {colorRow('Blue', 'die-blue', playtest.blueDiceCount, onBlueCount)}
-        {colorRow('Green', 'die-green', playtest.greenDiceCount, onGreenCount)}
+          <div className="dice-box-controls">
+            <div className="muted tiny">Offensive</div>
+            {colorRow('Red', 'die-red', playtest.redDiceCount, onRedCount)}
+            {colorRow(
+              'Black',
+              'die-black',
+              playtest.blackDiceCount,
+              onBlackCount,
+            )}
+            {colorRow('Blue', 'die-blue', playtest.blueDiceCount, onBlueCount)}
+            {colorRow(
+              'Green',
+              'die-green',
+              playtest.greenDiceCount,
+              onGreenCount,
+            )}
 
-        <div className="muted tiny" style={{ marginTop: '0.4rem' }}>
-          Armor
-        </div>
-        {colorRow(
-          'Bronze',
-          'die-bronze',
-          playtest.bronzeDiceCount,
-          onBronzeCount,
-        )}
-        {colorRow(
-          'Silver',
-          'die-silver',
-          playtest.silverDiceCount,
-          onSilverCount,
-        )}
-        {colorRow('Gold', 'die-gold', playtest.goldDiceCount, onGoldCount)}
+            <div className="muted tiny" style={{ marginTop: '0.4rem' }}>
+              Armor
+            </div>
+            {colorRow(
+              'Bronze',
+              'die-bronze',
+              playtest.bronzeDiceCount,
+              onBronzeCount,
+            )}
+            {colorRow(
+              'Silver',
+              'die-silver',
+              playtest.silverDiceCount,
+              onSilverCount,
+            )}
+            {colorRow('Gold', 'die-gold', playtest.goldDiceCount, onGoldCount)}
 
-        <div className="stat-row">
-          <span className="label">Gold table</span>
-          <span className="value toggle-row wrap">
-            {(['doubleHeavy', 'singleHeavy'] as const).map((id) => (
-              <button
-                key={id}
-                type="button"
-                className={
-                  playtest.goldDistribution === id ? 'chip active' : 'chip'
-                }
-                disabled={rolling}
-                onClick={() => onGoldDistribution(id)}
-              >
-                {id === 'doubleHeavy' ? 'A' : 'B'}
-              </button>
-            ))}
-          </span>
-        </div>
-        <p className="muted tiny">
-          {GOLD_DISTRIBUTION_LABELS[playtest.goldDistribution]}
-        </p>
+            <div className="stat-row">
+              <span className="label">Gold table</span>
+              <span className="value toggle-row wrap">
+                {(['doubleHeavy', 'singleHeavy'] as const).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={
+                      playtest.goldDistribution === id ? 'chip active' : 'chip'
+                    }
+                    disabled={rolling}
+                    onClick={() => onGoldDistribution(id)}
+                  >
+                    {id === 'doubleHeavy' ? 'A' : 'B'}
+                  </button>
+                ))}
+              </span>
+            </div>
+            <p className="muted tiny">
+              {GOLD_DISTRIBUTION_LABELS[playtest.goldDistribution]}
+            </p>
 
-        <button
-          type="button"
-          className="primary-btn roll-btn"
-          disabled={rolling || totalDice <= 0}
-          onClick={roll}
-        >
-          {rolling ? 'Rolling…' : `Roll ${totalDice || 0}`}
-        </button>
-      </div>
+            <button
+              type="button"
+              className="primary-btn roll-btn"
+              disabled={rolling || totalDice <= 0}
+              onClick={roll}
+            >
+              {rolling ? 'Rolling…' : `Roll ${totalDice || 0}`}
+            </button>
+          </div>
+        </>
+      )}
 
       {summary && !rolling && (
         <div className="dice-box-results">

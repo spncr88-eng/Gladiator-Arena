@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { GoldDistributionId, HexCoord, RedDistributionId } from '../data'
 import {
   applyIntent,
@@ -12,6 +12,7 @@ import {
   type Rng,
 } from '../rules'
 import { ArenaScene } from './scene/ArenaScene'
+import type { DiceStationState } from './scene/TableDiceStation'
 import { SelectionPanel } from './ui/SelectionPanel'
 import { RosterPanel } from './ui/RosterPanel'
 import { TurnPanel } from './ui/TurnPanel'
@@ -28,6 +29,10 @@ export default function App() {
   const [state, setState] = useState<GameState>(() => createInitialState())
   /** Playtest miniature yaw offsets (radians) by gladiator id. */
   const [yawOffsets, setYawOffsets] = useState<Record<string, number>>({})
+  const [diceStation, setDiceStation] = useState<DiceStationState | null>(null)
+  const onDiceStationChange = useCallback((station: DiceStationState) => {
+    setDiceStation(station)
+  }, [])
   /** `?stoneUnlit=1` — base-color verify for original stone tops. */
   const stoneUnlit =
     typeof window !== 'undefined' &&
@@ -136,6 +141,7 @@ export default function App() {
             onMoveTo={onMoveTo}
             yawOffsets={yawOffsets}
             stoneUnlit={stoneUnlit}
+            diceStation={diceStation}
           />
         </div>
 
@@ -164,6 +170,7 @@ export default function App() {
             onGoldDistribution={(d: GoldDistributionId) =>
               dispatch({ type: 'setGoldDistribution', distribution: d })
             }
+            onStationChange={onDiceStationChange}
           />
           <DiceFacePreview />
           <PlaytestPanel
