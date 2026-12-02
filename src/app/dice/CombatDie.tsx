@@ -16,12 +16,16 @@ import {
   ensureFinesseGlyphs,
   whenFinesseGlyphsReady,
 } from './symbols/glyphImages'
+import {
+  IDENTITY_TRAY_FRAME,
+  TRAY,
+  clampWorldToTray,
+  isOutsideTray,
+  trayLocalToWorld,
+  type TrayFrame,
+} from './trayFrame'
 
-export const TRAY = {
-  halfW: 2.15,
-  halfD: 1.7,
-  wallH: 2.5,
-} as const
+export { TRAY }
 
 /** Free tumble before we start steering toward the rules face. */
 const FREE_FLIGHT_MS = 520
@@ -36,6 +40,11 @@ type Props = {
   goldDistribution: GoldDistributionId
   tossNonce: number
   onSettled: (id: number) => void
+  /**
+   * World frame for the tray this die belongs to. Defaults to identity
+   * (standalone tray). Corner table station passes a translated/scaled frame.
+   */
+  trayFrame?: TrayFrame
 }
 
 /**
@@ -75,6 +84,7 @@ export function CombatDie({
   goldDistribution,
   tossNonce,
   onSettled,
+  trayFrame = IDENTITY_TRAY_FRAME,
 }: Props) {
   const bodyRef = useRef<RapierRigidBody>(null)
   const meshRef = useRef<THREE.Mesh>(null)
@@ -86,6 +96,8 @@ export function CombatDie({
   const locking = useRef(false)
   const onSettledRef = useRef(onSettled)
   onSettledRef.current = onSettled
+  const frameRef = useRef(trayFrame)
+  frameRef.current = trayFrame
 
   const qCurrent = useRef(new THREE.Quaternion())
   const qDesired = useRef(new THREE.Quaternion())
@@ -161,9 +173,13 @@ export function CombatDie({
     locking.current = false
     tossStartedAt.current = performance.now()
 
-    const x = (Math.random() - 0.5) * 0.9 + ((id % 3) - 1) * 0.35
-    const z = (Math.random() - 0.5) * 0.7
-    body.setTranslation({ x, y: 1.15 + Math.random() * 0.3, z }, true)
+    const local = {
+      x: (Math.random() - 0.5) * 0.9 + ((id % 3) - 1) * 0.35,
+      y: 1.15 + Math.random() * 0.3,
+      z: (Math.random() - 0.5) * 0.7,
+    }
+    // setTranslation is world-space — map through the tray frame contract.
+    body.setTranslation(trayLocalToWorld(frameRef.current, local), true)
     body.setRotation(
       {
         x: Math.random(),
@@ -173,11 +189,12 @@ export function CombatDie({
       },
       true,
     )
+    const s = frameRef.current.scale
     body.setLinvel(
       {
-        x: (Math.random() - 0.5) * 1.0,
-        y: 2.8 + Math.random() * 1.0,
-        z: (Math.random() - 0.5) * 1.0,
+        x: (Math.random() - 0.5) * 1.0 * s,
+        y: (2.8 + Math.random() * 1.0) * s,
+        z: (Math.random() - 0.5) * 1.0 * s,
       },
       true,
     )
@@ -201,21 +218,9 @@ export function CombatDie({
     if (!targetNormal) return
 
     const t = body.translation()
-    const margin = 0.55
-    if (
-      Math.abs(t.x) > TRAY.halfW - margin ||
-      Math.abs(t.z) > TRAY.halfD - margin ||
-      t.y > TRAY.wallH - 0.2 ||
-      t.y < -0.4
-    ) {
-      body.setTranslation(
-        {
-          x: THREE.MathUtils.clamp(t.x, -TRAY.halfW + 0.65, TRAY.halfW - 0.65),
-          y: Math.max(0.5, Math.min(t.y, TRAY.wallH - 0.4)),
-          z: THREE.MathUtils.clamp(t.z, -TRAY.halfD + 0.65, TRAY.halfD - 0.65),
-        },
-        true,
-      )
+    const frame = frameRef.current
+    if (isOutsideTray(frame, t)) {
+      body.setTranslation(clampWorldToTray(frame, t), true)
       const bounce = body.linvel()
       body.setLinvel(
         { x: bounce.x * -0.2, y: Math.min(bounce.y, 0.2), z: bounce.z * -0.2 },

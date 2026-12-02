@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    // `.test.tsx` opts into jsdom via `@vitest-environment jsdom` per file.
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   },
 })
