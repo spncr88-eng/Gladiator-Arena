@@ -38,17 +38,62 @@ export default function App() {
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('stoneUnlit') === '1'
 
-  const dispatch = (intent: Parameters<typeof applyIntent>[1]) => {
+  const dispatch = useCallback((intent: Parameters<typeof applyIntent>[1]) => {
     setState((s) => {
       const result = applyIntent(s, intent, rngRef.current)
       return result.ok ? result.state : s
     })
-  }
+  }, [])
 
-  const onSelect = (id: string) => dispatch({ type: 'select', id })
-  const onClearSelection = () => dispatch({ type: 'select', id: null })
-  const onActivate = (id: string) =>
-    dispatch({ type: 'selectActivatingGladiator', gladiatorId: id })
+  const onSelect = useCallback(
+    (id: string) => dispatch({ type: 'select', id }),
+    [dispatch],
+  )
+  const onClearSelection = useCallback(
+    () => dispatch({ type: 'select', id: null }),
+    [dispatch],
+  )
+  const onActivate = useCallback(
+    (id: string) =>
+      dispatch({ type: 'selectActivatingGladiator', gladiatorId: id }),
+    [dispatch],
+  )
+
+  // Stable playtest count handlers — PowerDiceBox publishes a table station
+  // into App state; inline lambdas here previously caused an update loop.
+  const onRedCount = useCallback(
+    (n: number) => dispatch({ type: 'setRedDiceCount', count: n }),
+    [dispatch],
+  )
+  const onBlueCount = useCallback(
+    (n: number) => dispatch({ type: 'setBlueDiceCount', count: n }),
+    [dispatch],
+  )
+  const onBlackCount = useCallback(
+    (n: number) => dispatch({ type: 'setBlackDiceCount', count: n }),
+    [dispatch],
+  )
+  const onGreenCount = useCallback(
+    (n: number) => dispatch({ type: 'setGreenDiceCount', count: n }),
+    [dispatch],
+  )
+  const onBronzeCount = useCallback(
+    (n: number) => dispatch({ type: 'setBronzeDiceCount', count: n }),
+    [dispatch],
+  )
+  const onSilverCount = useCallback(
+    (n: number) => dispatch({ type: 'setSilverDiceCount', count: n }),
+    [dispatch],
+  )
+  const onGoldCount = useCallback(
+    (n: number) => dispatch({ type: 'setGoldDiceCount', count: n }),
+    [dispatch],
+  )
+  const onGoldDistribution = useCallback(
+    (d: GoldDistributionId) =>
+      dispatch({ type: 'setGoldDistribution', distribution: d }),
+    [dispatch],
+  )
 
   const onMoveTo = (hex: HexCoord) => {
     setState((s) => {
@@ -148,28 +193,14 @@ export default function App() {
         <div className="side-col">
           <PowerDiceBox
             playtest={state.playtest}
-            onRedCount={(n) => dispatch({ type: 'setRedDiceCount', count: n })}
-            onBlueCount={(n) =>
-              dispatch({ type: 'setBlueDiceCount', count: n })
-            }
-            onBlackCount={(n) =>
-              dispatch({ type: 'setBlackDiceCount', count: n })
-            }
-            onGreenCount={(n) =>
-              dispatch({ type: 'setGreenDiceCount', count: n })
-            }
-            onBronzeCount={(n) =>
-              dispatch({ type: 'setBronzeDiceCount', count: n })
-            }
-            onSilverCount={(n) =>
-              dispatch({ type: 'setSilverDiceCount', count: n })
-            }
-            onGoldCount={(n) =>
-              dispatch({ type: 'setGoldDiceCount', count: n })
-            }
-            onGoldDistribution={(d: GoldDistributionId) =>
-              dispatch({ type: 'setGoldDistribution', distribution: d })
-            }
+            onRedCount={onRedCount}
+            onBlueCount={onBlueCount}
+            onBlackCount={onBlackCount}
+            onGreenCount={onGreenCount}
+            onBronzeCount={onBronzeCount}
+            onSilverCount={onSilverCount}
+            onGoldCount={onGoldCount}
+            onGoldDistribution={onGoldDistribution}
             onStationChange={onDiceStationChange}
           />
           <DiceFacePreview />
@@ -178,28 +209,14 @@ export default function App() {
             onDistribution={(d: RedDistributionId) =>
               dispatch({ type: 'setRedDistribution', distribution: d })
             }
-            onGoldDistribution={(d: GoldDistributionId) =>
-              dispatch({ type: 'setGoldDistribution', distribution: d })
-            }
-            onRedCount={(n) => dispatch({ type: 'setRedDiceCount', count: n })}
-            onBlueCount={(n) =>
-              dispatch({ type: 'setBlueDiceCount', count: n })
-            }
-            onBlackCount={(n) =>
-              dispatch({ type: 'setBlackDiceCount', count: n })
-            }
-            onGreenCount={(n) =>
-              dispatch({ type: 'setGreenDiceCount', count: n })
-            }
-            onBronzeCount={(n) =>
-              dispatch({ type: 'setBronzeDiceCount', count: n })
-            }
-            onSilverCount={(n) =>
-              dispatch({ type: 'setSilverDiceCount', count: n })
-            }
-            onGoldCount={(n) =>
-              dispatch({ type: 'setGoldDiceCount', count: n })
-            }
+            onGoldDistribution={onGoldDistribution}
+            onRedCount={onRedCount}
+            onBlueCount={onBlueCount}
+            onBlackCount={onBlackCount}
+            onGreenCount={onGreenCount}
+            onBronzeCount={onBronzeCount}
+            onSilverCount={onSilverCount}
+            onGoldCount={onGoldCount}
           />
           <DiceTray event={state.diceEvent} />
           <TurnPanel

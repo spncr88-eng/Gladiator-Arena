@@ -2,6 +2,7 @@ import { Physics, RigidBody } from '@react-three/rapier'
 import type { GoldDistributionId, RedDistributionId } from '../../data'
 import type { RolledFace } from '../../rules'
 import { CombatDie, TRAY } from './CombatDie'
+import { IDENTITY_TRAY_FRAME, type TrayFrame } from './trayFrame'
 
 type Props = {
   rolls: RolledFace[]
@@ -9,6 +10,8 @@ type Props = {
   goldDistribution: GoldDistributionId
   tossNonce: number
   onDieSettled: (id: number) => void
+  /** World frame when this tray is translated/scaled (table station). */
+  trayFrame?: TrayFrame
 }
 
 /** Felt tray + walls + dice — meant to live inside the main arena Canvas. */
@@ -18,6 +21,7 @@ export function DiceTrayContents({
   goldDistribution,
   tossNonce,
   onDieSettled,
+  trayFrame = IDENTITY_TRAY_FRAME,
 }: Props) {
   const w = TRAY.halfW * 2
   const d = TRAY.halfD * 2
@@ -98,6 +102,7 @@ export function DiceTrayContents({
           goldDistribution={goldDistribution}
           tossNonce={tossNonce}
           onSettled={onDieSettled}
+          trayFrame={trayFrame}
         />
       ))}
     </Physics>

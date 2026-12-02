@@ -42,6 +42,7 @@ import {
 } from '../../rules'
 import { playTossSound } from '../dice/diceSound'
 import type { DiceStationState } from '../scene/TableDiceStation'
+import { diceStationPublicationKey } from './diceStationPublication'
 
 type Props = {
   playtest: PlaytestSettings
@@ -175,35 +176,9 @@ export function PowerDiceBox({
   const rollRef = useRef(roll)
   rollRef.current = roll
 
-  useEffect(() => {
-    if (!onStationChange) return
-    onStationChange({
-      rolls,
-      tossNonce,
-      onDieSettled,
-      controls: {
-        playtest,
-        rolling,
-        totalDice,
-        onRedCount,
-        onBlueCount,
-        onBlackCount,
-        onGreenCount,
-        onBronzeCount,
-        onSilverCount,
-        onGoldCount,
-        onGoldDistribution,
-        onRoll: () => rollRef.current(),
-      },
-    })
-  }, [
-    onStationChange,
-    rolls,
-    tossNonce,
-    onDieSettled,
-    playtest,
-    rolling,
-    totalDice,
+  // Keep action callbacks in refs so station publication depends on *data*
+  // only — unstable parent inline lambdas must not retrigger forever.
+  const countHandlersRef = useRef({
     onRedCount,
     onBlueCount,
     onBlackCount,
@@ -212,7 +187,54 @@ export function PowerDiceBox({
     onSilverCount,
     onGoldCount,
     onGoldDistribution,
-  ])
+  })
+  countHandlersRef.current = {
+    onRedCount,
+    onBlueCount,
+    onBlackCount,
+    onGreenCount,
+    onBronzeCount,
+    onSilverCount,
+    onGoldCount,
+    onGoldDistribution,
+  }
+  const onStationChangeRef = useRef(onStationChange)
+  onStationChangeRef.current = onStationChange
+  const lastStationKeyRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    const publish = onStationChangeRef.current
+    if (!publish) return
+    const key = diceStationPublicationKey({
+      rolls,
+      tossNonce,
+      rolling,
+      totalDice,
+      playtest,
+    })
+    if (lastStationKeyRef.current === key) return
+    lastStationKeyRef.current = key
+    publish({
+      rolls,
+      tossNonce,
+      onDieSettled,
+      controls: {
+        playtest,
+        rolling,
+        totalDice,
+        onRedCount: (n) => countHandlersRef.current.onRedCount(n),
+        onBlueCount: (n) => countHandlersRef.current.onBlueCount(n),
+        onBlackCount: (n) => countHandlersRef.current.onBlackCount(n),
+        onGreenCount: (n) => countHandlersRef.current.onGreenCount(n),
+        onBronzeCount: (n) => countHandlersRef.current.onBronzeCount(n),
+        onSilverCount: (n) => countHandlersRef.current.onSilverCount(n),
+        onGoldCount: (n) => countHandlersRef.current.onGoldCount(n),
+        onGoldDistribution: (d) =>
+          countHandlersRef.current.onGoldDistribution(d),
+        onRoll: () => rollRef.current(),
+      },
+    })
+  }, [rolls, tossNonce, onDieSettled, playtest, rolling, totalDice])
 
   const startGreenAbility = (index: number) => {
     if (!greenSession || rolling) return
