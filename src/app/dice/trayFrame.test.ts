@@ -56,4 +56,35 @@ describe('trayFrame', () => {
     expect(Math.abs(local.z)).toBeLessThanOrEqual(TRAY.halfD - 0.65 + 1e-6)
     expect(local.y).toBeGreaterThanOrEqual(0.5)
   })
+
+  it('maps CombatDie-style toss spawns into the corner tray for a full pool', () => {
+    // Mirrors CombatDie toss local spawn ranges (id 0..7, max playtest pool).
+    for (let id = 0; id < 8; id++) {
+      const local = {
+        x: ((id % 3) - 1) * 0.35,
+        y: 1.15,
+        z: (Math.floor(id / 3) - 0.4) * 0.45,
+      }
+      const world = trayLocalToWorld(CORNER, local)
+      expect(isOutsideTray(CORNER, world)).toBe(false)
+      // Must not land at the old origin-relative world spawn.
+      expect(Math.hypot(world.x, world.z)).toBeGreaterThan(5)
+    }
+  })
+
+  it('recovers origin-relative roll positions back into the transformed tray', () => {
+    const bogusWorldSpawns = [
+      { x: 0, y: 1.15, z: 0 },
+      { x: 0.9, y: 1.4, z: -0.7 },
+      { x: -1.2, y: 0.2, z: 1.1 },
+    ]
+    for (const spawn of bogusWorldSpawns) {
+      expect(isOutsideTray(CORNER, spawn)).toBe(true)
+      const recovered = clampWorldToTray(CORNER, spawn)
+      expect(isOutsideTray(CORNER, recovered)).toBe(false)
+      const local = trayWorldToLocal(CORNER, recovered)
+      expect(Math.abs(local.x)).toBeLessThan(TRAY.halfW)
+      expect(Math.abs(local.z)).toBeLessThan(TRAY.halfD)
+    }
+  })
 })
