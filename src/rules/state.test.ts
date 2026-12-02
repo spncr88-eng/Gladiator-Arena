@@ -6,7 +6,7 @@ describe('createInitialState', () => {
     const state = createInitialState()
     expect(state.gladiators).toHaveLength(2)
     expect(state.selectedId).toBeNull()
-    expect(state.phase).toBe('initiative')
+    expect(state.phase).toBe('table')
     expect(state.gladiators.every((g) => g.stamina === 3)).toBe(true)
     expect(state.gladiators.every((g) => g.health === 6)).toBe(true)
     expect(state.gladiators.every((g) => g.healthMax === 6)).toBe(true)

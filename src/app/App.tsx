@@ -1,13 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { GoldDistributionId, HexCoord, RedDistributionId } from '../data'
 import {
   applyIntent,
-  attackTargets,
   createInitialState,
   createMatchRng,
   getSelectedGladiator,
-  legalMoves,
-  movementAllowance,
   type GameState,
   type Rng,
 } from '../rules'
@@ -53,11 +50,6 @@ export default function App() {
     () => dispatch({ type: 'select', id: null }),
     [dispatch],
   )
-  const onActivate = useCallback(
-    (id: string) =>
-      dispatch({ type: 'selectActivatingGladiator', gladiatorId: id }),
-    [dispatch],
-  )
 
   // Stable playtest count handlers — PowerDiceBox publishes a table station
   // into App state; inline lambdas here previously caused an update loop.
@@ -95,69 +87,26 @@ export default function App() {
     [dispatch],
   )
 
-  const onMoveTo = (hex: HexCoord) => {
+  const onPlace = useCallback((id: string, hex: HexCoord) => {
     setState((s) => {
-      const id = s.activeGladiatorId
-      if (!id) return s
       const result = applyIntent(
         s,
-        { type: 'move', gladiatorId: id, to: hex },
+        { type: 'place', gladiatorId: id, to: hex },
         rngRef.current,
       )
       return result.ok ? result.state : s
     })
-  }
-
-  const onSceneSelect = (id: string) => {
-    setState((s) => {
-      if (s.phase === 'matchOver') return s
-      if (s.activeGladiatorId) {
-        const attack = applyIntent(
-          s,
-          {
-            type: 'attack',
-            attackerId: s.activeGladiatorId,
-            defenderId: id,
-          },
-          rngRef.current,
-        )
-        if (attack.ok) return attack.state
-      }
-      const activate = applyIntent(
-        s,
-        { type: 'selectActivatingGladiator', gladiatorId: id },
-        rngRef.current,
-      )
-      if (activate.ok) return activate.state
-      const select = applyIntent(s, { type: 'select', id }, rngRef.current)
-      return select.ok ? select.state : s
-    })
-  }
+  }, [])
 
   const selected = getSelectedGladiator(state)
-  const moveId = state.activeGladiatorId
-  const legalHexes = useMemo(
-    () => (moveId ? legalMoves(state, moveId) : []),
-    [state, moveId],
-  )
-  const targets = useMemo(
-    () => (moveId ? attackTargets(state, moveId) : []),
-    [state, moveId],
-  )
-  const allowance =
-    moveId && selected?.id === moveId
-      ? movementAllowance(state, moveId)
-      : selected
-        ? movementAllowance(state, selected.id)
-        : null
 
   return (
     <div className="app-shell">
       <header className="top-bar">
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
-          Seven D8 types · Red Option {state.playtest.redDistribution} · HP
-          combat
+          Free tabletop placement · Seven D8 types · Red Option{' '}
+          {state.playtest.redDistribution}
         </p>
         <div className="header-actions">
           <BackgroundMusic />
@@ -170,7 +119,7 @@ export default function App() {
               setState({ ...createInitialState(), playtest: { ...playtest } })
             }}
           >
-            Reset match
+            Reset table
           </button>
         </div>
       </header>
@@ -179,11 +128,9 @@ export default function App() {
         <div className="scene-wrap">
           <ArenaScene
             state={state}
-            legalHexes={legalHexes}
-            attackTargetIds={targets.map((t) => t.id)}
-            onSelect={onSceneSelect}
+            onSelect={onSelect}
             onClearSelection={onClearSelection}
-            onMoveTo={onMoveTo}
+            onPlace={onPlace}
             yawOffsets={yawOffsets}
             stoneUnlit={stoneUnlit}
             diceStation={diceStation}
@@ -219,27 +166,10 @@ export default function App() {
             onGoldCount={onGoldCount}
           />
           <DiceTray event={state.diceEvent} />
-          <TurnPanel
-            state={state}
-            onRollInitiative={() => dispatch({ type: 'rollInitiative' })}
-            onChooseOrder={(actFirst) =>
-              dispatch({ type: 'chooseInitiativeOrder', actFirst })
-            }
-            onEndActivation={() => dispatch({ type: 'endActivation' })}
-            onBeginNextRound={() => dispatch({ type: 'beginNextRound' })}
-          />
+          <TurnPanel state={state} />
           <CombatPanel combat={state.lastCombat} />
           <SelectionPanel
             selected={selected}
-            moveAllowance={
-              state.activeGladiatorId &&
-              selected?.id === state.activeGladiatorId &&
-              !state.hasMoved
-                ? allowance
-                : selected
-                  ? 0
-                  : null
-            }
             redDiceCount={state.playtest.redDiceCount}
             blueDiceCount={state.playtest.blueDiceCount}
             onRotate={(delta) => {
@@ -261,10 +191,7 @@ export default function App() {
           <RosterPanel
             gladiators={state.gladiators}
             selectedId={state.selectedId}
-            activeGladiatorId={state.activeGladiatorId}
-            stateForQueries={state}
             onSelect={onSelect}
-            onActivate={onActivate}
           />
           <CombatLog entries={state.log} />
         </div>

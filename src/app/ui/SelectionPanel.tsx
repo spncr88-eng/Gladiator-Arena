@@ -3,7 +3,6 @@ import type { GladiatorState } from '../../rules'
 
 type Props = {
   selected: GladiatorState | null
-  moveAllowance: number | null
   redDiceCount: number
   blueDiceCount: number
   /** Playtest: nudge miniature yaw (radians step). */
@@ -15,7 +14,6 @@ const ROTATE_STEP = Math.PI / 12 // 15°
 
 export function SelectionPanel({
   selected,
-  moveAllowance,
   redDiceCount,
   blueDiceCount,
   onRotate,
@@ -26,7 +24,7 @@ export function SelectionPanel({
       <aside className="panel">
         <h2>Selection</h2>
         <p className="muted">
-          Activate a gladiator on the acting team, then move or attack.
+          Drag a miniature on the board, or pick one from the roster.
         </p>
       </aside>
     )
@@ -69,15 +67,15 @@ export function SelectionPanel({
         <span className="value">{weapon?.name ?? selected.weaponId}</span>
       </div>
       <div className="stat-row">
-        <span className="label die-red">Attack</span>
+        <span className="label die-red">Attack dice</span>
         <span className="value">
           {redDiceCount} red · {blueDiceCount} blue
         </span>
       </div>
       <div className="stat-row">
-        <span className="label die-blue">Move</span>
-        <span className="value">
-          {moveAllowance ?? selected.blue} hex ({selected.blue} blue)
+        <span className="label">Hex</span>
+        <span className="value mono">
+          ({selected.position.q}, {selected.position.r})
         </span>
       </div>
       <div className="divider" />
