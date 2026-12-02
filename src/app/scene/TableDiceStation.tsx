@@ -113,9 +113,10 @@ export function TableDiceStation({ station }: Props) {
         />
       </group>
 
-      {/* Controls sit toward the arena so they stay on the tabletop */}
+      {/* Keep controls beside the outer tray edge, clear of playable hexes. */}
       <Html
-        position={[-(TRAY.halfW * TRAY_SCALE + 1.45), 1.15, 0]}
+        center
+        position={[TRAY.halfW * TRAY_SCALE + 0.5, 2.5, 0]}
         distanceFactor={10}
         style={{ pointerEvents: 'auto', userSelect: 'none' }}
         zIndexRange={[40, 0]}

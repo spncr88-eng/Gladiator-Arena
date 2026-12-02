@@ -106,6 +106,7 @@ export function ArenaScene({
         position={[10, 18, 7]}
         intensity={stoneUnlit ? 0 : 1.7}
         color="#ffd9a3"
+        // 36 world units at 3072 preserves the approved 24/2048 texel density.
         shadow-mapSize={[3072, 3072]}
         shadow-bias={-0.00015}
         shadow-normalBias={0.025}
