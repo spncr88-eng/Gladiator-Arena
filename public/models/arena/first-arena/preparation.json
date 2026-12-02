@@ -1,0 +1,86 @@
+[
+  {
+    "name": "wall",
+    "file": "stone pedestal 3d model.glb",
+    "sourceBytes": 146174276,
+    "sourceSHA256": "05241d7283efaa8bd8095eb18f4a0e23fff8b0179c4b56f672e8aba1665c3b1f",
+    "sourceTriangles": 4757008,
+    "workingTriangles": 95140,
+    "ratio": 0.02,
+    "sourceTextureHashes": [
+      "d47602a4808b24ba070fb01c67e609cdd6a9cc6267e02d9618f105728fab5776",
+      "a98892c5d005c05359e8eac97640517ac951506b1402e151ab9d08f7f49b04e5",
+      "6fec3160800d0df4f443b33462bc502f0afb68156cb4d091f7a2ac6674a21e0c"
+    ]
+  },
+  {
+    "name": "pillar",
+    "file": "stone pillar 3d model.glb",
+    "sourceBytes": 156144472,
+    "sourceSHA256": "4f898dccbacea4979692f5417e6790e4c83912fe0c45550376acad804278805f",
+    "sourceTriangles": 4985090,
+    "workingTriangles": 124624,
+    "ratio": 0.025,
+    "sourceTextureHashes": [
+      "bf14f659e4e397ae58ae8864c8ad1311d1cd558c0e1f256cd1226678a67819c2",
+      "d608fee47b9e0d4619ed3b656a7d22711025898fec76089b4c3a29cd7206fa56",
+      "ce1a9399ff68e4413eda70cc0c1665e0449aee36f3178686c7fc91cd6c5f3e52"
+    ]
+  },
+  {
+    "name": "lion",
+    "file": "lion head relief 3d model.glb",
+    "sourceBytes": 150138012,
+    "sourceSHA256": "bd8797a9bb63dfe7d4f07b348f55e70608791e7fc47f6abd9491094e3ffb4df6",
+    "sourceTriangles": 4777884,
+    "workingTriangles": 167218,
+    "ratio": 0.035,
+    "sourceTextureHashes": [
+      "228da1dcea9f1654c9428fc8b29d769810cbdb683824c7e179a53d4538933d60",
+      "62e80d6fa89d9cd334b8c8402913824af8ea624b268f890ff71e49637ded629c",
+      "cd2e89b7c3e866f296ded6ddbf97df2eaf22504462ecf8fc46f0d72fa04d65ef"
+    ]
+  },
+  {
+    "name": "laurel",
+    "file": "golden laurel wreath 3d model.glb",
+    "sourceBytes": 151695476,
+    "sourceSHA256": "4079bf1d09dffd8d06da6b62e45e0dcbfbe94bd788d986ed832ec51431034e6b",
+    "sourceTriangles": 4957982,
+    "workingTriangles": 123948,
+    "ratio": 0.025,
+    "sourceTextureHashes": [
+      "f21f175e87ff11c7219f3ffc253455b7d14947a07ab9c6f6b0230838d6f748e5",
+      "58bd019cd1140a5b3d98229ba45623a018eef32fac0446d6d324966af2820720",
+      "9c759206cb8b3276e9a45b2428971b1ae22936b712acf7ebb2294434e37eed2d"
+    ]
+  },
+  {
+    "name": "banner",
+    "file": "red velvet banner 3d model.glb",
+    "sourceBytes": 154686272,
+    "sourceSHA256": "36f4b0e27eab9c0be86731658e7c7e204ec7adfb68ee8508b478a7f602d0bb92",
+    "sourceTriangles": 4966434,
+    "workingTriangles": 99308,
+    "ratio": 0.02,
+    "sourceTextureHashes": [
+      "1b9fcc595e60f80106f616626ae529de400dd26d4210ec5e7ae479d9d373dc77",
+      "2612339cff43d3ff90a0c29bafe1edd0bb14ea13c864e400a7e84fc40c2a9bc9",
+      "02d07fe693f0b68b7d8afbcdafc46655431514261977fdd70f848c14004e8742"
+    ]
+  },
+  {
+    "name": "gate",
+    "file": "ancient stone door 3d model.glb",
+    "sourceBytes": 153991128,
+    "sourceSHA256": "326087d69713af83c35cd0aa97dcefd0768addac558649524f54f4f8a4f0295e",
+    "sourceTriangles": 4917076,
+    "workingTriangles": 147512,
+    "ratio": 0.03,
+    "sourceTextureHashes": [
+      "ea818f86692839c6277193b39931f33f0933b9ee47bcb4141b98a5148a787a65",
+      "8cb09d66bd75661e2672de4cdbe7382e3bd4dccf3be3bb3af93eca23da39b114",
+      "a9f6dc8fe6864cc5d9e4dd37c8c189b6384526598d26b7bb969890fe11932d31"
+    ]
+  }
+]

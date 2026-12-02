@@ -3,11 +3,13 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG } from '../../data'
 
-const MODEL = '/models/arena/modular-wall/three-section-circle.glb'
+const MODEL = '/models/arena/first-arena/three-bay.glb'
+const PREVIOUS_MODEL = '/models/arena/modular-wall/three-section-circle.glb'
 
 /** Three approved-sculpt panels, four shared piers; no gameplay input/collision. */
 export function ModularWallTest({ unlit = false }: { unlit?: boolean }) {
-  const { scene } = useGLTF(MODEL)
+  const previous = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('walls') === 'sculpt-v1'
+  const { scene } = useGLTF(previous ? PREVIOUS_MODEL : MODEL)
   const { root, materials } = useMemo(() => {
     const clone = scene.clone(true)
     const materials: THREE.Material[] = []
