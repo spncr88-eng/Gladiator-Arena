@@ -25,10 +25,12 @@ are printed artwork, not extruded geometry. All game-piece spaces remain empty.
   Red-dominance masking preserves gold, stone and text. All four use the same
   original PNG; no new generated textures or generation credits.
 - Yellow follows Spencer's December 2 gold-lettered reference: rich amber-gold
-  banners and darker title bars with pale gold SPQR, lettering and laurels.
+  banners with pale gold SPQR, lettering and laurels. Stamina/Focus headings and
+  all four dice-icon plaque backgrounds use the same yellow treatment as the
+  banners; only the Gladiator portrait title retains its deeper background.
   Original glyph shapes and relief shading are retained, with thin dark umber
   outlines/shadows on neighboring fabric. Sculpted equipment/dice icons and frames
-  stay gold; the icon plaque backgrounds use deeper amber for contrast.
+  stay gold. Original fabric shading and weathering remain visible.
   Explicit faction-panel bounds exclude stone engraving and weathering from
   the treatment. Other seats, source PNG and printed layout remain unchanged.
   `review/yellow-gold/` contains matching-camera before/after game screenshots.

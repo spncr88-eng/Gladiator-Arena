@@ -75,10 +75,9 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
             accentMask *= min(fabric, 1.0);
           }
           vec3 dyed = matAccent * art.r;
-          // The reference's icon plaques have deeper amber backgrounds so
-          // their unchanged gold metal relief remains distinct from the cloth.
-          if (yellowDetail > 0.5 && p.x > 800.0 && p.x < 950.0) dyed *= 0.8;
-          if (yellowDetail > 0.5 && p.y > 190.0 && p.x < 750.0) dyed *= 0.48;
+          // Banners, resource headings and dice plaques share the same yellow.
+          // Only the Gladiator portrait title retains its deeper background.
+          if (yellowDetail > 0.5 && p.y > 190.0 && p.y < 300.0 && p.x < 750.0) dyed *= 0.48;
           diffuseColor.rgb = mix(art, dyed, accentMask);
           if (yellowDetail > 0.5) {
             // Restore the master lettering, with warm ivory highlights over
@@ -115,6 +114,6 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
         #endif
       `)
   }
-  material.customProgramCacheKey = () => 'character-mat-accent-v5'
+  material.customProgramCacheKey = () => 'character-mat-accent-v6'
   return material
 }
