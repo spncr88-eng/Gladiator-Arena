@@ -3,7 +3,8 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG } from '../../data'
 
-const MODEL = '/models/arena/first-arena/three-bay.glb'
+// Revision also invalidates useGLTF's cache in the running visual preview.
+const MODEL = '/models/arena/first-arena/three-bay.glb?v=foundations-1'
 const PREVIOUS_MODEL = '/models/arena/modular-wall/three-section-circle.glb'
 
 /** Three approved-sculpt panels, four shared piers; no gameplay input/collision. */

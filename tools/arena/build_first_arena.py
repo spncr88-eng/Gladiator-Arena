@@ -3,12 +3,15 @@
 Run prepare_first_arena.mjs first. Exports only a three-bay approval test.
 The gate and unmodified working sources remain in the editable Blender kit.
 """
-import bpy, bmesh, math, json, numpy as np
+import bpy, bmesh, math, json, argparse, sys, numpy as np
 from pathlib import Path
 from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parents[2];WORK=ROOT.parent/'work/first-arena'
-OUT=ROOT.parent/'outputs/first-arena';OUT.mkdir(parents=True,exist_ok=True)
+parser=argparse.ArgumentParser()
+parser.add_argument('--output-dir',type=Path,default=ROOT.parent/'outputs/first-arena-foundations')
+args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+OUT=args.output_dir.resolve();OUT.mkdir(parents=True,exist_ok=True)
 RADIUS=8.35;INNER=7.99;STEP=math.pi/8;HALF=.475
 BAY=RADIUS*STEP;HEIGHT=1.26;GROUND=-.006
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
@@ -74,11 +77,18 @@ v[:,2]=np.maximum(0,(v[:,2]-.003))*HEIGHT/(.3278614283-.003)+GROUND
 wall=finish(wall,cylindrical(v))
 
 pier=mesh_copy(sources['pillar']);v=coords(pier)
-v[:,0]*=1.64;v[:,1]=8.07+v[:,1]*1.64;v[:,2]=v[:,2]*1.38+GROUND
-# Keep the shared foot behind the continuous inner circle, while upper carved
-# moldings retain their sculpted projection. No panel texture is on this pier.
-blend=np.clip((.20-v[:,2])/.08,0,1)
-v[:,1]+=np.maximum(0,INNER-v[:,1])*blend
+# Preserve the source's stepped limestone plinth instead of compressing its
+# front into the circular wall line. Pillars intentionally project over the
+# sand, just like their capitals; wall bays still follow the clean inner arc.
+# A slightly broader foot gives the column a convincing bearing surface while
+# retaining its original carved geometry, atlas UVs and weathered stone.
+t=np.clip((v[:,2]-.10)/.08,0,1)
+foot_weight=1-t*t*(3-2*t)
+foot_scale=1+.04*foot_weight
+v[:,0]*=1.64*foot_scale;v[:,1]=8.07+v[:,1]*1.64*foot_scale
+v[:,2]=v[:,2]*1.38+GROUND+(.012-GROUND)*foot_weight
+# Seat the lowest underside just below the sand's 0.0156 minimum height.
+# This avoids a floating gap without burying the projecting foundation block.
 pier=finish(pier,cylindrical(v))
 
 def ornament(name,width_scale,height_scale,bottom,depth_scale):
@@ -116,6 +126,9 @@ bpy.ops.export_scene.gltf(filepath=str(OUT/'three-bay-raw.glb'),export_format='G
  export_yup=True,export_texcoords=True,export_normals=True,export_tangents=True,export_cameras=False,export_lights=False)
 report={'bayCount':3,'pillarCount':4,'guideRadius':RADIUS,'innerRadius':INNER,'bayAngleDegrees':22.5,
  'wallHeight':HEIGHT,'pillarHeight':1.38,'groundContact':GROUND,'sourceFrontFit':fit.tolist(),
+ 'pillarFoundation':{'groundContact':.012,'widthMultiplier':1.04,
+  'profile':'Original stepped plinth restored; 4% wider foot, eased into unchanged shaft',
+  'capitalAndUpperShaftUnchanged':True,'atlasUVsUnchanged':True},
  'decorations':['laurel','lion','banner'],'gateStatus':'Preserved in Blender source; not placed in the game',
  'originalUVsPreserved':True,'sourceGLBsUnmodified':True,
  'uniqueTriangles':{n:len(m.polygons) for n,m in [('wall',wall),('pillar',pier),*ornaments.items()]}}

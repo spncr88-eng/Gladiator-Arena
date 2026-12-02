@@ -15,14 +15,20 @@ visual approval. No gameplay gate mechanics are introduced.
 - Board dimensions, axial coordinates, miniature scale/placement, tiles, terrain,
   lighting, gameplay and UI are unchanged.
 - Layout guide radius 8.35, bay angle 22.5 degrees, lower inner stone radius 7.99.
-- Wall height 1.26 and pier height 1.38; ground contact at -0.006.
+- Wall height 1.26 and pier top at 1.374; wall ground contact at -0.006.
 - Measure and remove the source bay's broad skew before cylindrical bending.
   Ease the inflated front plaster toward a flatter inset; retain its UVs.
 - Wall end cuts sit under independent stone piers. Red is confined to the front
   recess, with broad bare limestone margins; no decorated wall is cut to make a
   pillar. The shared pier shaft projects forward of the wall's stone end face.
-- Lower pier feet stay behind the continuous inner circle. Upper capital and
-  relief projections remain clear of the outermost tile radius.
+- Pillars have projecting stepped limestone foundations, echoing the capitals.
+  The original feet are restored rather than flattened into the wall circle,
+  with a 4% wider footprint eased into the unchanged shaft. Their undersides
+  sit at Y=0.012, just below the sandy floor (minimum Y=0.0156), so the visible
+  blocks rest on the ground. Original atlas UVs and all runtime texture bytes
+  are preserved. The wall bays retain their continuous inner circle.
+- The closest foundation vertex is radius 7.82574, leaving 0.02266 clearance
+  beyond the maximum tile-corner radius. Capitals and upper shafts are unchanged.
 - Lion, laurel and banner remain separate meshes with unchanged atlas artwork.
   They are mounted forward of the inset rather than embedded in the wall.
 - This is a circular fit. Oval adaptation and gate transitions need their own
@@ -63,6 +69,8 @@ legal movement to (0, 0), and an adjacent attack. Test match reset afterward.
 
 Local deliverables, source inspection renders, native Blender kit and actual
 game captures are in the Codex workspace's `outputs/first-arena` folder.
+The foundation revision and its before/after game captures are saved separately
+in `outputs/first-arena-foundations`; the earlier Blender file remains intact.
 
 ## Reproduce
 
@@ -72,8 +80,8 @@ dependencies installed under `game/tools/miniatures`:
 ```powershell
 node game/tools/miniatures/prepare_first_arena.mjs '<source-models/First Arena>' work/first-arena
 & '<Blender executable>' --background --python-exit-code 1 --python game/tools/arena/build_first_arena.py
-node game/tools/miniatures/pack_modular_wall.mjs outputs/first-arena/three-bay-raw.glb outputs/first-arena/runtime-textures.glb --matte-stone --arena-runtime
-node game/tools/miniatures/repack_first_arena.mjs outputs/first-arena/three-bay-raw.glb outputs/first-arena/runtime-textures.glb outputs/first-arena/three-bay-final.glb
+node game/tools/miniatures/pack_modular_wall.mjs outputs/first-arena-foundations/three-bay-raw.glb outputs/first-arena-foundations/runtime-textures.glb --matte-stone --arena-runtime
+node game/tools/miniatures/repack_first_arena.mjs outputs/first-arena-foundations/three-bay-raw.glb outputs/first-arena-foundations/runtime-textures.glb outputs/first-arena-foundations/three-bay-final.glb
 ```
 
 For fit iterations, rerun Blender and the final command with the existing texture

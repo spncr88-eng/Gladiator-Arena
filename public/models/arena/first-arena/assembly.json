@@ -12,6 +12,13 @@
     -0.06743918460972216,
     -0.05478433731717932
   ],
+  "pillarFoundation": {
+    "groundContact": 0.012,
+    "widthMultiplier": 1.04,
+    "profile": "Original stepped plinth restored; 4% wider foot, eased into unchanged shaft",
+    "capitalAndUpperShaftUnchanged": true,
+    "atlasUVsUnchanged": true
+  },
   "decorations": [
     "laurel",
     "lion",
