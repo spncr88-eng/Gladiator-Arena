@@ -3,11 +3,12 @@ import { RoundedBox, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { TABLE } from './TableSurface'
 import { CHARACTER_MAT as MAT, CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
+import { characterMatMaterial, type MatAccent } from './characterMatMaterial'
 
 const ART = '/models/props/character-mat/character-sheet.png'
 const noPicking = () => undefined
 
-/** Empty physical player boards using Spencer's exact supplied artwork.
+/** Empty physical player boards using Spencer's supplied artwork and accent dyes.
  * Dice/tokens will be separate meshes above the common surface, never painted in.
  */
 export function CharacterMats() {
@@ -20,6 +21,11 @@ export function CharacterMats() {
     return texture
   }, [source])
   useEffect(() => () => map.dispose(), [map])
+  const materials = useMemo(() => Object.fromEntries(
+    (['red', 'blue', 'green', 'yellow'] as MatAccent[])
+      .map(accent => [accent, characterMatMaterial(map, accent)]),
+  ) as Record<MatAccent, THREE.MeshStandardMaterial>, [map])
+  useEffect(() => () => Object.values(materials).forEach(material => material.dispose()), [materials])
 
   return <group name="CharacterMats">
     {Object.entries(CHARACTER_MAT_PLACEMENTS).map(([player, placement]) => (
@@ -32,9 +38,8 @@ export function CharacterMats() {
         </RoundedBox>
         <mesh name={`CharacterMat_${player}_Surface`}
           position={[0, MAT.surfaceY - TABLE.topY, 0]} rotation={[-Math.PI / 2, 0, 0]}
-          receiveShadow raycast={noPicking}>
+          receiveShadow raycast={noPicking} material={materials[placement.accent]}>
           <planeGeometry args={[MAT.width, MAT.depth]} />
-          <meshStandardMaterial map={map} roughness={0.94} metalness={0} />
         </mesh>
       </group>
     ))}

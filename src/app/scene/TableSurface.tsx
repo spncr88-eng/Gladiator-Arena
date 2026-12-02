@@ -7,7 +7,7 @@ export const TABLE = {
   /** World Y of the tabletop upper face. Arena floor sits just above this. */
   topY: -0.02,
   width: 26,
-  depth: 18,
+  depth: 26,
   thickness: 0.55,
   color: '#6b4e32',
   edgeColor: '#4a3422',
