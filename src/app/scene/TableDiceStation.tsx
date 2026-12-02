@@ -3,6 +3,7 @@ import type { GoldDistributionId, PlaytestSettings } from '../../data'
 import type { RolledFace } from '../../rules'
 import { DiceTrayContents } from '../dice/DiceTrayContents'
 import { TRAY } from '../dice/CombatDie'
+import type { TrayFrame } from '../dice/trayFrame'
 import { TABLE } from './TableSurface'
 
 export type DiceStationControls = {
@@ -30,6 +31,9 @@ export type DiceStationState = {
 /**
  * World placement: near the +X / +Z table corner, inset from the edges
  * so the tray doesn't kiss the rim.
+ *
+ * Physics uses DICE_STATION_FRAME explicitly — Rapier setTranslation is
+ * world-space and does not inherit this group transform.
  */
 const TRAY_SCALE = 0.92
 const EDGE_INSET = 1.65
@@ -38,6 +42,10 @@ export const DICE_STATION_POS: [number, number, number] = [
   TABLE.topY + 0.04,
   TABLE.depth / 2 - EDGE_INSET - TRAY.halfD * TRAY_SCALE,
 ]
+export const DICE_STATION_FRAME: TrayFrame = {
+  origin: DICE_STATION_POS,
+  scale: TRAY_SCALE,
+}
 
 const MAX = 8
 
@@ -92,7 +100,8 @@ export function TableDiceStation({ station }: Props) {
 
   return (
     <group position={DICE_STATION_POS}>
-      {/* Scale tray slightly so it reads as a table accessory */}
+      {/* Scale tray slightly so it reads as a table accessory.
+          Dice physics use DICE_STATION_FRAME (world) — not parent transforms. */}
       <group scale={TRAY_SCALE}>
         <DiceTrayContents
           rolls={station.rolls}
@@ -100,6 +109,7 @@ export function TableDiceStation({ station }: Props) {
           goldDistribution={playtest.goldDistribution}
           tossNonce={station.tossNonce}
           onDieSettled={station.onDieSettled}
+          trayFrame={DICE_STATION_FRAME}
         />
       </group>
 
