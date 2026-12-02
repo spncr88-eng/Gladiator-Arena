@@ -16,9 +16,10 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
   if (accent === 'red') return material
 
   const palette = {
-    blue: { color: '#246db5', gain: 1.8 },
-    green: { color: '#25834a', gain: 0.95 },
-    yellow: { color: '#ffd426', gain: 3.6 },
+    // Spencer's four-board reference: navy, forest emerald and amber gold.
+    blue: { color: '#0b3b70', gain: 0.95 },
+    green: { color: '#07533b', gain: 0.4 },
+    yellow: { color: '#ffb51a', gain: 3.2 },
   } as const
   const tint = new THREE.Color(palette[accent].color)
   tint.multiplyScalar(palette[accent].gain / Math.max(tint.r, tint.g, tint.b))
