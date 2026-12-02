@@ -128,7 +128,17 @@ export function ArenaScene({
 
       <OrbitControls
         makeDefault
-        enablePan={false}
+        enablePan
+        // Middle-mouse drag slides the view across the board (no tilt/turn).
+        // Keep left-drag rotate and scroll zoom as they are.
+        mouseButtons={{
+          LEFT: THREE.MOUSE.ROTATE,
+          MIDDLE: THREE.MOUSE.PAN,
+          RIGHT: THREE.MOUSE.PAN,
+        }}
+        // Pan in the ground plane (Y-up), not screen-space tilt.
+        screenSpacePanning={false}
+        panSpeed={1.1}
         minPolarAngle={Math.PI / 6}
         maxPolarAngle={Math.PI / 2.4}
         minDistance={closeCam ? 1.2 : 6}
