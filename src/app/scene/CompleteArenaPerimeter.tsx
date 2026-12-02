@@ -3,7 +3,7 @@ import { useGLTF } from '@react-three/drei'
 import { ARENA_CONFIG } from '../../data'
 import { createPerimeterPresentation } from './perimeterPresentation'
 
-const MODEL = '/models/arena/complete-perimeter/perimeter.glb?v=1'
+const MODEL = '/models/arena/complete-perimeter/perimeter.glb?v=pattern-2'
 
 /** Static architecture. Gates are decorative; rules and hex picking are unchanged. */
 export function CompleteArenaPerimeter({ unlit = false }: { unlit?: boolean }) {

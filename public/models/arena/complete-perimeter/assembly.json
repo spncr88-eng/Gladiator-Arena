@@ -15,6 +15,15 @@
   "approvedUVsPreserved": true,
   "originalThreeBayBlendPreserved": true,
   "gameplayChanges": false,
+  "decorationPatternPerSide": [
+    "banner",
+    "laurel",
+    "lion",
+    "banner",
+    "lion",
+    "laurel",
+    "banner"
+  ],
   "placements": [
     {
       "name": "gate_00",
@@ -77,8 +86,8 @@
       "angleDegrees": 90.0
     },
     {
-      "name": "laurel_04",
-      "kind": "laurel",
+      "name": "banner_04",
+      "kind": "banner",
       "angleDegrees": 90.0
     },
     {
@@ -92,8 +101,8 @@
       "angleDegrees": 112.5
     },
     {
-      "name": "laurel_05",
-      "kind": "laurel",
+      "name": "lion_05",
+      "kind": "lion",
       "angleDegrees": 112.5
     },
     {
@@ -107,8 +116,8 @@
       "angleDegrees": 135.0
     },
     {
-      "name": "lion_06",
-      "kind": "lion",
+      "name": "laurel_06",
+      "kind": "laurel",
       "angleDegrees": 135.0
     },
     {
@@ -192,8 +201,8 @@
       "angleDegrees": 270.0
     },
     {
-      "name": "laurel_12",
-      "kind": "laurel",
+      "name": "banner_12",
+      "kind": "banner",
       "angleDegrees": 270.0
     },
     {
@@ -207,8 +216,8 @@
       "angleDegrees": 292.5
     },
     {
-      "name": "laurel_13",
-      "kind": "laurel",
+      "name": "lion_13",
+      "kind": "lion",
       "angleDegrees": 292.5
     },
     {
@@ -222,8 +231,8 @@
       "angleDegrees": 315.0
     },
     {
-      "name": "lion_14",
-      "kind": "lion",
+      "name": "laurel_14",
+      "kind": "laurel",
       "angleDegrees": 315.0
     },
     {

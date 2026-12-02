@@ -63,8 +63,8 @@ def place(kind, index, angle):
     placed.append(obj)
     records.append({'name':obj.name,'kind':kind,'angleDegrees':math.degrees(angle)})
 
-# Preserve the approved laurel/lion/banner sequence at 112.5/135/157.5 deg.
-decorations = ['gate','banner','laurel','lion','laurel','laurel','lion','banner']*2
+# Same symmetric seven-panel sequence between the gates on both sides.
+decorations = ['gate','banner','laurel','lion','banner','lion','laurel','banner']*2
 for i, ornament in enumerate(decorations):
     angle = i*STEP
     if ornament == 'gate':
@@ -91,7 +91,8 @@ report = {
     'guideRadius':RADIUS,'bayAngleDegrees':22.5,'wallInnerRadius':7.99,
     'gateHeight':float(np.max(v[:,2])),'gateGroundContact':.012,
     'approvedWallAndPillarMeshesReused':True,'approvedUVsPreserved':True,
-    'originalThreeBayBlendPreserved':True,'gameplayChanges':False,'placements':records,
+    'originalThreeBayBlendPreserved':True,'gameplayChanges':False,
+    'decorationPatternPerSide':decorations[1:8],'placements':records,
 }
 (OUT/'assembly.json').write_text(json.dumps(report,indent=2))
 print('PERIMETER',json.dumps(report),flush=True)

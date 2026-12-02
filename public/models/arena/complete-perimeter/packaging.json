@@ -1,9 +1,9 @@
 {
-  "highTriangles": 4869976,
-  "lowTriangles": 768400,
+  "highTriangles": 4820758,
+  "lowTriangles": 780018,
   "lodDistance": 12,
   "lodHysteresis": 0.12,
-  "bytes": 57782852,
+  "bytes": 57782848,
   "textureReport": [
     {
       "name": "red_velvet_banner_3d_model_normal",

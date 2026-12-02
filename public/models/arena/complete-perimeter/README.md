@@ -10,7 +10,8 @@ are implied by these assets.
 
 - The approved three-bay Blender file, source GLBs, and runtime test remain intact.
 - Reuses the approved wall and pillar meshes, including projecting stepped feet.
-- The laurel/lion/banner bays at 112.5/135/157.5 degrees retain their arrangement.
+- Both gate-to-gate arcs repeat Spencer's approved symmetric sequence:
+  **banner, laurel, lion, banner, lion, laurel, banner**.
 - All fifteen previously approved runtime texture byte streams are identical.
 - Gate artwork comes from `ancient stone door 3d model.glb`, already supplied
   by Spencer. Gate source hashes are recorded in `../first-arena/preparation.json`.
@@ -34,11 +35,11 @@ one detail level per placed component is drawn; both levels use the same maps.
 Close views use the approved sculpture geometry; beyond 12 world units (scaled
 with hex size), the distant mesh is selected with 12% hysteresis.
 
-- Entire ring at distant detail: **768,400 triangles**.
-- Entire ring at detailed level: **4,869,976 triangles**; normal close views mix
+- Entire ring at distant detail: **780,018 triangles**.
+- Entire ring at detailed level: **4,820,758 triangles**; normal close views mix
   near and far levels rather than drawing this full total.
 - 46 placed components, shared geometry and materials, 18 textures.
-- File size: **57,782,852 bytes**. It replaces loading the old perimeter/test in
+- File size: **57,782,848 bytes**. It replaces loading the old perimeter/test in
   normal play. Historical assets are loaded only by comparison query modes.
 - Approved texture derivatives are reused verbatim. New gate maps use 2K color
   and normal / 1K roughness-metalness, lossless WebP after resizing. Its original
@@ -66,7 +67,9 @@ This remains a substantial asset download; mobile/GPU performance is not certifi
 - `?walls=three-bay`: earlier approved three-bay test and procedural remainder.
 - `?walls=sculpt-v1` and `?walls=original`: older comparisons.
 
-`review/` contains actual game screenshots. The before/after default views share
+`review/pattern-side-one.jpg`, `pattern-side-two.jpg`, and `pattern-detail.jpg`
+show the latest matching decoration sequence, verified at both detail levels.
+Other `review/` screenshots preserve the initial perimeter rollout. Its before/after default views share
 the original camera; `overview.jpg` follows a very small orbit used while testing.
 The optional gate presets do not alter the normal camera or any interaction props.
 
@@ -74,6 +77,7 @@ The optional gate presets do not alter the normal camera or any interaction prop
 
 Local deliverables: `outputs/arena-perimeter/complete-arena-perimeter.blend`, raw
 and packaged GLBs, reports and screenshots. Earlier Blender sources are preserved.
+The symmetric-pattern revision is saved separately under `outputs/arena-perimeter-pattern`.
 From the `game` checkout, with the existing `tools/miniatures` dependencies:
 
 ```powershell
