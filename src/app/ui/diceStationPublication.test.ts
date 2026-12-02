@@ -1,9 +1,14 @@
+/**
+ * Helper-only coverage for the publication fingerprint.
+ * Mounted App/PowerDiceBox regression lives in
+ * PowerDiceBox.stationPublication.test.tsx (jsdom).
+ */
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_PLAYTEST } from '../../data'
 import type { RolledFace } from '../../rules'
 import { diceStationPublicationKey } from './diceStationPublication'
 
-describe('diceStationPublicationKey', () => {
+describe('diceStationPublicationKey (helper)', () => {
   it('stays stable when only callback identities would have changed', () => {
     const base = {
       rolls: [] as RolledFace[],

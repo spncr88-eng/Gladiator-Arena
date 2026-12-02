@@ -57,8 +57,9 @@ describe('trayFrame', () => {
     expect(local.y).toBeGreaterThanOrEqual(0.5)
   })
 
-  it('maps CombatDie-style toss spawns into the corner tray for a full pool', () => {
-    // Mirrors CombatDie toss local spawn ranges (id 0..7, max playtest pool).
+  it('maps CombatDie-style toss spawns into the corner tray for eight dice', () => {
+    // Mirrors CombatDie toss local spawn ranges for ids 0..7.
+    // Note: 8 is the per-color cap, not the max mixed pool (7 colors × 8 = 56).
     for (let id = 0; id < 8; id++) {
       const local = {
         x: ((id % 3) - 1) * 0.35,
