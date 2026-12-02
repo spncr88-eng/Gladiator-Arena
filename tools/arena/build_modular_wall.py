@@ -25,7 +25,7 @@ else:
     bpy.context.view_layer.objects.active=source
     bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
     source.name='Preserved reduced source'
-    
+
     def section(name, lower=None, upper=None, tongue=0):
         mesh=source.data.copy(); obj=bpy.data.objects.new(name,mesh)
         bpy.context.collection.objects.link(obj)
@@ -56,7 +56,7 @@ else:
         for f in mesh.polygons:f.use_smooth=True
         if mesh.has_custom_normals:mesh.normals_split_custom_set([(0,0,0)]*len(mesh.loops))
         return obj
-    
+
     panel=section('Wall_panel',lower=-.330,upper=.330,tongue=.060)
     pillar=section('Shared_pillar',upper=-.347)
     end_pillar=section('Right_end_pillar',lower=.347)
@@ -73,7 +73,7 @@ else:
         x,y,z=v.co;x-=.425;y+=.020
         v.co=(math.cos(angle)*x-math.sin(angle)*y,math.sin(angle)*x+math.cos(angle)*y,z)
     source.hide_render=True;source.hide_set(True)
-    
+
 def export(path,objects):
     bpy.ops.object.select_all(action='DESELECT')
     for obj in objects:obj.hide_set(False);obj.select_set(True)
