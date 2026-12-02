@@ -1,0 +1,259 @@
+{
+  "wallBays": 14,
+  "sharedPillars": 16,
+  "gates": 2,
+  "gateAnglesDegrees": [
+    0,
+    180
+  ],
+  "guideRadius": 8.35,
+  "bayAngleDegrees": 22.5,
+  "wallInnerRadius": 7.99,
+  "gateHeight": 2.4585507651811653,
+  "gateGroundContact": 0.012,
+  "approvedWallAndPillarMeshesReused": true,
+  "approvedUVsPreserved": true,
+  "originalThreeBayBlendPreserved": true,
+  "gameplayChanges": false,
+  "decorationPatternPerSide": [
+    "banner",
+    "laurel",
+    "lion",
+    "banner",
+    "lion",
+    "laurel",
+    "banner"
+  ],
+  "placements": [
+    {
+      "name": "gate_00",
+      "kind": "gate",
+      "angleDegrees": 0.0
+    },
+    {
+      "name": "pillar_00",
+      "kind": "pillar",
+      "angleDegrees": 11.25
+    },
+    {
+      "name": "wall_01",
+      "kind": "wall",
+      "angleDegrees": 22.5
+    },
+    {
+      "name": "banner_01",
+      "kind": "banner",
+      "angleDegrees": 22.5
+    },
+    {
+      "name": "pillar_01",
+      "kind": "pillar",
+      "angleDegrees": 33.75
+    },
+    {
+      "name": "wall_02",
+      "kind": "wall",
+      "angleDegrees": 45.0
+    },
+    {
+      "name": "laurel_02",
+      "kind": "laurel",
+      "angleDegrees": 45.0
+    },
+    {
+      "name": "pillar_02",
+      "kind": "pillar",
+      "angleDegrees": 56.25
+    },
+    {
+      "name": "wall_03",
+      "kind": "wall",
+      "angleDegrees": 67.5
+    },
+    {
+      "name": "lion_03",
+      "kind": "lion",
+      "angleDegrees": 67.5
+    },
+    {
+      "name": "pillar_03",
+      "kind": "pillar",
+      "angleDegrees": 78.75
+    },
+    {
+      "name": "wall_04",
+      "kind": "wall",
+      "angleDegrees": 90.0
+    },
+    {
+      "name": "banner_04",
+      "kind": "banner",
+      "angleDegrees": 90.0
+    },
+    {
+      "name": "pillar_04",
+      "kind": "pillar",
+      "angleDegrees": 101.25
+    },
+    {
+      "name": "wall_05",
+      "kind": "wall",
+      "angleDegrees": 112.5
+    },
+    {
+      "name": "lion_05",
+      "kind": "lion",
+      "angleDegrees": 112.5
+    },
+    {
+      "name": "pillar_05",
+      "kind": "pillar",
+      "angleDegrees": 123.74999999999999
+    },
+    {
+      "name": "wall_06",
+      "kind": "wall",
+      "angleDegrees": 135.0
+    },
+    {
+      "name": "laurel_06",
+      "kind": "laurel",
+      "angleDegrees": 135.0
+    },
+    {
+      "name": "pillar_06",
+      "kind": "pillar",
+      "angleDegrees": 146.25
+    },
+    {
+      "name": "wall_07",
+      "kind": "wall",
+      "angleDegrees": 157.5
+    },
+    {
+      "name": "banner_07",
+      "kind": "banner",
+      "angleDegrees": 157.5
+    },
+    {
+      "name": "pillar_07",
+      "kind": "pillar",
+      "angleDegrees": 168.75
+    },
+    {
+      "name": "gate_08",
+      "kind": "gate",
+      "angleDegrees": 180.0
+    },
+    {
+      "name": "pillar_08",
+      "kind": "pillar",
+      "angleDegrees": 191.25
+    },
+    {
+      "name": "wall_09",
+      "kind": "wall",
+      "angleDegrees": 202.5
+    },
+    {
+      "name": "banner_09",
+      "kind": "banner",
+      "angleDegrees": 202.5
+    },
+    {
+      "name": "pillar_09",
+      "kind": "pillar",
+      "angleDegrees": 213.75
+    },
+    {
+      "name": "wall_10",
+      "kind": "wall",
+      "angleDegrees": 225.0
+    },
+    {
+      "name": "laurel_10",
+      "kind": "laurel",
+      "angleDegrees": 225.0
+    },
+    {
+      "name": "pillar_10",
+      "kind": "pillar",
+      "angleDegrees": 236.25
+    },
+    {
+      "name": "wall_11",
+      "kind": "wall",
+      "angleDegrees": 247.49999999999997
+    },
+    {
+      "name": "lion_11",
+      "kind": "lion",
+      "angleDegrees": 247.49999999999997
+    },
+    {
+      "name": "pillar_11",
+      "kind": "pillar",
+      "angleDegrees": 258.75
+    },
+    {
+      "name": "wall_12",
+      "kind": "wall",
+      "angleDegrees": 270.0
+    },
+    {
+      "name": "banner_12",
+      "kind": "banner",
+      "angleDegrees": 270.0
+    },
+    {
+      "name": "pillar_12",
+      "kind": "pillar",
+      "angleDegrees": 281.25
+    },
+    {
+      "name": "wall_13",
+      "kind": "wall",
+      "angleDegrees": 292.5
+    },
+    {
+      "name": "lion_13",
+      "kind": "lion",
+      "angleDegrees": 292.5
+    },
+    {
+      "name": "pillar_13",
+      "kind": "pillar",
+      "angleDegrees": 303.75000000000006
+    },
+    {
+      "name": "wall_14",
+      "kind": "wall",
+      "angleDegrees": 315.0
+    },
+    {
+      "name": "laurel_14",
+      "kind": "laurel",
+      "angleDegrees": 315.0
+    },
+    {
+      "name": "pillar_14",
+      "kind": "pillar",
+      "angleDegrees": 326.25
+    },
+    {
+      "name": "wall_15",
+      "kind": "wall",
+      "angleDegrees": 337.5
+    },
+    {
+      "name": "banner_15",
+      "kind": "banner",
+      "angleDegrees": 337.5
+    },
+    {
+      "name": "pillar_15",
+      "kind": "pillar",
+      "angleDegrees": 348.75
+    }
+  ]
+}
