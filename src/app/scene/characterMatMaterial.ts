@@ -92,7 +92,7 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
               + inkRegion(p, vec4(340.0, 795.0, 371.0, 837.0))
               + inkRegion(p, vec4(496.0, 797.0, 643.0, 831.0))
               + inkRegion(p, vec4(450.0, 795.0, 482.0, 837.0))
-              + inkRegion(p, vec4(660.0, 795.0, 694.0, 837.0));
+              + inkRegion(p, vec4(660.0, 795.0, 710.0, 837.0));
             float lettering = (1.0 - smoothstep(0.60, 0.78, redDominance))
               * smoothstep(0.02, 0.07, art.r);
             vec3 paleGold = min(art.r * vec3(1.65, 1.42, 0.95), vec3(1.0));
@@ -114,6 +114,6 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
         #endif
       `)
   }
-  material.customProgramCacheKey = () => 'character-mat-accent-v6'
+  material.customProgramCacheKey = () => 'character-mat-accent-v7'
   return material
 }
