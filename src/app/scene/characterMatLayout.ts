@@ -12,8 +12,10 @@ export const CHARACTER_MAT = {
 } as const
 
 export const CHARACTER_MAT_PLACEMENTS = {
-  A: { x: -10.8, z: -0.8, yaw: -Math.PI / 2 },
-  B: { x: 10.8, z: -0.8, yaw: Math.PI / 2 },
+  A: { x: -10.8, z: -0.8, yaw: -Math.PI / 2, accent: 'red' },
+  B: { x: 10.8, z: -0.8, yaw: Math.PI / 2, accent: 'blue' },
+  C: { x: 0, z: -10.8, yaw: Math.PI, accent: 'green' },
+  D: { x: 0, z: 10.8, yaw: 0, accent: 'yellow' },
 } as const
 
 export type MatPlayer = keyof typeof CHARACTER_MAT_PLACEMENTS
