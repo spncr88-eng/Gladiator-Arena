@@ -4,7 +4,8 @@ export type MatAccent = 'red' | 'blue' | 'green' | 'yellow'
 
 /** Tint only the deep red fabric/enamel of the supplied art, before lighting.
  * One unchanged texture serves all seats; stone, gold, ink and slot geometry
- * keep the original color, except yellow's label/emblem ink is dark for contrast.
+ * keep the original color. Yellow adds a fine brown outline/shadow on the fabric
+ * around the original gold; it never replaces the gold lettering or ornament.
  * Source intensity retains the fabric's folds/patina.
  */
 export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
@@ -20,25 +21,36 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
     // Spencer's four-board reference: navy, forest emerald and amber gold.
     blue: { color: '#0b3b70', gain: 0.95 },
     green: { color: '#07533b', gain: 0.4 },
-    yellow: { color: '#ffb014', gain: 4.2 },
+    yellow: { color: '#c58a25', gain: 1.0 },
   } as const
   const tint = new THREE.Color(palette[accent].color)
   tint.multiplyScalar(palette[accent].gain / Math.max(tint.r, tint.g, tint.b))
 
   material.onBeforeCompile = shader => {
     shader.uniforms.matAccent = { value: tint }
-    shader.uniforms.yellowInk = { value: accent === 'yellow' ? 1 : 0 }
+    shader.uniforms.ochreDetail = { value: accent === 'yellow' ? 1 : 0 }
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `
         #include <common>
         uniform vec3 matAccent;
-        uniform float yellowInk;
+        uniform float ochreDetail;
         // Source-art pixel bounds, not new lettering or a replacement texture.
         float inkRegion(vec2 p, vec4 bounds) {
           vec2 inside = smoothstep(bounds.xy - vec2(0.5), bounds.xy + vec2(0.5), p)
             * (1.0 - smoothstep(bounds.zw - vec2(0.5), bounds.zw + vec2(0.5), p));
           return inside.x * inside.y;
         }
+      `)
+      .replace('#include <map_pars_fragment>', `
+        #include <map_pars_fragment>
+        #ifdef USE_MAP
+          float originalGold(vec2 uv) {
+            vec3 color = texture2D(map, uv).rgb;
+            float red = (color.r - max(color.g, color.b)) / max(color.r, 0.0001);
+            return (1.0 - smoothstep(0.60, 0.78, red))
+              * smoothstep(0.02, 0.07, color.r);
+          }
+        #endif
       `)
       .replace('#include <map_fragment>', `
         #include <map_fragment>
@@ -47,12 +59,26 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
           // Linear-space red dominance rejects warm limestone and gold relief.
           float redDominance = (art.r - max(art.g, art.b)) / max(art.r, 0.0001);
           float accentMask = smoothstep(0.72, 0.86, redDominance);
+          vec2 p = vec2(vMapUv.x * 1536.0, (1.0 - vMapUv.y) * 1024.0);
+          if (ochreDetail > 0.5) {
+            // Explicit faction-panel bounds keep all engraved stone outside
+            // this treatment, even where its weathering is reddish brown.
+            float fabric = inkRegion(p, vec4(93.0, 0.0, 247.0, 185.0))
+              + inkRegion(p, vec4(1286.0, 0.0, 1439.0, 185.0))
+              + inkRegion(p, vec4(67.0, 201.0, 316.0, 264.0))
+              + inkRegion(p, vec4(74.0, 790.0, 389.0, 844.0))
+              + inkRegion(p, vec4(421.0, 790.0, 729.0, 844.0))
+              + inkRegion(p, vec4(813.0, 210.0, 894.0, 333.0))
+              + inkRegion(p, vec4(813.0, 398.0, 894.0, 523.0))
+              + inkRegion(p, vec4(813.0, 588.0, 894.0, 714.0))
+              + inkRegion(p, vec4(813.0, 777.0, 894.0, 900.0));
+            accentMask *= min(fabric, 1.0);
+          }
           vec3 dyed = matAccent * art.r;
           diffuseColor.rgb = mix(art, dyed, accentMask);
-          if (yellowInk > 0.5) {
-            vec2 p = vec2(vMapUv.x * 1536.0, (1.0 - vMapUv.y) * 1024.0);
-            // SPQR + laurels, GLADIATOR, STAMINA and FOCUS with their laurels.
-            // Keep the gilded frames/fringes and sculpted equipment/dice icons.
+          if (ochreDetail > 0.5) {
+            // Locate the existing SPQR, titles and laurels. Only neighboring
+            // faction fabric receives the outline; original gold stays intact.
             float labels = inkRegion(p, vec4(108.0, 12.0, 232.0, 135.0))
               + inkRegion(p, vec4(1303.0, 12.0, 1420.0, 135.0))
               + inkRegion(p, vec4(109.0, 211.0, 279.0, 239.0))
@@ -64,14 +90,25 @@ export function characterMatMaterial(map: THREE.Texture, accent: MatAccent) {
               + inkRegion(p, vec4(496.0, 797.0, 643.0, 831.0))
               + inkRegion(p, vec4(450.0, 795.0, 482.0, 837.0))
               + inkRegion(p, vec4(660.0, 795.0, 694.0, 837.0));
-            float goldInk = (1.0 - smoothstep(0.60, 0.78, redDominance))
-              * smoothstep(0.02, 0.07, art.r);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.006, 0.004, 0.002),
-              min(labels, 1.0) * goldInk);
+            if (labels > 0.0 && accentMask > 0.0) {
+              vec2 pixel = vec2(1.0 / 1536.0, 1.0 / 1024.0);
+              float goldHere = originalGold(vMapUv);
+              float outline = max(
+                max(originalGold(vMapUv + vec2(pixel.x, 0.0)),
+                    originalGold(vMapUv - vec2(pixel.x, 0.0))),
+                max(originalGold(vMapUv + vec2(0.0, pixel.y)),
+                    originalGold(vMapUv - vec2(0.0, pixel.y))));
+              float shadow = originalGold(vMapUv + vec2(-1.5, 1.5) * pixel);
+              float edge = max(0.0, outline - goldHere) * 0.7;
+              float softShadow = max(0.0, shadow - goldHere) * 0.24;
+              float contrast = min(labels, 1.0) * accentMask * max(edge, softShadow);
+              // Dark umber on fabric only, not black ink over the lettering.
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.016, 0.004), contrast);
+            }
           }
         #endif
       `)
   }
-  material.customProgramCacheKey = () => 'character-mat-accent-v2'
+  material.customProgramCacheKey = () => 'character-mat-accent-v3'
   return material
 }
