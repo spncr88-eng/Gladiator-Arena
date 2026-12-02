@@ -4,6 +4,7 @@ import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG } from '../../data'
 import { obscuringWallSections } from './wallCutaway'
+import { modularWallTestEnabled, trimOriginalWall } from './modularWallGeometry'
 
 const MODEL = '/models/arena/perimeter/roman-wall-details.glb'
 const MAPS = [
@@ -17,7 +18,8 @@ const MAPS = [
 export function RomanWallDetails({ unlit = false }: { unlit?: boolean }) {
   const { scene } = useGLTF(MODEL)
   const sources = useTexture(MAPS)
-  const { root, materials, textures } = useMemo(() => {
+  const test = modularWallTestEnabled()
+  const { root, materials, textures, geometries } = useMemo(() => {
     const textures = sources.map((source, i) => {
       const texture = source.clone()
       texture.flipY = false
@@ -41,8 +43,14 @@ export function RomanWallDetails({ unlit = false }: { unlit?: boolean }) {
       Fabric: make(3, 0xffffff, 0.08),
     }
     const root = scene.clone(true)
+    root.updateMatrixWorld(true)
+    const geometries: THREE.BufferGeometry[] = []
     root.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return
+      if (test) {
+        object.geometry = trimOriginalWall(object)
+        geometries.push(object.geometry)
+      }
       const kind = object.name.split('_')[0] as keyof typeof materials
       object.material = materials[kind] ?? materials.Stone
       // Subpixel relief shadows alias at board distance; the cast geometry's
@@ -51,8 +59,8 @@ export function RomanWallDetails({ unlit = false }: { unlit?: boolean }) {
       object.receiveShadow = !unlit
       object.raycast = () => undefined
     })
-    return { root, materials: Object.values(materials), textures }
-  }, [scene, sources, unlit])
+    return { root, materials: Object.values(materials), textures, geometries }
+  }, [scene, sources, unlit, test])
 
   const lastCamera = useRef(new THREE.Vector3(Infinity, Infinity, Infinity))
   useEffect(() => { lastCamera.current.set(Infinity, Infinity, Infinity) }, [root])
@@ -69,7 +77,8 @@ export function RomanWallDetails({ unlit = false }: { unlit?: boolean }) {
   useEffect(() => () => {
     materials.forEach((material) => material.dispose())
     textures.forEach((texture) => texture.dispose())
-  }, [materials, textures])
+    geometries.forEach((geometry) => geometry.dispose())
+  }, [materials, textures, geometries])
 
   return <primitive object={root} scale={ARENA_CONFIG.hexSize} dispose={null} />
 }
