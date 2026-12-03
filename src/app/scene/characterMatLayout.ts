@@ -1,13 +1,14 @@
 import { TABLE } from './TableSurface'
+import { MAT_ART } from './characterMatArtwork'
 
 /** Presentation coordinates only; these slots do not assign inventory or rules. */
 export const CHARACTER_MAT = {
-  width: 5.4,
+  width: 3.6 * MAT_ART.crop.width / MAT_ART.crop.height,
   depth: 3.6,
   thickness: 0.05,
   rim: 0.025,
-  imageWidth: 1536,
-  imageHeight: 1024,
+  imageWidth: MAT_ART.crop.width,
+  imageHeight: MAT_ART.crop.height,
   surfaceY: TABLE.topY + 0.051,
 } as const
 
@@ -21,21 +22,24 @@ export const CHARACTER_MAT_PLACEMENTS = {
 export type MatPlayer = keyof typeof CHARACTER_MAT_PLACEMENTS
 
 /** Source-image pixel centers. Future visual pieces can share this contract. */
-const diceColumns = [1040, 1096, 1152, 1208, 1264, 1320, 1376, 1432]
-const row = (y: number) => diceColumns.map(x => [x, y] as const)
+const pixel = (x: number, y: number): readonly [number, number] => [x - MAT_ART.crop.x, y - MAT_ART.crop.y]
+const row = (xs: readonly number[], y: number) => xs.map(x => pixel(x, y))
+const offenseColumns = [966, 1018, 1069, 1121, 1173, 1225, 1276]
 export const CHARACTER_MAT_SLOTS = {
-  attack: row(270),
-  mastery: row(460),
-  gladiator: row(650),
-  defense: row(840),
-  stamina: [110, 158, 206, 254, 302, 350].map(x => [x, 885] as const),
-  focus: [460, 508, 556, 604, 652, 700].map(x => [x, 885] as const),
-  portrait: [[192, 493]] as const,
-  helmet: [[535, 288]] as const,
-  shield: [[397, 480]] as const,
-  cuirass: [[535, 480]] as const,
-  weapon: [[672, 480]] as const,
-  greaves: [[535, 662]] as const,
+  attack: row(offenseColumns, 263),
+  power: row(offenseColumns, 324),
+  mastery: row(offenseColumns, 382),
+  gladiator: row([888, 944, 1000, 1057, 1113, 1170], 517),
+  defense: row([970, 1024, 1075, 1127, 1179, 1230, 1282], 661),
+  reactions: row([978, 1076, 1172, 1267], 814),
+  stamina: row([156, 196, 236, 276, 316, 356], 875),
+  focus: row([440, 480, 520, 560, 600, 640], 875),
+  portrait: [pixel(241, 506)],
+  helmet: [pixel(530, 307)],
+  shield: [pixel(418, 485)],
+  cuirass: [pixel(526, 485)],
+  weapon: [pixel(631, 485)],
+  greaves: [pixel(529, 665)],
 } as const
 
 /** Pixel location -> world surface contact. Add a piece's own half-height above it.

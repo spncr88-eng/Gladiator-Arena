@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHARACTER_MAT, CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import { TABLE } from './TableSurface'
+import { MAT_ART } from './characterMatArtwork'
 import { DICE_STATION_FRAME } from './TableDiceStation'
 import { initialResourceCubes, RESOURCE_CUBE, RESOURCE_SLOTS, resourceCubeDrop } from './resourceCubeLayout'
 
@@ -11,7 +12,7 @@ describe('manual resource cube placement', () => {
     for (const player of Object.keys(CHARACTER_MAT_PLACEMENTS)) for (const kind of ['stamina', 'focus']) {
       expect(cubes.filter(c => c.id.startsWith(`${player}-${kind}`))).toHaveLength(6)
     }
-    expect(RESOURCE_CUBE.edge).toBeLessThan(40 * CHARACTER_MAT.width / CHARACTER_MAT.imageWidth)
+    expect(RESOURCE_CUBE.edge).toBeLessThan(MAT_ART.resourceWellWidth * CHARACTER_MAT.width / CHARACTER_MAT.imageWidth)
     for (const cube of cubes) expect(resourceCubeDrop(cube, cube.position.x, cube.position.z, cubes)).toEqual(cube.position)
   })
   it('snaps to matching vacant slots across all four sheet orientations', () => {

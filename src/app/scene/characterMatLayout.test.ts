@@ -6,6 +6,13 @@ import { TRAY } from '../dice/trayFrame'
 import { ARENA_CONFIG } from '../../data'
 
 describe('character mat placement contract', () => {
+  it('provides the wells shown on the new stone artwork for future separate pieces', () => {
+    const counts = { attack: 7, power: 7, mastery: 7, gladiator: 6, defense: 7,
+      reactions: 4, stamina: 6, focus: 6 } as const
+    for (const key of Object.keys(counts) as (keyof typeof counts)[]) {
+      expect(CHARACTER_MAT_SLOTS[key]).toHaveLength(counts[key])
+    }
+  })
   it('fits four boards on the square tabletop outside the arena and dice tray', () => {
     expect(TABLE.width).toBe(TABLE.depth)
     expect(Object.values(CHARACTER_MAT_PLACEMENTS).map(p => p.accent).sort())
@@ -27,7 +34,7 @@ describe('character mat placement contract', () => {
     }
   })
   it('places every artwork slot on the mat face and preserves the image aspect', () => {
-    expect(MAT.width / MAT.depth).toBe(MAT.imageWidth / MAT.imageHeight)
+    expect(MAT.width / MAT.depth).toBeCloseTo(MAT.imageWidth / MAT.imageHeight, 12)
     for (const player of Object.keys(CHARACTER_MAT_PLACEMENTS) as MatPlayer[]) {
       const placement = CHARACTER_MAT_PLACEMENTS[player]
       for (const slots of Object.values(CHARACTER_MAT_SLOTS)) for (const pixel of slots) {
@@ -41,9 +48,10 @@ describe('character mat placement contract', () => {
     }
   })
   it('faces each sheet toward its player outside the table', () => {
-    expect(characterMatPoint('A',[768,1024])[0]).toBeLessThan(CHARACTER_MAT_PLACEMENTS.A.x)
-    expect(characterMatPoint('B',[768,1024])[0]).toBeGreaterThan(CHARACTER_MAT_PLACEMENTS.B.x)
-    expect(characterMatPoint('C',[768,1024])[2]).toBeLessThan(CHARACTER_MAT_PLACEMENTS.C.z)
-    expect(characterMatPoint('D',[768,1024])[2]).toBeGreaterThan(CHARACTER_MAT_PLACEMENTS.D.z)
+    const bottom = [MAT.imageWidth / 2, MAT.imageHeight] as const
+    expect(characterMatPoint('A',bottom)[0]).toBeLessThan(CHARACTER_MAT_PLACEMENTS.A.x)
+    expect(characterMatPoint('B',bottom)[0]).toBeGreaterThan(CHARACTER_MAT_PLACEMENTS.B.x)
+    expect(characterMatPoint('C',bottom)[2]).toBeLessThan(CHARACTER_MAT_PLACEMENTS.C.z)
+    expect(characterMatPoint('D',bottom)[2]).toBeGreaterThan(CHARACTER_MAT_PLACEMENTS.D.z)
   })
 })
