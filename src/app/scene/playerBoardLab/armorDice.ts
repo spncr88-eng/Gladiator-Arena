@@ -11,7 +11,7 @@ export function armorSurface(id:string,face:string,seed=19){
  const ctx=c.getContext('2d')!,b=h.getContext('2d')!
  const pixels=ctx.createImageData(512,512),height=b.createImageData(512,512)
  let n=seed;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296}
- const hash=(x:number,y:number)=>{const v=Math.sin(x*127.1+y*311.7+seed)*43758.5453;return v-Math.floor(v)}
+ const lattice=Float32Array.from({length:32768},()=>rand()); const hash=(x:number,y:number)=>lattice[(y%1024)*32+(x%32)]
  const noise=(x:number,y:number)=>{const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return (hash(ix,iy)*(1-u)+hash(ix+1,iy)*u)*(1-v)+(hash(ix,iy+1)*(1-u)+hash(ix+1,iy+1)*u)*v}
  const base=steel?[168,177,190]:iron?[67,68,69]:[137,75,34]
  for(let y=0;y<512;y++)for(let x=0;x<512;x++){
