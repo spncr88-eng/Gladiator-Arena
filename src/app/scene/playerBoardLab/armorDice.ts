@@ -1,8 +1,10 @@
 import * as THREE from 'three'
+import { carvedWood } from './carvedWood'
 export const ARMOR_TIERS=['wood','bronze','iron','steel'] as const
 export const isArmorDie=(id:string)=>ARMOR_TIERS.some(t=>t===id)
 /** Material and inset emblem artwork; no match-engine rules. */
 export function armorSurface(id:string,face:string,seed=19){
+ if(id==='wood')return carvedWood(face,seed)
  const wood=id==='wood',elite=id==='steel'
  const c=document.createElement('canvas');c.width=c.height=512
  const h=document.createElement('canvas');h.width=h.height=512

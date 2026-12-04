@@ -92,7 +92,7 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, stu
       ...(grain?{bumpMap:grain,bumpScale:iron?.009:.0025,roughnessMap:grain}:{}),anisotropy:steel?.35:0}
     const faceNames=spec.faces!
     const faces=faceNames.map((f,i)=>{
-      if(isArmorDie(id)) {const {map,bump}=armorSurface(id,f,19+i*17);return new THREE.MeshPhysicalMaterial({map,bumpMap:bump,bumpScale:id==='wood'?.026:.018,roughness:id==='wood'?.36:iron?.48:steel?.26:.38,metalness:id==='wood'?0:1,envMapIntensity:steel?1.6:1.15})}
+      if(isArmorDie(id)) {const {map,bump}=armorSurface(id,f,19+i*17);return new THREE.MeshPhysicalMaterial({map,bumpMap:bump,bumpScale:id==='wood'?.075:.018,roughness:id==='wood'?.36:iron?.48:steel?.26:.38,metalness:id==='wood'?0:1,envMapIntensity:steel?1.6:1.15})}
       return new THREE.MeshPhysicalMaterial({map:componentFace(spec,f,mindVariant),...finish})
     })
     return d6?faces:[...faces,new THREE.MeshPhysicalMaterial({color:id==='steel'?'#b79b64':id==='wood'?'#a26230':spec.color,...finish,roughness:id==='wood'?.32:metal?roughness*.72:.42})]
