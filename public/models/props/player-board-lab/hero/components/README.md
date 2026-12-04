@@ -6,7 +6,7 @@ The isolated Design Lab contains 51 entries: eight gladiators, eight weapons, fo
 
 Artwork is extracted at runtime from the supplied atlases. Reaction cards adapt the six source rows into portrait cards using their original icon art and typeset text. Source resolution is preserved; zoom does not invent extra detail. Dice use beveled octahedra (d8) or rounded cubes (brawling d6). Tokens are octagonal physical pieces with bronze rims. Resource cubes retain the approved matte finish and ten spaces per track.
 
-The reference catalog is presentation-only. It does not change match rules, roster balance, dice roll behavior, or engine data. Dice face counts follow the written reference distributions, including four blank / four hit faces on white dice. Steel retains the supplied gold appearance despite its name.
+The reference catalog is presentation-only. It does not change match rules, roster balance, dice roll behavior, or engine data. Dice face counts follow the written reference distributions, including four blank / four hit faces on white dice. The highest defense tier is now Platinum with a cool white metal finish, replacing the source sheet’s gold-colored Steel at the user’s request. Iron is darker gunmetal; Bronze stays warm. Face counts are unchanged.
 
 Known source difference: Octavia's Ensnare says -2 movement next activation; the Ensnared token says movement becomes zero. Both texts are preserved and the library flags the difference. Drafted-card counts and equipped-slot counts are kept distinct as written.
 

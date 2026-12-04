@@ -20,7 +20,7 @@ describe('December 4 component reference', () => {
     expect(BY_ID.red.faces?.filter(f=>f==='Double hit')).toHaveLength(3)
     expect(BY_ID.white.faces?.filter(f=>f==='Blank')).toHaveLength(4)
     expect(BY_ID.white.faces?.filter(f=>f==='Hit')).toHaveLength(4)
-    expect(BY_ID.steel.faces?.filter(f=>f==='Double block')).toHaveLength(1)
+    expect(BY_ID.platinum.faces?.filter(f=>f==='Double block')).toHaveLength(1)
     expect(BY_ID.concentration.faces?.filter(f=>f==='Focus +2')).toHaveLength(6)
   })
   it('keeps the approved physical layout identical for every roster and blue-die selection', () => {

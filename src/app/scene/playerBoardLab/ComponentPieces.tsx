@@ -8,7 +8,7 @@ import { drawCombatSymbol } from '../../dice/symbols/drawSymbol'
 import type { FaceSymbol } from '../../../data'
 import { BY_ID, type ComponentSpec } from './componentCatalog'
 import { HeroEnvironment } from './HeroBoard'
-import { drawDefenseMark, drawResourceMark } from './diceGlyphs'
+import { drawDefenseMark, drawResourceMark, drawRerollMark } from './diceGlyphs'
 
 const SYMBOLS: Record<string,FaceSymbol> = { Blank:'blank', Hit:'hit', 'Double hit':'doubleHit',Crit:'critical',Block:'shield','Double block':'doubleShield',Reroll:'reroll',Precision:'precision',Lock:'lock',Commit:'commit',Wild:'wild',Kick:'kick' }
 function componentFace(spec: ComponentSpec, face: string) {
@@ -23,10 +23,12 @@ function componentFace(spec: ComponentSpec, face: string) {
     const mark=ink.getContext('2d')!;drawCombatSymbol(mark,'hit',512)
     mark.globalCompositeOperation='source-in';mark.fillStyle='#302a24';mark.fillRect(0,0,512,512)
     ctx.drawImage(ink,0,0)
+  } else if(face==='Reroll') {
+    drawRerollMark(ctx)
   } else if(face==='Block'||face==='Double block') {
     drawDefenseMark(ctx,face==='Double block')
   } else if(face.startsWith('Stamina')||face.startsWith('Focus')) {
-    drawResourceMark(ctx,face.startsWith('Stamina')?'muscle':'thought',face.slice(face.indexOf('+')))
+    drawResourceMark(ctx,face.startsWith('Stamina')?'lungs':'thought',face.slice(face.indexOf('+')))
   } else if (['Shove','Elbow','Trip'].includes(face)) {
     ctx.save();ctx.translate(256,256);ctx.fillStyle='#f3ddb0';ctx.strokeStyle='#f3ddb0';ctx.lineWidth=15;ctx.lineCap='round';ctx.lineJoin='round'
     if(face==='Shove') {
@@ -60,7 +62,7 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0 }: {
     return {q,y:floor-min*scale+.002}
   },[shape,d6,index,floor,scale])
   const mats=useMemo(()=>{
-    const metal=['bronze','iron','steel'].includes(id)
+    const metal=['bronze','iron','platinum'].includes(id)
     const faces=spec.faces!.map(f=>new THREE.MeshStandardMaterial({map:componentFace(spec,f),roughness:metal?.36:.43,metalness:metal?.67:0,envMapIntensity:metal?.65:.3}))
     return d6?faces:[...faces,new THREE.MeshStandardMaterial({color:spec.color,roughness:metal?.34:.42,metalness:metal?.67:0})]
   },[spec,id,d6])
