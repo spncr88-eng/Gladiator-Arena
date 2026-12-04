@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls, RoundedBox, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { drawCombatSymbol } from '../../dice/symbols/drawSymbol'
 import type { FaceSymbol } from '../../../data'
 import { BY_ID, type ComponentSpec } from './componentCatalog'
-import { TIERED_SHIELDS, drawTieredShield, tieredShieldThumbnail } from './tieredShields'
+import { armorSurface, isArmorDie } from './armorDice'
 import { HeroEnvironment } from './HeroBoard'
 import { drawDefenseMark, drawResourceMark, drawRerollMark } from './diceGlyphs'
 
@@ -18,9 +18,7 @@ function componentFace(spec: ComponentSpec, face: string) {
   ctx.fillStyle = spec.color!; ctx.fillRect(0,0,512,512)
   // Deterministic fine pigment, visible close up without looking like marble.
   for (let i=0;i<1600;i++) { ctx.fillStyle = i%2?'#ffffff06':'#00000005'; ctx.fillRect((i*137)%512,(i*277)%512,2,2) }
-  if (TIERED_SHIELDS.some(idea=>idea.name===face)) {
-    drawTieredShield(ctx,face)
-  } else if (spec.id === 'white' && face === 'Hit') {
+  if (spec.id === 'white' && face === 'Hit') {
     // Use exactly the same attack artwork as red/black, with dark ink for ivory resin.
     const ink=document.createElement('canvas');ink.width=ink.height=512
     const mark=ink.getContext('2d')!;drawCombatSymbol(mark,'hit',512)
@@ -66,7 +64,7 @@ function metalGrain(iron:boolean) {
 }
 
 /** Reference-set dice only. Does not replace the match engine's distributions. */
-export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, studyFace, studyDesign }: {id:string;diameter?:number;x?:number;z?:number;floor?:number;index?:number;studyFace?:number;studyDesign?:string}) {
+export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, studyFace }: {id:string;diameter?:number;x?:number;z?:number;floor?:number;index?:number;studyFace?:number}) {
   const spec = BY_ID[id], d6=spec.faces!.length===6, scale=diameter/.84
   const shape = useMemo(() => d6 ? {geometry:new RoundedBoxGeometry(.58,.58,.58,3,.035),faceNormals:[]} : createBeveledOctahedron(.42,.032),[d6])
   const pose = useMemo(() => {
@@ -85,17 +83,19 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, stu
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyQuaternion(q);min=Math.min(min,v.y)}
     return {q,y:floor-min*scale+.002}
   },[shape,d6,index,floor,scale,studyFace])
-  const study=studyFace !== undefined && ['bronze','iron','platinum'].includes(id)
   const mats=useMemo(()=>{
     const metal=['bronze','iron','platinum'].includes(id),platinum=id==='platinum',iron=id==='iron'
     const grain=metal?metalGrain(iron):null
     const roughness=platinum?.23:iron?.48:.34
     const finish={roughness:metal?roughness:.43,metalness:metal?1:0,envMapIntensity:metal?(platinum?2.4:1.8):.3,
       ...(grain?{bumpMap:grain,bumpScale:iron?.009:.0025,roughnessMap:grain}:{}),anisotropy:platinum?.35:0}
-    const faceNames=study?spec.faces!.map((f,i)=>i===0||f==='Block'||f==='Double block'?studyDesign??'Pit buckler':f):spec.faces!
-    const faces=faceNames.map(f=>new THREE.MeshPhysicalMaterial({map:componentFace(spec,f),...finish}))
-    return d6?faces:[...faces,new THREE.MeshPhysicalMaterial({color:spec.color,...finish,roughness:metal?roughness*.72:.42})]
-  },[spec,id,d6,study,studyDesign])
+    const faceNames=spec.faces!
+    const faces=faceNames.map((f,i)=>{
+      if(isArmorDie(id)) {const {map,bump}=armorSurface(id,f,19+i*17);return new THREE.MeshPhysicalMaterial({map,bumpMap:bump,bumpScale:id==='wood'?.012:.018,roughness:id==='wood'?.8:iron?.48:platinum?.26:.38,metalness:id==='wood'?0:1,envMapIntensity:platinum?1.6:1.15})}
+      return new THREE.MeshPhysicalMaterial({map:componentFace(spec,f),...finish})
+    })
+    return d6?faces:[...faces,new THREE.MeshPhysicalMaterial({color:id==='platinum'?'#b79b64':spec.color,...finish,roughness:id==='wood'?.8:metal?roughness*.72:.42})]
+  },[spec,id,d6])
   useEffect(()=>()=>{const textures=new Set<THREE.Texture>();mats.forEach(m=>{for(const t of [m.map,m.bumpMap,m.roughnessMap])if(t)textures.add(t);m.dispose()});textures.forEach(t=>t.dispose())},[mats])
   useEffect(()=>()=>shape.geometry.dispose(),[shape])
   return <mesh name={`${id}_${d6?'D6':'D8'}`} geometry={shape.geometry} material={mats} quaternion={pose.q} scale={scale} position={[x,pose.y,z]} castShadow receiveShadow />
@@ -128,19 +128,16 @@ function StudyCamera({face}:{face:number}) {
   return null
 }
 export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
-  const studyFace=0
-  const thumbs=useMemo(()=>TIERED_SHIELDS.map(idea=>tieredShieldThumbnail(idea.name)),[])
-  const [selectedShield,setSelectedShield]=useState<string|null>(null)
-  const selected=TIERED_SHIELDS.find(x=>x.name===selectedShield)??TIERED_SHIELDS.find(x=>x.tier===spec.id)??TIERED_SHIELDS[0]
-  const defense=['bronze','iron','platinum'].includes(spec.id)
-  return <>{defense&&<p className="shield-preview-label">Preview: {selected.name} · {selected.tier}</p>}<div className="piece-preview" aria-label={`${spec.title} interactive 3D preview`}><Canvas shadows camera={{position:[2.5,3.8,4.7],fov:35}} dpr={[1,1.5]}>
-    {defense&&<StudyCamera key={selected.name} face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
+  const defense=isArmorDie(spec.id)
+  const studyFace=spec.faces?.findIndex(f=>f==='Block')??0
+  return <><div className="piece-preview" aria-label={`${spec.title} interactive 3D preview`}><Canvas shadows camera={{position:[2.5,3.8,4.7],fov:35}} dpr={[1,1.5]}>
+    {defense&&<StudyCamera key={spec.id} face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
     <Suspense fallback={null}><HeroEnvironment/>
-      {spec.category==='Dice'?<ComponentDie id={defense?selected.tier:spec.id} diameter={2.3} studyFace={defense?studyFace:undefined} studyDesign={defense?selected.name:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url}/>:null}
+      {spec.category==='Dice'?<ComponentDie id={spec.id} diameter={2.3} studyFace={defense?studyFace:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url}/>:null}
     </Suspense>
     <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#28231d" roughness={1}/></mesh>
     <OrbitControls target={[0,spec.category==='Dice'?.65:.2,0]} minDistance={3.5} maxDistance={12} maxPolarAngle={Math.PI/2-.04} enablePan={false}/>
   </Canvas><span>Drag to turn · Scroll to zoom</span></div>
-    {defense&&<section className="endurance-study" aria-label="Defense shield options"><h3>Nine shields · three quality tiers</h3><p>Bronze: battered basics. Iron: reinforced military gear. Platinum: finely crafted prestige armor.</p>{(['bronze','iron','platinum'] as const).map(tier=><div key={tier}><h4 className="shield-tier-title">{tier}</h4><div className="endurance-options">{TIERED_SHIELDS.map((idea,i)=>idea.tier===tier&&<button key={idea.name} aria-pressed={selected.name===idea.name} onClick={()=>setSelectedShield(idea.name)}><img src={thumbs[i]} alt=""/><span>{i+1}. {idea.name}</span></button>)}</div></div>)}<p className="endurance-caption">{selected.name} · {selected.tier}: {selected.description}</p><p className="hint">Preview options only. The board keeps the current shield until you choose a replacement.</p></section>}</>
+    {defense&&<section className="endurance-study"><h3>Wood → Bronze → Iron → Platinum</h3><p>Carved wood, weathered bronze, forged iron, and polished platinum with gold edging. Select an armor die in the collection to compare materials.</p></section>}</>
 }
 

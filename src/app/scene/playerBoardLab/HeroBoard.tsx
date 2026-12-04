@@ -14,7 +14,7 @@ import { ComponentDie } from './ComponentPieces'
 const FABRIC = { red: '#9a2431', blue: '#245885', green: '#285e42', yellow: '#cda53b' }
 const POOLS: Record<string, string[]> = {
   attack: ['black', 'black', 'black', 'white', 'white', 'red', 'white', 'black', 'red', 'white'],
-  power: ['red'], mastery: ['green'], gladiator: ['endurance'], defense: ['bronze', 'iron', 'platinum'],
+  power: ['red'], mastery: ['green'], gladiator: ['endurance'], defense: ['wood', 'bronze', 'iron', 'platinum'],
 }
 
 export function HeroEnvironment() {

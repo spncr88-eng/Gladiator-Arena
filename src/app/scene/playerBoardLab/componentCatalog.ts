@@ -35,6 +35,7 @@ export const DICE: ComponentSpec[] = [
   { id:'red',title:'Red power · d8',color:'#a92027',faces:[...repeat('Blank',3),'Hit',...repeat('Double hit',3),'Crit'] },
   { id:'white',title:'White dagger · d8',color:'#eee7d9',faces:[...repeat('Blank',4),...repeat('Hit',4)],text:['Used for daggers. Follow Through belongs to the weapon, not the die.'] },
   { id:'green',title:'Green mastery · d8',color:'#235637',faces:['Reroll','Reroll','Precision','Precision','Lock','Commit','Focus +1','Wild'],text:['Precision improves accuracy / upgrades results. Commit spends 1 stamina for +1 damage or +1 die. Wild can become any mastery result.'] },
+  { id:'wood',title:'Wood defense · d8',color:'#9e5828',faces:[...repeat('Blank',4),...repeat('Block',4)],text:['Basic carved wooden defense die. Four blank and four shield faces from the new visual reference.'] },
   { id:'bronze',title:'Bronze defense · d8',color:'#a5662c',faces:[...repeat('Blank',4),...repeat('Block',4)] },
   { id:'iron',title:'Iron defense · d8',color:'#454b50',faces:[...repeat('Blank',3),...repeat('Block',5)] },
   { id:'platinum',title:'Platinum defense · d8',color:'#929da6',faces:[...repeat('Blank',2),...repeat('Block',5),'Double block'] },

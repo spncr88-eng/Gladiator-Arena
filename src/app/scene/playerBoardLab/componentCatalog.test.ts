@@ -6,7 +6,7 @@ describe('December 4 component reference', () => {
   it('contains the entire supplied set, with unique IDs and bounded artwork crops', () => {
     expect(new Set(CATALOG.map(c=>c.id)).size).toBe(CATALOG.length)
     expect(CATALOG.reduce<Record<string,number>>((counts,c)=>({...counts,[c.category]:(counts[c.category]??0)+1}),{}))
-      .toEqual({Gladiators:8,Weapons:8,Armor:4,Reactions:6,Tactics:4,Tokens:4,Dice:11,Resources:2,Rules:4})
+      .toEqual({Gladiators:8,Weapons:8,Armor:4,Reactions:6,Tactics:4,Tokens:4,Dice:12,Resources:2,Rules:4})
     for (const c of CATALOG) if(c.rect) {
       const [x,y,w,h]=c.rect
       expect(x).toBeGreaterThanOrEqual(0);expect(y).toBeGreaterThanOrEqual(0)
@@ -16,6 +16,7 @@ describe('December 4 component reference', () => {
   })
   it('uses the written eight-face distributions, with a six-sided brawling die', () => {
     for(const die of DICE) expect(die.faces).toHaveLength(die.id==='brawling'?6:8)
+    expect(BY_ID.wood.faces?.filter(f=>f==='Block')).toHaveLength(4)
     expect(BY_ID.black.faces?.filter(f=>f==='Hit')).toHaveLength(4)
     expect(BY_ID.red.faces?.filter(f=>f==='Double hit')).toHaveLength(3)
     expect(BY_ID.white.faces?.filter(f=>f==='Blank')).toHaveLength(4)
