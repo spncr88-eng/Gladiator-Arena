@@ -11,3 +11,7 @@ The reference catalog is presentation-only. It does not change match rules, rost
 Known source difference: Octavia's Ensnare says -2 movement next activation; the Ensnared token says movement becomes zero. Both texts are preserved and the library flags the difference. Drafted-card counts and equipped-slot counts are kept distinct as written.
 
 Sources: ChatGPT Image Dec 4, 2026, 12_12_12 AM-1.png through 12_12_17 AM-6.png, mapped respectively to weapons, reactions, dice, gladiators, equipment and rules.
+
+The Endurance library preview now carries eight distinct icon ideas on its eight faces: Breath, Heartbeat, Hourglass, Footsteps, Oak leaf, Torch, Laurel and Tortoise. Thumbnail controls rotate the chosen face toward the viewer. This is a visual comparison; the board uses the normal Endurance distribution. Concentration has a refined two-hemisphere brain inside the head silhouette. Defense shields use a clean open center, without bosses or internal ornament.
+
+Defense pieces use fully metallic physical materials with reflection-driven highlights. Platinum has a fine brushed finish and polished bevels; iron has a darker, rougher microtexture. These materials are shared by the board and library previews.

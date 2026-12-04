@@ -1,5 +1,5 @@
-import { Suspense, useEffect, useMemo } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls, RoundedBox, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { createBeveledOctahedron } from '../../dice/geometry/beveledOctahedron'
@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { drawCombatSymbol } from '../../dice/symbols/drawSymbol'
 import type { FaceSymbol } from '../../../data'
 import { BY_ID, type ComponentSpec } from './componentCatalog'
+import { ENDURANCE_IDEAS, drawEnduranceIdea, enduranceThumbnail } from './enduranceStudy'
 import { HeroEnvironment } from './HeroBoard'
 import { drawDefenseMark, drawResourceMark, drawRerollMark } from './diceGlyphs'
 
@@ -17,7 +18,9 @@ function componentFace(spec: ComponentSpec, face: string) {
   ctx.fillStyle = spec.color!; ctx.fillRect(0,0,512,512)
   // Deterministic fine pigment, visible close up without looking like marble.
   for (let i=0;i<1600;i++) { ctx.fillStyle = i%2?'#ffffff06':'#00000005'; ctx.fillRect((i*137)%512,(i*277)%512,2,2) }
-  if (spec.id === 'white' && face === 'Hit') {
+  if (ENDURANCE_IDEAS.some(idea=>idea.name===face)) {
+    drawEnduranceIdea(ctx,face)
+  } else if (spec.id === 'white' && face === 'Hit') {
     // Use exactly the same attack artwork as red/black, with dark ink for ivory resin.
     const ink=document.createElement('canvas');ink.width=ink.height=512
     const mark=ink.getContext('2d')!;drawCombatSymbol(mark,'hit',512)
@@ -50,23 +53,50 @@ function componentFace(spec: ComponentSpec, face: string) {
   return map
 }
 
+function metalGrain(iron:boolean) {
+  const c=document.createElement('canvas');c.width=c.height=512
+  const ctx=c.getContext('2d')!,p=ctx.createImageData(512,512)
+  let seed=1839;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+  for(let y=0;y<512;y++) {const brush=rand()*24;for(let x=0;x<512;x++) {
+    const v=iron?155+rand()*78:192+brush+rand()*14,i=(y*512+x)*4
+    p.data[i]=p.data[i+1]=p.data[i+2]=v;p.data[i+3]=255
+  }}
+  ctx.putImageData(p,0,0)
+  const map=new THREE.CanvasTexture(c);map.anisotropy=8;return map
+}
+
 /** Reference-set dice only. Does not replace the match engine's distributions. */
-export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0 }: {id:string;diameter?:number;x?:number;z?:number;floor?:number;index?:number}) {
+export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, studyFace }: {id:string;diameter?:number;x?:number;z?:number;floor?:number;index?:number;studyFace?:number}) {
   const spec = BY_ID[id], d6=spec.faces!.length===6, scale=diameter/.84
   const shape = useMemo(() => d6 ? {geometry:new RoundedBoxGeometry(.58,.58,.58,3,.035),faceNormals:[]} : createBeveledOctahedron(.42,.032),[d6])
   const pose = useMemo(() => {
-    const q = d6 ? new THREE.Quaternion() : new THREE.Quaternion().setFromUnitVectors(shape.faceNormals[(index+3)%8],new THREE.Vector3(0,1,0))
-    q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),.25+(index%3)*.21))
+    const q = d6 ? new THREE.Quaternion() : new THREE.Quaternion().setFromUnitVectors(shape.faceNormals[studyFace ?? (index+3)%8],studyFace === undefined ? new THREE.Vector3(0,1,0) : new THREE.Vector3(2.5,3.15,4.7).normalize())
+    if(studyFace !== undefined && !d6) {
+      const group=shape.geometry.groups.find(g=>g.materialIndex===studyFace)!,positions=shape.geometry.getAttribute('position'),uv=shape.geometry.getAttribute('uv')
+      const center=new THREE.Vector3(),top=new THREE.Vector3();let highest=-Infinity
+      for(let i=group.start;i<group.start+3;i++){const point=new THREE.Vector3().fromBufferAttribute(positions,i);center.add(point);if(uv.getY(i)>highest){highest=uv.getY(i);top.copy(point)}}
+      const up=top.sub(center.multiplyScalar(1/3)).applyQuaternion(q).normalize(),normal=new THREE.Vector3(2.5,3.15,4.7).normalize()
+      const targetUp=new THREE.Vector3(0,1,0).addScaledVector(normal,-normal.y).normalize()
+      const angle=Math.atan2(normal.dot(new THREE.Vector3().crossVectors(up,targetUp)),up.dot(targetUp))
+      q.premultiply(new THREE.Quaternion().setFromAxisAngle(normal,angle))
+    }
+    if(studyFace === undefined) q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),.25+(index%3)*.21))
     const p=shape.geometry.getAttribute('position'),v=new THREE.Vector3();let min=Infinity
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyQuaternion(q);min=Math.min(min,v.y)}
     return {q,y:floor-min*scale+.002}
-  },[shape,d6,index,floor,scale])
+  },[shape,d6,index,floor,scale,studyFace])
+  const study=studyFace !== undefined && id==='endurance'
   const mats=useMemo(()=>{
-    const metal=['bronze','iron','platinum'].includes(id)
-    const faces=spec.faces!.map(f=>new THREE.MeshStandardMaterial({map:componentFace(spec,f),roughness:metal?.36:.43,metalness:metal?.67:0,envMapIntensity:metal?.65:.3}))
-    return d6?faces:[...faces,new THREE.MeshStandardMaterial({color:spec.color,roughness:metal?.34:.42,metalness:metal?.67:0})]
-  },[spec,id,d6])
-  useEffect(()=>()=>{mats.forEach(m=>{m.map?.dispose();m.dispose()})},[mats])
+    const metal=['bronze','iron','platinum'].includes(id),platinum=id==='platinum',iron=id==='iron'
+    const grain=metal?metalGrain(iron):null
+    const roughness=platinum?.23:iron?.48:.34
+    const finish={roughness:metal?roughness:.43,metalness:metal?1:0,envMapIntensity:metal?(platinum?2.4:1.8):.3,
+      ...(grain?{bumpMap:grain,bumpScale:iron?.009:.0025,roughnessMap:grain}:{}),anisotropy:platinum?.35:0}
+    const faceNames=study?ENDURANCE_IDEAS.map(idea=>idea.name):spec.faces!
+    const faces=faceNames.map(f=>new THREE.MeshPhysicalMaterial({map:componentFace(spec,f),...finish}))
+    return d6?faces:[...faces,new THREE.MeshPhysicalMaterial({color:spec.color,...finish,roughness:metal?roughness*.72:.42})]
+  },[spec,id,d6,study])
+  useEffect(()=>()=>{const textures=new Set<THREE.Texture>();mats.forEach(m=>{for(const t of [m.map,m.bumpMap,m.roughnessMap])if(t)textures.add(t);m.dispose()});textures.forEach(t=>t.dispose())},[mats])
   useEffect(()=>()=>shape.geometry.dispose(),[shape])
   return <mesh name={`${id}_${d6?'D6':'D8'}`} geometry={shape.geometry} material={mats} quaternion={pose.q} scale={scale} position={[x,pose.y,z]} castShadow receiveShadow />
 }
@@ -92,14 +122,23 @@ function PhysicalToken({spec,url}:{spec:ComponentSpec;url:string}) {
     <mesh position={[0,.177,0]} rotation={[0,Math.PI/8,0]} castShadow><cylinderGeometry args={[1.13,1.15,.046,8]}/><meshStandardMaterial color="#a68048" metalness={.75} roughness={.4}/></mesh>
     <mesh geometry={face} position={[0,.202,0]} rotation={[-Math.PI/2,0,0]}><meshStandardMaterial map={map} roughness={.68}/></mesh></group>
 }
+function StudyCamera({face}:{face:number}) {
+  const {camera,invalidate}=useThree()
+  useEffect(()=>{camera.position.set(2.5,3.8,4.7);camera.lookAt(0,.65,0);invalidate()},[camera,invalidate,face])
+  return null
+}
 export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
-  return <div className="piece-preview" aria-label={`${spec.title} interactive 3D preview`}><Canvas shadows camera={{position:[2.5,3.8,4.7],fov:35}} dpr={[1,1.5]}>
-    <color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
+  const [studyFace,setStudyFace]=useState(0)
+  const thumbs=useMemo(()=>ENDURANCE_IDEAS.map(idea=>enduranceThumbnail(idea.name)),[])
+  const endurance=spec.id==='endurance'
+  return <><div className="piece-preview" aria-label={`${spec.title} interactive 3D preview`}><Canvas shadows camera={{position:[2.5,3.8,4.7],fov:35}} dpr={[1,1.5]}>
+    {endurance&&<StudyCamera face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
     <Suspense fallback={null}><HeroEnvironment/>
-      {spec.category==='Dice'?<ComponentDie id={spec.id}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url}/>:null}
+      {spec.category==='Dice'?<ComponentDie id={spec.id} diameter={2.3} studyFace={endurance?studyFace:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url}/>:null}
     </Suspense>
     <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#28231d" roughness={1}/></mesh>
     <OrbitControls target={[0,spec.category==='Dice'?.65:.2,0]} minDistance={3.5} maxDistance={12} maxPolarAngle={Math.PI/2-.04} enablePan={false}/>
   </Canvas><span>Drag to turn · Scroll to zoom</span></div>
+    {endurance&&<section className="endurance-study" aria-label="Endurance symbol study"><h3>Eight faces · Eight ideas</h3><p>Each face carries a different symbol for comparison.</p><div className="endurance-options">{ENDURANCE_IDEAS.map((idea,i)=><button key={idea.name} aria-pressed={studyFace===i} onClick={()=>setStudyFace(i)}><img src={thumbs[i]} alt=""/><span>{i+1}. {idea.name}</span></button>)}</div><p className="endurance-caption">{ENDURANCE_IDEAS[studyFace].description}</p><p className="hint">Visual study only. The board retains its normal Endurance results.</p></section>}</>
 }
 
