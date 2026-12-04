@@ -1,5 +1,4 @@
-import { CONCENTRATION_IDEAS } from './concentrationStudy'
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls, RoundedBox, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
@@ -13,7 +12,7 @@ import { HeroEnvironment } from './HeroBoard'
 import { drawDefenseMark, drawResourceMark, drawRerollMark } from './diceGlyphs'
 
 const SYMBOLS: Record<string,FaceSymbol> = { Blank:'blank', Hit:'hit', 'Double hit':'doubleHit',Crit:'critical',Block:'shield','Double block':'doubleShield',Reroll:'reroll',Precision:'precision',Lock:'lock',Commit:'commit',Wild:'wild',Kick:'kick' }
-function componentFace(spec: ComponentSpec, face: string, mindVariant?: string) {
+function componentFace(spec: ComponentSpec, face: string) {
   const c = document.createElement('canvas'); c.width = c.height = 512
   const ctx = c.getContext('2d')!
   ctx.fillStyle = spec.color!; ctx.fillRect(0,0,512,512)
@@ -30,7 +29,7 @@ function componentFace(spec: ComponentSpec, face: string, mindVariant?: string) 
   } else if(face==='Block'||face==='Double block') {
     drawDefenseMark(ctx,face==='Double block')
   } else if(face.startsWith('Stamina')||face.startsWith('Focus')) {
-    drawResourceMark(ctx,face.startsWith('Stamina')?'heart':'thought',face.slice(face.indexOf('+')),mindVariant)
+    drawResourceMark(ctx,face.startsWith('Stamina')?'heart':'thought',face.slice(face.indexOf('+')))
   } else if (['Shove','Elbow','Trip'].includes(face)) {
     ctx.save();ctx.translate(256,256);ctx.fillStyle='#f3ddb0';ctx.strokeStyle='#f3ddb0';ctx.lineWidth=15;ctx.lineCap='round';ctx.lineJoin='round'
     if(face==='Shove') {
@@ -65,7 +64,7 @@ function metalGrain(iron:boolean) {
 }
 
 /** Reference-set dice only. Does not replace the match engine's distributions. */
-export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, studyFace, mindVariant }: {id:string;diameter?:number;x?:number;z?:number;floor?:number;index?:number;studyFace?:number;mindVariant?:string}) {
+export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, studyFace }: {id:string;diameter?:number;x?:number;z?:number;floor?:number;index?:number;studyFace?:number}) {
   const spec = BY_ID[id], d6=spec.faces!.length===6, scale=diameter/.84
   const shape = useMemo(() => d6 ? {geometry:new RoundedBoxGeometry(.58,.58,.58,3,.035),faceNormals:[]} : createBeveledOctahedron(.42,.032),[d6])
   const pose = useMemo(() => {
@@ -93,10 +92,10 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, stu
     const faceNames=spec.faces!
     const faces=faceNames.map((f,i)=>{
       if(isArmorDie(id)) {const {map,bump}=armorSurface(id,f,19+i*17);return new THREE.MeshPhysicalMaterial({map,bumpMap:bump,bumpScale:id==='wood'?.075:.045,roughness:id==='wood'?.36:iron?.53:steel?.25:.40,metalness:id==='wood'?0:1,envMapIntensity:steel?1.6:1.15})}
-      return new THREE.MeshPhysicalMaterial({map:componentFace(spec,f,mindVariant),...finish})
+      return new THREE.MeshPhysicalMaterial({map:componentFace(spec,f),...finish})
     })
     return d6?faces:[...faces,new THREE.MeshPhysicalMaterial({color:id==='steel'?'#a7aeba':id==='wood'?'#a26230':spec.color,...finish,roughness:id==='wood'?.32:metal?roughness*.72:.42})]
-  },[spec,id,d6,mindVariant])
+  },[spec,id,d6])
   useEffect(()=>()=>{const textures=new Set<THREE.Texture>();mats.forEach(m=>{for(const t of [m.map,m.bumpMap,m.roughnessMap])if(t)textures.add(t);m.dispose()});textures.forEach(t=>t.dispose())},[mats])
   useEffect(()=>()=>shape.geometry.dispose(),[shape])
   return <mesh name={`${id}_${d6?'D6':'D8'}`} geometry={shape.geometry} material={mats} quaternion={pose.q} scale={scale} position={[x,pose.y,z]} castShadow receiveShadow />
@@ -129,20 +128,17 @@ function StudyCamera({face}:{face:number}) {
   return null
 }
 export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
-  const [mindVariant,setMindVariant]=useState('engraved-classic-bold')
   const concentration=spec.id==='concentration'
-  const mindThumbs=useMemo(()=>CONCENTRATION_IDEAS.map(idea=>{const c=document.createElement('canvas');c.width=c.height=220;const ctx=c.getContext('2d')!;ctx.translate(-146,-132);drawResourceMark(ctx,'thought','+2',idea.id);return c.toDataURL()}),[])
   const defense=isArmorDie(spec.id)
   const studyFace=concentration?0:spec.faces?.findIndex(f=>f==='Block')??0
   return <><div className="piece-preview" aria-label={`${spec.title} interactive 3D preview`}><Canvas shadows camera={{position:[2.5,3.8,4.7],fov:35}} dpr={[1,1.5]}>
-    {(defense||concentration)&&<StudyCamera key={spec.id+mindVariant} face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
+    {(defense||concentration)&&<StudyCamera key={spec.id} face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
     <Suspense fallback={null}><HeroEnvironment/>
-      {spec.category==='Dice'?<ComponentDie id={spec.id} diameter={2.3} studyFace={defense||concentration?studyFace:undefined} mindVariant={concentration?mindVariant:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url}/>:null}
+      {spec.category==='Dice'?<ComponentDie id={spec.id} diameter={2.3} studyFace={defense||concentration?studyFace:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url}/>:null}
     </Suspense>
     <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#28231d" roughness={1}/></mesh>
     <OrbitControls target={[0,spec.category==='Dice'?.65:.2,0]} minDistance={3.5} maxDistance={12} maxPolarAngle={Math.PI/2-.04} enablePan={false}/>
   </Canvas><span>Drag to turn · Scroll to zoom</span></div>
-    {concentration&&<section className="endurance-study" aria-label="Concentration symbol options"><h3>Classic profile · line comparison</h3><p>Your original Classic profile plus three clearer engraving options.</p><div className="endurance-options classic-options">{CONCENTRATION_IDEAS.map((idea,i)=><button key={idea.id} aria-pressed={idea.id===mindVariant} onClick={()=>setMindVariant(idea.id)}><img src={mindThumbs[i]} alt=""/><span>{i+1}. {idea.name}</span></button>)}</div><p className="endurance-caption">{CONCENTRATION_IDEAS.find(idea=>idea.id===mindVariant)?.description}</p><p className="hint">Classic bold is the approved board symbol. Other options remain available here for comparison.</p></section>}
     {defense&&<section className="endurance-study"><h3>Wood → Bronze → Iron → Steel</h3><p>Carved wood, weathered bronze, forged iron, and polished steel with gold edging. Select an armor die in the collection to compare materials.</p></section>}</>
 }
 

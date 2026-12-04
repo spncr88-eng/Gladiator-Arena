@@ -1,4 +1,4 @@
-import { drawMindInterior } from './concentrationStudy'
+import { drawMindInterior } from './concentrationGlyph'
 /** Bold, engraved tabletop marks sized to the safe area of an octahedron face. */
 export function drawDefenseMark(ctx: CanvasRenderingContext2D, double = false) {
   const shield = (x: number, scale: number) => {
@@ -14,7 +14,7 @@ export function drawDefenseMark(ctx: CanvasRenderingContext2D, double = false) {
   if(double) { shield(215,.72); shield(292,.72) } else shield(256,1)
 }
 
-export function drawResourceMark(ctx: CanvasRenderingContext2D, kind: 'heart' | 'lungs' | 'thought', amount: string, thoughtVariant: string = 'engraved-classic-bold') {
+export function drawResourceMark(ctx: CanvasRenderingContext2D, kind: 'heart' | 'lungs' | 'thought', amount: string) {
   ctx.save(); ctx.translate(256,233)
   ctx.fillStyle='#f3ddb0'; ctx.strokeStyle='#173360'; ctx.lineWidth=5; ctx.lineJoin='round'
   if(kind==='heart') {
@@ -35,14 +35,7 @@ export function drawResourceMark(ctx: CanvasRenderingContext2D, kind: 'heart' | 
     const head=new Path2D('M -40 57 L -39 30 Q -70 7 -62 -30 Q -53 -68 -15 -69 Q 24 -72 37 -40 L 42 -19 L 59 2 Q 63 9 49 12 L 39 12 L 38 29 Q 37 43 12 42 L 12 57 Z')
     ctx.fill(head);ctx.stroke(head)
     ctx.strokeStyle='#234372';ctx.lineWidth=5;ctx.lineCap='round'
-    if(thoughtVariant) drawMindInterior(ctx,thoughtVariant)
-    else {
-    // Side-view cerebral silhouette with broad, readable grooves.
-    const brain=new Path2D('M -43 -16 C -53 -20 -53 -32 -47 -37 C -51 -47 -42 -56 -33 -54 C -27 -64 -13 -62 -8 -57 C 3 -62 15 -55 16 -47 C 28 -43 26 -30 20 -26 C 24 -15 15 -7 5 -10 L -12 -6 C -24 0 -40 -4 -43 -16 Z')
-    ctx.fillStyle='#234372';ctx.fill(brain)
-    ctx.strokeStyle='#f3ddb0';ctx.lineWidth=4.5
-    ctx.stroke(new Path2D('M -34 -47 C -25 -48 -21 -40 -27 -34 C -33 -28 -28 -20 -21 -20 M -9 -51 C -17 -42 -7 -39 0 -42 C 9 -45 14 -37 8 -31 M -42 -26 C -36 -29 -32 -22 -35 -15 M -7 -29 C -15 -24 -12 -15 -3 -16 L 10 -18'))
-    }
+    drawMindInterior(ctx)
   }
   ctx.restore()
   ctx.fillStyle='#f3ddb0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 44px Georgia'
