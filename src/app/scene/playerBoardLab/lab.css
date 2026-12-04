@@ -13,3 +13,5 @@
 .shield-tier-title{text-transform:uppercase;letter-spacing:.18em;font-size:11px;color:#d7b879;margin:18px 0 0}.shield-tier-title+.endurance-options{margin-top:7px}
 
 .shield-preview-label{font-size:13px;color:#dfc58d;margin:0 0 10px}
+
+.classic-options{grid-template-columns:repeat(2,minmax(0,1fr))}.classic-options img{width:110px;height:110px}
