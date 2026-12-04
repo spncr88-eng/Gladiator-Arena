@@ -1,6 +1,6 @@
 export const CONCENTRATION_IDEAS = [
  {id:'engraved-classic',name:'Classic · original',description:'Your chosen Classic profile, completely unchanged for comparison.'},
- {id:'engraved-classic-clear',name:'Classic · stronger',description:'The same profile and folds with slightly thicker, darker lines.'},
+ {id:'engraved-classic-clear',name:'Classic · stronger',description:'The same profile and folds with slightly thicker lines in the original blue.'},
  {id:'engraved-classic-bold',name:'Classic · bold',description:'The same profile and folds with a more pronounced engraving.'},
  {id:'engraved-classic-spaced',name:'Classic · open detail',description:'The same outer profile, with stronger lines and more space between the interior folds.'},
 ] as const
@@ -21,7 +21,6 @@ export function drawMindInterior(ctx:CanvasRenderingContext2D,id:string){
   const classic=id.startsWith('engraved-classic')
   const refined=classic&&id!=='engraved-classic'
   if(classic)ctx.scale(.91,.94)
-  if(refined)ctx.strokeStyle='#11294e'
   const outline=id==='engraved-flow'||classic
    ?p('M -34 8 C -40 0 -36 -13 -30 -18 C -27 -28 -13 -32 -3 -30 C 8 -34 23 -27 27 -20 C 38 -17 41 -5 35 3 C 35 13 20 19 9 15 C -1 21 -18 19 -25 15 C -30 16 -36 13 -34 8 Z')
    :p('M -33 7 C -40 4 -40 -6 -35 -12 C -37 -20 -29 -27 -22 -27 C -18 -33 -8 -35 0 -31 C 8 -34 18 -29 21 -24 C 30 -24 36 -17 35 -10 C 42 -3 38 8 32 11 C 28 17 17 18 10 15 L -1 17 C -11 22 -25 19 -29 14 C -35 15 -38 11 -33 7 Z')
