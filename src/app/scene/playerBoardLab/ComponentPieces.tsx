@@ -8,6 +8,7 @@ import { drawCombatSymbol } from '../../dice/symbols/drawSymbol'
 import type { FaceSymbol } from '../../../data'
 import { BY_ID, type ComponentSpec } from './componentCatalog'
 import { HeroEnvironment } from './HeroBoard'
+import { drawDefenseMark, drawResourceMark } from './diceGlyphs'
 
 const SYMBOLS: Record<string,FaceSymbol> = { Blank:'blank', Hit:'hit', 'Double hit':'doubleHit',Crit:'critical',Block:'shield','Double block':'doubleShield',Reroll:'reroll',Precision:'precision',Lock:'lock',Commit:'commit',Wild:'wild',Kick:'kick' }
 function componentFace(spec: ComponentSpec, face: string) {
@@ -17,8 +18,15 @@ function componentFace(spec: ComponentSpec, face: string) {
   // Deterministic fine pigment, visible close up without looking like marble.
   for (let i=0;i<1600;i++) { ctx.fillStyle = i%2?'#ffffff06':'#00000005'; ctx.fillRect((i*137)%512,(i*277)%512,2,2) }
   if (spec.id === 'white' && face === 'Hit') {
-    ctx.save();ctx.translate(256,256);ctx.rotate(.55);ctx.strokeStyle='#302a24';ctx.lineWidth=13
-    ctx.beginPath();ctx.moveTo(0,-68);ctx.lineTo(0,65);ctx.moveTo(-30,27);ctx.lineTo(30,27);ctx.stroke();ctx.restore()
+    // Use exactly the same attack artwork as red/black, with dark ink for ivory resin.
+    const ink=document.createElement('canvas');ink.width=ink.height=512
+    const mark=ink.getContext('2d')!;drawCombatSymbol(mark,'hit',512)
+    mark.globalCompositeOperation='source-in';mark.fillStyle='#302a24';mark.fillRect(0,0,512,512)
+    ctx.drawImage(ink,0,0)
+  } else if(face==='Block'||face==='Double block') {
+    drawDefenseMark(ctx,face==='Double block')
+  } else if(face.startsWith('Stamina')||face.startsWith('Focus')) {
+    drawResourceMark(ctx,face.startsWith('Stamina')?'muscle':'thought',face.slice(face.indexOf('+')))
   } else if (['Shove','Elbow','Trip'].includes(face)) {
     ctx.save();ctx.translate(256,256);ctx.fillStyle='#f3ddb0';ctx.strokeStyle='#f3ddb0';ctx.lineWidth=15;ctx.lineCap='round';ctx.lineJoin='round'
     if(face==='Shove') {
