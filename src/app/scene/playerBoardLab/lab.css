@@ -9,3 +9,7 @@
 
 /* Six sculpted defense studies: larger artwork for side-by-side comparison. */
 .endurance-options{grid-template-columns:repeat(3,minmax(0,1fr))}.endurance-options button{background:#1b1916;padding:9px 5px}.endurance-options img{width:86px;height:86px}.endurance-options button[aria-pressed=true]{background:#403423}@media(max-width:750px){.endurance-options{grid-template-columns:repeat(2,minmax(0,1fr))}.endurance-options img{width:66px;height:66px}}
+
+.shield-tier-title{text-transform:uppercase;letter-spacing:.18em;font-size:11px;color:#d7b879;margin:18px 0 0}.shield-tier-title+.endurance-options{margin-top:7px}
+
+.shield-preview-label{font-size:13px;color:#dfc58d;margin:0 0 10px}

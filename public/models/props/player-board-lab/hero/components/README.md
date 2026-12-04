@@ -19,3 +19,5 @@ Defense pieces use fully metallic physical materials with reflection-driven high
 
 
 The revised shield study offers six sculpted metal designs: Legion thunder, Spartan bronze, Lion guard, Imperial eagle, Solar aegis, and Iron bulwark. Their raised-looking artwork uses deterministic Canvas paths, metallic gradients, rim highlights and contact shadows. Six study faces plus two blank faces retain all eight D8 face material slots. These are comparison previews only; approved board geometry, current defense glyph, and gameplay distributions remain unchanged.
+
+Nine additional shield studies explore three quality tiers: rough wood/leather/patched bronze, reinforced military iron, and polished platinum with restrained gold inlay. The library groups three options per tier and switches the preview die metal with the selected shield. Earlier six designs remain archived in shieldStudy.ts. Board glyphs and gameplay are unchanged. The study die uses a comparison face and is not a distribution reference.
