@@ -41,6 +41,6 @@ describe('December 4 component reference', () => {
       expect(createLayout('hero',settings)).toEqual(original)
       expect(settings.gladiator).toBe(gladiator.id);expect(settings.blueDie).toBe(blueDie)
     }
-    expect(sanitizeSettings('hero',{gladiator:'unknown',blueDie:'invalid'})).toMatchObject({gladiator:'murmillo',blueDie:'endurance'})
+    expect(sanitizeSettings('hero',{gladiator:'unknown',blueDie:'invalid'})).toMatchObject({gladiator:'varro',blueDie:'endurance'})
   })
 })

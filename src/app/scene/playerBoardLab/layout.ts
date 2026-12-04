@@ -5,7 +5,7 @@ export type WeaponId = 'gladius' | 'axe' | 'mace' | 'dagger' | 'greatsword' | 'w
 export type Progression = 'starting' | 'developed' | 'full'
 
 export const PRESETS = {
-  hero: { name: 'Hero board', subtitle: 'Approved Roman tabletop design', description: 'Carved limestone, antique bronze and recessed fabric. A larger gladiator card, equal equipment slots and room to grow.', width: 15.2, depth: 10.2 },
+  hero: { name: 'Hero board', subtitle: 'Approved Roman tabletop design', description: 'Carved limestone, antique bronze and recessed fabric. A standard trading-size gladiator card, equal equipment slots and room to grow.', width: 15.2, depth: 10.2 },
   imperial: { name: 'Imperial', subtitle: 'Three clear zones', description: 'Identity and resources on the left, equipment at the center, dice and reactions on the right.', width: 13.8, depth: 9.2 },
   duelist: { name: 'Duelist', subtitle: 'A compact two-column board', description: 'A full-height equipment silhouette beside a compact identity and dice column. Resources sit within easy reach.', width: 11.8, depth: 10.6 },
   triptych: { name: 'Triptych', subtitle: 'Separate tabletop wings', description: 'An equipment tablet between independent identity and combat wings. More breathing room for hands and cards.', width: 15.2, depth: 9.4 },
@@ -22,7 +22,7 @@ export type Settings = {
 export function defaults(id: LayoutId): Settings {
   return { width: PRESETS[id].width, depth: PRESETS[id].depth, cardWidth: 1.2, cardRatio: 1.5,
     spacing: 0.18, elevation: id === 'hero' ? 58 : 64, azimuth: 0, distance: id === 'imperial' ? 18 : 20,
-    targetX: 0, targetZ: 0, gladiator: 'murmillo', reactionSet: 'defensive', blueDie: 'endurance', theme: 'red', populated: true, weapon: 'gladius', offhand: 'dagger', progression: 'starting',
+    targetX: 0, targetZ: 0, gladiator: 'varro', reactionSet: 'defensive', blueDie: 'endurance', theme: 'red', populated: true, weapon: 'gladius', offhand: 'dagger', progression: 'starting',
     ...(id === 'hero' ? { cardRatio: HERO.equipmentMm.height / HERO.equipmentMm.width } : {}) }
 }
 export const LIMITS = {
@@ -44,7 +44,7 @@ export function sanitizeSettings(id: LayoutId, input: unknown): Settings {
   if (weapons.includes(data.weapon as WeaponId)) settings.weapon = data.weapon as WeaponId
   if (data.offhand === 'shield' || weapons.includes(data.offhand as WeaponId)) settings.offhand = data.offhand as Settings['offhand']
   if (['starting', 'developed', 'full'].includes(String(data.progression))) settings.progression = data.progression as Progression
-  if (['murmillo','livia','felix','brutus','cassius','octavia','tiberius','valeria'].includes(String(data.gladiator))) settings.gladiator = String(data.gladiator)
+  if (['varro','felix','decimus','titus','cassius','livia','brutus','talon'].includes(String(data.gladiator))) settings.gladiator = String(data.gladiator)
   if (data.reactionSet === 'advanced') settings.reactionSet = 'advanced'
   if (['endurance','concentration','adrenaline','brawling'].includes(String(data.blueDie))) settings.blueDie = data.blueDie as Settings['blueDie']
   if (id === 'hero') {

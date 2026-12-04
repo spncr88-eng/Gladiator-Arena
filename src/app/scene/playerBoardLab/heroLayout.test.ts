@@ -6,10 +6,10 @@ import { deckGeometry, pocketRects } from './heroGeometry'
 
 const layout = createLayout('hero', defaults('hero'))
 describe('hero board physical clearances', () => {
-  it('fits the larger 70 × 120 card with clearance and separate engraved labels', () => {
+  it('fits the standard 63 × 88 card with clearance and separate engraved labels', () => {
     const gladiator = layout.cards.find(c => c.id === 'gladiator')!
-    expect(gladiator.width / HERO.unitsPerMm).toBeCloseTo(70)
-    expect(gladiator.depth / HERO.unitsPerMm).toBeCloseTo(120)
+    expect(gladiator.width / HERO.unitsPerMm).toBeCloseTo(63)
+    expect(gladiator.depth / HERO.unitsPerMm).toBeCloseTo(88)
     const occupied = heroOccupiedRects(layout)
     for (let i = 0; i < occupied.length; i++) {
       const a = occupied[i]

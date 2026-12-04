@@ -2,7 +2,7 @@
 import { TACTICS } from './tacticsCards'
 
 export const COMPONENT_ROOT = '/models/props/player-board-lab/hero/components/'
-export const SHEETS = ['weapons', 'reactions', 'dice', 'gladiators', 'equipment', 'rules', 'tactics'] as const
+export const SHEETS = ['weapons', 'reactions', 'dice', 'gladiators-trading', 'equipment', 'rules', 'tactics'] as const
 export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules'
 export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string }
 const weaponRows = [
@@ -16,14 +16,14 @@ const weaponRows = [
   ['trident','Trident','2 black dice. Range 2.','Weapon Bind — The target cannot use Mastery Dice on their next attack.'],
 ]
 const rosterRows = [
-  ['murmillo','Murmillo','Balanced Shield Fighter','HP 10 · Move 3 · Stamina 5','Perfect Defense · 4 Focus','The attacker rerolls any number of attack dice chosen by the defender.'],
-  ['livia','Livia','Agile Duelist','HP 8 · Move 4 · Stamina 6','Haste · 6 Focus','Choose to act first or second this round. Gain +2 movement until end of round.'],
-  ['felix','Felix','Steady Veteran','HP 9 · Move 3 · Stamina 5','Second Wind · 5 Focus','Completely restore your stamina.'],
-  ['brutus','Brutus','Heavy Striker','HP 10 · Move 2 · Stamina 5','Overwhelming Force · 7 Focus','Immediately perform one additional weapon-only attack.'],
-  ['cassius','Cassius','Balanced Duelist','HP 9 · Move 3 · Stamina 5','Blood Feast · 6 Focus','During this activation, when you deal damage, heal 1. Maximum 2 health restored.'],
-  ['octavia','Octavia','Control Fighter','HP 9 · Move 4 · Stamina 5','Ensnare · 4 Focus','The target gets −2 movement on its next activation.'],
-  ['tiberius','Tiberius','Attrition Fighter','HP 10 · Move 3 · Stamina 5','Exhaust · 6 Focus','For the rest of this round, each time you damage an opponent, that opponent loses 1 stamina.'],
-  ['valeria','Valeria','Resolute Gladiator','HP 9 · Move 3 · Stamina 6','Rally · 5 Focus','Gain 2 focus and recover 2 stamina.'],
+  ['varro','Varro','HP 6 · Stamina 4 · Move 3','Flurry · 7 Focus','Perform a second attack only with Weapon Dice.'],
+  ['felix','Felix','HP 6 · Stamina 4 · Move 3','Ensnare · 6 Focus','Target loses 2 Move during their next activation.'],
+  ['decimus','Decimus','HP 6 · Stamina 4 · Move 3','Perfect Defense · 5 Focus','The attacker rerolls any number of attack dice chosen by the defender.'],
+  ['titus','Titus','HP 6 · Stamina 4 · Move 3','Second Wind · 5 Focus','Completely restore your Stamina. Can also be used during an opponent’s activation before choosing a Reaction.'],
+  ['cassius','Cassius','HP 6 · Stamina 4 · Move 3','Blood Feast · 6 Focus','During this activation, heal for half the damage you deal, rounded up.'],
+  ['livia','Livia','HP 6 · Stamina 4 · Move 3','Haste · 5 Focus','Play after initiative is revealed. Choose whether to go first or second. Gain 2 Move this round.'],
+  ['brutus','Brutus','HP 6 · Stamina 4 · Move 3','Exhaust · 4 Focus','If your attack deals damage, drain 2 Stamina from the opponent. Excess drain causes Knockdown.'],
+  ['talon','Talon','HP 6 · Stamina 4 · Move 3','Reversal · 5 Focus','Before rolling Defense Dice, activate Reversal. If you take damage, return half the damage to the attacker, rounded down, to a minimum of 1.'],
 ]
 export const ENSNARE_NOTE = 'Reference difference: Octavia says −2 movement on the next activation; the Ensnared token says movement becomes 0. These are preserved as supplied, pending a rules decision.'
 const reactions = [
@@ -47,7 +47,7 @@ export const DICE: ComponentSpec[] = [
   { id:'brawling',title:'Brawling · d6',color:'#244a99',faces:['Kick','Kick','Shove','Elbow','Trip','Blank'] },
 ].map(d => ({ ...d, category:'Dice',text:d.text ?? [] }))
 export const CATALOG: ComponentSpec[] = [
-  ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:'gladiators',rect:[32+(i%4)*348, i<4?109:590,340,473],...(id==='octavia'?{note:ENSNARE_NOTE}:{})})),
+  ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:'gladiators-trading',rect:[[14,301,589,878][i%4],i<4?25:419,280,i<4?385:420]})),
   ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text,sheet:'weapons',rect:[20+(i%4)*355,i<4?22:549,343,507]})),
   ...['Helmet','Shield','Cuirass','Greaves'].map((title,i): ComponentSpec => ({id:title.toLowerCase(),title,category:'Armor',text:['Basic armor: adds 1 Bronze Defense Die in the current prototype.'],sheet:'equipment',rect:[i%2?159:32,i<2?295:476,113,146]})),
   ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:'reactions',rect:[66,257+i*112,410,106]})),

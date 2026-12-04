@@ -3,7 +3,7 @@ import type { BoardLayout, Progression, Rect, Settings, Slot, Track } from './la
 /** Physical card convention for this isolated study; the live-table scale is unchanged. */
 export const HERO = {
   equipmentMm: { width: 41, height: 63 },
-  gladiatorMm: { width: 70, height: 120 },
+  gladiatorMm: { width: 63, height: 88 },
   unitsPerMm: 1.2 / 41,
   cardClearance: 0.085,
   topY: 0.31,

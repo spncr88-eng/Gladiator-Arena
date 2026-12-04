@@ -12,19 +12,21 @@ export const WEAPONS: Record<WeaponId, { title: string; sheet: number; side: num
 export type HeroCardAsset = { map: THREE.CanvasTexture; url: string; title: string; sample: boolean; aspect: number }
 
 /** Runtime atlas extraction only: the four original source sheets remain byte-identical. */
-function atlasCard(source: HTMLImageElement, rect: readonly number[], title: string, sample = false): HeroCardAsset {
+function atlasCard(source: HTMLImageElement, rect: readonly number[], title: string, sample = false, aspect?: number): HeroCardAsset {
   const [x, y, w, h] = rect
-  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h
+  const canvas = document.createElement('canvas'); canvas.width = aspect ? 630 : w; canvas.height = aspect ? 880 : h
   const ctx = canvas.getContext('2d')!
-  ctx.drawImage(source, x, y, w, h, 0, 0, w, h)
+  const scale = Math.min(canvas.width / w, canvas.height / h)
+  if (aspect) { ctx.fillStyle = '#17120d'; ctx.fillRect(0, 0, canvas.width, canvas.height) }
+  ctx.drawImage(source, x, y, w, h, (canvas.width-w*scale)/2, (canvas.height-h*scale)/2, w*scale, h*scale)
   const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16
-  return { map, url: canvas.toDataURL(), title, sample, aspect: w / h }
+  return { map, url: canvas.toDataURL(), title, sample, aspect: canvas.width / canvas.height }
 }
 
 /** Exact atlas artwork, with typeset portrait reaction cards adapted from the reference rows. */
 export function createComponentAssets(sheets: Record<string, HTMLImageElement>): Record<string, HeroCardAsset> {
   return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect).map(c => [c.id,
-    c.category === 'Reactions' ? reactionCard(sheets.reactions, c) : atlasCard(sheets[c.sheet!], c.rect!, c.title)]))
+    c.category === 'Reactions' ? reactionCard(sheets.reactions, c) : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined)]))
 }
 
 function reactionCard(source: HTMLImageElement, spec: ComponentSpec): HeroCardAsset {

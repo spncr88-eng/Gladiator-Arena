@@ -13,7 +13,7 @@ export function ComponentText({spec}: {spec:ComponentSpec}) {
 }
 export function ComponentLibrary({open,onClose,cards,onPlace}: {open:boolean;onClose:()=>void;cards:CardPreview[];onPlace:(patch:Partial<Settings>)=>void}) {
   const dialog=useRef<HTMLDialogElement>(null)
-  const [category,setCategory]=useState<Category>('Gladiators'),[selected,setSelected]=useState('murmillo'),[mode,setMode]=useState<'art'|'3d'>('art'),[zoom,setZoom]=useState(1)
+  const [category,setCategory]=useState<Category>('Gladiators'),[selected,setSelected]=useState('varro'),[mode,setMode]=useState<'art'|'3d'>('art'),[zoom,setZoom]=useState(1)
   const spec=BY_ID[selected],card=cards.find(c=>c.id==='component:'+selected)
   useEffect(()=>{if(open&&!dialog.current?.open)dialog.current?.showModal();if(!open&&dialog.current?.open)dialog.current.close()},[open])
   const choose=(id:string)=>{document.querySelector('.collection-detail')?.scrollTo(0,0);setSelected(id);setZoom(1);setMode(['Dice','Tokens','Resources'].includes(BY_ID[id].category)?'3d':'art')}
