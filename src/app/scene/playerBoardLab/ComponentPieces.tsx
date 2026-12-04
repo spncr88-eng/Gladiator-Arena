@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { drawCombatSymbol } from '../../dice/symbols/drawSymbol'
 import type { FaceSymbol } from '../../../data'
 import { BY_ID, type ComponentSpec } from './componentCatalog'
-import { ENDURANCE_IDEAS, drawEnduranceIdea, enduranceThumbnail } from './enduranceStudy'
+import { SHIELD_IDEAS, drawShieldIdea, shieldThumbnail } from './shieldStudy'
 import { HeroEnvironment } from './HeroBoard'
 import { drawDefenseMark, drawResourceMark, drawRerollMark } from './diceGlyphs'
 
@@ -18,8 +18,8 @@ function componentFace(spec: ComponentSpec, face: string) {
   ctx.fillStyle = spec.color!; ctx.fillRect(0,0,512,512)
   // Deterministic fine pigment, visible close up without looking like marble.
   for (let i=0;i<1600;i++) { ctx.fillStyle = i%2?'#ffffff06':'#00000005'; ctx.fillRect((i*137)%512,(i*277)%512,2,2) }
-  if (ENDURANCE_IDEAS.some(idea=>idea.name===face)) {
-    drawEnduranceIdea(ctx,face)
+  if (SHIELD_IDEAS.some(idea=>idea.name===face)) {
+    drawShieldIdea(ctx,face)
   } else if (spec.id === 'white' && face === 'Hit') {
     // Use exactly the same attack artwork as red/black, with dark ink for ivory resin.
     const ink=document.createElement('canvas');ink.width=ink.height=512
@@ -31,7 +31,7 @@ function componentFace(spec: ComponentSpec, face: string) {
   } else if(face==='Block'||face==='Double block') {
     drawDefenseMark(ctx,face==='Double block')
   } else if(face.startsWith('Stamina')||face.startsWith('Focus')) {
-    drawResourceMark(ctx,face.startsWith('Stamina')?'lungs':'thought',face.slice(face.indexOf('+')))
+    drawResourceMark(ctx,face.startsWith('Stamina')?'heart':'thought',face.slice(face.indexOf('+')))
   } else if (['Shove','Elbow','Trip'].includes(face)) {
     ctx.save();ctx.translate(256,256);ctx.fillStyle='#f3ddb0';ctx.strokeStyle='#f3ddb0';ctx.lineWidth=15;ctx.lineCap='round';ctx.lineJoin='round'
     if(face==='Shove') {
@@ -85,14 +85,14 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, stu
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyQuaternion(q);min=Math.min(min,v.y)}
     return {q,y:floor-min*scale+.002}
   },[shape,d6,index,floor,scale,studyFace])
-  const study=studyFace !== undefined && id==='endurance'
+  const study=studyFace !== undefined && ['bronze','iron','platinum'].includes(id)
   const mats=useMemo(()=>{
     const metal=['bronze','iron','platinum'].includes(id),platinum=id==='platinum',iron=id==='iron'
     const grain=metal?metalGrain(iron):null
     const roughness=platinum?.23:iron?.48:.34
     const finish={roughness:metal?roughness:.43,metalness:metal?1:0,envMapIntensity:metal?(platinum?2.4:1.8):.3,
       ...(grain?{bumpMap:grain,bumpScale:iron?.009:.0025,roughnessMap:grain}:{}),anisotropy:platinum?.35:0}
-    const faceNames=study?ENDURANCE_IDEAS.map(idea=>idea.name):spec.faces!
+    const faceNames=study?SHIELD_IDEAS.map(idea=>idea.name):spec.faces!
     const faces=faceNames.map(f=>new THREE.MeshPhysicalMaterial({map:componentFace(spec,f),...finish}))
     return d6?faces:[...faces,new THREE.MeshPhysicalMaterial({color:spec.color,...finish,roughness:metal?roughness*.72:.42})]
   },[spec,id,d6,study])
@@ -129,16 +129,16 @@ function StudyCamera({face}:{face:number}) {
 }
 export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
   const [studyFace,setStudyFace]=useState(0)
-  const thumbs=useMemo(()=>ENDURANCE_IDEAS.map(idea=>enduranceThumbnail(idea.name)),[])
-  const endurance=spec.id==='endurance'
+  const thumbs=useMemo(()=>SHIELD_IDEAS.map(idea=>shieldThumbnail(idea.name)),[])
+  const defense=['bronze','iron','platinum'].includes(spec.id)
   return <><div className="piece-preview" aria-label={`${spec.title} interactive 3D preview`}><Canvas shadows camera={{position:[2.5,3.8,4.7],fov:35}} dpr={[1,1.5]}>
-    {endurance&&<StudyCamera face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
+    {defense&&<StudyCamera face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
     <Suspense fallback={null}><HeroEnvironment/>
-      {spec.category==='Dice'?<ComponentDie id={spec.id} diameter={2.3} studyFace={endurance?studyFace:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url}/>:null}
+      {spec.category==='Dice'?<ComponentDie id={spec.id} diameter={2.3} studyFace={defense?studyFace:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url}/>:null}
     </Suspense>
     <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#28231d" roughness={1}/></mesh>
     <OrbitControls target={[0,spec.category==='Dice'?.65:.2,0]} minDistance={3.5} maxDistance={12} maxPolarAngle={Math.PI/2-.04} enablePan={false}/>
   </Canvas><span>Drag to turn · Scroll to zoom</span></div>
-    {endurance&&<section className="endurance-study" aria-label="Endurance symbol study"><h3>Eight faces · Eight ideas</h3><p>Each face carries a different symbol for comparison.</p><div className="endurance-options">{ENDURANCE_IDEAS.map((idea,i)=><button key={idea.name} aria-pressed={studyFace===i} onClick={()=>setStudyFace(i)}><img src={thumbs[i]} alt=""/><span>{i+1}. {idea.name}</span></button>)}</div><p className="endurance-caption">{ENDURANCE_IDEAS[studyFace].description}</p><p className="hint">Visual study only. The board retains its normal Endurance results.</p></section>}</>
+    {defense&&<section className="endurance-study" aria-label="Defense shield options"><h3>Eight shield options</h3><p>Compare a different shield design on each face.</p><div className="endurance-options">{SHIELD_IDEAS.map((idea,i)=><button key={idea.name} aria-pressed={studyFace===i} onClick={()=>setStudyFace(i)}><img src={thumbs[i]} alt=""/><span>{i+1}. {idea.name}</span></button>)}</div><p className="endurance-caption">{SHIELD_IDEAS[studyFace].description}</p><p className="hint">Preview options only. The board keeps the current shield until you choose a replacement.</p></section>}</>
 }
 

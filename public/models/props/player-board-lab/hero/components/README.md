@@ -12,6 +12,9 @@ Known source difference: Octavia's Ensnare says -2 movement next activation; the
 
 Sources: ChatGPT Image Dec 4, 2026, 12_12_12 AM-1.png through 12_12_17 AM-6.png, mapped respectively to weapons, reactions, dice, gladiators, equipment and rules.
 
-The Endurance library preview now carries eight distinct icon ideas on its eight faces: Breath, Heartbeat, Hourglass, Footsteps, Oak leaf, Torch, Laurel and Tortoise. Thumbnail controls rotate the chosen face toward the viewer. This is a visual comparison; the board uses the normal Endurance distribution. Concentration has a refined two-hemisphere brain inside the head silhouette. Defense shields use a clean open center, without bosses or internal ornament.
+The selected Endurance symbol is now the heartbeat, used on all stamina-recovery faces in the board and library. Concentration uses a solid side-view brain silhouette with broad contrasting folds inside the head. The earlier Endurance idea artwork remains in source as an archived study.
 
 Defense pieces use fully metallic physical materials with reflection-driven highlights. Platinum has a fine brushed finish and polished bevels; iron has a darker, rougher microtexture. These materials are shared by the board and library previews.
+
+
+Defense library previews now compare eight shield designs, one on each d8 face: Open shield, Central boss, Laurel crest, Sunburst, Spartan round, Round boss, Round laurel and Thunderbolt. Clicking a thumbnail faces that option toward the viewer. This is a visual study across bronze, iron and platinum; the board retains its current open-shield symbol and normal defense results until the user selects a replacement.

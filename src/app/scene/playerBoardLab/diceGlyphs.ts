@@ -13,10 +13,14 @@ export function drawDefenseMark(ctx: CanvasRenderingContext2D, double = false) {
   if(double) { shield(215,.72); shield(292,.72) } else shield(256,1)
 }
 
-export function drawResourceMark(ctx: CanvasRenderingContext2D, kind: 'lungs' | 'thought', amount: string) {
+export function drawResourceMark(ctx: CanvasRenderingContext2D, kind: 'heart' | 'lungs' | 'thought', amount: string) {
   ctx.save(); ctx.translate(256,233)
   ctx.fillStyle='#f3ddb0'; ctx.strokeStyle='#173360'; ctx.lineWidth=5; ctx.lineJoin='round'
-  if(kind==='lungs') {
+  if(kind==='heart') {
+    ctx.fill(new Path2D('M 0 57 C -25 34 -69 5 -63 -27 C -57 -58 -19 -61 0 -31 C 19 -61 57 -58 63 -27 C 69 5 25 34 0 57 Z'))
+    ctx.strokeStyle='#234372';ctx.lineWidth=7;ctx.lineCap='round'
+    ctx.stroke(new Path2D('M -46 0 L -25 0 L -12 -20 L 3 27 L 15 -8 L 25 0 L 46 0'))
+  } else if(kind==='lungs') {
     // Breath and staying power: paired lungs with a clear central airway.
     const left=new Path2D('M -17 -45 Q -35 -54 -51 -27 Q -71 1 -68 36 Q -65 56 -44 49 L -16 36 Q -8 30 -12 7 Z')
     const right=new Path2D('M 17 -45 Q 35 -54 51 -27 Q 71 1 68 36 Q 65 56 44 49 L 16 36 Q 8 30 12 7 Z')
@@ -30,10 +34,12 @@ export function drawResourceMark(ctx: CanvasRenderingContext2D, kind: 'lungs' | 
     const head=new Path2D('M -40 57 L -39 30 Q -70 7 -62 -30 Q -53 -68 -15 -69 Q 24 -72 37 -40 L 42 -19 L 59 2 Q 63 9 49 12 L 39 12 L 38 29 Q 37 43 12 42 L 12 57 Z')
     ctx.fill(head);ctx.stroke(head)
     ctx.strokeStyle='#234372';ctx.lineWidth=5;ctx.lineCap='round'
-    const brain=new Path2D('M -18 -51 C -25 -62 -40 -56 -40 -46 C -53 -46 -54 -30 -45 -25 C -52 -12 -37 -5 -29 -12 C -23 -3 -15 -9 -16 -18 L -16 -43 Q -15 -49 -18 -51 M -8 -51 C -1 -60 12 -54 11 -44 C 25 -42 24 -28 16 -24 C 23 -11 9 -5 2 -12 C -5 -3 -12 -9 -11 -18 L -11 -43 Q -12 -49 -8 -51')
-    ctx.stroke(brain)
-    ctx.lineWidth=4
-    ctx.stroke(new Path2D('M -39 -43 Q -27 -42 -30 -31 M -44 -25 Q -31 -29 -27 -20 M 10 -42 Q -1 -40 2 -30 M 15 -24 Q 3 -28 -1 -19'))
+    // Side-view cerebral silhouette with broad, readable grooves.
+    const brain=new Path2D('M -43 -16 C -53 -20 -53 -32 -47 -37 C -51 -47 -42 -56 -33 -54 C -27 -64 -13 -62 -8 -57 C 3 -62 15 -55 16 -47 C 28 -43 26 -30 20 -26 C 24 -15 15 -7 5 -10 L -12 -6 C -24 0 -40 -4 -43 -16 Z')
+    ctx.fillStyle='#234372';ctx.fill(brain)
+    ctx.strokeStyle='#f3ddb0';ctx.lineWidth=4.5
+    ctx.stroke(new Path2D('M -34 -47 C -25 -48 -21 -40 -27 -34 C -33 -28 -28 -20 -21 -20 M -9 -51 C -17 -42 -7 -39 0 -42 C 9 -45 14 -37 8 -31 M -42 -26 C -36 -29 -32 -22 -35 -15 M -7 -29 C -15 -24 -12 -15 -3 -16 L 10 -18'))
+
 
 
   }
