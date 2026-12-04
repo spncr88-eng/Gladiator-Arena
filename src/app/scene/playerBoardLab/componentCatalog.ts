@@ -1,6 +1,8 @@
 /** Supplied December 4 prototype references. Presentation data only, not combat rules. */
+import { TACTICS } from './tacticsCards'
+
 export const COMPONENT_ROOT = '/models/props/player-board-lab/hero/components/'
-export const SHEETS = ['weapons', 'reactions', 'dice', 'gladiators', 'equipment', 'rules'] as const
+export const SHEETS = ['weapons', 'reactions', 'dice', 'gladiators', 'equipment', 'rules', 'tactics'] as const
 export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules'
 export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string }
 const weaponRows = [
@@ -49,7 +51,7 @@ export const CATALOG: ComponentSpec[] = [
   ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text,sheet:'weapons',rect:[20+(i%4)*355,i<4?22:549,343,507]})),
   ...['Helmet','Shield','Cuirass','Greaves'].map((title,i): ComponentSpec => ({id:title.toLowerCase(),title,category:'Armor',text:['Basic armor: adds 1 Bronze Defense Die in the current prototype.'],sheet:'equipment',rect:[i%2?159:32,i<2?295:476,113,146]})),
   ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:'reactions',rect:[66,257+i*112,410,106]})),
-  ...[['advance','Advance','+2 Initiative.'],['patience','Patience','Choose second. Gain 1 Focus.'],['tactics','Tactics','+2 Focus and +2 Movement.'],['pressure','Pressure','+1 Initiative. If you attack this round, gain 1 Focus.']].map(([id,title,rule],i): ComponentSpec => ({id,title,category:'Tactics',text:[rule,'Reveal simultaneously at the start of the round.'],sheet:'reactions',rect:[i%2?734:515,i<2?262:584,207,317]})),
+  ...TACTICS,
   ...[['weapon-bind','Weapon Bind','#234c2b','The target cannot use Mastery Dice on their next attack.'],['knocked-down','Knocked Down','#8e2920','The target is down. They cannot move or attack until they stand up.'],['exhausted','Exhausted','#bf8c19','The target cannot gain Focus and cannot take reactions this round.'],['ensnared','Ensnared','#2f507c','The target’s Movement is reduced to 0 (they cannot move or be pushed).']].map(([id,title,color,rule],i): ComponentSpec => ({id,title,color,category:'Tokens',text:[rule,'Place on or near the gladiator board. Remove when its timing expires.'],sheet:'reactions',rect:[991,276+i*166,137,137],...(id==='ensnared'?{note:ENSNARE_NOTE}:{})})),
   ...DICE,
   {id:'stamina-cube',title:'Stamina cube',category:'Resources',color:'#c99a18',text:['Spend Stamina to perform actions such as attacking, moving, and specials.','10 spaces on the approved board.']},

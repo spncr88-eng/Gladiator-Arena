@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { BY_ID, CATALOG, DICE, GLADIATORS } from './componentCatalog'
+import { readFileSync } from 'node:fs'
+import { BY_ID, CATALOG, COMPONENT_ROOT, DICE, GLADIATORS, SHEETS } from './componentCatalog'
 import { createLayout, defaults, sanitizeSettings } from './layout'
 
 describe('December 4 component reference', () => {
   it('contains the entire supplied set, with unique IDs and bounded artwork crops', () => {
     expect(new Set(CATALOG.map(c=>c.id)).size).toBe(CATALOG.length)
     expect(CATALOG.reduce<Record<string,number>>((counts,c)=>({...counts,[c.category]:(counts[c.category]??0)+1}),{}))
-      .toEqual({Gladiators:8,Weapons:8,Armor:4,Reactions:6,Tactics:4,Tokens:4,Dice:12,Resources:2,Rules:4})
+      .toEqual({Gladiators:8,Weapons:8,Armor:4,Reactions:6,Tactics:7,Tokens:4,Dice:12,Resources:2,Rules:4})
+    const sizes = Object.fromEntries(SHEETS.map(sheet => {
+      const png = readFileSync(new URL(`../../../../public${COMPONENT_ROOT}${sheet}.png`, import.meta.url))
+      return [sheet, [png.readUInt32BE(16), png.readUInt32BE(20)]]
+    }))
     for (const c of CATALOG) if(c.rect) {
       const [x,y,w,h]=c.rect
+      const [sheetWidth,sheetHeight]=sizes[c.sheet!]
       expect(x).toBeGreaterThanOrEqual(0);expect(y).toBeGreaterThanOrEqual(0)
       expect(w).toBeGreaterThan(0);expect(h).toBeGreaterThan(0)
-      expect(x+w).toBeLessThanOrEqual(1448);expect(y+h).toBeLessThanOrEqual(1086)
+      expect(x+w).toBeLessThanOrEqual(sheetWidth);expect(y+h).toBeLessThanOrEqual(sheetHeight)
     }
   })
   it('uses the written eight-face distributions, with a six-sided brawling die', () => {

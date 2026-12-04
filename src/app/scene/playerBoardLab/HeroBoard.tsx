@@ -90,7 +90,7 @@ export function HeroBoard({ settings: s, onInspect, onCards }: {
 }) {
   const sources = useTexture([HERO_ASSET + 'limestone-deck.png', ...SHEETS.map(name => COMPONENT_ROOT + name + '.png'),
     '/models/arena/tile-edges/sandstone-edge-normal.png', '/models/arena/tile-edges/sandstone-edge-color.png'])
-  const deck = sources[0], stoneNormal = sources[7], stoneEdge = sources[8]
+  const deck = sources[0], stoneNormal = sources[SHEETS.length + 1], stoneEdge = sources[SHEETS.length + 2]
   const { width, depth } = s
   const layout = useMemo(() => createHeroLayout({ width, depth }), [width, depth])
   const geometry = useMemo(() => deckGeometry(width, depth, pocketRects(layout)), [width, depth, layout])
