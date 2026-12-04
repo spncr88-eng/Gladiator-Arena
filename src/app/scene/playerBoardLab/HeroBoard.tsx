@@ -109,9 +109,10 @@ function Die({ color, x, z, index, glyphReady }: { color: PreviewDieColor; x: nu
 }
 
 function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' }) {
-  return <RoundedBox args={[HERO.cubeEdge, HERO.cubeEdge, HERO.cubeEdge]} radius={0.022} smoothness={5}
+  return <RoundedBox args={[HERO.cubeEdge, HERO.cubeEdge, HERO.cubeEdge]} radius={0.006} smoothness={2}
     position={[x, HERO.trayFloorY + HERO.cubeEdge / 2 + 0.001, z]} castShadow receiveShadow>
-    <meshPhysicalMaterial color={kind === 'stamina' ? '#e5a500' : '#59219d'} roughness={0.28} metalness={0} clearcoat={0.65} clearcoatRoughness={0.22} ior={1.46} specularIntensity={0.45} envMapIntensity={0.3} />
+    <meshPhysicalMaterial color={kind === 'stamina' ? '#c99a18' : '#694285'} roughness={0.78} metalness={0}
+      clearcoat={0} ior={1.45} specularIntensity={0.18} envMapIntensity={0.12} />
   </RoundedBox>
 }
 
