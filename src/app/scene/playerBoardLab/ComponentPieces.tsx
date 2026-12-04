@@ -129,7 +129,7 @@ function StudyCamera({face}:{face:number}) {
   return null
 }
 export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
-  const [mindVariant,setMindVariant]=useState('engraved-classic')
+  const [mindVariant,setMindVariant]=useState('engraved-classic-bold')
   const concentration=spec.id==='concentration'
   const mindThumbs=useMemo(()=>CONCENTRATION_IDEAS.map(idea=>{const c=document.createElement('canvas');c.width=c.height=220;const ctx=c.getContext('2d')!;ctx.translate(-146,-132);drawResourceMark(ctx,'thought','+2',idea.id);return c.toDataURL()}),[])
   const defense=isArmorDie(spec.id)
@@ -142,7 +142,7 @@ export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
     <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#28231d" roughness={1}/></mesh>
     <OrbitControls target={[0,spec.category==='Dice'?.65:.2,0]} minDistance={3.5} maxDistance={12} maxPolarAngle={Math.PI/2-.04} enablePan={false}/>
   </Canvas><span>Drag to turn · Scroll to zoom</span></div>
-    {concentration&&<section className="endurance-study" aria-label="Concentration symbol options"><h3>Classic profile · line comparison</h3><p>Your original Classic profile plus three clearer engraving options.</p><div className="endurance-options classic-options">{CONCENTRATION_IDEAS.map((idea,i)=><button key={idea.id} aria-pressed={idea.id===mindVariant} onClick={()=>setMindVariant(idea.id)}><img src={mindThumbs[i]} alt=""/><span>{i+1}. {idea.name}</span></button>)}</div><p className="endurance-caption">{CONCENTRATION_IDEAS.find(idea=>idea.id===mindVariant)?.description}</p><p className="hint">Comparison preview only; the board symbol stays unchanged until you choose.</p></section>}
+    {concentration&&<section className="endurance-study" aria-label="Concentration symbol options"><h3>Classic profile · line comparison</h3><p>Your original Classic profile plus three clearer engraving options.</p><div className="endurance-options classic-options">{CONCENTRATION_IDEAS.map((idea,i)=><button key={idea.id} aria-pressed={idea.id===mindVariant} onClick={()=>setMindVariant(idea.id)}><img src={mindThumbs[i]} alt=""/><span>{i+1}. {idea.name}</span></button>)}</div><p className="endurance-caption">{CONCENTRATION_IDEAS.find(idea=>idea.id===mindVariant)?.description}</p><p className="hint">Classic bold is the approved board symbol. Other options remain available here for comparison.</p></section>}
     {defense&&<section className="endurance-study"><h3>Wood → Bronze → Iron → Steel</h3><p>Carved wood, weathered bronze, forged iron, and polished steel with gold edging. Select an armor die in the collection to compare materials.</p></section>}</>
 }
 

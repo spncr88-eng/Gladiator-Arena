@@ -14,7 +14,7 @@ export function drawDefenseMark(ctx: CanvasRenderingContext2D, double = false) {
   if(double) { shield(215,.72); shield(292,.72) } else shield(256,1)
 }
 
-export function drawResourceMark(ctx: CanvasRenderingContext2D, kind: 'heart' | 'lungs' | 'thought', amount: string, thoughtVariant?: string) {
+export function drawResourceMark(ctx: CanvasRenderingContext2D, kind: 'heart' | 'lungs' | 'thought', amount: string, thoughtVariant: string = 'engraved-classic-bold') {
   ctx.save(); ctx.translate(256,233)
   ctx.fillStyle='#f3ddb0'; ctx.strokeStyle='#173360'; ctx.lineWidth=5; ctx.lineJoin='round'
   if(kind==='heart') {
