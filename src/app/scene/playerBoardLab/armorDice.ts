@@ -3,7 +3,14 @@ import { carvedWood } from './carvedWood'
 export const ARMOR_TIERS=['wood','bronze','iron','steel'] as const
 export const isArmorDie=(id:string)=>ARMOR_TIERS.some(t=>t===id)
 /** Reference-inspired metal surfaces; geometry and face distributions are unchanged. */
+const cache=new Map<string,{map:THREE.CanvasTexture;bump:THREE.CanvasTexture}>()
 export function armorSurface(id:string,face:string,seed=19){
+ const key=id+':'+face+':'+seed
+ let result=cache.get(key)
+ if(!result){result=buildSurface(id,face,seed);cache.set(key,result)}
+ return {map:result.map.clone(),bump:result.bump.clone()}
+}
+function buildSurface(id:string,face:string,seed=19){
  if(id==='wood')return carvedWood(face,seed)
  const steel=id==='steel',iron=id==='iron'
  const c=document.createElement('canvas');c.width=c.height=512
