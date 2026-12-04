@@ -5,7 +5,7 @@ One art-led hero board in the Design Lab, with four colors of recessed fabric. T
 - Five identical portrait equipment cards: 41 × 63 mm. Body arrangement preserved; OFFHAND and MAIN HAND are engraved on the deck.
 - Gladiator card: nominal 70 × 120 mm, matching the classic larger Armada tarot format. The existing portrait artwork is contained without stretching while new gladiator artwork is deferred.
 - Every dice tray accommodates 10 sample D8s; the starting Attack tray shows 6, including two white dagger dice.
-- Stamina and Focus accommodate 12 cubes apiece in two rows. Starting, Developed and Full capacity controls demonstrate progression space.
+- Stamina and Focus accommodate 10 cubes apiece in two rows of five. Starting, Developed and Full capacity controls demonstrate progression space.
 - Reactions have four recessed bays; clicking a card selects its own enlarged image. All cards support Fit, 150% and 200% views.
 - Red, blue, green and yellow change only the recessed fabric. No alternate board layouts were created for this milestone.
 
@@ -26,4 +26,5 @@ Equipment width is 1.2 scene units, with 1.2/41 units per mm. Board is 15.2 × 1
 ## Validation
 
 101 tests across 25 files pass, including common equipment proportions, large-card clearance, separate label areas, component capacity and ray tests through all 17 physical recesses. Game build, separate lab build and scoped lab lint pass. Browser review covered all four fabric colors; empty, starting, developed and full capacity; both cameras; changing weapons; on-board card clicks and 200% zoom. `review/` holds actual running-browser captures. Existing Three Clock and large-bundle deprecation/build warnings are outside the lab change.
+
 

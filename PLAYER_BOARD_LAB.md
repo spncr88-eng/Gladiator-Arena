@@ -27,7 +27,7 @@ Open `/player-board-lab.html` on the preview server. This separate build is writ
 
 The lab now opens to the approved limestone-and-bronze hero board. It has five equal 41 × 63 mm equipment slots in the body arrangement, OFFHAND and MAIN HAND labels, and a larger 70 × 120 mm gladiator slot. The existing portrait remains a sample while replacement art is deferred.
 
-All five recessed dice trays hold ten sample D8s; Attack starts with six, including white dagger dice. Stamina and Focus each hold twelve cubes. Starting, Developed and Full capacity previews show the reserved progression space. Red, blue, green and yellow change the recessed fabric. Click any card for Fit, 150% or 200% inspection; all eight supplied December 3 weapon cards are available in Main Hand.
+All five recessed dice trays hold ten sample D8s; Attack starts with six, including white dagger dice. Stamina and Focus each hold ten cubes. Starting, Developed and Full capacity previews show the reserved progression space. Red, blue, green and yellow change the recessed fabric. Click any card for Fit, 150% or 200% inspection; all eight supplied December 3 weapon cards are available in Main Hand.
 
 The hero deck uses the approved art for its warm limestone, narrow Roman border and header. Actual mesh holes, bronze lips, woven lining, beveled components and local contact shading provide the physical depth. Its scene lighting is local to the lab. See the [hero asset manifest](public/models/props/player-board-lab/hero/README.md) for dimensions, provenance and browser captures.
 
@@ -90,3 +90,4 @@ Coordination: [Cross-Agent Synchronization and Coordination, issue 8](https://gi
 - Review screenshots: [Imperial](public/models/props/player-board-lab/review/imperial.jpg), [Duelist](public/models/props/player-board-lab/review/duelist.jpg), [Triptych](public/models/props/player-board-lab/review/triptych.jpg), [card inspection](public/models/props/player-board-lab/review/card-inspection.jpg).
 
 The lab build reports the existing large Three/physics bundle warning; this work does not perform a shared bundle refactor. Production visual polish and live-table scaling follow layout approval.
+

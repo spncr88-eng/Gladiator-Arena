@@ -12,9 +12,9 @@ export const HERO = {
   diceDiameter: 0.36,
   dicePitch: 0.40,
   cubeEdge: 0.115 * 1.65,
-  cubePitch: 0.43,
+  cubePitch: 0.49,
   diceCapacity: 10,
-  resourceCapacity: 12,
+  resourceCapacity: 10,
 } as const
 
 export function createHeroLayout(s: Pick<Settings, 'width' | 'depth'>): BoardLayout {
@@ -34,8 +34,8 @@ export function createHeroLayout(s: Pick<Settings, 'width' | 'depth'>): BoardLay
     width: 4.45, depth: 0.78, count: HERO.diceCapacity, kind: 'dice',
   }))
   tracks.push(
-    { id: 'stamina', label: 'STAMINA', x: -5.3, z: 1.32, width: 3.1, depth: 1.08, count: 12, kind: 'stamina' },
-    { id: 'focus', label: 'FOCUS', x: -5.3, z: 3.10, width: 3.1, depth: 1.08, count: 12, kind: 'focus' },
+    { id: 'stamina', label: 'STAMINA', x: -5.3, z: 1.32, width: 3.1, depth: 1.08, count: HERO.resourceCapacity, kind: 'stamina' },
+    { id: 'focus', label: 'FOCUS', x: -5.3, z: 3.10, width: 3.1, depth: 1.08, count: HERO.resourceCapacity, kind: 'focus' },
   )
   return { cards, tracks, slabs: [{ x: 0, z: 0, width: s.width, depth: s.depth }],
     reactions: { x: 4.55, z: 3.94, width: 4.45, depth: 1.08 }, titleZ: -4.48 }
@@ -52,7 +52,7 @@ export function diePositions(track: Rect): { x: number; z: number }[] {
 
 export function cubePositions(track: Rect): { x: number; z: number }[] {
   return Array.from({ length: HERO.resourceCapacity }, (_, i) => ({
-    x: track.x + (i % 6 - 2.5) * HERO.cubePitch, z: track.z + (Math.floor(i / 6) - 0.5) * 0.43,
+    x: track.x + (i % 5 - 2) * HERO.cubePitch, z: track.z + (Math.floor(i / 5) - 0.5) * 0.43,
   }))
 }
 
@@ -70,3 +70,4 @@ export function heroOccupiedRects(layout: BoardLayout): (Rect & { name: string }
     { ...layout.reactions, name: 'REACTIONS', depth: layout.reactions.depth + 0.58, z: layout.reactions.z - 0.17 },
   ]
 }
+

@@ -21,11 +21,11 @@ describe('hero board physical clearances', () => {
       }
     }
   })
-  it('holds ten full-sized dice and twelve true cubes with positive gaps', () => {
+  it('holds ten full-sized dice and ten true cubes with positive gaps', () => {
     for (const track of layout.tracks) {
       const positions = track.kind === 'dice' ? diePositions(track) : cubePositions(track)
       const half = (track.kind === 'dice' ? HERO.diceDiameter : HERO.cubeEdge) / 2
-      expect(positions).toHaveLength(track.kind === 'dice' ? 10 : 12)
+      expect(positions).toHaveLength(10)
       for (let i = 0; i < positions.length; i++) {
         const p = positions[i]
         expect(Math.abs(p.x - track.x) + half).toBeLessThan(track.width / 2 - 0.05)
@@ -50,3 +50,4 @@ describe('hero board physical clearances', () => {
     geometry.dispose(); material.dispose()
   })
 })
+
