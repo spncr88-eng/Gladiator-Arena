@@ -23,7 +23,19 @@ npx vite preview --config vite.lab.config.ts --host 127.0.0.1 --port 5181
 
 Open `/player-board-lab.html` on the preview server. This separate build is written to `dist/player-board-lab/`.
 
-## Three layouts
+## Approved hero board
+
+The lab now opens to the approved limestone-and-bronze hero board. It has five equal 41 × 63 mm equipment slots in the body arrangement, OFFHAND and MAIN HAND labels, and a larger 70 × 120 mm gladiator slot. The existing portrait remains a sample while replacement art is deferred.
+
+All five recessed dice trays hold ten sample D8s; Attack starts with six, including white dagger dice. Stamina and Focus each hold twelve cubes. Starting, Developed and Full capacity previews show the reserved progression space. Red, blue, green and yellow change the recessed fabric. Click any card for Fit, 150% or 200% inspection; all eight supplied December 3 weapon cards are available in Main Hand.
+
+The hero deck uses the approved art for its warm limestone, narrow Roman border and header. Actual mesh holes, bronze lips, woven lining, beveled components and local contact shading provide the physical depth. Its scene lighting is local to the lab. See the [hero asset manifest](public/models/props/player-board-lab/hero/README.md) for dimensions, provenance and browser captures.
+
+Current validation: 101 tests in 25 files, normal game build, separate lab build and scoped lab lint pass. Browser checks cover all four colors, full capacity, empty pockets, gameplay/overhead cameras and card zoom.
+
+## Earlier layout studies
+
+The three earlier studies below remain under **Earlier layout studies**. Their adjustable dimensions and original rendering are preserved; they are not new alternatives to the approved hero board.
 
 | Layout | Arrangement | Default dimensions |
 | --- | --- | --- |

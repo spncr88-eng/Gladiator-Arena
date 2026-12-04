@@ -8,9 +8,11 @@ import type { DieColor } from '../../../data'
 import { ArtPatch, Plaque, SampleCube, SampleDie, StoneBlock, StoneSurface, SURFACE } from './LabPieces'
 import { createLayout, type CardId, type LayoutId, type Rect, type Settings, type Slot } from './layout'
 import { CARD_NAMES, LAB_ASSET, MASTER, sampleCard } from './textures'
+import { HeroBoard, HeroEnvironment } from './HeroBoard'
+import { HeroFinish, HeroTable } from './HeroFinish'
 
-export type CardPreview = { id: CardId; title: string; url: string; sample: boolean }
-type Props = { layout: LayoutId; settings: Settings; onInspect: (id: CardId) => void; onCards: (cards: CardPreview[]) => void; onCamera: (camera: Partial<Settings>) => void }
+export type CardPreview = { id: CardId | 'rally'; title: string; url: string; sample: boolean }
+type Props = { layout: LayoutId; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; onCamera: (camera: Partial<Settings>) => void }
 
 function CameraRig({ settings: s, onCamera }: Pick<Props, 'settings' | 'onCamera'>) {
   const { camera, invalidate } = useThree()
@@ -123,19 +125,20 @@ function Contents({ layout: id, settings: s, onInspect, onCards }: Omit<Props, '
 }
 
 export function LabScene(props: Props) {
-  return <Canvas shadows camera={{ position: [0, 18, 10], fov: 40, near: 0.1, far: 100 }}
-    gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.98 }}>
+  const hero = props.layout === 'hero'
+  return <Canvas shadows="percentage" dpr={[1, 2]} camera={{ position: [0, 18, 10], fov: 40, near: 0.1, far: 100 }}
+    gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: hero ? 0.92 : 0.98 }}>
     <color attach="background" args={['#2a241c']} />
-    {/* Match ArenaScene's current light rig exactly; no lab-only beauty lighting. */}
-    <ambientLight intensity={0.8} color="#f4f0e8" />
-    <directionalLight castShadow position={[10, 18, 7]} intensity={1.7} color="#ffd9a3"
-      shadow-mapSize={[3072, 3072]} shadow-bias={-0.00015} shadow-normalBias={0.025}>
-      <orthographicCamera attach="shadow-camera" args={[-18, 18, 18, -18, 0.5, 50]} />
+    {/* Hero materials use a restrained tabletop light rig; earlier studies retain theirs. */}
+    <ambientLight intensity={hero ? 0.22 : 0.8} color="#f4f0e8" />
+    <directionalLight castShadow position={hero ? [-6, 12, -5] : [10, 18, 7]} intensity={1.7} color={hero ? '#fff2dc' : '#ffd9a3'}
+      shadow-mapSize={[3072, 3072]} shadow-bias={-0.00008} shadow-normalBias={hero ? 0.008 : 0.025}>
+      <orthographicCamera attach="shadow-camera" args={hero ? [-12, 12, 12, -12, 0.5, 40] : [-18, 18, 18, -18, 0.5, 50]} />
     </directionalLight>
-    <hemisphereLight args={['#edf1f7', '#7a6a56', 0.5]} />
-    <directionalLight position={[-7, 9, -5]} intensity={0.35} color="#e4eaf2" />
-    <TableSurface />
-    <Suspense fallback={null}><Contents {...props} /></Suspense>
+    <hemisphereLight args={['#edf1f7', '#7a6a56', hero ? 0.2 : 0.5]} />
+    <directionalLight position={hero ? [7, 9, 5] : [-7, 9, -5]} intensity={hero ? 0.18 : 0.35} color="#e4eaf2" />
+    {hero ? <HeroTable /> : <TableSurface />}
+    <Suspense fallback={null}>{hero ? <><HeroEnvironment /><HeroBoard {...props} /><HeroFinish /></> : <Contents {...props} />}</Suspense>
     <CameraRig settings={props.settings} onCamera={props.onCamera} />
   </Canvas>
 }

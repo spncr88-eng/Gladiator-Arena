@@ -1,6 +1,11 @@
 import type { MatAccent } from '../characterMatMaterial'
+import { createHeroLayout, HERO } from './heroLayout'
+
+export type WeaponId = 'gladius' | 'axe' | 'mace' | 'dagger' | 'greatsword' | 'war-hammer' | 'spear' | 'trident'
+export type Progression = 'starting' | 'developed' | 'full'
 
 export const PRESETS = {
+  hero: { name: 'Hero board', subtitle: 'Approved Roman tabletop design', description: 'Carved limestone, antique bronze and recessed fabric. A larger gladiator card, equal equipment slots and room to grow.', width: 15.2, depth: 10.2 },
   imperial: { name: 'Imperial', subtitle: 'Three clear zones', description: 'Identity and resources on the left, equipment at the center, dice and reactions on the right.', width: 13.8, depth: 9.2 },
   duelist: { name: 'Duelist', subtitle: 'A compact two-column board', description: 'A full-height equipment silhouette beside a compact identity and dice column. Resources sit within easy reach.', width: 11.8, depth: 10.6 },
   triptych: { name: 'Triptych', subtitle: 'Separate tabletop wings', description: 'An equipment tablet between independent identity and combat wings. More breathing room for hands and cards.', width: 15.2, depth: 9.4 },
@@ -11,12 +16,13 @@ export const EQUIPMENT = ['helmet', 'shield', 'cuirass', 'weapon', 'greaves'] as
 export type Settings = {
   width: number; depth: number; cardWidth: number; cardRatio: number; spacing: number
   elevation: number; azimuth: number; distance: number; targetX: number; targetZ: number
-  theme: MatAccent; populated: boolean; weapon: 'gladius' | 'axe'
+  theme: MatAccent; populated: boolean; weapon: WeaponId; offhand: WeaponId | 'shield'; progression: Progression
 }
 export function defaults(id: LayoutId): Settings {
   return { width: PRESETS[id].width, depth: PRESETS[id].depth, cardWidth: 1.2, cardRatio: 1.5,
-    spacing: 0.18, elevation: 64, azimuth: 0, distance: id === 'imperial' ? 18 : 20,
-    targetX: 0, targetZ: 0, theme: 'red', populated: true, weapon: 'gladius' }
+    spacing: 0.18, elevation: id === 'hero' ? 58 : 64, azimuth: 0, distance: id === 'imperial' ? 18 : 20,
+    targetX: 0, targetZ: 0, theme: 'red', populated: true, weapon: 'gladius', offhand: 'dagger', progression: 'starting',
+    ...(id === 'hero' ? { cardRatio: HERO.equipmentMm.height / HERO.equipmentMm.width } : {}) }
 }
 export const LIMITS = {
   width: [9, 18, 0.1], depth: [7, 13, 0.1], cardWidth: [0.75, 1.5, 0.05], cardRatio: [1.3, 1.8, 0.05], spacing: [0.08, 0.6, 0.02],
@@ -33,7 +39,14 @@ export function sanitizeSettings(id: LayoutId, input: unknown): Settings {
   }
   if (['red', 'blue', 'green', 'yellow'].includes(String(data.theme))) settings.theme = data.theme as MatAccent
   if (typeof data.populated === 'boolean') settings.populated = data.populated
-  if (data.weapon === 'axe' || data.weapon === 'gladius') settings.weapon = data.weapon
+  const weapons: WeaponId[] = ['gladius', 'axe', 'mace', 'dagger', 'greatsword', 'war-hammer', 'spear', 'trident']
+  if (weapons.includes(data.weapon as WeaponId)) settings.weapon = data.weapon as WeaponId
+  if (data.offhand === 'shield' || weapons.includes(data.offhand as WeaponId)) settings.offhand = data.offhand as Settings['offhand']
+  if (['starting', 'developed', 'full'].includes(String(data.progression))) settings.progression = data.progression as Progression
+  if (id === 'hero') {
+    settings.width = PRESETS.hero.width; settings.depth = PRESETS.hero.depth
+    settings.cardWidth = 1.2; settings.cardRatio = HERO.equipmentMm.height / HERO.equipmentMm.width; settings.spacing = 0.18
+  }
   return settings
 }
 export type Rect = { x: number; z: number; width: number; depth: number }
@@ -42,6 +55,7 @@ export type Track = Rect & { id: string; label: string; count: number; kind: 'di
 export type BoardLayout = { slabs: Rect[]; cards: Slot[]; tracks: Track[]; reactions: Rect; titleZ: number }
 
 export function createLayout(id: LayoutId, s: Settings): BoardLayout {
+  if (id === 'hero') return createHeroLayout(s)
   const sx = s.width / PRESETS[id].width, sz = s.depth / PRESETS[id].depth
   const point = (x: number, z: number) => ({ x: x * sx, z: z * sz })
   const cw = s.cardWidth, ch = cw * s.cardRatio
