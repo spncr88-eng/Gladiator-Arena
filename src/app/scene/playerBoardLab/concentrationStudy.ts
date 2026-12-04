@@ -1,8 +1,10 @@
 export const CONCENTRATION_IDEAS = [
- {id:'anatomical',name:'Natural profile',description:'A side-view brain with a domed cerebrum, small cerebellum and short brain stem.'},
- {id:'engraved',name:'Engraved brain',description:'An outlined anatomical profile with clear interior folds.'},
- {id:'soft-lobes',name:'Rounded lobes',description:'A softer brain silhouette with broad, simplified folds for small dice.'},
- {id:'fine-folds',name:'Detailed folds',description:'A natural side profile with finer, branching grooves and a defined cerebellum.'},
+ {id:'engraved',name:'Original engraving',description:'The engraved brain you liked, kept here for comparison.'},
+ {id:'engraved-open',name:'Open folds',description:'Fewer, more spacious folds and a clear outlined cerebellum.'},
+ {id:'engraved-flow',name:'Flowing folds',description:'Longer curved grooves follow a softly rounded brain profile.'},
+ {id:'engraved-bold',name:'Bold engraving',description:'Stronger line weight and simplified folds for readability at tabletop scale.'},
+ {id:'engraved-fine',name:'Fine engraving',description:'A finer anatomical outline with more branching folds.'},
+ {id:'engraved-classic',name:'Classic profile',description:'A compact domed brain with balanced folds and a restrained brain stem.'},
 ] as const
 export const EARLIER_CONCENTRATION_IDEAS = [
  {id:'clear-brain',name:'Clear brain',description:'A simplified side-view brain with three broad folds.'},
@@ -16,7 +18,25 @@ export const EARLIER_CONCENTRATION_IDEAS = [
 export function drawMindInterior(ctx:CanvasRenderingContext2D,id:string){
  ctx.save();ctx.translate(-13,-32);ctx.fillStyle='#234372';ctx.strokeStyle='#234372';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round'
  const p=(s:string)=>new Path2D(s),circle=(x:number,y:number,r:number)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)}
- if(['anatomical','engraved','soft-lobes','fine-folds'].includes(id)){
+ if(id.startsWith('engraved-')){
+  ctx.translate(-1,0)
+  if(id==='engraved-classic')ctx.scale(.91,.94)
+  const outline=id==='engraved-flow'||id==='engraved-classic'
+   ?p('M -34 8 C -40 0 -36 -13 -30 -18 C -27 -28 -13 -32 -3 -30 C 8 -34 23 -27 27 -20 C 38 -17 41 -5 35 3 C 35 13 20 19 9 15 C -1 21 -18 19 -25 15 C -30 16 -36 13 -34 8 Z')
+   :p('M -33 7 C -40 4 -40 -6 -35 -12 C -37 -20 -29 -27 -22 -27 C -18 -33 -8 -35 0 -31 C 8 -34 18 -29 21 -24 C 30 -24 36 -17 35 -10 C 42 -3 38 8 32 11 C 28 17 17 18 10 15 L -1 17 C -11 22 -25 19 -29 14 C -35 15 -38 11 -33 7 Z')
+  ctx.lineWidth=id==='engraved-bold'?4.4:id==='engraved-fine'?2.2:3
+  ctx.stroke(outline)
+  ctx.stroke(p('M -29 15 C -39 20 -31 29 -23 28 Q -13 27 -14 19 M -12 19 Q -9 27 -4 31 L 2 31 Q -4 25 -3 20'))
+  if(id==='engraved-open'||id==='engraved-bold'){
+   ctx.stroke(p('M -24 -16 Q -12 -25 -9 -15 Q -7 -9 -15 -5 M 7 -22 Q 23 -22 20 -11 Q 17 -5 10 -5 M -25 6 Q -13 12 -5 4 Q 0 -1 4 6 Q 10 14 24 7'))
+  }else if(id==='engraved-flow'){
+   ctx.stroke(p('M -27 -12 C -22 -24 -5 -23 -7 -13 C -8 -6 -21 -4 -19 4 M 3 -23 C 9 -18 3 -10 9 -7 C 16 -5 27 -13 29 -3 M -10 9 C 0 14 2 1 9 2 C 18 1 21 10 28 5'))
+  }else{
+   ctx.stroke(p('M -27 -17 C -20 -22 -13 -19 -15 -12 C -23 -10 -25 -3 -19 1 M -8 -26 C 1 -25 2 -17 -3 -13 C -10 -10 -9 -3 -2 0 M 11 -23 C 20 -21 23 -13 16 -10 C 8 -9 7 -2 13 2 M 29 -10 Q 22 -4 29 4 M -28 7 Q -20 11 -13 6 Q -5 3 0 10 M 5 10 Q 17 14 24 8'))
+   if(id==='engraved-fine')ctx.stroke(p('M -31 -6 L -27 -3 M -16 -23 L -15 -17 M 4 -15 Q 9 -17 9 -10 M -14 -2 L -10 2 M 20 -2 L 21 3'))
+  }
+  ctx.lineWidth=id==='engraved-bold'?2.6:1.8;ctx.stroke(p('M -30 21 Q -24 18 -19 21 M -28 25 Q -23 22 -19 24'))
+ }else if(['anatomical','engraved','soft-lobes','fine-folds'].includes(id)){
   ctx.translate(-1,0)
   const outline=p('M -33 7 C -40 4 -40 -6 -35 -12 C -37 -20 -29 -27 -22 -27 C -18 -33 -8 -35 0 -31 C 8 -34 18 -29 21 -24 C 30 -24 36 -17 35 -10 C 42 -3 38 8 32 11 C 28 17 17 18 10 15 L -1 17 C -11 22 -25 19 -29 14 C -35 15 -38 11 -33 7 Z')
   const stem=p('M -13 15 Q -10 25 -5 31 L 3 31 Q -5 22 -3 14 Z')
