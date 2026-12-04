@@ -1,25 +1,26 @@
 import * as THREE from 'three'
-export const ARMOR_TIERS=['wood','bronze','iron','platinum'] as const
+export const ARMOR_TIERS=['wood','bronze','iron','steel'] as const
 export const isArmorDie=(id:string)=>ARMOR_TIERS.some(t=>t===id)
 /** Material and inset emblem artwork; no match-engine rules. */
 export function armorSurface(id:string,face:string,seed=19){
- const wood=id==='wood',elite=id==='platinum'
+ const wood=id==='wood',elite=id==='steel'
  const c=document.createElement('canvas');c.width=c.height=512
  const h=document.createElement('canvas');h.width=h.height=512
  const ctx=c.getContext('2d')!,b=h.getContext('2d')!
  const pixels=ctx.createImageData(512,512),height=b.createImageData(512,512)
  let n=seed;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296}
- const base=wood?[158,88,40]:id==='bronze'?[154,89,34]:id==='iron'?[81,88,94]:[146,159,170]
+ const base=wood?[139,104,67]:id==='bronze'?[154,89,34]:id==='iron'?[81,88,94]:[146,159,170]
  for(let y=0;y<512;y++)for(let x=0;x<512;x++){
   const i=(y*512+x)*4,noise=rand()-.5
-  const grain=wood?Math.sin(x*.20+Math.sin(y*.018)*1.6+Math.sin(x*.039)*2)*.11+Math.sin(x*.71+y*.008)*.035:Math.sin(x*.17+y*.23)*.015
-  const shade=1+grain+noise*(elite?.06:wood?.13:.27)
+  const warp=x+9*Math.sin(y*.009+x*.006)+3*Math.sin(y*.026)+18*Math.exp(-(((y-190)/85)**2))*Math.sin((x-320)*.016)
+  const grain=wood?Math.sin(warp*.32+Math.sin(warp*.057)*2)*.025+Math.sin(warp*.83)*.012+Math.sin(warp*.029+y*.002)*.055:Math.sin(x*.17+y*.23)*.015
+  const shade=1+grain+noise*(elite?.06:wood?.07:.27)
   for(let k=0;k<3;k++)pixels.data[i+k]=base[k]*shade
-  pixels.data[i+3]=255;const v=128+grain*130+noise*(elite?9:wood?20:58)
+  pixels.data[i+3]=255;const v=128+grain*90+noise*(elite?9:wood?20:58)
   height.data[i]=height.data[i+1]=height.data[i+2]=v;height.data[i+3]=255
  }
  ctx.putImageData(pixels,0,0);b.putImageData(height,0,0)
- if(wood){for(const x of [98,202,311,409]){ctx.strokeStyle='#3b1e1166';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x-8,180,x+9,320,x+2,512);ctx.stroke()}}
+ if(wood){for(let i=0;i<95;i++){const x=rand()*512,y=rand()*512;ctx.strokeStyle=i%3?'#30221417':'#efdbb41c';ctx.lineWidth=.4+rand()*.7;ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+rand()*3,y+12,x-2,y+28,x+1,y+35+rand()*30);ctx.stroke()}}
  else if(!elite){for(let i=0;i<65;i++){const x=rand()*512,y=rand()*512,r=rand()*2+1;ctx.fillStyle='#14191c40';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();b.fillStyle='#666';b.beginPath();b.arc(x,y,r,0,Math.PI*2);b.fill()}}
  // Narrow forged edging follows the actual triangular face, not a UI tile.
  const rim=new Path2D('M 256 33 L 62 368 L 450 368 Z')
@@ -33,7 +34,7 @@ export function armorSurface(id:string,face:string,seed=19){
   // Dark engraved channel, raised rim and material-matched dished center.
   ctx.strokeStyle='#14100d';ctx.lineWidth=wood?12:15;ctx.stroke(shield)
   const g=ctx.createLinearGradient(-60,-60,60,80)
-  const colors=wood?['#8f4e20','#3e2413','#b47536']:elite?['#fff0b5','#b17a2d','#f4d38a']:id==='bronze'?['#f5ca7c','#88501d','#d79d46']:['#e1e6e7','#59656c','#aeb9bf']
+  const colors=wood?['#a48154','#443321','#b39365']:elite?['#fff0b5','#b17a2d','#f4d38a']:id==='bronze'?['#f5ca7c','#88501d','#d79d46']:['#e1e6e7','#59656c','#aeb9bf']
   colors.forEach((v,i)=>g.addColorStop(i/2,v));ctx.strokeStyle=g;ctx.lineWidth=wood?4:8;ctx.stroke(shield)
   ctx.save();ctx.clip(shield)
   const dish=ctx.createLinearGradient(-55,0,60,25);dish.addColorStop(0,'#00000038');dish.addColorStop(.45,'#ffffff24');dish.addColorStop(.55,'#ffffff0a');dish.addColorStop(1,'#00000045');ctx.fillStyle=dish;ctx.fillRect(-70,-70,140,160)
