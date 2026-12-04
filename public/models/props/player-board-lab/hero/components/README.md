@@ -1,0 +1,13 @@
+# December 4 component collection
+
+Six user-supplied sheets are retained byte-for-byte. The approved limestone deck, body-shaped slots, recessed trays, board dimensions and fabric palettes are unchanged.
+
+The isolated Design Lab contains 51 entries: eight gladiators, eight weapons, four armor cards, six portrait reaction cards, four tactics, four status tokens, eleven dice families, two resource cubes, and four rules references. Cards enlarge to 200%, include readable transcriptions, and can be saved individually. Gladiators, weapons and blue dice can be placed on the board. Reaction controls expose all six cards in two sets. Tokens, cards, dice and cubes have interactive 3D previews.
+
+Artwork is extracted at runtime from the supplied atlases. Reaction cards adapt the six source rows into portrait cards using their original icon art and typeset text. Source resolution is preserved; zoom does not invent extra detail. Dice use beveled octahedra (d8) or rounded cubes (brawling d6). Tokens are octagonal physical pieces with bronze rims. Resource cubes retain the approved matte finish and ten spaces per track.
+
+The reference catalog is presentation-only. It does not change match rules, roster balance, dice roll behavior, or engine data. Dice face counts follow the written reference distributions, including four blank / four hit faces on white dice. Steel retains the supplied gold appearance despite its name.
+
+Known source difference: Octavia's Ensnare says -2 movement next activation; the Ensnared token says movement becomes zero. Both texts are preserved and the library flags the difference. Drafted-card counts and equipped-slot counts are kept distinct as written.
+
+Sources: ChatGPT Image Dec 4, 2026, 12_12_12 AM-1.png through 12_12_17 AM-6.png, mapped respectively to weapons, reactions, dice, gladiators, equipment and rules.

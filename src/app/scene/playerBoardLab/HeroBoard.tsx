@@ -1,23 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { facesForColor, isArmorDieColor, type DieColor } from '../../../data'
-import { createBeveledOctahedron } from '../../dice/geometry/beveledOctahedron'
-import { faceTexture, edgeMaterial } from '../../dice/materials/faceTexture'
-import { ensureFinesseGlyphs, whenFinesseGlyphsReady } from '../../dice/symbols/glyphImages'
 import { type CardId, type Rect, type Settings, type Slot } from './layout'
 import { HERO, createHeroLayout, cubePositions, diePositions, reactionSlots, shownCount } from './heroLayout'
-import { HERO_ASSET, createHeroCards, daggerFaceTexture, engravingTexture, fabricTexture, type HeroCardAsset } from './heroAssets'
+import { HERO_ASSET, createComponentAssets, engravingTexture, fabricTexture, type HeroCardAsset } from './heroAssets'
 import { chamferPath, deckGeometry, pocketRects, rimGeometry } from './heroGeometry'
 import type { CardPreview } from './LabScene'
+import { CATALOG, COMPONENT_ROOT, SHEETS } from './componentCatalog'
+import { ComponentDie } from './ComponentPieces'
 
 const FABRIC = { red: '#9a2431', blue: '#245885', green: '#285e42', yellow: '#cda53b' }
-type PreviewDieColor = DieColor | 'white'
-const POOLS: Record<string, PreviewDieColor[]> = {
+const POOLS: Record<string, string[]> = {
   attack: ['black', 'black', 'black', 'white', 'white', 'red', 'white', 'black', 'red', 'white'],
-  power: ['red'], mastery: ['green'], gladiator: ['blue'], defense: ['bronze', 'silver', 'gold'],
+  power: ['red'], mastery: ['green'], gladiator: ['endurance'], defense: ['bronze', 'iron', 'steel'],
 }
 
 export function HeroEnvironment() {
@@ -80,34 +77,6 @@ function Card({ slot, asset, onInspect, inspectionId = slot.id }: {
   </group>
 }
 
-function Die({ color, x, z, index, glyphReady }: { color: PreviewDieColor; x: number; z: number; index: number; glyphReady: boolean }) {
-  const { geometry, faceNormals } = useMemo(() => createBeveledOctahedron(0.42, 0.032), [])
-  const scale = HERO.diceDiameter / 0.84
-  const orientation = useMemo(() => {
-    const rotation = new THREE.Quaternion().setFromUnitVectors(faceNormals[(index + 3) % 8], new THREE.Vector3(0, 1, 0))
-    rotation.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (index % 3 - 1) * 0.32))
-    const positions = geometry.getAttribute('position'), vertex = new THREE.Vector3()
-    let minY = Infinity
-    for (let i = 0; i < positions.count; i++) { vertex.fromBufferAttribute(positions, i).applyQuaternion(rotation); minY = Math.min(minY, vertex.y) }
-    return { rotation, y: HERO.trayFloorY - minY * scale + 0.002 }
-  }, [faceNormals, geometry, index, scale])
-  const face = useMemo(() => color === 'white' ? daggerFaceTexture() : null, [color])
-  const materials = useMemo(() => {
-    void glyphReady
-    if (color === 'white') return [...Array.from({ length: 8 }, () => new THREE.MeshStandardMaterial({ map: face!, roughness: 0.38, metalness: 0.02 })),
-      new THREE.MeshStandardMaterial({ color: '#e6ddc7', roughness: 0.39 })]
-    const metallic = isArmorDieColor(color)
-    return [...facesForColor(color, 'E', 'doubleHeavy').map(f => new THREE.MeshStandardMaterial({
-      map: faceTexture(color, f.symbol), roughness: metallic ? 0.3 : 0.35, metalness: metallic ? 0.75 : 0.08,
-      envMapIntensity: metallic ? 0.75 : 0.35,
-    })), edgeMaterial(color).clone()]
-  }, [color, face, glyphReady])
-  useEffect(() => () => materials.forEach(m => m.dispose()), [materials])
-  useEffect(() => () => { geometry.dispose(); face?.dispose() }, [geometry, face])
-  return <mesh name={`${color}_D8_${index}`} geometry={geometry} material={materials} quaternion={orientation.rotation}
-    position={[x, orientation.y, z]} scale={scale} castShadow receiveShadow />
-}
-
 function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' }) {
   return <RoundedBox args={[HERO.cubeEdge, HERO.cubeEdge, HERO.cubeEdge]} radius={0.006} smoothness={2}
     position={[x, HERO.trayFloorY + HERO.cubeEdge / 2 + 0.001, z]} castShadow receiveShadow>
@@ -119,23 +88,23 @@ function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' 
 export function HeroBoard({ settings: s, onInspect, onCards }: {
   settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void
 }) {
-  const sources = useTexture([HERO_ASSET + 'limestone-deck.png', HERO_ASSET + 'approved-concept.png',
-    ...['01', '02', '03', '04'].map(n => HERO_ASSET + `cards/weapons-${n}.png`),
+  const sources = useTexture([HERO_ASSET + 'limestone-deck.png', ...SHEETS.map(name => COMPONENT_ROOT + name + '.png'),
     '/models/arena/tile-edges/sandstone-edge-normal.png', '/models/arena/tile-edges/sandstone-edge-color.png'])
-  const [deck, concept, weapons1, weapons2, weapons3, weapons4, stoneNormal, stoneEdge] = sources
+  const deck = sources[0], stoneNormal = sources[7], stoneEdge = sources[8]
   const { width, depth } = s
   const layout = useMemo(() => createHeroLayout({ width, depth }), [width, depth])
   const geometry = useMemo(() => deckGeometry(width, depth, pocketRects(layout)), [width, depth, layout])
-  const cards = useMemo(() => createHeroCards(concept.image as HTMLImageElement,
-    [weapons1, weapons2, weapons3, weapons4].map(t => t.image as HTMLImageElement)), [concept, weapons1, weapons2, weapons3, weapons4])
-  const shown = useMemo<Record<CardId, HeroCardAsset>>(() => ({ helmet: cards.helmet, cuirass: cards.cuirass, greaves: cards.greaves,
-    shield: cards[s.offhand], weapon: cards[s.weapon], gladiator: cards.gladiator, reaction: cards.parry }), [cards, s.offhand, s.weapon])
-  const [glyphReady, setGlyphReady] = useState(false)
-  useEffect(() => { void ensureFinesseGlyphs().then(() => setGlyphReady(true)); return whenFinesseGlyphsReady(() => setGlyphReady(true)) }, [])
+  const cards = useMemo(() => createComponentAssets(Object.fromEntries(SHEETS.map((name,i) => [name,sources[i+1].image as HTMLImageElement]))), [sources])
+  const reactionIds = s.reactionSet === 'advanced' ? ['heavy-block','brace','counterblow','dodge-2'] : ['dodge-1','dodge-2','block','brace']
+  const shownIds: Record<CardId,string> = {helmet:'helmet',cuirass:'cuirass',greaves:'greaves',shield:s.offhand,weapon:s.weapon,gladiator:s.gladiator,reaction:reactionIds[0]}
+  const shown = Object.fromEntries(Object.entries(shownIds).map(([slot,id])=>[slot,cards[id]])) as Record<CardId,HeroCardAsset>
   useEffect(() => {
-    onCards([...(Object.entries(shown) as [CardId, HeroCardAsset][]).map(([id, asset]) => ({ id, title: asset.title,
-      url: asset.url, sample: asset.sample })), { id: 'rally', title: cards.rally.title, url: cards.rally.url, sample: true }])
-  }, [cards, shown, onCards])
+    const ids: Record<string,string> = {helmet:'helmet',cuirass:'cuirass',greaves:'greaves',shield:s.offhand,weapon:s.weapon,gladiator:s.gladiator,reaction:s.reactionSet==='advanced'?'heavy-block':'dodge-1'}
+    onCards([
+      ...Object.entries(ids).map(([id,componentId])=>({id,componentId,title:cards[componentId].title,url:cards[componentId].url,sample:false})),
+      ...CATALOG.map(c=>({id:'component:'+c.id,componentId:c.id,title:c.title,url:cards[c.id]?.url??'',sample:false})),
+    ])
+  }, [cards,s.offhand,s.weapon,s.gladiator,s.reactionSet,onCards])
   useEffect(() => () => Object.values(cards).forEach(card => card.map.dispose()), [cards])
   const materials = useMemo(() => {
     const color = deck.clone(); color.colorSpace = THREE.SRGBColorSpace; color.anisotropy = 16; color.needsUpdate = true
@@ -166,8 +135,8 @@ export function HeroBoard({ settings: s, onInspect, onCards }: {
       <Pocket rect={track} cloth={materials.cloth} bronze={materials.bronze} />
       <Label text={track.label} x={track.x} z={track.z - track.depth / 2 - 0.28} width={2.15} />
       {track.kind === 'dice'
-        ? s.populated && diePositions(track).slice(0, shownCount(track, s.progression)).map((p, i) => <Die key={i} {...p} index={i}
-          color={POOLS[track.id][i % POOLS[track.id].length]} glyphReady={glyphReady} />)
+        ? s.populated && diePositions(track).slice(0, shownCount(track, s.progression)).map((p, i) => <ComponentDie key={i} {...p} index={i} diameter={HERO.diceDiameter} floor={HERO.trayFloorY}
+          id={track.id === 'gladiator' ? s.blueDie : POOLS[track.id][i % POOLS[track.id].length]} />)
         : cubePositions(track).map((p, i) => <group key={i}>
           <mesh position={[p.x, HERO.trayFloorY + 0.002, p.z]} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[0.143, 0.155, 4, 1, Math.PI / 4]} /><meshStandardMaterial color={s.theme === 'yellow' ? '#5d381c' : '#a47b43'} roughness={0.75} metalness={0.1} />
@@ -178,8 +147,8 @@ export function HeroBoard({ settings: s, onInspect, onCards }: {
     <Label text="REACTIONS" x={layout.reactions.x} z={layout.reactions.z - 0.80} width={2.3} />
     {reactionSlots(layout.reactions).map((slot, i) => <group key={i}>
       <Pocket rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} cloth={materials.cloth} bronze={materials.bronze} floorY={HERO.cardFloorY - 0.001} />
-      {s.populated && (i < 2 || s.progression === 'full') && <Card slot={slot} asset={i % 2 ? cards.rally : cards.parry}
-        inspectionId={i % 2 ? 'rally' : 'reaction'} onInspect={onInspect} />}
+      {s.populated && (i < 2 || s.progression === 'full') && <Card slot={slot} asset={cards[reactionIds[i]]}
+        inspectionId={'component:'+reactionIds[i]} onInspect={onInspect} />}
     </group>)}
   </group>
 }

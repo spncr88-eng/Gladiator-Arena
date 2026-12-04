@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { WeaponId } from './layout'
+import { CATALOG, type ComponentSpec } from './componentCatalog'
 
 export const HERO_ASSET = '/models/props/player-board-lab/hero/'
 export const WEAPONS: Record<WeaponId, { title: string; sheet: number; side: number }> = {
@@ -18,6 +19,38 @@ function atlasCard(source: HTMLImageElement, rect: readonly number[], title: str
   ctx.drawImage(source, x, y, w, h, 0, 0, w, h)
   const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16
   return { map, url: canvas.toDataURL(), title, sample, aspect: w / h }
+}
+
+/** Exact atlas artwork, with typeset portrait reaction cards adapted from the reference rows. */
+export function createComponentAssets(sheets: Record<string, HTMLImageElement>): Record<string, HeroCardAsset> {
+  return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect).map(c => [c.id,
+    c.category === 'Reactions' ? reactionCard(sheets.reactions, c) : atlasCard(sheets[c.sheet!], c.rect!, c.title)]))
+}
+
+function reactionCard(source: HTMLImageElement, spec: ComponentSpec): HeroCardAsset {
+  const canvas = document.createElement('canvas'); canvas.width = 492; canvas.height = 756
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#ad8140'; ctx.fillRect(0,0,492,756)
+  ctx.drawImage(source, 510, 273, 215, 304, 9,9,474,738)
+  ctx.fillStyle = '#ead4ad'; ctx.fillRect(16,100,460,597)
+  for (let i=0;i<14000;i++) { ctx.fillStyle=i%2?'#845b2920':'#fff7dc25'; ctx.fillRect(17+(i*137)%458,101+(i*331)%595,2,2) }
+  ctx.fillStyle = '#641d18'; ctx.fillRect(16,16,460,88)
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe2a5'
+  ctx.font = 'bold 32px Georgia'; ctx.fillText(spec.title.toUpperCase(),246,63,424)
+  const [x,y] = spec.rect!
+  ctx.drawImage(source,x+10,y+5,101,98,141,143,210,204)
+  ctx.fillStyle = '#69251c'; ctx.fillRect(38,375,416,59)
+  ctx.font = 'bold 28px Georgia'; ctx.fillStyle = '#ffe8be'; ctx.fillText(spec.text[0],246,405)
+  ctx.font = '28px Georgia'; ctx.fillStyle = '#332318'
+  const words = spec.text[1].split(' '); let line = '', row = 481
+  for (const word of words) {
+    const next = `${line} ${word}`.trim()
+    if (ctx.measureText(next).width > 368) { ctx.fillText(line,246,row); row += 38; line = word } else line = next
+  }
+  ctx.fillText(line,246,row)
+  ctx.font = '19px Georgia'; ctx.fillStyle = '#7a4928'; ctx.fillText('REACTION',246,666)
+  const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16
+  return { map,url:canvas.toDataURL(),title:spec.title,sample:false,aspect:492/756 }
 }
 
 export function createHeroCards(concept: HTMLImageElement, weaponSheets: HTMLImageElement[]): Record<string, HeroCardAsset> {

@@ -11,7 +11,7 @@ import { CARD_NAMES, LAB_ASSET, MASTER, sampleCard } from './textures'
 import { HeroBoard, HeroEnvironment } from './HeroBoard'
 import { HeroFinish, HeroTable } from './HeroFinish'
 
-export type CardPreview = { id: CardId | 'rally'; title: string; url: string; sample: boolean }
+export type CardPreview = { id: string; title: string; url: string; sample: boolean; componentId?: string }
 type Props = { layout: LayoutId; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; onCamera: (camera: Partial<Settings>) => void }
 
 function CameraRig({ settings: s, onCamera }: Pick<Props, 'settings' | 'onCamera'>) {
