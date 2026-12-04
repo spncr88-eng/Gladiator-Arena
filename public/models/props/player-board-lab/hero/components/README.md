@@ -17,4 +17,5 @@ The selected Endurance symbol is now the heartbeat, used on all stamina-recovery
 Defense pieces use fully metallic physical materials with reflection-driven highlights. Platinum has a fine brushed finish and polished bevels; iron has a darker, rougher microtexture. These materials are shared by the board and library previews.
 
 
-Defense library previews now compare eight shield designs, one on each d8 face: Open shield, Central boss, Laurel crest, Sunburst, Spartan round, Round boss, Round laurel and Thunderbolt. Clicking a thumbnail faces that option toward the viewer. This is a visual study across bronze, iron and platinum; the board retains its current open-shield symbol and normal defense results until the user selects a replacement.
+
+The revised shield study offers six sculpted metal designs: Legion thunder, Spartan bronze, Lion guard, Imperial eagle, Solar aegis, and Iron bulwark. Their raised-looking artwork uses deterministic Canvas paths, metallic gradients, rim highlights and contact shadows. Six study faces plus two blank faces retain all eight D8 face material slots. These are comparison previews only; approved board geometry, current defense glyph, and gameplay distributions remain unchanged.

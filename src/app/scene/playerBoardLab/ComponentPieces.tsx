@@ -92,7 +92,7 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, stu
     const roughness=platinum?.23:iron?.48:.34
     const finish={roughness:metal?roughness:.43,metalness:metal?1:0,envMapIntensity:metal?(platinum?2.4:1.8):.3,
       ...(grain?{bumpMap:grain,bumpScale:iron?.009:.0025,roughnessMap:grain}:{}),anisotropy:platinum?.35:0}
-    const faceNames=study?SHIELD_IDEAS.map(idea=>idea.name):spec.faces!
+    const faceNames=study?[...SHIELD_IDEAS.map(idea=>idea.name),'Blank','Blank']:spec.faces!
     const faces=faceNames.map(f=>new THREE.MeshPhysicalMaterial({map:componentFace(spec,f),...finish}))
     return d6?faces:[...faces,new THREE.MeshPhysicalMaterial({color:spec.color,...finish,roughness:metal?roughness*.72:.42})]
   },[spec,id,d6,study])
@@ -139,6 +139,6 @@ export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
     <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#28231d" roughness={1}/></mesh>
     <OrbitControls target={[0,spec.category==='Dice'?.65:.2,0]} minDistance={3.5} maxDistance={12} maxPolarAngle={Math.PI/2-.04} enablePan={false}/>
   </Canvas><span>Drag to turn · Scroll to zoom</span></div>
-    {defense&&<section className="endurance-study" aria-label="Defense shield options"><h3>Eight shield options</h3><p>Compare a different shield design on each face.</p><div className="endurance-options">{SHIELD_IDEAS.map((idea,i)=><button key={idea.name} aria-pressed={studyFace===i} onClick={()=>setStudyFace(i)}><img src={thumbs[i]} alt=""/><span>{i+1}. {idea.name}</span></button>)}</div><p className="endurance-caption">{SHIELD_IDEAS[studyFace].description}</p><p className="hint">Preview options only. The board keeps the current shield until you choose a replacement.</p></section>}</>
+    {defense&&<section className="endurance-study" aria-label="Defense shield options"><h3>Six sculpted shield options</h3><p>Raised metal, distinct silhouettes and bolder emblems. Select a design to turn it toward you.</p><div className="endurance-options">{SHIELD_IDEAS.map((idea,i)=><button key={idea.name} aria-pressed={studyFace===i} onClick={()=>setStudyFace(i)}><img src={thumbs[i]} alt=""/><span>{i+1}. {idea.name}</span></button>)}</div><p className="endurance-caption">{SHIELD_IDEAS[studyFace]?.description}</p><p className="hint">Preview options only. The board keeps the current shield until you choose a replacement.</p></section>}</>
 }
 
