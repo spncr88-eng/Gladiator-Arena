@@ -4,6 +4,9 @@ import { defineConfig } from 'vitest/config'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: { input: { game: 'index.html', miniatures: 'miniatures.html' } },
+  },
   test: {
     environment: 'node',
     // `.test.tsx` opts into jsdom via `@vitest-environment jsdom` per file.

@@ -3,10 +3,11 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { ARENA_CONFIG, type HexCoord, type TeamId } from '../../data'
+import { ARENA_CONFIG, type HexCoord } from '../../data'
 import type { GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
 import { hexToWorld, worldToHex } from './hexMath'
+import { gladiatorModelUrl, usesLegacyGrounding } from './gladiatorModels'
 
 type Props = {
   gladiator: GladiatorState
@@ -18,12 +19,6 @@ type Props = {
   faceWorld: [number, number] | null
   /** Extra yaw in radians (playtest rotate). */
   yawOffset: number
-}
-
-/** Team A = axe; team B = sword+shield (weaponId is shared test-heavy). */
-const MODEL_BY_TEAM: Record<TeamId, string> = {
-  A: '/models/gladiators/axe/hero.glb',
-  B: '/models/gladiators/sword-shield/hero.glb',
 }
 
 const DRAG_LIFT = 0.55
@@ -45,7 +40,7 @@ export function yawToward(
   return Math.atan2(dx, dz)
 }
 
-function GladiatorModel({
+export function GladiatorModel({
   url,
   opacity,
 }: {
@@ -80,6 +75,9 @@ function GladiatorModel({
     cloned.updateWorldMatrix(true, true)
     const box = new THREE.Box3().setFromObject(cloned)
     const minY = box.min.y
+    // The new imports have intact pedestal rims and normalized undersides.
+    // Sampling the upper sand surface would bury those rims in the board.
+    if (!usesLegacyGrounding(url)) return { root: cloned, lift: -minY }
     const maxY = box.max.y
     const span = Math.max(maxY - minY, 1e-6)
     /**
@@ -111,7 +109,7 @@ function GladiatorModel({
       ? outerYs[Math.min(outerYs.length - 1, Math.floor(outerYs.length * 0.9))]!
       : minY
     return { root: cloned, lift: -contactY }
-  }, [scene, opacity])
+  }, [scene, opacity, url])
 
   return <primitive object={root} position={[0, lift, 0]} />
 }
@@ -144,8 +142,8 @@ export function GladiatorMesh({
 
   const [hexX, , hexZ] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
   const opacity = gladiator.defeated ? 0.35 : 1
-  const modelUrl = MODEL_BY_TEAM[gladiator.team]
-  const groundY = STONE_TILE_TOP_Y + 0.05
+  const modelUrl = gladiatorModelUrl(gladiator, typeof window === 'undefined' ? '' : window.location.search)
+  const groundY = STONE_TILE_TOP_Y + (usesLegacyGrounding(modelUrl) ? 0.05 : 0)
 
   const x = dragWorld?.x ?? hexX
   const z = dragWorld?.z ?? hexZ
@@ -271,5 +269,4 @@ export function GladiatorMesh({
   )
 }
 
-useGLTF.preload(MODEL_BY_TEAM.A)
-useGLTF.preload(MODEL_BY_TEAM.B)
+// Assets load on demand; do not download the full roster for a two-piece match.

@@ -1,0 +1,325 @@
+{
+  "units": "Y-up, +Z forward, bottom Y=0, total height=1",
+  "pipeline": "Existing package_glb.mjs; 50k triangle ceiling, 2K WebP textures",
+  "models": [
+    {
+      "name": "felix",
+      "path": "public/models/gladiators/felix/hero.glb",
+      "triangles": 37822,
+      "bytes": 3526380,
+      "bounds": {
+        "min": [
+          -0.410725474357605,
+          0,
+          -0.40862855315208435
+        ],
+        "max": [
+          0.41066285967826843,
+          1,
+          0.40859729051589966
+        ]
+      },
+      "textures": [
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "sha256": "ba1d8bbc340a0da11a5aa106c9bd27a1c0d46a427483392154b104f11728ad9b",
+      "source": {
+        "file": "source-models/felix.glb",
+        "sha256": "86357ac2f6e716e82b90abaea2f8c274ec49008c6739301d4893a85c434f73d4"
+      }
+    },
+    {
+      "name": "talon",
+      "path": "public/models/gladiators/talon/hero.glb",
+      "triangles": 34284,
+      "bytes": 3522236,
+      "bounds": {
+        "min": [
+          -0.4229428470134735,
+          0,
+          -0.35657599568367004
+        ],
+        "max": [
+          0.4228183627128601,
+          1,
+          0.35355719923973083
+        ]
+      },
+      "textures": [
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "sha256": "c01c3a4087f7ec0c64687cb9e01c6244091d8807360092664735b1cbd5974c96",
+      "source": {
+        "file": "source-models/talon.glb",
+        "sha256": "13170a60aa33ff860e8eec1aff8577ade90c1ccec79fa6892eb972beeeda83cb"
+      }
+    },
+    {
+      "name": "cassius",
+      "path": "public/models/gladiators/cassius/hero.glb",
+      "triangles": 38224,
+      "bytes": 3008004,
+      "bounds": {
+        "min": [
+          -0.45563262701034546,
+          0,
+          -0.39720702171325684
+        ],
+        "max": [
+          0.45563262701034546,
+          1,
+          0.3977668583393097
+        ]
+      },
+      "textures": [
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "sha256": "1e653dcfa1b4aa279b3c0f962836a301ba88852073735e03b7720796ea63330b",
+      "source": {
+        "file": "source-models/cassius.glb",
+        "sha256": "b3aaea3b0c49125de4a1350ed61c92226b0211e0afc68da0a22d4ca86c1aaad4"
+      }
+    },
+    {
+      "name": "titus",
+      "path": "public/models/gladiators/titus/hero.glb",
+      "triangles": 38212,
+      "bytes": 3078712,
+      "bounds": {
+        "min": [
+          -0.4771418869495392,
+          0,
+          -0.3973484933376312
+        ],
+        "max": [
+          0.47639498114585876,
+          1,
+          0.39759746193885803
+        ]
+      },
+      "textures": [
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "sha256": "ef1547cf905cb198c55d776f5e15b37b3eba79c097f4367478fb8e1fe1ca1734",
+      "source": {
+        "file": "source-models/titus.glb",
+        "sha256": "f51dd5a3fc88bfc2d07cd0d5c20e9b6c150c28115f95ccdb96db0d97a24a1a0b"
+      }
+    },
+    {
+      "name": "livia",
+      "path": "public/models/gladiators/livia/hero.glb",
+      "triangles": 33332,
+      "bytes": 3248884,
+      "bounds": {
+        "min": [
+          -0.3573656380176544,
+          0,
+          -0.35967376828193665
+        ],
+        "max": [
+          0.35911229252815247,
+          1,
+          0.359049916267395
+        ]
+      },
+      "textures": [
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "sha256": "5d2daf3b055d5d33cb42203654012bc26965d9f1b78843ff4cf66342df26a58e",
+      "source": {
+        "file": "source-models/livia.glb",
+        "sha256": "fbf2f98fe9166e1a854c3b9cb0208fdcda44ca0ce638446a85222f6680f6f6a6"
+      }
+    },
+    {
+      "name": "brutus",
+      "path": "public/models/gladiators/brutus/hero.glb",
+      "triangles": 35708,
+      "bytes": 3450732,
+      "bounds": {
+        "min": [
+          -0.37450164556503296,
+          0,
+          -0.3731157183647156
+        ],
+        "max": [
+          0.37465739250183105,
+          1,
+          0.37296000123023987
+        ]
+      },
+      "textures": [
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "sha256": "9c893c6e03f71d2b3e97edcd5bf77c30faa7d19843704f7e5c5d4b7b66eb9e9f",
+      "source": {
+        "file": "source-models/brutus.glb",
+        "sha256": "e35451f4353a7620242215116ad498a10f425c234524e9ab8f8c3d38d4fa36db"
+      }
+    },
+    {
+      "name": "decimus",
+      "path": "public/models/gladiators/decimus/hero.glb",
+      "triangles": 37364,
+      "bytes": 2945648,
+      "bounds": {
+        "min": [
+          -0.3786912262439728,
+          0,
+          -0.3376481831073761
+        ],
+        "max": [
+          0.37937578558921814,
+          1,
+          0.33845722675323486
+        ]
+      },
+      "textures": [
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "sha256": "9fef3f233c966fe73ded2746c83cd22d21985097e1f3090a116196e0469d84d3",
+      "source": {
+        "file": "source-models/decimus.glb",
+        "sha256": "e9ea125e70d588af472bbafb63e959303237f926b133439efe3eb549da49d4a4"
+      }
+    },
+    {
+      "name": "varro",
+      "path": "public/models/gladiators/sword-shield/hero.glb",
+      "triangles": 36772,
+      "bytes": 3393264,
+      "bounds": {
+        "min": [
+          -0.40549489855766296,
+          0,
+          -0.3174891769886017
+        ],
+        "max": [
+          0.40543270111083984,
+          1,
+          0.3174580931663513
+        ]
+      },
+      "textures": [
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "sha256": "d76259c0937030adbe8e5609845728c6b452d7c2d0197269ddc2ba8a7bef8ac8",
+      "source": {
+        "retained": "Existing sword-shield hero; unchanged"
+      }
+    }
+  ]
+}
