@@ -11,7 +11,7 @@ type Props = {
   onResetRotation?: () => void
 }
 
-const ROTATE_STEP = Math.PI / 12 // 15°
+const ROTATE_STEP = Math.PI / 3 // 60°
 
 export function SelectionPanel({
   selected,
@@ -106,14 +106,14 @@ export function SelectionPanel({
                 className="chip"
                 onClick={() => onRotate(-ROTATE_STEP)}
               >
-                ↺ 15°
+                ↺ 60° (Q)
               </button>
               <button
                 type="button"
                 className="chip"
                 onClick={() => onRotate(ROTATE_STEP)}
               >
-                ↻ 15°
+                ↻ 60° (E)
               </button>
               {onResetRotation && (
                 <button
@@ -127,7 +127,7 @@ export function SelectionPanel({
             </span>
           </div>
           <p className="muted tiny">
-            {manualFacing ? '− / + rotates 15° per press. Drag to lift and move.' : 'Auto-faces nearest enemy; buttons add a playtest offset.'}
+            {manualFacing ? 'Q / E: turn 60°. Shift + wheel: fine rotation.' : 'Auto-faces nearest enemy; buttons add a playtest offset.'}
           </p>
         </>
       )}

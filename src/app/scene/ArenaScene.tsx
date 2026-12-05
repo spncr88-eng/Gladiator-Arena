@@ -12,6 +12,7 @@ import { GladiatorMesh } from './GladiatorMesh'
 import type { ArenaMiniatures } from './ArenaMiniaturePicker'
 import type { CardPreview } from './playerBoardLab/LabScene'
 import { hexToWorld } from './hexMath'
+import { TabletopControls } from './TabletopControls'
 import { TableSurface } from './TableSurface'
 import { CharacterMats } from './CharacterMats'
 import {
@@ -21,6 +22,8 @@ import {
 
 
 type Props = {
+  onFineRotate: (angle: number) => void
+  onCancel: () => void
   automated?: boolean
   state: GameState
   miniatures?: ArenaMiniatures
@@ -40,6 +43,8 @@ type Props = {
 
 export function ArenaScene({
   state,
+  onFineRotate,
+  onCancel,
   automated = false,
   miniatures,
   onBoardCards,
@@ -173,15 +178,15 @@ export function ArenaScene({
         {diceStation && <TableDiceStation station={diceStation} />}
       </Suspense>
 
+      <TabletopControls onFineRotate={onFineRotate} onCancel={onCancel}/>
       <OrbitControls
         makeDefault
         enablePan
-        // Middle-mouse drag slides the view across the board (no tilt/turn).
-        // Keep left-drag rotate and scroll zoom as they are.
+        // Left button belongs to pieces; camera orbit uses the right button.
         mouseButtons={{
-          LEFT: THREE.MOUSE.ROTATE,
+          LEFT: undefined,
           MIDDLE: THREE.MOUSE.PAN,
-          RIGHT: THREE.MOUSE.PAN,
+          RIGHT: THREE.MOUSE.ROTATE,
         }}
         // Pan in the ground plane (Y-up), not screen-space tilt.
         screenSpacePanning={false}
