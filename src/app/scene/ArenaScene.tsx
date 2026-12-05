@@ -157,7 +157,7 @@ export function ArenaScene({
             onSelect={onSelect}
             onPlace={onPlace}
             allowDrag={!automated}
-            faceWorld={faceById.get(g.id) ?? null}
+            faceWorld={automated ? faceById.get(g.id) ?? null : null}
             yawOffset={yawOffsets[g.id] ?? 0}
           />
         ))}
