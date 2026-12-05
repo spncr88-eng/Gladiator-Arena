@@ -42,7 +42,7 @@ export function yawToward(
   return Math.atan2(dx, dz)
 }
 
-function GladiatorModel({
+export function GladiatorModel({
   url,
   opacity,
 }: {
