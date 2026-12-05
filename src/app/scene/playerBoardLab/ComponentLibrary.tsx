@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BY_ID, CATALOG, type Category, type ComponentSpec } from './componentCatalog'
 import { PiecePreview } from './ComponentPieces'
+import { GladiatorPreview } from './GladiatorPreview'
 import type { CardPreview } from './LabScene'
 import type { Settings } from './layout'
 
@@ -13,10 +14,10 @@ export function ComponentText({spec}: {spec:ComponentSpec}) {
 }
 export function ComponentLibrary({open,onClose,cards,onPlace}: {open:boolean;onClose:()=>void;cards:CardPreview[];onPlace:(patch:Partial<Settings>)=>void}) {
   const dialog=useRef<HTMLDialogElement>(null)
-  const [category,setCategory]=useState<Category>('Gladiators'),[selected,setSelected]=useState('varro'),[mode,setMode]=useState<'art'|'3d'>('art'),[zoom,setZoom]=useState(1)
+  const [category,setCategory]=useState<Category>('Gladiators'),[selected,setSelected]=useState('varro'),[mode,setMode]=useState<'art'|'back'|'3d'>('art'),[zoom,setZoom]=useState(1)
   const spec=BY_ID[selected],card=cards.find(c=>c.id==='component:'+selected)
   useEffect(()=>{if(open&&!dialog.current?.open)dialog.current?.showModal();if(!open&&dialog.current?.open)dialog.current.close()},[open])
-  const choose=(id:string)=>{document.querySelector('.collection-detail')?.scrollTo(0,0);setSelected(id);setZoom(1);setMode(['Dice','Tokens','Resources'].includes(BY_ID[id].category)?'3d':'art')}
+  const choose=(id:string)=>{document.querySelector('.collection-detail')?.scrollTo(0,0);setSelected(id);setZoom(1);setMode(previous=>BY_ID[id].category==='Gladiators'&&category==='Gladiators'&&previous==='3d'?'3d':['Dice','Tokens','Resources'].includes(BY_ID[id].category)?'3d':'art')}
   const changeCategory=(value:Category)=>{document.querySelector('.collection-grid')?.scrollTo(0,0);setCategory(value);choose(CATALOG.find(c=>c.category===value)!.id)}
   const placement=spec.category==='Gladiators'?{gladiator:spec.id}:spec.category==='Weapons'?{weapon:spec.id as Settings['weapon']}:['endurance','concentration','adrenaline','brawling'].includes(spec.id)?{blueDie:spec.id as Settings['blueDie']}:null
   return <dialog ref={dialog} className="component-library" aria-labelledby="library-title" onCancel={onClose}>
@@ -28,9 +29,9 @@ export function ComponentLibrary({open,onClose,cards,onPlace}: {open:boolean;onC
         <strong>{c.title}</strong></button>})}
     </section><section className="collection-detail" aria-label="Selected component">
       <div className="detail-title"><div><span className="eyebrow">{spec.category}</span><h2>{spec.title}</h2></div>{placement&&<button className="primary" onClick={()=>{onPlace(placement);onClose()}}>Place on board</button>}</div>
-      {spec.category!=='Rules'&&card?.url&&<div className="preview-modes"><button aria-pressed={mode==='art'} onClick={()=>setMode('art')}>Artwork</button><button aria-pressed={mode==='3d'} onClick={()=>setMode('3d')}>3D piece</button></div>}
-      {open&&(mode==='3d'||!card?.url)?<PiecePreview spec={spec} url={card?.url}/>:card?.url&&<><div className="zoom-controls">{[1,1.5,2].map(z=><button key={z} aria-pressed={zoom===z} onClick={()=>setZoom(z)}>{z===1?'Fit':`${z*100}%`}</button>)}</div><div className={`collection-art ${zoom>1?'zoomed':''}`}><img src={card.url} alt={spec.title} style={{width:`${zoom*100}%`}}/></div></>}
-      <ComponentText spec={spec}/>{card?.url&&<a className="component-download" href={card.url} download={`${spec.id}.png`}>Save component artwork ↓</a>}<p className="collection-provenance">Supplied prototype reference · Visual component preview</p>
+      {spec.category!=='Rules'&&card?.url&&<div className="preview-modes"><button aria-pressed={mode==='art'} onClick={()=>setMode('art')}>Artwork</button>{card.backUrl&&<button aria-pressed={mode==='back'} onClick={()=>setMode('back')}>Card back</button>}<button aria-pressed={mode==='3d'} onClick={()=>setMode('3d')}>{spec.category==='Gladiators'?'3D miniature':'3D piece'}</button></div>}
+      {open&&mode==='3d'&&spec.category==='Gladiators'?<GladiatorPreview key={spec.id} id={spec.id} title={spec.title}/>:open&&(mode==='3d'||!card?.url)?<PiecePreview key={spec.id} spec={spec} url={card?.url} backUrl={card?.backUrl}/>:card?.url&&<><div className="zoom-controls">{[1,1.5,2].map(z=><button key={z} aria-pressed={zoom===z} onClick={()=>setZoom(z)}>{z===1?'Fit':`${z*100}%`}</button>)}</div><div className={`collection-art ${zoom>1?'zoomed':''}`}><img src={mode==='back'?card.backUrl:card.url} alt={mode==='back'?`${spec.title} back`:spec.title} style={{width:`${zoom*100}%`}}/></div></>}
+      <ComponentText spec={spec}/>{card?.url&&<a className="component-download" href={mode==='back'?card.backUrl:card.url} download={`${spec.id}${mode==='back'?'-back':''}.png`}>Save component artwork ↓</a>}<p className="collection-provenance">Supplied prototype reference · Visual component preview</p>
     </section></div>
   </dialog>
 }

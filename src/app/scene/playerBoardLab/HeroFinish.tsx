@@ -14,9 +14,9 @@ export function HeroFinish() {
     const composer = new EffectComposer(gl, target)
     const render = new RenderPass(scene, camera)
     const ao = new GTAOPass(scene, camera)
-    ao.updateGtaoMaterial({ radius: 0.32, thickness: 0.15, scale: 0.9, samples: 16 })
+    ao.updateGtaoMaterial({ radius: 0.18, thickness: 0.15, scale: 0.9, samples: 16 })
     ao.updatePdMaterial({ radius: 4, samples: 8 })
-    ao.blendIntensity = 0.8
+    ao.blendIntensity = 0.35
     const output = new OutputPass()
     composer.addPass(render); composer.addPass(ao); composer.addPass(output)
     return { composer, render, ao, output }

@@ -1,4 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
+import './App.css'
+import { useProgress } from '@react-three/drei'
 import type { GoldDistributionId, HexCoord, RedDistributionId } from '../data'
 import {
   applyIntent,
@@ -9,6 +11,9 @@ import {
   type Rng,
 } from '../rules'
 import { ArenaScene } from './scene/ArenaScene'
+import { ArenaMiniaturePicker, type ArenaMiniatures } from './scene/ArenaMiniaturePicker'
+import { miniatureId } from './scene/gladiatorModels'
+import type { CardPreview } from './scene/playerBoardLab/LabScene'
 import type { DiceStationState } from './scene/TableDiceStation'
 import { SelectionPanel } from './ui/SelectionPanel'
 import { RosterPanel } from './ui/RosterPanel'
@@ -21,7 +26,23 @@ import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
 import { DiceFacePreview } from './ui/DiceFacePreview'
 
+function LoadingStatus() {
+  const { active, progress, item, errors } = useProgress()
+  return active || errors.length ? <p role="status" style={{position:'absolute',left:16,bottom:16,zIndex:2,background:'#211e18',padding:12,color:'#ead5a7'}}>Loading tabletop {Math.round(progress)}% · {item.split('/').pop()}{errors.length ? ` · ${errors.join(', ')}` : ''}</p> : null
+}
 export default function App() {
+  const [boardCards, setBoardCards] = useState<CardPreview[]>([])
+  const [inspectCard, setInspectCard] = useState<string | null>(null)
+  const [miniatures, setMiniatures] = useState<ArenaMiniatures>(() => {
+    let saved: Partial<ArenaMiniatures> = {}
+    try { saved = JSON.parse(localStorage.getItem('arena-miniatures-v1') ?? '{}') ?? {} } catch { /* use defaults */ }
+    const query = new URLSearchParams(window.location.search)
+    return { A: miniatureId(query.get('miniatureA') ?? '') ?? miniatureId(String(saved.A ?? '')) ?? 'felix', B: miniatureId(query.get('miniatureB') ?? '') ?? miniatureId(String(saved.B ?? '')) ?? 'cassius' }
+  })
+  const chooseMiniatures = (value: ArenaMiniatures) => {
+    setMiniatures(value)
+    try { localStorage.setItem('arena-miniatures-v1', JSON.stringify(value)) } catch { /* session selection still works */ }
+  }
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useState<GameState>(() => createInitialState())
   /** Playtest miniature yaw offsets (radians) by gladiator id. */
@@ -109,6 +130,8 @@ export default function App() {
           {state.playtest.redDistribution}
         </p>
         <div className="header-actions">
+          <a href="/player-board-lab.html?layout=hero" target="_blank" rel="noreferrer">Design lab &amp; all components</a>
+          <a href="/rulebook/START-HERE.html" target="_blank" rel="noreferrer">Rulebook</a>
           <BackgroundMusic />
           <button
             type="button"
@@ -124,9 +147,14 @@ export default function App() {
         </div>
       </header>
 
+      {inspectCard && <div role="dialog" aria-modal="true" aria-label="Card artwork" onClick={() => setInspectCard(null)} style={{position:'fixed',inset:0,zIndex:100,background:'#000c',display:'grid',placeItems:'center'}}>
+        <button autoFocus onClick={() => setInspectCard(null)} style={{position:'absolute',right:24,top:20}}>Close card ×</button>
+        <img src={boardCards.find(card => card.id === inspectCard)?.url} alt={boardCards.find(card => card.id === inspectCard)?.title ?? 'Card'} style={{maxHeight:'85vh',maxWidth:'90vw'}}/>
+      </div>}
       <div className="main-row">
         <div className="scene-wrap">
-          <ArenaScene
+          <LoadingStatus/>
+          <ArenaScene miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
             state={state}
             onSelect={onSelect}
             onClearSelection={onClearSelection}
@@ -138,6 +166,7 @@ export default function App() {
         </div>
 
         <div className="side-col">
+          <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
           <PowerDiceBox
             playtest={state.playtest}
             onRedCount={onRedCount}

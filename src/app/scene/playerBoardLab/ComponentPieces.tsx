@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useMemo } from 'react'
+import { drawMasteryMark } from './masteryGlyphs'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls, RoundedBox, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
@@ -8,7 +9,7 @@ import { drawCombatSymbol } from '../../dice/symbols/drawSymbol'
 import type { FaceSymbol } from '../../../data'
 import { BY_ID, type ComponentSpec } from './componentCatalog'
 import { isArmorDie } from './armorDice'
-import { APPROVED_ARMOR_FINISHES, SAVED_WOOD_DICE, STEEL_FINISH_METALNESS, TAN_WOOD_VARIANTS, tanWoodSurface } from './tanWoodDice'
+import { APPROVED_ARMOR_FINISHES, ARMOR_FINISH_STUDIES, SAVED_WOOD_DICE, STEEL_FINISH_METALNESS, TAN_WOOD_VARIANTS, tanWoodSurface } from './tanWoodDice'
 import { HeroEnvironment } from './HeroBoard'
 import { drawDefenseMark, drawResourceMark, drawRerollMark } from './diceGlyphs'
 
@@ -19,7 +20,9 @@ function componentFace(spec: ComponentSpec, face: string) {
   ctx.fillStyle = spec.color!; ctx.fillRect(0,0,512,512)
   // Deterministic fine pigment, visible close up without looking like marble.
   for (let i=0;i<1600;i++) { ctx.fillStyle = i%2?'#ffffff06':'#00000005'; ctx.fillRect((i*137)%512,(i*277)%512,2,2) }
-  if (spec.id === 'white' && face === 'Hit') {
+  if (spec.id === 'green') {
+    drawMasteryMark(ctx, face)
+  } else if (spec.id === 'white' && face === 'Hit') {
     // Use exactly the same attack artwork as red/black, with dark ink for ivory resin.
     const ink=document.createElement('canvas');ink.width=ink.height=512
     const mark=ink.getContext('2d')!;drawCombatSymbol(mark,'hit',512)
@@ -104,12 +107,13 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, stu
   return <mesh name={`${id}_${d6?'D6':'D8'}`} geometry={shape.geometry} material={mats} quaternion={pose.q} scale={scale} position={[x,pose.y,z]} castShadow receiveShadow />
 }
 
-function PhysicalCard({url,flat=false}: {url:string;flat?:boolean}) {
+function PhysicalCard({url,backUrl,flipped=false}: {url:string;backUrl?:string;flipped?:boolean}) {
   const map=useTexture(url),image=map.image as HTMLImageElement,aspect=image.width/image.height,w=2.2,h=w/aspect
-  return <group rotation={[-Math.PI/2,0,0]} position={[0,flat?.002:.02,0]}>
-    {!flat && <RoundedBox args={[w+.025,h+.025,.035]} radius={.025} smoothness={3} castShadow><meshStandardMaterial color="#c4a06d" roughness={.85}/></RoundedBox>}
-    <mesh position={[0,0,flat?0:.019]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={map} transparent={flat} alphaTest={flat ? 0.1 : 0} roughness={.88}/></mesh>
-  </group>
+  const back=useTexture(backUrl || url)
+  return <group rotation={[-Math.PI/2,0,0]} position={[0,.002,0]}><group rotation={[0,flipped?Math.PI:0,0]}>
+    {backUrl&&<mesh position={[0,0,-.001]} rotation={[0,Math.PI,0]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={back} transparent alphaTest={0.1} roughness={.88}/></mesh>}
+    <mesh position={[0,0,0]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={map} transparent alphaTest={0.1} roughness={.88}/></mesh>
+  </group></group>
 }
 function PhysicalToken({spec,url}:{spec:ComponentSpec;url:string}) {
   const map=useTexture(url)
@@ -130,14 +134,18 @@ function StudyCamera({face}:{face:number}) {
   useEffect(()=>{camera.position.set(2.5,3.8,4.7);camera.lookAt(0,.65,0);invalidate()},[camera,invalidate,face])
   return null
 }
-export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
+export function PiecePreview({spec,url,backUrl}:{spec:ComponentSpec;url?:string;backUrl?:string}) {
+  const [flipped,setFlipped]=useState(false)
+  const [woodVariant,setWoodVariant]=useState<number>(ARMOR_FINISH_STUDIES[spec.id]?.[0]??SAVED_WOOD_DICE.charcoal)
+  const [masteryFace,setMasteryFace]=useState(0)
+  const mastery=spec.id==='green'
   const concentration=spec.id==='concentration'
   const defense=isArmorDie(spec.id)
-  const studyFace=concentration?0:spec.faces?.findIndex(f=>f==='Block')??0
-  return <><div className="piece-preview" aria-label={`${spec.title} interactive 3D preview`}><Canvas shadows camera={{position:[2.5,3.8,4.7],fov:35}} dpr={[1,1.5]}>
-    {(defense||concentration)&&<StudyCamera key={spec.id} face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
+  const studyFace=mastery?masteryFace:concentration?0:spec.faces?.findIndex(f=>f==='Block')??0
+  return <>{mastery&&<div className="preview-modes" role="group" aria-label="Mastery die faces">{[...new Set(spec.faces)].map(face=><button key={face} aria-pressed={spec.faces![masteryFace]===face} onClick={()=>setMasteryFace(spec.faces!.indexOf(face))}>{face}</button>)}</div>}{ARMOR_FINISH_STUDIES[spec.id]&&<div className="preview-modes" role="group" aria-label="Armor die finish variants">{ARMOR_FINISH_STUDIES[spec.id].map(i=><button key={i} aria-pressed={woodVariant===i} onClick={()=>setWoodVariant(i)}>{TAN_WOOD_VARIANTS[i].name}{i===SAVED_WOOD_DICE.darkWalnut?' · Saved':null}</button>)}</div>}{backUrl&&<div className="preview-modes"><button type="button" aria-pressed={flipped} onClick={()=>setFlipped(value=>!value)}>{flipped?'Flip to front':'Flip to back'}</button><span aria-live="polite">{flipped?'Back':'Front'} facing up</span></div>}<div className="piece-preview" aria-label={`${spec.title} interactive 3D preview`}><Canvas shadows camera={{position:[2.5,3.8,4.7],fov:35}} dpr={[1,1.5]}>
+    {(defense||concentration||mastery)&&<StudyCamera key={spec.id} face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
     <Suspense fallback={null}><HeroEnvironment/>
-      {spec.category==='Dice'?<ComponentDie id={spec.id} diameter={2.3} studyFace={defense||concentration?studyFace:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url} flat={spec.id==='varro'}/>:null}
+      {spec.category==='Dice'?<ComponentDie id={spec.id} woodVariant={ARMOR_FINISH_STUDIES[spec.id]?woodVariant:undefined} diameter={2.3} studyFace={defense||concentration||mastery?studyFace:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url} backUrl={backUrl} flipped={flipped}/>:null}
     </Suspense>
     <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#28231d" roughness={1}/></mesh>
     <OrbitControls target={[0,spec.category==='Dice'?.65:.2,0]} minDistance={3.5} maxDistance={12} maxPolarAngle={Math.PI/2-.04} enablePan={false}/>

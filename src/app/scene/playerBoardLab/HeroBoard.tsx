@@ -1,17 +1,30 @@
+import { attachCardBacks, CARD_BACK_URL } from './cardBacks'
 import { useEffect, useMemo } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { type CardId, type Rect, type Settings, type Slot } from './layout'
+import { type CardId, type Settings, type Slot } from './layout'
 import { HERO, createHeroLayout, cubePositions, diePositions, reactionSlots, shownCount } from './heroLayout'
-import { HERO_ASSET, createComponentAssets, engravingTexture, fabricTexture, type HeroCardAsset } from './heroAssets'
-import { chamferPath, deckGeometry, pocketRects, rimGeometry } from './heroGeometry'
+import { HERO_ASSET, createComponentAssets, type HeroCardAsset } from './heroAssets'
+import { deckGeometry, pocketRects } from './heroGeometry'
+import { OrnatePocket, OrnateWell, OrnateReactionsLabel, OrnateCrest, ornateCrop } from './ornateBoardArt'
+import { ornateMaterial } from './ornateMaterial'
 import type { CardPreview } from './LabScene'
 import { CATALOG, COMPONENT_ROOT, SHEETS } from './componentCatalog'
 import { ComponentDie } from './ComponentPieces'
 
-const FABRIC = { red: '#9a2431', blue: '#245885', green: '#285e42', yellow: '#cda53b' }
+// One texture set shared by the four arena boards and library in this page.
+// The image-loader cache owns its lifetime; avoid rebuilding during Suspense retries.
+const cardSets = new WeakMap<HTMLImageElement, Record<string, HeroCardAsset>>()
+function sharedCards(sources: THREE.Texture[], back: HTMLImageElement) {
+  let cards = cardSets.get(back)
+  if (!cards) {
+    cards = attachCardBacks(createComponentAssets(Object.fromEntries(SHEETS.map((name, i) => [name, sources[i + 1].image as HTMLImageElement]))), back)
+    cardSets.set(back, cards)
+  }
+  return cards
+}
 const POOLS: Record<string, string[]> = {
   attack: ['black', 'black', 'black', 'white', 'white', 'red', 'white', 'black', 'red', 'white'],
   power: ['red'], mastery: ['green'], gladiator: ['endurance'], defense: ['wood', 'bronze', 'iron', 'steel'],
@@ -31,48 +44,17 @@ export function HeroEnvironment() {
   return null
 }
 
-function Label({ text, x, z, width = 1.7 }: { text: string; x: number; z: number; width?: number }) {
-  const map = useMemo(() => engravingTexture(text), [text])
-  useEffect(() => () => map.dispose(), [map])
-  const aspect = map.image.width / map.image.height, w = Math.min(width, 0.35 * aspect)
-  return <mesh name={`Engraved_${text}`} position={[x, HERO.topY + 0.003, z]} rotation={[-Math.PI / 2, 0, 0]}>
-    <planeGeometry args={[w, w / aspect]} />
-    <meshStandardMaterial map={map} transparent roughness={0.93} depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
-  </mesh>
-}
-
-function Pocket({ rect, cloth, bronze, floorY = HERO.trayFloorY }: {
-  rect: Rect; cloth: THREE.MeshStandardMaterial; bronze: THREE.MeshStandardMaterial; floorY?: number
+function Card({ slot, asset, onInspect, inspectionId = slot.id }: {
+  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']
 }) {
-  const { width, depth, x, z } = rect
-  const rim = useMemo(() => rimGeometry(width, depth), [width, depth])
-  const felt = useMemo(() => {
-    const geometry = new THREE.ShapeGeometry(chamferPath(width - 0.012, depth - 0.012, 0.065))
-    const p = geometry.getAttribute('position'), uv = geometry.getAttribute('uv')
-    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) * 2.2, p.getY(i) * 2.2)
-    return geometry
-  }, [width, depth])
-  useEffect(() => () => { rim.dispose(); felt.dispose() }, [rim, felt])
-  return <group>
-    <mesh geometry={rim} material={bronze} position={[x, 0.286, z]} rotation={[-Math.PI / 2, 0, 0]} castShadow receiveShadow />
-    <mesh geometry={felt} material={cloth} position={[x, floorY, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
-  </group>
-}
-
-function Card({ slot, asset, onInspect, inspectionId = slot.id, flat = false }: {
-  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']; flat?: boolean
-}) {
-  const width = slot.width - 0.018, depth = slot.depth - 0.018
+  const width = slot.width, depth = slot.depth
   const h = Math.min(depth, width / asset.aspect), w = h * asset.aspect
   return <group name={`Card_${slot.label || asset.title}`} onClick={event => { event.stopPropagation(); if (event.delta < 4) onInspect(inspectionId) }}
     onPointerOver={event => { event.stopPropagation(); document.body.style.cursor = 'zoom-in' }}
     onPointerOut={() => { document.body.style.cursor = '' }}>
-    {!flat && <RoundedBox args={[slot.width, 0.018, slot.depth]} radius={0.008} smoothness={2}
-      position={[slot.x, HERO.cardFloorY + 0.011, slot.z]} castShadow receiveShadow>
-      <meshStandardMaterial color="#c8a777" roughness={0.86} />
-    </RoundedBox>}
-    <mesh position={[slot.x, HERO.cardFloorY + (flat ? 0.001 : 0.021), slot.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent={flat} alphaTest={flat ? 0.1 : 0} roughness={0.80} metalness={0} />
+    {asset.backMap && <mesh position={[slot.x, HERO.cardFloorY, slot.z]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.backMap} transparent alphaTest={0.1} roughness={0.8} /></mesh>}
+    <mesh position={[slot.x, HERO.cardFloorY + 0.001, slot.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent alphaTest={0.1} roughness={0.80} metalness={0} />
     </mesh>
   </group>
 }
@@ -85,71 +67,69 @@ function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' 
   </RoundedBox>
 }
 
-export function HeroBoard({ settings: s, onInspect, onCards }: {
-  settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void
+export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples', resourceCubes = true }: {
+  resourceCubes?: boolean; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; surface?: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'
 }) {
-  const sources = useTexture([HERO_ASSET + 'limestone-deck.png', ...SHEETS.map(name => COMPONENT_ROOT + name + '.png'),
+  const back = useTexture(CARD_BACK_URL)
+  const sand = useTexture(HERO_ASSET + (surface === 'parchment' || surface === 'sand' ? 'ornate-sand-deck.png' : 'ornate-sand-' + surface + '.png'))
+  const approved = useTexture(HERO_ASSET + 'ornate-approved.png').image as HTMLImageElement
+  const sources = useTexture([HERO_ASSET + 'ornate-empty-deck.png', ...SHEETS.map(name => COMPONENT_ROOT + name + '.png'),
     '/models/arena/tile-edges/sandstone-edge-normal.png', '/models/arena/tile-edges/sandstone-edge-color.png'])
-  const deck = sources[0], stoneNormal = sources[SHEETS.length + 1], stoneEdge = sources[SHEETS.length + 2]
+  const deck = sources[0], stoneEdge = sources[SHEETS.length + 2]
   const { width, depth } = s
   const layout = useMemo(() => createHeroLayout({ width, depth }), [width, depth])
   const geometry = useMemo(() => deckGeometry(width, depth, pocketRects(layout)), [width, depth, layout])
-  const cards = useMemo(() => createComponentAssets(Object.fromEntries(SHEETS.map((name,i) => [name,sources[i+1].image as HTMLImageElement]))), [sources])
+  const cards = sharedCards(sources, back.image as HTMLImageElement)
   const reactionIds = s.reactionSet === 'advanced' ? ['heavy-block','brace','counterblow','dodge-2'] : ['dodge-1','dodge-2','block','brace']
   const shownIds: Record<CardId,string> = {helmet:'helmet',cuirass:'cuirass',greaves:'greaves',shield:s.offhand,weapon:s.weapon,gladiator:s.gladiator,reaction:reactionIds[0]}
   const shown = Object.fromEntries(Object.entries(shownIds).map(([slot,id])=>[slot,cards[id]])) as Record<CardId,HeroCardAsset>
   useEffect(() => {
     const ids: Record<string,string> = {helmet:'helmet',cuirass:'cuirass',greaves:'greaves',shield:s.offhand,weapon:s.weapon,gladiator:s.gladiator,reaction:s.reactionSet==='advanced'?'heavy-block':'dodge-1'}
     onCards([
-      ...Object.entries(ids).map(([id,componentId])=>({id,componentId,title:cards[componentId].title,url:cards[componentId].url,sample:false})),
-      ...CATALOG.map(c=>({id:'component:'+c.id,componentId:c.id,title:c.title,url:cards[c.id]?.url??'',sample:false})),
+      ...Object.entries(ids).map(([id,componentId])=>({id,componentId,title:cards[componentId].title,url:cards[componentId].url,backUrl:cards[componentId].backUrl,sample:false})),
+      ...CATALOG.map(c=>({id:'component:'+c.id,componentId:c.id,title:c.title,url:cards[c.id]?.url??'',backUrl:cards[c.id]?.backUrl,sample:false})),
     ])
   }, [cards,s.offhand,s.weapon,s.gladiator,s.reactionSet,onCards])
-  useEffect(() => () => Object.values(cards).forEach(card => card.map.dispose()), [cards])
+
   const materials = useMemo(() => {
-    const color = deck.clone(); color.colorSpace = THREE.SRGBColorSpace; color.anisotropy = 16; color.needsUpdate = true
-    const normal = stoneNormal.clone(); normal.colorSpace = THREE.NoColorSpace; normal.wrapS = normal.wrapT = THREE.RepeatWrapping
-    normal.repeat.set(9, 6); normal.anisotropy = 16; normal.needsUpdate = true
+    const color = ornateCrop((surface !== 'parchment' ? sand : deck).image as HTMLImageElement, [30, 60, 1494, 924])
     const edge = stoneEdge.clone(); edge.colorSpace = THREE.SRGBColorSpace; edge.wrapS = edge.wrapT = THREE.RepeatWrapping; edge.anisotropy = 16; edge.needsUpdate = true
-    const fabric = fabricTexture()
+    const dieWell = ornateCrop(approved, [985, 180, 48, 48], s.theme)
+    const cubeWell = ornateCrop(approved, [113, 656, 55, 47], s.theme)
     return {
-      top: new THREE.MeshStandardMaterial({ map: color, normalMap: normal, normalScale: new THREE.Vector2(0.07, 0.07), roughness: 0.9, envMapIntensity: 0.15 }),
-      side: new THREE.MeshStandardMaterial({ color: '#d7b88d', map: edge, roughness: 0.9, envMapIntensity: 0.15 }),
-      bronze: new THREE.MeshStandardMaterial({ color: '#96703c', roughness: 0.34, metalness: 0.83, envMapIntensity: 0.85 }),
-      cloth: new THREE.MeshStandardMaterial({ color: FABRIC[s.theme], map: fabric, bumpMap: fabric, bumpScale: 0.006, roughness: 0.96, metalness: 0, envMapIntensity: 0.1 }),
-      maps: [color, normal, edge, fabric],
+      top: ornateMaterial({ map: color }, surface !== 'parchment' ? 0.62 : 1.32),
+      side: new THREE.MeshStandardMaterial({ color: '#806040', map: edge, roughness: 0.95, envMapIntensity: 0.08 }),
+      dieWell, cubeWell,
+      maps: [color, edge, dieWell, cubeWell],
     }
-  }, [deck, stoneNormal, stoneEdge, s.theme])
-  useEffect(() => () => { materials.top.dispose(); materials.side.dispose(); materials.bronze.dispose(); materials.cloth.dispose(); materials.maps.forEach(m => m.dispose()) }, [materials])
+  }, [deck, sand, surface, stoneEdge, approved, s.theme])
+  useEffect(() => () => { materials.top.dispose(); materials.side.dispose(); materials.maps.forEach(m => m.dispose()) }, [materials])
   useEffect(() => () => geometry.dispose(), [geometry])
-  return <group name="Approved_Hero_Player_Board">
+  return <group name="Approved_Ornate_Player_Board">
     <RoundedBox args={[s.width, 0.20, s.depth]} radius={0.075} smoothness={4} position={[0, 0.10, 0]} material={materials.side} castShadow receiveShadow />
     <mesh name="Limestone_with_actual_recesses" geometry={geometry} material={[materials.top, materials.side]}
       rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.215, 0]} castShadow receiveShadow />
+    <OrnateCrest source={deck.image as HTMLImageElement} width={width} depth={depth} />
     {layout.cards.map(slot => <group key={slot.id}>
-      <Pocket rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} cloth={materials.cloth} bronze={materials.bronze} floorY={HERO.cardFloorY - 0.001} />
-      <Label text={slot.label} x={slot.x} z={slot.z - slot.depth / 2 - 0.27} width={slot.id === 'gladiator' ? 2.1 : 1.38} />
-      {s.populated && <Card slot={slot} asset={shown[slot.id]} flat={slot.id === 'gladiator' && s.gladiator === 'varro'} onInspect={onInspect} />}
+      <OrnatePocket source={approved} id={slot.id} theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
+      {s.populated && <Card slot={slot} asset={shown[slot.id]} inspectionId={'component:' + shownIds[slot.id]} onInspect={onInspect} />}
     </group>)}
     {layout.tracks.map(track => <group key={track.id}>
-      <Pocket rect={track} cloth={materials.cloth} bronze={materials.bronze} />
-      <Label text={track.label} x={track.x} z={track.z - track.depth / 2 - 0.28} width={2.15} />
+      <OrnatePocket source={approved} id={track.id === 'gladiator' ? 'gladiator-dice' : track.id} theme={s.theme} rect={track} wells />
+      {track.kind === 'dice' && diePositions(track).map((p, i) => <OrnateWell key={`well-${i}`} {...p} map={materials.dieWell} width={0.39} depth={0.48} />)}
       {track.kind === 'dice'
         ? s.populated && diePositions(track).slice(0, shownCount(track, s.progression)).map((p, i) => <ComponentDie key={i} {...p} index={i} diameter={HERO.diceDiameter} floor={HERO.trayFloorY}
           id={track.id === 'gladiator' ? s.blueDie : POOLS[track.id][i % POOLS[track.id].length]} />)
         : cubePositions(track).map((p, i) => <group key={i}>
-          <mesh position={[p.x, HERO.trayFloorY + 0.002, p.z]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.143, 0.155, 4, 1, Math.PI / 4]} /><meshStandardMaterial color={s.theme === 'yellow' ? '#5d381c' : '#a47b43'} roughness={0.75} metalness={0.1} />
-          </mesh>
-          {s.populated && i < shownCount(track, s.progression) && <Cube {...p} kind={track.kind === 'stamina' ? 'stamina' : 'focus'} />}
+          <OrnateWell {...p} map={materials.cubeWell} width={0.43} depth={0.39} />
+          {resourceCubes && s.populated && i < shownCount(track, s.progression) && <Cube {...p} kind={track.kind === 'stamina' ? 'stamina' : 'focus'} />}
         </group>)}
     </group>)}
-    <Label text="REACTIONS" x={layout.reactions.x} z={layout.reactions.z - 0.80} width={2.3} />
+    <OrnateReactionsLabel source={approved} rect={layout.reactions} />
     {reactionSlots(layout.reactions).map((slot, i) => <group key={i}>
-      <Pocket rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} cloth={materials.cloth} bronze={materials.bronze} floorY={HERO.cardFloorY - 0.001} />
+      <OrnatePocket source={approved} id="reaction" theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
       {s.populated && (i < 2 || s.progression === 'full') && <Card slot={slot} asset={cards[reactionIds[i]]}
         inspectionId={'component:'+reactionIds[i]} onInspect={onInspect} />}
     </group>)}
   </group>
 }
-

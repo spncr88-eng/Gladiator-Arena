@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
-import { OrbitControls, RoundedBox, useTexture } from '@react-three/drei'
+import { OrbitControls, useTexture } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import * as THREE from 'three'
 import { TableSurface } from '../TableSurface'
@@ -13,19 +13,24 @@ import { HeroFinish, HeroTable } from './HeroFinish'
 import { weaponCard } from './heroAssets'
 import { BY_ID, COMPONENT_ROOT } from './componentCatalog'
 
-export type CardPreview = { id: string; title: string; url: string; sample: boolean; componentId?: string }
-type Props = { layout: LayoutId; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; onCamera: (camera: Partial<Settings>) => void }
+export type CardPreview = { id: string; title: string; url: string; sample: boolean; componentId?: string; backUrl?: string }
+type Props = { layout: LayoutId; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; onCamera: (camera: Partial<Settings>) => void; surface?: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'; comparison?: boolean }
 
-function CameraRig({ settings: s, onCamera }: Pick<Props, 'settings' | 'onCamera'>) {
-  const { camera, invalidate } = useThree()
+function CameraRig({ settings: s, onCamera, comparison }: Pick<Props, 'settings' | 'onCamera' | 'comparison'>) {
+  const { camera, invalidate, size } = useThree()
   const orbit = useRef<OrbitControlsImpl>(null)
   useEffect(() => {
+    if (comparison) {
+      const distance = Math.max(s.depth * 1.22, s.width / (size.width / size.height) * 1.12) / (2 * Math.tan(Math.PI / 9))
+      camera.position.set(0, distance, 0.01); orbit.current?.target.set(0, 0, 0)
+      orbit.current?.update(); invalidate(); return
+    }
     const az = THREE.MathUtils.degToRad(s.azimuth), el = THREE.MathUtils.degToRad(s.elevation)
     camera.position.set(s.targetX + Math.sin(az) * Math.cos(el) * s.distance,
       Math.sin(el) * s.distance, s.targetZ + Math.cos(az) * Math.cos(el) * s.distance)
     orbit.current?.target.set(s.targetX, 0, s.targetZ)
     orbit.current?.update(); invalidate()
-  }, [camera, invalidate, s.azimuth, s.elevation, s.distance, s.targetX, s.targetZ])
+  }, [camera, invalidate, s.azimuth, s.elevation, s.distance, s.targetX, s.targetZ, comparison, s.width, s.depth, size.width, size.height])
   return <OrbitControls ref={orbit} makeDefault enablePan screenSpacePanning={false} enableDamping={false}
     minPolarAngle={Math.PI / 180} maxPolarAngle={Math.PI * 65 / 180} minDistance={7} maxDistance={30}
     mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN }}
@@ -50,12 +55,9 @@ function CardTile({ slot, map, populated, theme, onInspect }: { slot: Slot; map:
     {populated && <group onClick={event => { event.stopPropagation(); if (event.delta < 4) onInspect(id) }}
       onPointerOver={event => { event.stopPropagation(); document.body.style.cursor = 'zoom-in' }}
       onPointerOut={() => { document.body.style.cursor = '' }}>
-      <RoundedBox args={[width, 0.025, depth]} radius={0.012} smoothness={2} position={[x, SURFACE + 0.07, z]} castShadow receiveShadow>
-        <meshStandardMaterial color="#22190f" roughness={0.8} />
-      </RoundedBox>
-      <mesh position={[x, SURFACE + 0.085, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[x, SURFACE + 0.057, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[source.width * fit, source.height * fit]} />
-        <meshStandardMaterial map={map} roughness={0.78} metalness={0} />
+        <meshStandardMaterial map={map} transparent alphaTest={0.1} roughness={0.78} metalness={0} />
       </mesh>
     </group>}
   </group>
@@ -139,6 +141,6 @@ export function LabScene(props: Props) {
     <directionalLight position={hero ? [7, 9, 5] : [-7, 9, -5]} intensity={hero ? 0.18 : 0.35} color="#e4eaf2" />
     {hero ? <HeroTable /> : <TableSurface />}
     <Suspense fallback={null}>{hero ? <><HeroEnvironment /><HeroBoard {...props} /><HeroFinish /></> : <Contents {...props} />}</Suspense>
-    <CameraRig settings={props.settings} onCamera={props.onCamera} />
+    <CameraRig settings={props.settings} onCamera={props.onCamera} comparison={props.comparison} />
   </Canvas>
 }

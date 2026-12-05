@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { applyCardSilhouette } from './cardSilhouette'
+import { applyEquipmentLaurels } from './equipmentLaurels'
 import type { WeaponId } from './layout'
 import { CATALOG, type ComponentSpec } from './componentCatalog'
 
@@ -9,55 +11,40 @@ export const WEAPONS: Record<WeaponId, { title: string; sheet: number; side: num
   greatsword: { title: 'Greatsword', sheet: 2, side: 0 }, 'war-hammer': { title: 'War Hammer', sheet: 2, side: 1 },
   spear: { title: 'Spear', sheet: 3, side: 0 }, trident: { title: 'Trident', sheet: 3, side: 1 },
 }
-export type HeroCardAsset = { map: THREE.CanvasTexture; url: string; title: string; sample: boolean; aspect: number }
+export type HeroCardAsset = { map: THREE.CanvasTexture; url: string; title: string; sample: boolean; aspect: number; backMap?: THREE.CanvasTexture; backUrl?: string }
 
 /** Runtime atlas extraction only: the four original source sheets remain byte-identical. */
-function atlasCard(source: HTMLImageElement, rect: readonly number[], title: string, sample = false, aspect?: number, preserveAlpha = false): HeroCardAsset {
+function atlasCard(source: HTMLImageElement, rect: readonly number[], title: string, sample = false, aspect?: number, rounded = false, size?: readonly [number, number]): HeroCardAsset {
   const [x, y, w, h] = rect
-  const canvas = document.createElement('canvas'); canvas.width = aspect ? 630 : w; canvas.height = aspect ? 880 : h
+  const canvas = document.createElement('canvas'); canvas.width = size?.[0] ?? (aspect ? 630 : w); canvas.height = size?.[1] ?? (aspect ? 880 : h)
   const ctx = canvas.getContext('2d')!
   const scale = Math.min(canvas.width / w, canvas.height / h)
-  if (aspect && !preserveAlpha) { ctx.fillStyle = '#17120d'; ctx.fillRect(0, 0, canvas.width, canvas.height) }
-  ctx.drawImage(source, x, y, w, h, (canvas.width-w*scale)/2, (canvas.height-h*scale)/2, w*scale, h*scale)
+
+  // Equipment uses one shared card size; keep the entire face without cropping rules or borders.
+  if (size) ctx.drawImage(source, x, y, w, h, 0, 0, canvas.width, canvas.height)
+  else ctx.drawImage(source, x, y, w, h, (canvas.width-w*scale)/2, (canvas.height-h*scale)/2, w*scale, h*scale)
+  if (rounded) applyCardSilhouette(canvas)
   const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16
   return { map, url: canvas.toDataURL(), title, sample, aspect: canvas.width / canvas.height }
 }
 
-/** Exact atlas artwork, with typeset portrait reaction cards adapted from the reference rows. */
+/** Approved component artwork, including the compact portrait reaction set. */
 export function createComponentAssets(sheets: Record<string, HTMLImageElement>): Record<string, HeroCardAsset> {
-  return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect).map(c => [c.id,
-    c.category === 'Reactions' ? reactionCard(sheets.reactions, c) : c.category === 'Weapons' ? weaponCard(sheets[c.sheet!], c) : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined, c.id === 'varro')]))
+  return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect).map(c => {
+    const asset = c.category === 'Weapons' ? weaponCard(sheets[c.sheet!], c) : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined, ['Gladiators', 'Armor', 'Reactions', 'Tactics'].includes(c.category), c.category === 'Armor' ? [1070, 1470] : undefined)
+    if (c.category === 'Armor') {
+      const canvas = asset.map.image as HTMLCanvasElement
+      applyEquipmentLaurels(canvas, sheets['weapon-gladius-matched'], c.title)
+      asset.map.needsUpdate = true
+      asset.url = canvas.toDataURL()
+    }
+    return [c.id, asset]
+  }))
 }
 
 /** Preserve the approved card artwork, typography, rules and hand icons intact. */
 export function weaponCard(source: HTMLImageElement, spec: ComponentSpec): HeroCardAsset {
-  return atlasCard(source, spec.rect!, spec.title)
-}
-
-function reactionCard(source: HTMLImageElement, spec: ComponentSpec): HeroCardAsset {
-  const canvas = document.createElement('canvas'); canvas.width = 492; canvas.height = 756
-  const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#ad8140'; ctx.fillRect(0,0,492,756)
-  ctx.drawImage(source, 510, 273, 215, 304, 9,9,474,738)
-  ctx.fillStyle = '#ead4ad'; ctx.fillRect(16,100,460,597)
-  for (let i=0;i<14000;i++) { ctx.fillStyle=i%2?'#845b2920':'#fff7dc25'; ctx.fillRect(17+(i*137)%458,101+(i*331)%595,2,2) }
-  ctx.fillStyle = '#641d18'; ctx.fillRect(16,16,460,88)
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe2a5'
-  ctx.font = 'bold 32px Georgia'; ctx.fillText(spec.title.toUpperCase(),246,63,424)
-  const [x,y] = spec.rect!
-  ctx.drawImage(source,x+10,y+5,101,98,141,143,210,204)
-  ctx.fillStyle = '#69251c'; ctx.fillRect(38,375,416,59)
-  ctx.font = 'bold 28px Georgia'; ctx.fillStyle = '#ffe8be'; ctx.fillText(spec.text[0],246,405)
-  ctx.font = '28px Georgia'; ctx.fillStyle = '#332318'
-  const words = spec.text[1].split(' '); let line = '', row = 481
-  for (const word of words) {
-    const next = `${line} ${word}`.trim()
-    if (ctx.measureText(next).width > 368) { ctx.fillText(line,246,row); row += 38; line = word } else line = next
-  }
-  ctx.fillText(line,246,row)
-  ctx.font = '19px Georgia'; ctx.fillStyle = '#7a4928'; ctx.fillText('REACTION',246,666)
-  const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16
-  return { map,url:canvas.toDataURL(),title:spec.title,sample:false,aspect:492/756 }
+  return atlasCard(source, spec.rect!, spec.title, false, undefined, true)
 }
 
 export function createHeroCards(concept: HTMLImageElement, weaponSheets: HTMLImageElement[]): Record<string, HeroCardAsset> {

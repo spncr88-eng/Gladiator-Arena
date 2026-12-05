@@ -5,7 +5,7 @@ export type WeaponId = 'gladius' | 'axe' | 'mace' | 'dagger' | 'greatsword' | 'w
 export type Progression = 'starting' | 'developed' | 'full'
 
 export const PRESETS = {
-  hero: { name: 'Hero board', subtitle: 'Approved Roman tabletop design', description: 'Carved limestone, antique bronze and recessed fabric. A standard trading-size gladiator card, equal equipment slots and room to grow.', width: 15.2, depth: 10.2 },
+  hero: { name: 'Ornate classic', subtitle: 'Approved Roman player board', description: 'Approved antique-gold carving, aged parchment and burgundy recesses. Fitted card slots and ten spaces in every dice and resource tray.', width: 12.6, depth: 8.2 },
   imperial: { name: 'Imperial', subtitle: 'Three clear zones', description: 'Identity and resources on the left, equipment at the center, dice and reactions on the right.', width: 13.8, depth: 9.2 },
   duelist: { name: 'Duelist', subtitle: 'A compact two-column board', description: 'A full-height equipment silhouette beside a compact identity and dice column. Resources sit within easy reach.', width: 11.8, depth: 10.6 },
   triptych: { name: 'Triptych', subtitle: 'Separate tabletop wings', description: 'An equipment tablet between independent identity and combat wings. More breathing room for hands and cards.', width: 15.2, depth: 9.4 },

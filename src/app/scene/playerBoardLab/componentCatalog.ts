@@ -7,7 +7,8 @@ const GLADIATOR_SHEETS = ['gladiator-varro-rounded', 'gladiator-felix-compact', 
 const GLADIATOR_SIZES = [[1126,1397],[1102,1427],[1126,1397],[1126,1397],[1126,1397],[1073,1466],[1101,1428],[1102,1427]] as const
 const WEAPON_SHEETS = ["weapon-gladius-matched","weapon-mace-matched","weapon-dagger-matched","weapon-axe-matched","weapon-greatsword-matched","weapon-war-hammer-matched","weapon-spear-matched","weapon-trident-matched"] as const
 const WEAPON_SIZES = [[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470]] as const
-export const SHEETS = [...WEAPON_SHEETS, 'reactions', 'dice', ...GLADIATOR_SHEETS, ...ARMOR_SHEETS, 'rules', 'tactics'] as const
+const REACTION_SHEETS = ['reaction-dodge-1-portrait', 'reaction-dodge-2-portrait', 'reaction-block-portrait', 'reaction-heavy-block-portrait', 'reaction-brace-portrait', 'reaction-counterblow-portrait'] as const
+export const SHEETS = [...WEAPON_SHEETS, ...REACTION_SHEETS, 'reactions', 'dice', ...GLADIATOR_SHEETS, ...ARMOR_SHEETS, 'rules', 'tactics'] as const
 export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules'
 export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string }
 const weaponRows = [
@@ -41,7 +42,7 @@ export const DICE: ComponentSpec[] = [
   { id:'black',title:'Black attack · d8',color:'#202024',faces:[...repeat('Blank',2),...repeat('Hit',4),'Double hit','Crit'] },
   { id:'red',title:'Red power · d8',color:'#a92027',faces:[...repeat('Blank',3),'Hit',...repeat('Double hit',3),'Crit'] },
   { id:'white',title:'White dagger · d8',color:'#eee7d9',faces:[...repeat('Blank',4),...repeat('Hit',4)],text:['Used for daggers. Follow Through belongs to the weapon, not the die.'] },
-  { id:'green',title:'Green mastery · d8',color:'#235637',faces:['Reroll','Reroll','Precision','Precision','Lock','Commit','Focus +1','Wild'],text:['Precision improves accuracy / upgrades results. Commit spends 1 stamina for +1 damage or +1 die. Wild can become any mastery result.'] },
+  { id:'green',title:'Green mastery · d8',color:'#235637',faces:['Reroll','Reroll','Reroll','Reroll','Focus +1','Focus +1','Lock','Wild'],text:['Reroll: reroll one Attack or Power Die.','Focus: gain 1 Focus toward your Special Move.','Lock: protect a die result from targeted manipulation. Does not bypass armor.','Wild: choose Reroll, Focus +1, or Lock.','Future addition: Technique is planned for a later version; its effect and face allocation are not yet defined.'] },
   { id:'wood',title:'Wood defense · d8',color:'#92704b',faces:[...repeat('Blank',4),...repeat('Block',4)],text:['Basic carved wooden defense die. Four blank and four shield faces from the new visual reference.'] },
   { id:'bronze',title:'Bronze defense · d8',color:'#a5662c',faces:[...repeat('Blank',3),...repeat('Block',5)] },
   { id:'iron',title:'Iron defense · d8',color:'#454b50',faces:[...repeat('Blank',2),...repeat('Block',6)] },
@@ -56,7 +57,7 @@ export const CATALOG: ComponentSpec[] = [
   ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
   ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text:[...text, `Value: ${WEAPON_VALUES[i]}`],sheet:WEAPON_SHEETS[i],rect:[0,0,...WEAPON_SIZES[i]]})),
   ...ARMOR,
-  ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:'reactions',rect:[66,257+i*112,410,106]})),
+  ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:REACTION_SHEETS[i],rect:[68,80,984,1244]})),
   ...TACTICS,
   ...[['weapon-bind','Weapon Bind','#234c2b','The target cannot use Mastery Dice on their next attack.'],['knocked-down','Knocked Down','#8e2920','The target is down. They cannot move or attack until they stand up.'],['exhausted','Exhausted','#bf8c19','The target cannot gain Focus and cannot take reactions this round.'],['ensnared','Ensnared','#2f507c','The target’s Movement is reduced to 0 (they cannot move or be pushed).']].map(([id,title,color,rule],i): ComponentSpec => ({id,title,color,category:'Tokens',text:[rule,'Place on or near the gladiator board. Remove when its timing expires.'],sheet:'reactions',rect:[991,276+i*166,137,137],...(id==='ensnared'?{note:ENSNARE_NOTE}:{})})),
   ...DICE,

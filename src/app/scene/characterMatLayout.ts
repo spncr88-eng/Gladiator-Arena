@@ -1,17 +1,14 @@
 import { TABLE } from './TableSurface'
-import { MAT_ART } from './characterMatArtwork'
+import { createHeroLayout, cubePositions, diePositions, reactionSlots, HERO } from './playerBoardLab/heroLayout'
+export const ARENA_BOARD_SCALE = 0.42
 
 /** Presentation coordinates only; these slots do not assign inventory or rules. */
 export const CHARACTER_MAT = {
-  width: 3.6 * MAT_ART.crop.width / MAT_ART.crop.height,
-  depth: 3.6,
-  thickness: 0.05,
-  rim: 0.025,
-  imageWidth: MAT_ART.crop.width,
-  imageHeight: MAT_ART.crop.height,
-  surfaceY: TABLE.topY + 0.051,
+  width: 12.6 * ARENA_BOARD_SCALE, depth: 8.2 * ARENA_BOARD_SCALE,
+  thickness: HERO.topY * ARENA_BOARD_SCALE, rim: 0.025,
+  imageWidth: 12.6, imageHeight: 8.2,
+  surfaceY: TABLE.topY + HERO.trayFloorY * ARENA_BOARD_SCALE,
 } as const
-
 export const CHARACTER_MAT_PLACEMENTS = {
   A: { x: -10.8, z: -0.8, yaw: -Math.PI / 2, accent: 'red' },
   B: { x: 10.8, z: -0.8, yaw: Math.PI / 2, accent: 'blue' },
@@ -21,27 +18,19 @@ export const CHARACTER_MAT_PLACEMENTS = {
 
 export type MatPlayer = keyof typeof CHARACTER_MAT_PLACEMENTS
 
-/** Source-image pixel centers. Future visual pieces can share this contract. */
-const pixel = (x: number, y: number): readonly [number, number] => [x - MAT_ART.crop.x, y - MAT_ART.crop.y]
-const row = (xs: readonly number[], y: number) => xs.map(x => pixel(x, y))
-const offenseColumns = [966, 1018, 1069, 1121, 1173, 1225, 1276]
+/** Local board coordinates mapped to the existing placement helper. */
+const layout = createHeroLayout({ width: 12.6, depth: 8.2 })
+const point = ({ x, z }: { x: number; z: number }): readonly [number, number] => [x + 6.3, z + 4.1]
+const track = (id: string) => layout.tracks.find(t => t.id === id)!
+const card = (id: string) => [point(layout.cards.find(c => c.id === id)!)]
 export const CHARACTER_MAT_SLOTS = {
-  attack: row(offenseColumns, 263),
-  power: row(offenseColumns, 324),
-  mastery: row(offenseColumns, 382),
-  gladiator: row([888, 944, 1000, 1057, 1113, 1170], 517),
-  defense: row([970, 1024, 1075, 1127, 1179, 1230, 1282], 661),
-  reactions: row([978, 1076, 1172, 1267], 814),
-  stamina: row([156, 196, 236, 276, 316, 356], 875),
-  focus: row([440, 480, 520, 560, 600, 640], 875),
-  portrait: [pixel(241, 506)],
-  helmet: [pixel(530, 307)],
-  shield: [pixel(418, 485)],
-  cuirass: [pixel(526, 485)],
-  weapon: [pixel(631, 485)],
-  greaves: [pixel(529, 665)],
+  attack: diePositions(track('attack')).map(point), power: diePositions(track('power')).map(point),
+  mastery: diePositions(track('mastery')).map(point), gladiator: diePositions(track('gladiator')).map(point),
+  defense: diePositions(track('defense')).map(point), reactions: reactionSlots(layout.reactions).map(point),
+  stamina: cubePositions(track('stamina')).map(point), focus: cubePositions(track('focus')).map(point),
+  portrait: card('gladiator'), helmet: card('helmet'), shield: card('shield'),
+  cuirass: card('cuirass'), weapon: card('weapon'), greaves: card('greaves'),
 } as const
-
 /** Pixel location -> world surface contact. Add a piece's own half-height above it.
  * This is a placement helper, not a physics collider or a gameplay drop target.
  */

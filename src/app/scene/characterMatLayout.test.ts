@@ -6,9 +6,9 @@ import { TRAY } from '../dice/trayFrame'
 import { ARENA_CONFIG } from '../../data'
 
 describe('character mat placement contract', () => {
-  it('provides the wells shown on the new stone artwork for future separate pieces', () => {
-    const counts = { attack: 7, power: 7, mastery: 7, gladiator: 6, defense: 7,
-      reactions: 4, stamina: 6, focus: 6 } as const
+  it('provides the wells shown on the approved ripple board for future separate pieces', () => {
+    const counts = { attack: 10, power: 10, mastery: 10, gladiator: 10, defense: 10,
+      reactions: 4, stamina: 10, focus: 10 } as const
     for (const key of Object.keys(counts) as (keyof typeof counts)[]) {
       expect(CHARACTER_MAT_SLOTS[key]).toHaveLength(counts[key])
     }

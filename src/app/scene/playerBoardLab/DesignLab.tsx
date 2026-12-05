@@ -9,6 +9,7 @@ import { ComponentLibrary, ComponentText } from './ComponentLibrary'
 
 const STORAGE = 'gladiator-player-board-lab-v1'
 const ids = Object.keys(PRESETS) as LayoutId[]
+const ignoreComparisonUpdate = () => {}
 function initial() {
   const fallback = Object.fromEntries(ids.map(id => [id, defaults(id)])) as Record<LayoutId, Settings>
   try {
@@ -48,6 +49,8 @@ export function DesignLab() {
   const [inspect, setInspect] = useState<CardPreview['id'] | null>(null)
   const [saveMessage, setSaveMessage] = useState('Changes are saved in this browser')
   const [focused, setFocused] = useState(false)
+  const [compareSand, setCompareSand] = useState(false)
+  const [sandPreview, setSandPreview] = useState<'sand' | 'dunes' | 'ripples' | 'ridges'>('ripples')
   const [libraryOpen,setLibraryOpen] = useState(false)
   const s = designs[layout]
   const hero = layout === 'hero'
@@ -70,15 +73,20 @@ export function DesignLab() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     setSaveMessage('Design exported. Your browser copy is also saved.')
   }
-  return <div className={`lab-app ${focused ? 'board-focused' : ''}`}>
+  return <div className={`lab-app ${focused || compareSand ? 'board-focused' : ''}`}>
     <header className="lab-header"><div><span className="eyebrow">Gladiator Arena · Visual workshop</span><h1>Player Board Design Lab</h1></div>
       <div className="header-actions">{hero && <button className="primary" onClick={()=>setLibraryOpen(true)}>Component library</button>}<span className="status-pill">{hero ? 'Approved hero design' : 'Earlier layout study'}</span><button onClick={() => setFocused(!focused)}>{focused ? 'Show controls' : 'Focus board'}</button><a href="/">Open game ↗</a></div></header>
     {!hero && <nav className="layout-tabs" aria-label="Board layouts">{ids.map((id, index) => <button key={id} aria-pressed={layout === id} className={layout === id ? 'active' : ''} onClick={() => { setLayout(id); setInspect(null) }}>
       <span className="layout-number">0{index + 1}</span><span><strong>{PRESETS[id].name}</strong><small>{PRESETS[id].subtitle}</small></span>
     </button>)}</nav>}
+    {hero && <div className="surface-comparison-toolbar"><button aria-pressed={compareSand} onClick={() => setCompareSand(!compareSand)}>{compareSand ? 'Return to selected sand' : 'Compare with parchment'}</button><span>{compareSand ? 'Left: previous parchment · Right: selected sand' : 'Wind ripples saved as default'}</span></div>}
+    {hero && <div className="surface-comparison-toolbar"><label>Sand artwork <select aria-label="Sand artwork" value={sandPreview} onChange={e => setSandPreview(e.target.value as typeof sandPreview)}><option value="sand">Original sand — preserved</option><option value="dunes">1 · Gentle dunes</option><option value="ripples">2 · Wind ripples — saved</option><option value="ridges">3 · Sandy ridges</option></select></label><span>Wind ripples is the saved default; original sand is preserved.</span></div>}
     <main className="lab-workspace">
       <section className="viewport" aria-label={`${PRESETS[layout].name} 3D player board`}>
-        <SceneBoundary><LabScene layout={layout} settings={s} onCamera={setCamera} onCards={setCards} onInspect={setInspect} /></SceneBoundary>
+        <SceneBoundary>{compareSand && hero ? <div className="surface-comparison">
+          <div><h2>Previous version · Parchment</h2><LabScene layout={layout} settings={s} surface="parchment" comparison onCamera={ignoreComparisonUpdate} onCards={setCards} onInspect={setInspect} /></div>
+          <div><h2>Arena sand · {sandPreview}</h2><LabScene layout={layout} settings={s} surface={sandPreview} comparison onCamera={ignoreComparisonUpdate} onCards={ignoreComparisonUpdate} onInspect={setInspect} /></div>
+        </div> : <LabScene layout={layout} settings={s} surface={sandPreview} onCamera={setCamera} onCards={setCards} onInspect={setInspect} />}</SceneBoundary>
         {cards.length === 0 && <div className="loading">Loading tabletop assets…</div>}
         <div className="viewport-top"><span>{PRESETS[layout].name.toUpperCase()} / {s.theme.toUpperCase()} FABRIC</span><span>{hero ? `${s.progression === 'full' ? 'FULL CAPACITY' : s.progression.toUpperCase()}` : `${s.width.toFixed(1)} × ${s.depth.toFixed(1)} u`}</span></div>
         <div className="viewport-help">Drag to orbit · Right-drag to pan · Scroll to zoom · Click a card to enlarge</div>
@@ -88,7 +96,7 @@ export function DesignLab() {
         <section><h3>Player color</h3><div className="swatches">{(['red', 'blue', 'green', 'yellow'] as const).map(theme => <button key={theme} className={`swatch ${theme}`} aria-label={`${theme} player theme`} aria-pressed={s.theme === theme} onClick={() => update({ theme })}>{s.theme === theme ? '✓' : ''}</button>)}</div>
           <label className="toggle"><input type="checkbox" checked={s.populated} onChange={event => update({ populated: event.target.checked })} />Show cards, dice & cubes</label></section>
         <section><h3>Cards & fit</h3>{!hero && <>{slider('cardWidth', 'Equipment card width', ' u')}{slider('cardRatio', 'Card height / width')}{slider('spacing', 'Equipment spacing', ' u')}</>}
-          <p className="hint">{hero ? <>Five identical 41 × 63 mm equipment cards.<br />Gladiator: 63 × 88 mm standard trading card.<br />Recesses include clearance around the cards.</> : <>All five equipment cards share one upright size: {s.cardWidth.toFixed(2)} × {(s.cardWidth * s.cardRatio).toFixed(2)} u.</>}</p>
+          <p className="hint">{hero ? <>Five identical 41 × 56.3 mm equipment cards.<br />Gladiator: 63 × 88 mm standard trading card.<br />Recesses include clearance around the cards.</> : <>All five equipment cards share one upright size: {s.cardWidth.toFixed(2)} × {(s.cardWidth * s.cardRatio).toFixed(2)} u.</>}</p>
           {hero && <label className="select-label">Gladiator<select aria-label="Gladiator card" value={s.gladiator} onChange={event=>update({gladiator:event.target.value})}>{GLADIATORS.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>}
           <label className="select-label">Main Hand<select aria-label="Main Hand card" value={s.weapon} onChange={event => update({ weapon: event.target.value as Settings['weapon'] })}>{Object.entries(WEAPONS).filter(([id]) => hero || id === 'gladius' || id === 'axe').map(([id, weapon]) => <option key={id} value={id}>{weapon.title}</option>)}</select></label>
           {hero && <label className="select-label">Offhand<select aria-label="Offhand card" value={s.offhand} onChange={event => update({ offhand: event.target.value as Settings['offhand'] })}><option value="shield">Wooden Shield</option>{(['gladius', 'mace', 'dagger'] as const).map(id => <option key={id} value={id}>{WEAPONS[id].title}</option>)}</select></label>}</section>

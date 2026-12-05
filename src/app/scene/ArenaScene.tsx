@@ -8,6 +8,8 @@ import { HexBoard } from './HexBoard'
 import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
 import { GladiatorMesh } from './GladiatorMesh'
+import type { ArenaMiniatures } from './ArenaMiniaturePicker'
+import type { CardPreview } from './playerBoardLab/LabScene'
 import { hexToWorld } from './hexMath'
 import { TableSurface } from './TableSurface'
 import { CharacterMats } from './CharacterMats'
@@ -16,8 +18,12 @@ import {
   type DiceStationState,
 } from './TableDiceStation'
 
+
 type Props = {
   state: GameState
+  miniatures?: ArenaMiniatures
+  onBoardCards?: (cards: CardPreview[]) => void
+  onInspectCard?: (id: string) => void
   onSelect: (id: string) => void
   onClearSelection: () => void
   onPlace: (id: string, hex: HexCoord) => void
@@ -31,6 +37,9 @@ type Props = {
 
 export function ArenaScene({
   state,
+  miniatures,
+  onBoardCards,
+  onInspectCard,
   onSelect,
   onClearSelection,
   onPlace,
@@ -129,9 +138,10 @@ export function ArenaScene({
       )}
 
       <TableSurface />
+      <Suspense fallback={null}><CharacterMats miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
 
       <Suspense fallback={null}>
-        <CharacterMats />
+
         {/* Freeform drag places pieces; no legal-move hex highlights. */}
         <HexBoard legalHexes={[]} onHexClick={() => {}} unlit={stoneUnlit} />
         <ArenaPerimeter unlit={stoneUnlit} />
@@ -140,6 +150,7 @@ export function ArenaScene({
           <GladiatorMesh
             key={g.id}
             gladiator={g}
+            miniature={miniatures?.[g.team]}
             selected={state.selectedId === g.id}
             onSelect={onSelect}
             onPlace={onPlace}

@@ -26,3 +26,5 @@ Example: `public/models/gladiators/axe/hero.glb`
 Scale contract: glTF meters, +Y up, +Z forward, feet at Y=0, standing height = 1. That matches the current pawn height on a `hexSize` of 1. Each hero includes its own sculpted base (red for axe, blue for sword-shield). Textures are 2048 WebP (`EXT_texture_webp`).
 
 Local asset agent commits **only** these optimized files (plus README). Cloud agents `git pull` and load them — no chat upload.
+
+The component lab also includes the seven optimized roster models from work/gladiator-models. Gladiators offers card artwork, card backs, and orbitable 3D miniatures. Varro retains sword-shield/hero.glb. See roster-manifest.json for source hashes, bounds, and optimization details. Assets load on demand when the miniature tab is selected.

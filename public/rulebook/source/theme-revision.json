@@ -1,0 +1,26 @@
+{
+  "theme": "Opaque blood-red panels throughout; all computed gradients removed",
+  "revision": 5,
+  "rules_edition": "0.1",
+  "date": "2026-12-04",
+  "assets": [
+    {
+      "file": "assets/weapon-card-parchment-v3.png",
+      "sha256": "82c03b250ba2dad613aaced5a2aea46a80982e16f06c3d462bde705732dcd66c"
+    },
+    {
+      "file": "assets/gladiator-cover-v3.png",
+      "sha256": "87565d5c7a41a0c712e073ef29613df9388e878de8cc8a7df98388aac8612f9d"
+    }
+  ],
+  "generator": "Built-in image_gen",
+  "style_references": [
+    "Current weapons.png sheet",
+    "Varro concept v1 gladiator artwork"
+  ],
+  "interior_rules_and_card_artwork_unchanged": true,
+  "editing_script_unchanged": true,
+  "cover": "Replaced miniature-board screenshot with a painted Varro illustration. Added native editable typography over the artwork.",
+  "interior_html_sha256": "e35c0b452c73d5e6ae683eaf1ceba48fc60efa834a327859816e341ce12c017a",
+  "preceding_edition_archive_verified": "editions\\v0.1-weapon-theme-2026-12-04\\Gladiator-Arena-Weapon-Theme-Editable-Source.zip"
+}

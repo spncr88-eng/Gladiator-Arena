@@ -1,0 +1,107 @@
+{
+  "status": "Alternate artwork concepts only. Original project assets unchanged.",
+  "sourceSheet": "C:/Users/spncr/Documents/Codex/2026-11-30/files-pasted-by-the-user-gladiator/player-board-lab/public/models/props/player-board-lab/hero/components/gladiators-trading.png",
+  "styleReferences": [
+    "C:/Users/spncr/Documents/Codex/2026-11-30/files-pasted-by-the-user-gladiator/player-board-lab/public/models/props/player-board-lab/hero/components/weapons.png",
+    "C:/Users/spncr/Documents/Codex/2026-11-30/files-pasted-by-the-user-gladiator/player-board-lab/public/models/props/player-board-lab/hero/approved-concept.png"
+  ],
+  "sourceNote": "Printed cards are authoritative. Felix printed cost 4 is preserved despite catalog metadata stating 6.",
+  "cards": [
+    {
+      "id": "varro",
+      "name": "VARRO",
+      "special": "Flurry",
+      "cost": 7,
+      "rules": "Perform a second attack only with Weapon Dice.",
+      "position": "top-left",
+      "portrait": "A muscular Roman murmillo with face hidden by the same perforated bronze gladiator helmet and tall dark red crest, bare chest, diagonal dark leather harness, bronze bracer, and weathered upright bronze-and-wood shield with a laurel on the viewer's right. Match the original pose and recognizable equipment.",
+      "health": 6,
+      "stamina": 4,
+      "move": 3
+    },
+    {
+      "id": "felix",
+      "name": "FELIX",
+      "special": "Ensnare",
+      "cost": 4,
+      "rules": "Target loses 2 Move during their next activation.",
+      "position": "top row, second from left",
+      "portrait": "An athletic bareheaded man with the same curly golden-blond hair, clean-shaven angular face, alert stern expression looking slightly upward to viewer's left, muscular bare chest and diagonal dark brown leather gladiator harness. Preserve his recognizable appearance and pose.",
+      "health": 6,
+      "stamina": 4,
+      "move": 3
+    },
+    {
+      "id": "decimus",
+      "name": "DECIMUS",
+      "special": "Perfect Defense",
+      "cost": 5,
+      "rules": "The attacker rerolls any number of attack dice chosen by the defender.",
+      "position": "top row, third from left",
+      "portrait": "A stern clean-shaven Roman veteran in the same ornate bronze open-faced helmet with red crest, rich oxblood red cloak pinned with round bronze clasps across his shoulders, and bronze armor. Preserve his face, strong direct gaze, equipment and pose.",
+      "health": 6,
+      "stamina": 4,
+      "move": 3
+    },
+    {
+      "id": "titus",
+      "name": "TITUS",
+      "special": "Second Wind",
+      "cost": 5,
+      "rules": "Completely restore your Stamina. Can also be used during an opponent’s activation before choosing a Reaction.",
+      "position": "top-right",
+      "portrait": "The same muscular dark-haired and dark-bearded mature gladiator, wavy short hair, weathered olive face, olive green cloak draped over one shoulder, bare upper arm, and long upright spear on viewer's right. Preserve recognizable face, clothing and pose.",
+      "health": 6,
+      "stamina": 4,
+      "move": 3
+    },
+    {
+      "id": "cassius",
+      "name": "CASSIUS",
+      "special": "Blood Feast",
+      "cost": 6,
+      "rules": "During this activation, heal for half the damage you deal, rounded up.",
+      "position": "bottom-left",
+      "portrait": "The same powerful bald dark-skinned gladiator with stern expression and folded muscular arms, dark oxblood red fabric over one shoulder, bronze and dark leather arm protection. Keep same skin tone, anatomy, broad silhouette and crossed-arm pose.",
+      "health": 6,
+      "stamina": 4,
+      "move": 3
+    },
+    {
+      "id": "livia",
+      "name": "LIVIA",
+      "special": "Haste",
+      "cost": 5,
+      "rules": "Play after initiative is revealed. Choose whether to go first or second. Gain 2 Move this round.",
+      "position": "bottom row, second from left",
+      "portrait": "The same athletic female gladiator with short tousled wavy brown hair, focused intense eyes, leather-and-bronze combat clothing and a steel sword held diagonally across the foreground. Preserve recognizable face, gender, body type, sword grip, and dynamic ready stance.",
+      "health": 6,
+      "stamina": 4,
+      "move": 3
+    },
+    {
+      "id": "brutus",
+      "name": "BRUTUS",
+      "special": "Exhaust",
+      "cost": 4,
+      "rules": "If your attack deals damage, drain 2 Stamina from the opponent. Excess drain causes Knockdown.",
+      "position": "bottom row, third from left",
+      "portrait": "The same rugged broad-shouldered gladiator with wavy neck-length sandy blond hair, full brown-blond beard, intense blue-gray eyes, heavy gray-brown wolf-fur mantle over dark leather armor, small bronze fasteners. Preserve recognizable face, hair, fur silhouette, and stoic pose.",
+      "health": 6,
+      "stamina": 4,
+      "move": 3
+    },
+    {
+      "id": "talon",
+      "name": "TALON",
+      "special": "Reversal",
+      "cost": 5,
+      "rules": "Before rolling Defense Dice, activate Reversal. If you take damage, return half the damage to the attacker, rounded down, to a minimum of 1.",
+      "position": "bottom-right",
+      "portrait": "The same bald light-skinned powerful arena veteran with severe clean-shaven face, small scars and a slight scowl, dark leather harness over bare chest, layered aged bronze shoulder armor on the viewer's left, and a round battered bronze-and-leather shield on viewer's right bearing three pale claw slashes. Preserve this identity and pose.",
+      "health": 6,
+      "stamina": 4,
+      "move": 3
+    }
+  ]
+}

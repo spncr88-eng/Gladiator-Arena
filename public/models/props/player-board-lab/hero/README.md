@@ -1,5 +1,15 @@
 # Approved hero player board
 
+## Current approved ornate board — December 5, 2026
+
+The current lab uses `ornate-approved.png`, the user's selected image, as a runtime texture atlas for the ornate frames, labels, embossed slot art and individual wells. `ornate-empty-deck.png` is a built-in Imagegen edit removing only the interior compartments to create the background plate. The source artwork is retained intact. The exact edit prompt is in `ornate-deck-prompt.txt`.
+
+`ornateBoardArt.tsx` fits the atlas artwork around real openings without using the illustration as a dimension specification. All five equipment cards remain 41 × 56.3 mm; the gladiator is 63 × 88 mm. Openings include 0.06 scene units of clearance. Five dice rows hold ten dice each; stamina and focus each hold ten cubes in two rows of five. Reactions have four small portrait slots. The board remains 12.6 × 8.2 units (approximately 431 × 280 mm at 1.2/41 units per mm).
+
+The actual slab and recess walls retain 3D geometry. Decorative gold carving and inset symbols use the approved painted relief artwork; they are not individually sculpted. Printed artwork uses unlit materials to avoid washing out the approved colors under the scene lights. Contact shading is restrained. Red/blue/green/yellow themes tint the burgundy lining only. The current component library supplies card faces and backs.
+
+## Historical first hero study (superseded dimensions and artwork)
+
 One art-led hero board in the Design Lab, with four colors of recessed fabric. The sculpted deck, tray walls, bronze lips, bevels, cards, dice and cubes are actual 3D geometry. The decorative header and border retain the approved image's texture relief rather than being individually sculpted.
 
 - Five identical portrait equipment cards: 41 × 63 mm. Body arrangement preserved; OFFHAND and MAIN HAND are engraved on the deck.

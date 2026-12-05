@@ -3,10 +3,11 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { ARENA_CONFIG, type HexCoord, type TeamId } from '../../data'
+import { ARENA_CONFIG, type HexCoord } from '../../data'
 import type { GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
 import { hexToWorld, worldToHex } from './hexMath'
+import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
 
 type Props = {
   gladiator: GladiatorState
@@ -18,13 +19,9 @@ type Props = {
   faceWorld: [number, number] | null
   /** Extra yaw in radians (playtest rotate). */
   yawOffset: number
+  miniature?: MiniatureId
 }
 
-/** Team A = axe; team B = sword+shield (weaponId is shared test-heavy). */
-const MODEL_BY_TEAM: Record<TeamId, string> = {
-  A: '/models/gladiators/axe/hero.glb',
-  B: '/models/gladiators/sword-shield/hero.glb',
-}
 
 const DRAG_LIFT = 0.55
 const DRAG_THRESHOLD_PX = 4
@@ -80,6 +77,7 @@ function GladiatorModel({
     cloned.updateWorldMatrix(true, true)
     const box = new THREE.Box3().setFromObject(cloned)
     const minY = box.min.y
+    if (!usesLegacyGrounding(url)) return { root: cloned, lift: -minY }
     const maxY = box.max.y
     const span = Math.max(maxY - minY, 1e-6)
     /**
@@ -111,9 +109,17 @@ function GladiatorModel({
       ? outerYs[Math.min(outerYs.length - 1, Math.floor(outerYs.length * 0.9))]!
       : minY
     return { root: cloned, lift: -contactY }
-  }, [scene, opacity])
+  }, [scene, opacity, url])
 
-  return <primitive object={root} position={[0, lift, 0]} />
+  useEffect(() => () => {
+    root.traverse(object => {
+      if (object instanceof THREE.Mesh) {
+        const materials = Array.isArray(object.material) ? object.material : [object.material]
+        materials.forEach(material => material.dispose())
+      }
+    })
+  }, [root])
+  return <primitive object={root} position={[0, lift, 0]} dispose={null}/>
 }
 
 type OrbitLike = { enabled: boolean }
@@ -125,6 +131,7 @@ export function GladiatorMesh({
   onPlace,
   faceWorld,
   yawOffset,
+  miniature,
 }: Props) {
   const group = useRef<THREE.Group>(null)
   const { camera, gl, controls } = useThree()
@@ -144,8 +151,8 @@ export function GladiatorMesh({
 
   const [hexX, , hexZ] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
   const opacity = gladiator.defeated ? 0.35 : 1
-  const modelUrl = MODEL_BY_TEAM[gladiator.team]
-  const groundY = STONE_TILE_TOP_Y + 0.05
+  const modelUrl = miniature ? GLADIATOR_MODELS[miniature] : gladiatorModelUrl(gladiator)
+  const groundY = STONE_TILE_TOP_Y + (usesLegacyGrounding(modelUrl) ? 0.05 : 0)
 
   const x = dragWorld?.x ?? hexX
   const z = dragWorld?.z ?? hexZ
@@ -270,6 +277,3 @@ export function GladiatorMesh({
     </group>
   )
 }
-
-useGLTF.preload(MODEL_BY_TEAM.A)
-useGLTF.preload(MODEL_BY_TEAM.B)
