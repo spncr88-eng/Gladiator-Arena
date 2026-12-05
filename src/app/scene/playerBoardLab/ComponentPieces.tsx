@@ -23,9 +23,7 @@ function componentFace(spec: ComponentSpec, face: string) {
   if (spec.id === 'green' || spec.id.startsWith('mastery-')) {
     const previewMarks: Record<string, string> = {
       'mastery-blunt': 'Weapon Reroll Hammer Forged Gaps',
-      'mastery-axe': 'Weapon Reroll Axe Crescent Gaps',
-      'mastery-axe-2': 'Weapon Reroll Axe Bearded Gaps',
-      'mastery-axe-3': 'Weapon Reroll Axe Double Gaps',
+      'mastery-axe': 'Weapon Reroll Axe Double Gaps',
       'mastery-spear': 'Weapon Reroll Spear Gaps',
       'mastery-sword': 'Weapon Reroll Greatsword Gaps',
       'mastery-dagger': 'Weapon Reroll Dagger Gaps',
