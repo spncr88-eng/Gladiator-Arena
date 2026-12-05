@@ -2,7 +2,9 @@
 import { TACTICS } from './tacticsCards'
 
 export const COMPONENT_ROOT = '/models/props/player-board-lab/hero/components/'
-export const SHEETS = ['weapons', 'reactions', 'dice', 'gladiators-trading', 'equipment', 'rules', 'tactics'] as const
+const GLADIATOR_SHEETS = ['gladiator-varro-selected', 'gladiator-felix-selected', 'gladiator-decimus-selected', 'gladiator-titus-selected', 'gladiator-cassius-selected', 'gladiator-livia-selected', 'gladiator-brutus-selected', 'gladiator-talon-selected'] as const
+const GLADIATOR_SIZES = [[1064,1479],[1064,1478],[1062,1481],[1061,1482],[1064,1478],[1070,1470],[1064,1478],[1064,1478]] as const
+export const SHEETS = ['weapons', 'reactions', 'dice', ...GLADIATOR_SHEETS, 'equipment', 'rules', 'tactics'] as const
 export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules'
 export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string }
 const weaponRows = [
@@ -17,7 +19,7 @@ const weaponRows = [
 ]
 const rosterRows = [
   ['varro','Varro','HP 6 · Stamina 4 · Move 3','Flurry · 7 Focus','Perform a second attack only with Weapon Dice.'],
-  ['felix','Felix','HP 6 · Stamina 4 · Move 3','Ensnare · 6 Focus','Target loses 2 Move during their next activation.'],
+  ['felix','Felix','HP 6 · Stamina 4 · Move 3','Ensnare · 4 Focus','Target loses 2 Move during their next activation.'],
   ['decimus','Decimus','HP 6 · Stamina 4 · Move 3','Perfect Defense · 5 Focus','The attacker rerolls any number of attack dice chosen by the defender.'],
   ['titus','Titus','HP 6 · Stamina 4 · Move 3','Second Wind · 5 Focus','Completely restore your Stamina. Can also be used during an opponent’s activation before choosing a Reaction.'],
   ['cassius','Cassius','HP 6 · Stamina 4 · Move 3','Blood Feast · 6 Focus','During this activation, heal for half the damage you deal, rounded up.'],
@@ -47,7 +49,7 @@ export const DICE: ComponentSpec[] = [
   { id:'brawling',title:'Brawling · d6',color:'#244a99',faces:['Kick','Kick','Shove','Elbow','Trip','Blank'] },
 ].map(d => ({ ...d, category:'Dice',text:d.text ?? [] }))
 export const CATALOG: ComponentSpec[] = [
-  ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:'gladiators-trading',rect:[[14,301,589,878][i%4],i<4?25:419,280,i<4?385:420]})),
+  ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
   ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text,sheet:'weapons',rect:[20+(i%4)*355,i<4?22:549,343,507]})),
   ...['Helmet','Shield','Cuirass','Greaves'].map((title,i): ComponentSpec => ({id:title.toLowerCase(),title,category:'Armor',text:['Basic armor: adds 1 Bronze Defense Die in the current prototype.'],sheet:'equipment',rect:[i%2?159:32,i<2?295:476,113,146]})),
   ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:'reactions',rect:[66,257+i*112,410,106]})),
