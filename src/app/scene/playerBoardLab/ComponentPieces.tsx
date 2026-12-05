@@ -22,10 +22,14 @@ function componentFace(spec: ComponentSpec, face: string) {
   for (let i=0;i<1600;i++) { ctx.fillStyle = i%2?'#ffffff06':'#00000005'; ctx.fillRect((i*137)%512,(i*277)%512,2,2) }
   if (spec.id === 'green' || spec.id.startsWith('mastery-')) {
     const previewMarks: Record<string, string> = {
+      'mastery-blunt': 'Weapon Reroll Hammer Forged Gaps',
+      'mastery-blunt-2': 'Weapon Reroll Hammer Pick Gaps',
+      'mastery-blunt-3': 'Weapon Reroll Hammer Maul Gaps',
+      'mastery-axe': 'Weapon Reroll Axe Crescent Gaps',
+      'mastery-axe-2': 'Weapon Reroll Axe Bearded Gaps',
+      'mastery-axe-3': 'Weapon Reroll Axe Double Gaps',
       'mastery-spear': 'Weapon Reroll Spear Gaps',
-      'mastery-blunt': 'Weapon Reroll War Hammer Gaps',
       'mastery-sword': 'Weapon Reroll Greatsword Gaps',
-      'mastery-axe': 'Weapon Reroll Axe Gaps',
       'mastery-dagger': 'Weapon Reroll Dagger Gaps',
     }
     drawMasteryMark(ctx, face === 'Reroll' ? previewMarks[spec.id] ?? face : face)
