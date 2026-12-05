@@ -125,15 +125,22 @@ export default function App() {
       if (mode !== 'board' || !state.selectedId || inspectCard || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return
-      const direction = event.key === '-' || event.key === '_' ? -1 : event.key === '+' || event.key === '=' ? 1 : 0
+      const direction = event.key.toLowerCase() === 'q' ? -1 : event.key.toLowerCase() === 'e' ? 1 : 0
       if (!direction) return
       event.preventDefault()
       const id = state.selectedId
-      setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + direction * Math.PI / 12 }))
+      setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + direction * Math.PI / 3 }))
     }
     window.addEventListener('keydown', rotate)
     return () => window.removeEventListener('keydown', rotate)
   }, [mode, state.selectedId, inspectCard])
+
+  const fineRotate = useCallback((angle: number) => {
+    if (mode !== 'board' || !state.selectedId || inspectCard) return
+    const id = state.selectedId
+    setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + angle }))
+  }, [mode, state.selectedId, inspectCard])
+  const cancelAction = useCallback(() => { setInspectCard(null); onClearSelection() }, [onClearSelection])
 
   const selected = getSelectedGladiator(state)
 
@@ -183,6 +190,8 @@ export default function App() {
             onClearSelection={onClearSelection}
             onPlace={onPlace}
             onFreePlace={onFreePlace}
+            onFineRotate={fineRotate}
+            onCancel={cancelAction}
             yawOffsets={yawOffsets}
             stoneUnlit={stoneUnlit}
             diceStation={diceStation}
@@ -191,6 +200,12 @@ export default function App() {
 
         <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected}>
           <div id="table-tools" hidden={!toolsOpen}>
+            <details className="tool-section"><summary>Controls</summary><div className="panel">
+              <p>Left click: select · Left drag: move miniature</p>
+              <p>Q / E: turn 60° · Shift + wheel: turn 5°</p>
+              <p>Right drag: orbit · Middle drag / WASD: pan</p>
+              <p>Wheel: zoom · Space: reset view · Escape: cancel</p>
+            </div></details>
             <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
             <RosterPanel gladiators={state.gladiators} selectedId={state.selectedId} onSelect={onSelect}/>
           </div>
