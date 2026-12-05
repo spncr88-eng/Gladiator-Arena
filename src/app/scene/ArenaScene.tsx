@@ -28,6 +28,7 @@ type Props = {
   onSelect: (id: string) => void
   onClearSelection: () => void
   onPlace: (id: string, hex: HexCoord) => void
+  onFreePlace: (id: string, position: { x: number; z: number }) => void
   /** Playtest yaw offsets (radians) keyed by gladiator id. */
   yawOffsets: Record<string, number>
   /** Stone-top diagnostic: base-color only (no lighting on tiles). */
@@ -45,6 +46,7 @@ export function ArenaScene({
   onSelect,
   onClearSelection,
   onPlace,
+  onFreePlace,
   yawOffsets,
   stoneUnlit = false,
   diceStation = null,
@@ -155,7 +157,8 @@ export function ArenaScene({
             miniature={miniatures?.[g.team]}
             selected={state.selectedId === g.id}
             onSelect={onSelect}
-            onPlace={onPlace}
+            onPlace={onFreePlace}
+            worldPosition={automated ? undefined : g.tabletopPosition}
             allowDrag={!automated}
             faceWorld={automated ? faceById.get(g.id) ?? null : null}
             yawOffset={yawOffsets[g.id] ?? 0}
