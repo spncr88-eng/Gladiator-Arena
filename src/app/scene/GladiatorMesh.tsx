@@ -7,6 +7,7 @@ import { ARENA_CONFIG } from '../../data'
 import type { GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
 import { hexToWorld } from './hexMath'
+import { createGrabAnchor } from './grabAnchor'
 import type { TabletopMotion, TablePositions } from './tabletopMotion'
 import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
 
@@ -228,6 +229,7 @@ export function GladiatorMesh({
       setLifted(false)
       if (!ground || !moved.current) {
         moved.current = false
+        restore()
         return
       }
       moved.current = false
@@ -280,7 +282,6 @@ export function GladiatorMesh({
     if (!allowDrag) { onSelect(gladiator.id); return }
     motionRef.current?.begin()
     dragging.current = true
-    group.current?.position.set(x, groundY + DRAG_LIFT, z)
     moved.current = false
     pointerStart.current = { x: e.clientX, y: e.clientY }
     onSelect(gladiator.id)
@@ -288,9 +289,14 @@ export function GladiatorMesh({
     controlsWasEnabled.current = orbit?.enabled ?? true
     if (orbit) orbit.enabled = false
     document.body.style.cursor = 'grabbing'
+    const anchor = createGrabAnchor(e.point, { x, z }, DRAG_LIFT)
+    groundPlane.copy(anchor.plane)
+    grabOffset.current = anchor.offset
     const ground = projectToGround(e.clientX, e.clientY)
     if (ground) {
-      grabOffset.current = { x: x - ground.x, z: z - ground.z }
+      motionRef.current?.move(gladiator.id, { x: ground.x + anchor.offset.x, z: ground.z + anchor.offset.z })
+      const point = motionRef.current?.positions[gladiator.id] ?? { x, z }
+      group.current?.position.set(point.x, groundY + DRAG_LIFT, point.z)
       setLifted(true)
     }
   }
