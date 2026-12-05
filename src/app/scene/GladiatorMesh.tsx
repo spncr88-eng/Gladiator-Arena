@@ -143,7 +143,6 @@ export function GladiatorMesh({
   const group = useRef<THREE.Group>(null)
   const { camera, gl, controls } = useThree()
   const [lifted, setLifted] = useState(false)
-  const falling = useRef<number | null>(null)
   const motionRef = useRef(motion)
   motionRef.current = motion
   const pointer = useRef({ x: 0, y: 0, dirty: false })
@@ -194,7 +193,7 @@ export function GladiatorMesh({
   gladiatorIdRef.current = gladiator.id
 
   // Share a lightweight base solver; update Three transforms without React renders per frame.
-  useFrame((_, delta) => {
+  useFrame(() => {
     if (!group.current) return
     const solver = motionRef.current
     if (dragging.current && pointer.current.dirty) {
@@ -203,13 +202,7 @@ export function GladiatorMesh({
       if (ground) solver?.move(gladiatorIdRef.current, { x: ground.x + grabOffset.current.x, z: ground.z + grabOffset.current.z })
     }
     const point = solver?.positions[gladiatorIdRef.current] ?? rest.current
-    let height = dragging.current ? DRAG_LIFT : 0
-    if (falling.current !== null) {
-      falling.current = Math.min(1, falling.current + Math.min(delta, 0.05) / 0.24)
-      const t = falling.current
-      height = DRAG_LIFT * (1 - t * t * (3 - 2 * t))
-      if (t >= 1) { falling.current = null; setLifted(false) }
-    }
+    const height = dragging.current ? DRAG_LIFT : 0
     group.current.position.set(point.x, rest.current.groundY + height, point.z)
   })
 
@@ -217,7 +210,9 @@ export function GladiatorMesh({
     const restore = () => {
       pointer.current.dirty = false
       motionRef.current?.cancel()
-      falling.current = 0
+      const point = motionRef.current?.positions[gladiatorIdRef.current] ?? rest.current
+      group.current?.position.set(point.x, rest.current.groundY, point.z)
+      setLifted(false)
     }
     const finish = (clientX: number, clientY: number) => {
       if (!dragging.current) return
@@ -228,7 +223,9 @@ export function GladiatorMesh({
 
       const ground = projectRef.current(clientX, clientY)
       pointer.current.dirty = false
-      falling.current = 0
+      const current = motionRef.current?.positions[gladiatorIdRef.current] ?? rest.current
+      group.current?.position.set(current.x, rest.current.groundY, current.z)
+      setLifted(false)
       if (!ground || !moved.current) {
         moved.current = false
         return
@@ -237,8 +234,9 @@ export function GladiatorMesh({
       const solver = motionRef.current
       solver?.move(gladiatorIdRef.current, { x: ground.x + grabOffset.current.x, z: ground.z + grabOffset.current.z })
       const positions = solver?.finish()
-      const point = positions?.[gladiatorIdRef.current] ?? rest.current
-      onPlaceRef.current(gladiatorIdRef.current, point, positions)
+      const landed = positions?.[gladiatorIdRef.current] ?? rest.current
+      group.current?.position.set(landed.x, rest.current.groundY, landed.z)
+      onPlaceRef.current(gladiatorIdRef.current, landed, positions)
     }
     const onMove = (ev: PointerEvent) => {
       if (!dragging.current) return
@@ -280,9 +278,9 @@ export function GladiatorMesh({
     if (e.button !== 0) return
     e.stopPropagation()
     if (!allowDrag) { onSelect(gladiator.id); return }
-    falling.current = null
     motionRef.current?.begin()
     dragging.current = true
+    group.current?.position.set(x, groundY + DRAG_LIFT, z)
     moved.current = false
     pointerStart.current = { x: e.clientX, y: e.clientY }
     onSelect(gladiator.id)
@@ -315,7 +313,8 @@ export function GladiatorMesh({
         <GladiatorModel url={modelUrl} opacity={opacity} />
       </group>
 
-      {!gladiator.defeated && !lifted && (
+      {!gladiator.defeated && (
+        <group visible={!lifted}>
         <ContactShadows
           position={[0, 0.001, 0]}
           opacity={0.78}
@@ -326,6 +325,7 @@ export function GladiatorMesh({
           frames={1}
           color="#100a06"
         />
+        </group>
       )}
 
       {(selected || lifted) && !gladiator.defeated && (
