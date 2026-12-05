@@ -1,12 +1,13 @@
 /** Supplied December 4 prototype references. Presentation data only, not combat rules. */
 import { TACTICS } from './tacticsCards'
+import { ARMOR, ARMOR_SHEETS } from './armorCards'
 
 export const COMPONENT_ROOT = '/models/props/player-board-lab/hero/components/'
 const GLADIATOR_SHEETS = ['gladiator-varro-compact', 'gladiator-felix-compact', 'gladiator-decimus-compact', 'gladiator-titus-compact', 'gladiator-cassius-compact', 'gladiator-livia-compact', 'gladiator-brutus-compact', 'gladiator-talon-compact'] as const
 const GLADIATOR_SIZES = [[1126,1397],[1102,1427],[1126,1397],[1126,1397],[1126,1397],[1073,1466],[1101,1428],[1102,1427]] as const
-const WEAPON_SHEETS = ["weapon-gladius-approved","weapon-mace-approved","weapon-dagger-approved","weapon-axe-approved","weapon-greatsword-approved","weapon-war-hammer-approved","weapon-spear-approved","weapon-trident-approved"] as const
+const WEAPON_SHEETS = ["weapon-gladius-matched","weapon-mace-matched","weapon-dagger-matched","weapon-axe-matched","weapon-greatsword-matched","weapon-war-hammer-matched","weapon-spear-matched","weapon-trident-matched"] as const
 const WEAPON_SIZES = [[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470]] as const
-export const SHEETS = [...WEAPON_SHEETS, 'reactions', 'dice', ...GLADIATOR_SHEETS, 'equipment', 'rules', 'tactics'] as const
+export const SHEETS = [...WEAPON_SHEETS, 'reactions', 'dice', ...GLADIATOR_SHEETS, ...ARMOR_SHEETS, 'rules', 'tactics'] as const
 export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules'
 export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string }
 const weaponRows = [
@@ -16,8 +17,8 @@ const weaponRows = [
   ['axe','Battle Axe','Two hands: 2 black and 2 red dice.','Cleave — Deal one additional damage for every surviving double-hit result.'],
   ['greatsword','Greatsword','Two hands: 4 black dice.','Rend — If this attack deals damage, deal 1 additional damage.'],
   ['war-hammer','War Hammer','Two hands: 3 red dice.','Crush — If this attack deals damage, knock the target down. Knocked down gladiators spend their next movement step standing up.'],
-  ['spear','Spear','2 black and 1 red die. Range 2.','Drive Back — Push the target 1 hex.'],
-  ['trident','Trident','2 black dice. Range 2.','Weapon Bind — The target cannot use Mastery Dice on their next attack.'],
+  ['spear','Spear','Two hands: 2 black and 1 red die. Range 2.','Drive Back — Push the target 1 hex.'],
+  ['trident','Trident','Two hands: 3 black dice. Range 2.','Weapon Bind — The target cannot use Mastery Dice on their next attack.'],
 ]
 const rosterRows = [
   ['varro','Varro','HP 6 · Stamina 4 · Move 3','Flurry · 7 Focus','Perform a second attack only with Weapon Dice.'],
@@ -50,10 +51,11 @@ export const DICE: ComponentSpec[] = [
   { id:'adrenaline',title:'Adrenaline · d8',color:'#244a99',faces:[...repeat('Focus +3',2),...repeat('Stamina +2',2),...repeat('Red dice +2',2),...repeat('Move +2',2)],text:['Once per fight. Extra red dice and movement last for this turn.'] },
   { id:'brawling',title:'Brawling · d6',color:'#244a99',faces:['Kick','Kick','Shove','Elbow','Trip','Blank'] },
 ].map(d => ({ ...d, category:'Dice',text:d.text ?? [] }))
+const WEAPON_VALUES = [3,3,2,5,5,5,4,4] as const
 export const CATALOG: ComponentSpec[] = [
   ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
-  ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text,sheet:WEAPON_SHEETS[i],rect:[0,0,...WEAPON_SIZES[i]]})),
-  ...['Helmet','Shield','Cuirass','Greaves'].map((title,i): ComponentSpec => ({id:title.toLowerCase(),title,category:'Armor',text:['Basic armor: adds 1 Bronze Defense Die in the current prototype.'],sheet:'equipment',rect:[i%2?159:32,i<2?295:476,113,146]})),
+  ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text:[...text, `Value: ${WEAPON_VALUES[i]}`],sheet:WEAPON_SHEETS[i],rect:[0,0,...WEAPON_SIZES[i]]})),
+  ...ARMOR,
   ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:'reactions',rect:[66,257+i*112,410,106]})),
   ...TACTICS,
   ...[['weapon-bind','Weapon Bind','#234c2b','The target cannot use Mastery Dice on their next attack.'],['knocked-down','Knocked Down','#8e2920','The target is down. They cannot move or attack until they stand up.'],['exhausted','Exhausted','#bf8c19','The target cannot gain Focus and cannot take reactions this round.'],['ensnared','Ensnared','#2f507c','The target’s Movement is reduced to 0 (they cannot move or be pushed).']].map(([id,title,color,rule],i): ComponentSpec => ({id,title,color,category:'Tokens',text:[rule,'Place on or near the gladiator board. Remove when its timing expires.'],sheet:'reactions',rect:[991,276+i*166,137,137],...(id==='ensnared'?{note:ENSNARE_NOTE}:{})})),
