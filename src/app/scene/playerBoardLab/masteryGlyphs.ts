@@ -9,6 +9,7 @@ export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
     ctx.save(); ctx.translate(256, 256); ctx.rotate(-Math.PI / 4)
     ctx.fillStyle = '#e8dcc0'; ctx.strokeStyle = '#a8883a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'
     if (face === 'Weapon Reroll Dagger Gaps') ctx.scale(1, 1.65)
+    if (face === 'Weapon Reroll Axe Double Gaps') ctx.scale(.82, .8)
     const weapon = new Path2D(WEAPON_MASTERY_OUTLINES[face])
     ctx.fill(weapon); ctx.stroke(weapon)
     if (/Hammer|Axe/.test(face)) {
