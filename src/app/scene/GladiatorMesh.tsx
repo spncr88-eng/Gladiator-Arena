@@ -24,7 +24,7 @@ type Props = {
 }
 
 
-const DRAG_LIFT = 0.55
+const DRAG_LIFT = 0.8
 const DRAG_THRESHOLD_PX = 4
 
 /**
@@ -142,6 +142,7 @@ export function GladiatorMesh({
   )
   const dragging = useRef(false)
   const moved = useRef(false)
+  const grabOffset = useRef({ x: 0, z: 0 })
   const pointerStart = useRef({ x: 0, y: 0 })
   const controlsWasEnabled = useRef(true)
   const groundPlane = useMemo(
@@ -198,7 +199,7 @@ export function GladiatorMesh({
         return
       }
       moved.current = false
-      const hex = worldToHex(ground.x, ground.z, ARENA_CONFIG.hexSize)
+      const hex = worldToHex(ground.x + grabOffset.current.x, ground.z + grabOffset.current.z, ARENA_CONFIG.hexSize)
       onPlaceRef.current(gladiatorIdRef.current, hex)
     }
     const onMove = (ev: PointerEvent) => {
@@ -209,17 +210,32 @@ export function GladiatorMesh({
         moved.current = true
       }
       const ground = projectRef.current(ev.clientX, ev.clientY)
-      if (ground) setDragWorld(ground)
+      if (ground) setDragWorld({ x: ground.x + grabOffset.current.x, z: ground.z + grabOffset.current.z })
       document.body.style.cursor = 'grabbing'
     }
     const onUp = (ev: PointerEvent) => finish(ev.clientX, ev.clientY)
+    const cancel = () => {
+      if (!dragging.current) return
+      dragging.current = false
+      moved.current = false
+      setDragWorld(null)
+      document.body.style.cursor = 'auto'
+      const orbit = controls as OrbitLike | null
+      if (orbit) orbit.enabled = controlsWasEnabled.current
+    }
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') cancel() }
+    window.addEventListener('blur', cancel)
+    window.addEventListener('keydown', escape)
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
-    window.addEventListener('pointercancel', onUp)
+    window.addEventListener('pointercancel', cancel)
     return () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
-      window.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('blur', cancel)
+      window.removeEventListener('keydown', escape)
+      cancel()
     }
   }, [controls])
 
@@ -237,7 +253,10 @@ export function GladiatorMesh({
     if (orbit) orbit.enabled = false
     document.body.style.cursor = 'grabbing'
     const ground = projectToGround(e.clientX, e.clientY)
-    if (ground) setDragWorld(ground)
+    if (ground) {
+      grabOffset.current = { x: hexX - ground.x, z: hexZ - ground.z }
+      setDragWorld({ x: hexX, z: hexZ })
+    }
   }
 
   return (
@@ -260,7 +279,7 @@ export function GladiatorMesh({
 
       {!gladiator.defeated && (
         <ContactShadows
-          position={[0, 0.001, 0]}
+          position={[0, dragWorld ? -DRAG_LIFT + 0.001 : 0.001, 0]}
           opacity={0.78}
           scale={1.15}
           blur={0.85}

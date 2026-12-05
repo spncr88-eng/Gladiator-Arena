@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 import { applyPlayIntent, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
 import { useProgress } from '@react-three/drei'
@@ -66,8 +66,8 @@ export default function App() {
   }, [mode])
 
   const onSelect = useCallback(
-    (id: string) => dispatch({ type: 'select', id }),
-    [dispatch],
+    (id: string) => setState(s => ({ ...s, selectedId: id })),
+    [],
   )
   const onClearSelection = useCallback(
     () => dispatch({ type: 'select', id: null }),
@@ -113,6 +113,21 @@ export default function App() {
   const onPlace = useCallback((id: string, hex: HexCoord) => {
     dispatch({ type: mode === 'board' ? 'place' : 'move', gladiatorId: id, to: hex })
   }, [dispatch, mode])
+
+  useEffect(() => {
+    const rotate = (event: KeyboardEvent) => {
+      if (mode !== 'board' || !state.selectedId || inspectCard || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return
+      const direction = event.key === '-' || event.key === '_' ? -1 : event.key === '+' || event.key === '=' ? 1 : 0
+      if (!direction) return
+      event.preventDefault()
+      const id = state.selectedId
+      setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + direction * Math.PI / 12 }))
+    }
+    window.addEventListener('keydown', rotate)
+    return () => window.removeEventListener('keydown', rotate)
+  }, [mode, state.selectedId, inspectCard])
 
   const selected = getSelectedGladiator(state)
 
@@ -167,7 +182,7 @@ export default function App() {
           />
         </div>
 
-        <div className="side-col" hidden={!toolsOpen && mode === 'board' && !selected}>
+        <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected}>
           <div id="table-tools" hidden={!toolsOpen}>
             <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
             <RosterPanel gladiators={state.gladiators} selectedId={state.selectedId} onSelect={onSelect}/>
@@ -221,6 +236,7 @@ export default function App() {
           {selected && <><button className="reset-link" onClick={onClearSelection}>Close fighter controls ×</button>
           <SelectionPanel
             selected={selected}
+            manualFacing={mode === 'board'}
             redDiceCount={state.playtest.redDiceCount}
             blueDiceCount={state.playtest.blueDiceCount}
             onRotate={(delta) => {

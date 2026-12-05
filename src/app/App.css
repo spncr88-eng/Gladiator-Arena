@@ -14,3 +14,6 @@
 .tool-section { border: 1px solid #493d2b; border-radius: 6px; margin-bottom: 10px; }
 .tool-section > summary { padding: 12px; color: #ddbd78; cursor: pointer; }
 .tool-section > .panel { border: 0; margin: 0; }
+
+.main-row { position: relative; }
+.side-col.contextual-controls { position: absolute; right: 0; top: 0; bottom: 0; z-index: 3; width: 280px; background: #211d17ed; }

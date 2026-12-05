@@ -2,6 +2,7 @@ import { TEAM_COLORS, WEAPON_DEFS } from '../../data'
 import type { GladiatorState } from '../../rules'
 
 type Props = {
+  manualFacing?: boolean
   selected: GladiatorState | null
   redDiceCount: number
   blueDiceCount: number
@@ -14,6 +15,7 @@ const ROTATE_STEP = Math.PI / 12 // 15°
 
 export function SelectionPanel({
   selected,
+  manualFacing = false,
   redDiceCount,
   blueDiceCount,
   onRotate,
@@ -119,13 +121,13 @@ export function SelectionPanel({
                   className="chip"
                   onClick={onResetRotation}
                 >
-                  Face rival
+                  {manualFacing ? 'Reset facing' : 'Face rival'}
                 </button>
               )}
             </span>
           </div>
           <p className="muted tiny">
-            Auto-faces nearest enemy; buttons add a playtest offset.
+            {manualFacing ? '− / + rotates 15° per press. Drag to lift and move.' : 'Auto-faces nearest enemy; buttons add a playtest offset.'}
           </p>
         </>
       )}
