@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
-import { useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { ARENA_CONFIG, type HexCoord } from '../../data'
+import { ARENA_CONFIG } from '../../data'
 import type { GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
-import { hexToWorld, worldToHex } from './hexMath'
+import { hexToWorld } from './hexMath'
 import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
 
 type Props = {
@@ -14,8 +14,9 @@ type Props = {
   gladiator: GladiatorState
   selected: boolean
   onSelect: (id: string) => void
-  /** Free tabletop place onto a hex (TTS-style drag drop). */
-  onPlace: (id: string, hex: HexCoord) => void
+  worldPosition?: { x: number; z: number }
+  /** Exact tabletop drop, without hex snapping. */
+  onPlace: (id: string, position: { x: number; z: number }) => void
   /** World XZ point to face (usually the rival). Null = keep model +Z. */
   faceWorld: [number, number] | null
   /** Extra yaw in radians (playtest rotate). */
@@ -43,7 +44,7 @@ export function yawToward(
   return Math.atan2(dx, dz)
 }
 
-export function GladiatorModel({
+export const GladiatorModel = memo(function GladiatorModel({
   url,
   opacity,
 }: {
@@ -121,7 +122,7 @@ export function GladiatorModel({
     })
   }, [root])
   return <primitive object={root} position={[0, lift, 0]} dispose={null}/>
-}
+})
 
 type OrbitLike = { enabled: boolean }
 
@@ -131,15 +132,15 @@ export function GladiatorMesh({
   selected,
   onSelect,
   onPlace,
+  worldPosition,
   faceWorld,
   yawOffset,
   miniature,
 }: Props) {
   const group = useRef<THREE.Group>(null)
   const { camera, gl, controls } = useThree()
-  const [dragWorld, setDragWorld] = useState<{ x: number; z: number } | null>(
-    null,
-  )
+  const [lifted, setLifted] = useState(false)
+  const pointer = useRef({ x: 0, y: 0, dirty: false })
   const dragging = useRef(false)
   const moved = useRef(false)
   const grabOffset = useRef({ x: 0, z: 0 })
@@ -157,9 +158,11 @@ export function GladiatorMesh({
   const modelUrl = miniature ? GLADIATOR_MODELS[miniature] : gladiatorModelUrl(gladiator)
   const groundY = STONE_TILE_TOP_Y + (usesLegacyGrounding(modelUrl) ? 0.05 : 0)
 
-  const x = dragWorld?.x ?? hexX
-  const z = dragWorld?.z ?? hexZ
-  const y = dragWorld ? groundY + DRAG_LIFT : groundY
+  const x = worldPosition?.x ?? hexX
+  const z = worldPosition?.z ?? hexZ
+  const y = lifted ? groundY + DRAG_LIFT : groundY
+  const rest = useRef({ x, z, groundY })
+  rest.current = { x, z, groundY }
 
   const baseYaw = faceWorld
     ? yawToward(x, z, faceWorld[0], faceWorld[1])
@@ -184,7 +187,21 @@ export function GladiatorMesh({
   const gladiatorIdRef = useRef(gladiator.id)
   gladiatorIdRef.current = gladiator.id
 
+  // Pointer events only record input. Move the Three group once per rendered frame,
+  // without React state updates, model traversal or board reconciliation.
+  useFrame(() => {
+    if (!dragging.current || !pointer.current.dirty || !group.current) return
+    pointer.current.dirty = false
+    const ground = projectRef.current(pointer.current.x, pointer.current.y)
+    if (ground) group.current.position.set(ground.x + grabOffset.current.x, rest.current.groundY + DRAG_LIFT, ground.z + grabOffset.current.z)
+  })
+
   useEffect(() => {
+    const restore = () => {
+      pointer.current.dirty = false
+      group.current?.position.set(rest.current.x, rest.current.groundY, rest.current.z)
+      setLifted(false)
+    }
     const finish = (clientX: number, clientY: number) => {
       if (!dragging.current) return
       dragging.current = false
@@ -193,14 +210,13 @@ export function GladiatorMesh({
       if (orbit) orbit.enabled = controlsWasEnabled.current
 
       const ground = projectRef.current(clientX, clientY)
-      setDragWorld(null)
+      restore()
       if (!ground || !moved.current) {
         moved.current = false
         return
       }
       moved.current = false
-      const hex = worldToHex(ground.x + grabOffset.current.x, ground.z + grabOffset.current.z, ARENA_CONFIG.hexSize)
-      onPlaceRef.current(gladiatorIdRef.current, hex)
+      onPlaceRef.current(gladiatorIdRef.current, { x: ground.x + grabOffset.current.x, z: ground.z + grabOffset.current.z })
     }
     const onMove = (ev: PointerEvent) => {
       if (!dragging.current) return
@@ -209,16 +225,14 @@ export function GladiatorMesh({
       if (dx * dx + dy * dy > DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX) {
         moved.current = true
       }
-      const ground = projectRef.current(ev.clientX, ev.clientY)
-      if (ground) setDragWorld({ x: ground.x + grabOffset.current.x, z: ground.z + grabOffset.current.z })
-      document.body.style.cursor = 'grabbing'
+      pointer.current = { x: ev.clientX, y: ev.clientY, dirty: true }
     }
     const onUp = (ev: PointerEvent) => finish(ev.clientX, ev.clientY)
     const cancel = () => {
       if (!dragging.current) return
       dragging.current = false
       moved.current = false
-      setDragWorld(null)
+      restore()
       document.body.style.cursor = 'auto'
       const orbit = controls as OrbitLike | null
       if (orbit) orbit.enabled = controlsWasEnabled.current
@@ -254,8 +268,8 @@ export function GladiatorMesh({
     document.body.style.cursor = 'grabbing'
     const ground = projectToGround(e.clientX, e.clientY)
     if (ground) {
-      grabOffset.current = { x: hexX - ground.x, z: hexZ - ground.z }
-      setDragWorld({ x: hexX, z: hexZ })
+      grabOffset.current = { x: x - ground.x, z: z - ground.z }
+      setLifted(true)
     }
   }
 
@@ -277,20 +291,20 @@ export function GladiatorMesh({
         <GladiatorModel url={modelUrl} opacity={opacity} />
       </group>
 
-      {!gladiator.defeated && (
+      {!gladiator.defeated && !lifted && (
         <ContactShadows
-          position={[0, dragWorld ? -DRAG_LIFT + 0.001 : 0.001, 0]}
+          position={[0, 0.001, 0]}
           opacity={0.78}
           scale={1.15}
           blur={0.85}
           far={0.5}
           resolution={512}
-          frames={64}
+          frames={1}
           color="#100a06"
         />
       )}
 
-      {(selected || dragWorld) && !gladiator.defeated && (
+      {(selected || lifted) && !gladiator.defeated && (
         <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.48, 0.58, 32]} />
           <meshBasicMaterial color="#f5e6a0" toneMapped={false} />

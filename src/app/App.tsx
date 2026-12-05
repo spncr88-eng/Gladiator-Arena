@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 import { applyPlayIntent, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
+import { placeMiniature } from './scene/freePlacement'
 import { useProgress } from '@react-three/drei'
 import type { GoldDistributionId, HexCoord, RedDistributionId } from '../data'
 import {
@@ -61,7 +62,7 @@ export default function App() {
   const dispatch = useCallback((intent: Parameters<typeof applyIntent>[1]) => {
     setState((s) => {
       const result = applyPlayIntent(s, mode, intent, rngRef.current)
-      return result.ok ? result.state : s
+      return result.ok ? (intent.type === 'move' ? { ...result.state, gladiators: result.state.gladiators.map(g => g.id === intent.gladiatorId ? { ...g, tabletopPosition: undefined } : g) } : result.state) : s
     })
   }, [mode])
 
@@ -113,6 +114,10 @@ export default function App() {
   const onPlace = useCallback((id: string, hex: HexCoord) => {
     dispatch({ type: mode === 'board' ? 'place' : 'move', gladiatorId: id, to: hex })
   }, [dispatch, mode])
+
+  const onFreePlace = useCallback((id: string, position: { x: number; z: number }) => {
+    if (mode === 'board') setState(s => placeMiniature(s, id, position))
+  }, [mode])
 
   useEffect(() => {
     const rotate = (event: KeyboardEvent) => {
@@ -176,6 +181,7 @@ export default function App() {
             onSelect={onSelect}
             onClearSelection={onClearSelection}
             onPlace={onPlace}
+            onFreePlace={onFreePlace}
             yawOffsets={yawOffsets}
             stoneUnlit={stoneUnlit}
             diceStation={diceStation}
