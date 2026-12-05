@@ -3,20 +3,29 @@ import { drawRerollMark, drawResourceMark } from './diceGlyphs'
 
 /** Approved Mastery marks, in the same 512px safe area as the other dice. */
 export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
-  if (face === 'Sword Reroll' || face === 'Dagger Reroll') {
+  if (face === 'Sword Reroll' || face.startsWith('Dagger Reroll')) {
     ctx.save(); ctx.translate(256, 256); ctx.scale(1.25, 1.25); ctx.translate(-256, -256)
     drawRerollMark(ctx)
     ctx.restore()
     if (face === 'Sword Reroll') {
-      ctx.save(); ctx.translate(256, 256); ctx.scale(.65, .65); ctx.translate(-256, -256)
+      ctx.save(); ctx.translate(256, 256)
+      ctx.rotate(-Math.PI / 4); ctx.scale(.65, .78); ctx.rotate(Math.PI / 4); ctx.translate(-256, -256)
       drawCombatSymbol(ctx, 'hit', 512); ctx.restore()
     } else {
       // A short, broad triangular blade and compact grip distinguish the dagger.
       ctx.save(); ctx.translate(256, 256); ctx.rotate(-Math.PI / 4)
       ctx.fillStyle = '#e8dcc0'; ctx.strokeStyle = '#a8883a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'
-      const dagger = new Path2D('M 0 -40 L 13 8 L 5 13 L 5 17 L 18 17 L 18 23 L 5 23 L 5 39 L 8 42 L 8 47 L -8 47 L -8 42 L -5 39 L -5 23 L -18 23 L -18 17 L -5 17 L -5 13 L -13 8 Z')
+      const outlines: Record<string, string> = {
+        'Dagger Reroll': 'M 0 -40 L 13 8 L 5 13 L 5 17 L 18 17 L 18 23 L 5 23 L 5 39 L 8 42 L 8 47 L -8 47 L -8 42 L -5 39 L -5 23 L -18 23 L -18 17 L -5 17 L -5 13 L -13 8 Z',
+        'Dagger Reroll Slim': 'M 0 -49 L 6 8 L 4 15 L 16 15 L 16 21 L 4 21 L 4 39 L 7 43 L 0 49 L -7 43 L -4 39 L -4 21 L -16 21 L -16 15 L -4 15 L -6 8 Z',
+        'Dagger Reroll Curved': 'M 22 -44 Q 5 -20 18 3 Q 20 12 5 17 L 17 17 L 17 23 L 5 23 L 5 39 L 8 43 L 6 48 L -7 48 L -9 43 L -5 39 L -5 23 L -18 23 L -18 17 L -8 17 Q -29 -9 22 -44 Z',
+      }
+      const dagger = new Path2D(outlines[face])
       ctx.fill(dagger); ctx.stroke(dagger)
-      ctx.beginPath(); ctx.moveTo(0, -31); ctx.lineTo(0, 10); ctx.stroke()
+      ctx.beginPath()
+      if (face === 'Dagger Reroll Curved') { ctx.moveTo(16, -33); ctx.quadraticCurveTo(-11, -9, 0, 11) }
+      else { ctx.moveTo(0, face === 'Dagger Reroll Slim' ? -38 : -31); ctx.lineTo(0, 10) }
+      ctx.stroke()
       ctx.restore()
     }
     return

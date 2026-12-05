@@ -20,8 +20,9 @@ function componentFace(spec: ComponentSpec, face: string) {
   ctx.fillStyle = spec.color!; ctx.fillRect(0,0,512,512)
   // Deterministic fine pigment, visible close up without looking like marble.
   for (let i=0;i<1600;i++) { ctx.fillStyle = i%2?'#ffffff06':'#00000005'; ctx.fillRect((i*137)%512,(i*277)%512,2,2) }
-  if (spec.id === 'green' || spec.id === 'mastery-sword-preview' || spec.id === 'mastery-dagger-preview') {
-    drawMasteryMark(ctx, face === 'Reroll' && spec.id === 'mastery-sword-preview' ? 'Sword Reroll' : face === 'Reroll' && spec.id === 'mastery-dagger-preview' ? 'Dagger Reroll' : face)
+  if (spec.id === 'green' || spec.id.startsWith('mastery-')) {
+    const previewMarks: Record<string, string> = { 'mastery-sword-preview': 'Sword Reroll', 'mastery-dagger-preview': 'Dagger Reroll', 'mastery-dagger-slim-preview': 'Dagger Reroll Slim', 'mastery-dagger-curved-preview': 'Dagger Reroll Curved' }
+    drawMasteryMark(ctx, face === 'Reroll' ? previewMarks[spec.id] ?? face : face)
   } else if (spec.id === 'white' && face === 'Hit') {
     // Use exactly the same attack artwork as red/black, with dark ink for ivory resin.
     const ink=document.createElement('canvas');ink.width=ink.height=512
@@ -138,7 +139,7 @@ export function PiecePreview({spec,url,backUrl}:{spec:ComponentSpec;url?:string;
   const [flipped,setFlipped]=useState(false)
   const [woodVariant,setWoodVariant]=useState<number>(ARMOR_FINISH_STUDIES[spec.id]?.[0]??SAVED_WOOD_DICE.charcoal)
   const [masteryFace,setMasteryFace]=useState(0)
-  const mastery=spec.id==='green'||spec.id==='mastery-sword-preview'||spec.id==='mastery-dagger-preview'
+  const mastery=spec.id==='green'||spec.id.startsWith('mastery-')
   const concentration=spec.id==='concentration'
   const defense=isArmorDie(spec.id)
   const studyFace=mastery?masteryFace:concentration?0:spec.faces?.findIndex(f=>f==='Block')??0
