@@ -9,3 +9,8 @@
 .play-mode-switch button, .turn-panel button { padding: 7px 10px; border: 1px solid #76613d; border-radius: 5px; background: #30271c; color: #e6c78a; cursor: pointer; font: inherit; }
 .turn-panel button { margin: 3px 5px 3px 0; }
 .play-mode-switch button:hover, .turn-panel button:hover { border-color: #dfb66b; }
+
+.side-col[hidden], .side-col [hidden] { display: none; }
+.tool-section { border: 1px solid #493d2b; border-radius: 6px; margin-bottom: 10px; }
+.tool-section > summary { padding: 12px; color: #ddbd78; cursor: pointer; }
+.tool-section > .panel { border: 0; margin: 0; }
