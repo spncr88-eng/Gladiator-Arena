@@ -59,19 +59,19 @@ function Pocket({ rect, cloth, bronze, floorY = HERO.trayFloorY }: {
   </group>
 }
 
-function Card({ slot, asset, onInspect, inspectionId = slot.id }: {
-  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']
+function Card({ slot, asset, onInspect, inspectionId = slot.id, flat = false }: {
+  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']; flat?: boolean
 }) {
   const width = slot.width - 0.018, depth = slot.depth - 0.018
   const h = Math.min(depth, width / asset.aspect), w = h * asset.aspect
   return <group name={`Card_${slot.label || asset.title}`} onClick={event => { event.stopPropagation(); if (event.delta < 4) onInspect(inspectionId) }}
     onPointerOver={event => { event.stopPropagation(); document.body.style.cursor = 'zoom-in' }}
     onPointerOut={() => { document.body.style.cursor = '' }}>
-    <RoundedBox args={[slot.width, 0.018, slot.depth]} radius={0.008} smoothness={2}
+    {!flat && <RoundedBox args={[slot.width, 0.018, slot.depth]} radius={0.008} smoothness={2}
       position={[slot.x, HERO.cardFloorY + 0.011, slot.z]} castShadow receiveShadow>
       <meshStandardMaterial color="#c8a777" roughness={0.86} />
-    </RoundedBox>
-    <mesh position={[slot.x, HERO.cardFloorY + 0.021, slot.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+    </RoundedBox>}
+    <mesh position={[slot.x, HERO.cardFloorY + (flat ? 0.001 : 0.021), slot.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} roughness={0.80} metalness={0} />
     </mesh>
   </group>
@@ -129,7 +129,7 @@ export function HeroBoard({ settings: s, onInspect, onCards }: {
     {layout.cards.map(slot => <group key={slot.id}>
       <Pocket rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} cloth={materials.cloth} bronze={materials.bronze} floorY={HERO.cardFloorY - 0.001} />
       <Label text={slot.label} x={slot.x} z={slot.z - slot.depth / 2 - 0.27} width={slot.id === 'gladiator' ? 2.1 : 1.38} />
-      {s.populated && <Card slot={slot} asset={shown[slot.id]} onInspect={onInspect} />}
+      {s.populated && <Card slot={slot} asset={shown[slot.id]} flat={slot.id === 'gladiator' && s.gladiator === 'varro'} onInspect={onInspect} />}
     </group>)}
     {layout.tracks.map(track => <group key={track.id}>
       <Pocket rect={track} cloth={materials.cloth} bronze={materials.bronze} />
