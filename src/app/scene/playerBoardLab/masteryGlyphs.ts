@@ -3,7 +3,7 @@ import { drawRerollMark, drawResourceMark } from './diceGlyphs'
 
 /** Approved Mastery marks, in the same 512px safe area as the other dice. */
 export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
-  if (face === 'Sword Reroll' || face.startsWith('Dagger Reroll')) {
+  if (face.startsWith('Sword Reroll') || face.startsWith('Dagger Reroll')) {
     ctx.save(); ctx.translate(256, 256); ctx.scale(1.25, 1.25); ctx.translate(-256, -256)
     drawRerollMark(ctx)
     ctx.restore()
@@ -11,6 +11,15 @@ export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
       ctx.save(); ctx.translate(256, 256)
       ctx.rotate(-Math.PI / 4); ctx.scale(.65, .78); ctx.rotate(Math.PI / 4); ctx.translate(-256, -256)
       drawCombatSymbol(ctx, 'hit', 512); ctx.restore()
+    } else if (face.startsWith('Sword Reroll')) {
+      ctx.save(); ctx.translate(256, 256); ctx.rotate(-Math.PI / 4)
+      ctx.fillStyle = '#e8dcc0'; ctx.strokeStyle = '#a8883a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'
+      const outline = face === 'Sword Reroll Gladius'
+        ? 'M 0 -59 L 13 -36 Q 9 -16 12 8 L 7 14 L 7 18 L 16 18 Q 20 22 16 26 L 5 26 L 5 44 L 10 47 Q 14 55 0 57 Q -14 55 -10 47 L -5 44 L -5 26 L -16 26 Q -20 22 -16 18 L -7 18 L -7 14 L -12 8 Q -9 -16 -13 -36 Z'
+        : 'M 0 -62 L 8 -43 L 6 12 L 22 16 L 22 22 L 5 19 L 4 43 L 9 49 L 0 57 L -9 49 L -4 43 L -5 19 L -22 22 L -22 16 L -6 12 L -8 -43 Z'
+      const blade = new Path2D(outline); ctx.fill(blade); ctx.stroke(blade)
+      ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(0, 10); ctx.stroke()
+      ctx.restore()
     } else {
       // A short, broad triangular blade and compact grip distinguish the dagger.
       ctx.save(); ctx.translate(256, 256); ctx.rotate(-Math.PI / 4)

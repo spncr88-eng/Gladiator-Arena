@@ -21,7 +21,7 @@ function componentFace(spec: ComponentSpec, face: string) {
   // Deterministic fine pigment, visible close up without looking like marble.
   for (let i=0;i<1600;i++) { ctx.fillStyle = i%2?'#ffffff06':'#00000005'; ctx.fillRect((i*137)%512,(i*277)%512,2,2) }
   if (spec.id === 'green' || spec.id.startsWith('mastery-')) {
-    const previewMarks: Record<string, string> = { 'mastery-sword-preview': 'Sword Reroll', 'mastery-dagger-preview': 'Dagger Reroll', 'mastery-dagger-slim-preview': 'Dagger Reroll Slim', 'mastery-dagger-curved-preview': 'Dagger Reroll Curved' }
+    const previewMarks: Record<string, string> = { 'mastery-sword-preview': 'Sword Reroll', 'mastery-sword-gladius-preview': 'Sword Reroll Gladius', 'mastery-sword-crossguard-preview': 'Sword Reroll Crossguard', 'mastery-dagger-preview': 'Dagger Reroll', 'mastery-dagger-slim-preview': 'Dagger Reroll Slim', 'mastery-dagger-curved-preview': 'Dagger Reroll Curved' }
     drawMasteryMark(ctx, face === 'Reroll' ? previewMarks[spec.id] ?? face : face)
   } else if (spec.id === 'white' && face === 'Hit') {
     // Use exactly the same attack artwork as red/black, with dark ink for ivory resin.
