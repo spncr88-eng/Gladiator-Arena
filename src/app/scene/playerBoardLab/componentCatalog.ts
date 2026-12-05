@@ -3,7 +3,7 @@ import { TACTICS } from './tacticsCards'
 import { ARMOR, ARMOR_SHEETS } from './armorCards'
 
 export const COMPONENT_ROOT = '/models/props/player-board-lab/hero/components/'
-const GLADIATOR_SHEETS = ['gladiator-varro-compact', 'gladiator-felix-compact', 'gladiator-decimus-compact', 'gladiator-titus-compact', 'gladiator-cassius-compact', 'gladiator-livia-compact', 'gladiator-brutus-compact', 'gladiator-talon-compact'] as const
+const GLADIATOR_SHEETS = ['gladiator-varro-rounded', 'gladiator-felix-compact', 'gladiator-decimus-compact', 'gladiator-titus-compact', 'gladiator-cassius-compact', 'gladiator-livia-compact', 'gladiator-brutus-compact', 'gladiator-talon-compact'] as const
 const GLADIATOR_SIZES = [[1126,1397],[1102,1427],[1126,1397],[1126,1397],[1126,1397],[1073,1466],[1101,1428],[1102,1427]] as const
 const WEAPON_SHEETS = ["weapon-gladius-matched","weapon-mace-matched","weapon-dagger-matched","weapon-axe-matched","weapon-greatsword-matched","weapon-war-hammer-matched","weapon-spear-matched","weapon-trident-matched"] as const
 const WEAPON_SIZES = [[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470]] as const

@@ -105,7 +105,7 @@ function PhysicalCard({url,flat=false}: {url:string;flat?:boolean}) {
   const map=useTexture(url),image=map.image as HTMLImageElement,aspect=image.width/image.height,w=2.2,h=w/aspect
   return <group rotation={[-Math.PI/2,0,0]} position={[0,flat?.002:.02,0]}>
     {!flat && <RoundedBox args={[w+.025,h+.025,.035]} radius={.025} smoothness={3} castShadow><meshStandardMaterial color="#c4a06d" roughness={.85}/></RoundedBox>}
-    <mesh position={[0,0,flat?0:.019]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={map} roughness={.88}/></mesh>
+    <mesh position={[0,0,flat?0:.019]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={map} transparent={flat} alphaTest={flat ? 0.1 : 0} roughness={.88}/></mesh>
   </group>
 }
 function PhysicalToken({spec,url}:{spec:ComponentSpec;url:string}) {
