@@ -3,6 +3,12 @@ import { drawRerollMark, drawResourceMark } from './diceGlyphs'
 
 /** Approved Mastery marks, in the same 512px safe area as the other dice. */
 export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
+  if (face === 'Sword Reroll') {
+    drawRerollMark(ctx)
+    // A smaller version of the existing gladius fits inside the refresh arrows.
+    ctx.save(); ctx.translate(256, 256); ctx.scale(.48, .48); ctx.translate(-256, -256)
+    drawCombatSymbol(ctx, 'hit', 512); ctx.restore(); return
+  }
   if (face === 'Reroll') { drawRerollMark(ctx); return }
   if (face === 'Accuracy') { drawCombatSymbol(ctx, 'hit', 512); return }
   if (face === 'Focus +1') { drawResourceMark(ctx, 'thought', '+1'); return }
