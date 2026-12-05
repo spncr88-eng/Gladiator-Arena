@@ -10,6 +10,8 @@ import { createLayout, type CardId, type LayoutId, type Rect, type Settings, typ
 import { CARD_NAMES, LAB_ASSET, MASTER, sampleCard } from './textures'
 import { HeroBoard, HeroEnvironment } from './HeroBoard'
 import { HeroFinish, HeroTable } from './HeroFinish'
+import { weaponCard } from './heroAssets'
+import { BY_ID, COMPONENT_ROOT } from './componentCatalog'
 
 export type CardPreview = { id: string; title: string; url: string; sample: boolean; componentId?: string }
 type Props = { layout: LayoutId; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; onCamera: (camera: Partial<Settings>) => void }
@@ -73,22 +75,20 @@ function Slab({ rect, theme }: { rect: Rect; theme: Settings['theme'] }) {
 }
 
 function Contents({ layout: id, settings: s, onInspect, onCards }: Omit<Props, 'onCamera'>) {
-  const sources = useTexture([MASTER, LAB_ASSET + 'gladiator-concept.png', LAB_ASSET + 'gladius-card.png', LAB_ASSET + 'battle-axe-card.png'])
-  const [master, portrait, sword, axe] = sources
+  const sources = useTexture([MASTER, LAB_ASSET + 'gladiator-concept.png', COMPONENT_ROOT + 'weapons-selected.png'])
+  const [master, portrait, weapons] = sources
   const maps = useMemo(() => {
     const cards = {} as Record<CardId, THREE.Texture>
     for (const id of ['helmet', 'shield', 'cuirass', 'greaves', 'gladiator', 'reaction'] as CardId[]) {
       cards[id] = sampleCard(id, master.image as HTMLImageElement, portrait.image as HTMLImageElement)
     }
-    const weapon = (s.weapon === 'gladius' ? sword : axe).clone()
-    weapon.colorSpace = THREE.SRGBColorSpace; weapon.anisotropy = 16; weapon.needsUpdate = true
-    cards.weapon = weapon
+    cards.weapon = weaponCard(weapons.image as HTMLImageElement, BY_ID[s.weapon]).map
     return cards
-  }, [master, portrait, sword, axe, s.weapon])
+  }, [master, portrait, weapons, s.weapon])
   useEffect(() => {
     onCards(Object.entries(maps).map(([key, map]) => ({ id: key as CardId,
       title: key === 'weapon' ? s.weapon === 'gladius' ? 'Gladius' : 'Battle Axe' : CARD_NAMES[key as CardId],
-      url: key === 'weapon' ? LAB_ASSET + (s.weapon === 'gladius' ? 'gladius-card.png' : 'battle-axe-card.png') : (map.image as HTMLCanvasElement).toDataURL(), sample: key !== 'weapon' })))
+      url: (map.image as HTMLCanvasElement).toDataURL(), sample: key !== 'weapon' })))
     return () => Object.values(maps).forEach(map => map.dispose())
   }, [maps, onCards, s.weapon])
   const layout = createLayout(id, s)

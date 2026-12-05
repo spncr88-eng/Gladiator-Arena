@@ -4,7 +4,7 @@ import { TACTICS } from './tacticsCards'
 export const COMPONENT_ROOT = '/models/props/player-board-lab/hero/components/'
 const GLADIATOR_SHEETS = ['gladiator-varro-selected', 'gladiator-felix-selected', 'gladiator-decimus-selected', 'gladiator-titus-selected', 'gladiator-cassius-selected', 'gladiator-livia-selected', 'gladiator-brutus-selected', 'gladiator-talon-selected'] as const
 const GLADIATOR_SIZES = [[1064,1479],[1064,1478],[1062,1481],[1061,1482],[1064,1478],[1070,1470],[1064,1478],[1064,1478]] as const
-export const SHEETS = ['weapons', 'reactions', 'dice', ...GLADIATOR_SHEETS, 'equipment', 'rules', 'tactics'] as const
+export const SHEETS = ['weapons-selected', 'reactions', 'dice', ...GLADIATOR_SHEETS, 'equipment', 'rules', 'tactics'] as const
 export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules'
 export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string }
 const weaponRows = [
@@ -50,7 +50,7 @@ export const DICE: ComponentSpec[] = [
 ].map(d => ({ ...d, category:'Dice',text:d.text ?? [] }))
 export const CATALOG: ComponentSpec[] = [
   ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
-  ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text,sheet:'weapons',rect:[20+(i%4)*355,i<4?22:549,343,507]})),
+  ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text,sheet:'weapons-selected',rect:[[50,402,755][i%3],[24,476,920][Math.floor(i/3)],310,426]})),
   ...['Helmet','Shield','Cuirass','Greaves'].map((title,i): ComponentSpec => ({id:title.toLowerCase(),title,category:'Armor',text:['Basic armor: adds 1 Bronze Defense Die in the current prototype.'],sheet:'equipment',rect:[i%2?159:32,i<2?295:476,113,146]})),
   ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:'reactions',rect:[66,257+i*112,410,106]})),
   ...TACTICS,

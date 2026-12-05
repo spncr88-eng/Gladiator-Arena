@@ -26,7 +26,45 @@ function atlasCard(source: HTMLImageElement, rect: readonly number[], title: str
 /** Exact atlas artwork, with typeset portrait reaction cards adapted from the reference rows. */
 export function createComponentAssets(sheets: Record<string, HTMLImageElement>): Record<string, HeroCardAsset> {
   return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect).map(c => [c.id,
-    c.category === 'Reactions' ? reactionCard(sheets.reactions, c) : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined)]))
+    c.category === 'Reactions' ? reactionCard(sheets.reactions, c) : c.category === 'Weapons' ? weaponCard(sheets[c.sheet!], c) : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined)]))
+}
+
+/** Approved artwork; typeset rules from the unchanged catalog, never generated copy. */
+export function weaponCard(source: HTMLImageElement, spec: ComponentSpec): HeroCardAsset {
+  const canvas = document.createElement('canvas'); canvas.width = 620; canvas.height = 852
+  const ctx = canvas.getContext('2d')!
+  const [x,y,w,h] = spec.rect!
+  ctx.drawImage(source,x,y,w,h,0,0,620,852)
+  // Clean parchment sampled from the approved sheet, inside the existing rule panel.
+  // Keep the title, ability icon, dice profiles and ornamental frame untouched.
+  const dagger = spec.id === 'dagger'
+  const row = Math.floor(y / 450)
+  const panelTop = [588, 540, 550][row]
+  ctx.drawImage(source,145,1260,175,40,38,panelTop,542,764-panelTop)
+  const [ability, ...rule] = spec.text[1].split(' — ')
+  if (!dagger) {
+    ctx.drawImage(source,x+26,y+[300,274,278][row],52,48,50,panelTop+4,72,66)
+    ctx.font = 'bold 34px Georgia'; ctx.fillStyle = '#531b0e'; ctx.textBaseline = 'top'
+    ctx.fillText(ability.toUpperCase(),146,panelTop+6,414)
+  }
+  const left = dagger ? 48 : 146, top = dagger ? panelTop+4 : panelTop+48
+  const width = dagger ? 520 : 418, height = 760-top
+  const description = rule.join(' — ')
+  let lines: string[] = [], size = 30
+  for (; size >= 20; size--) {
+    ctx.font = `italic bold ${size}px Georgia`
+    lines = []; let line = ''
+    for (const word of description.split(' ')) {
+      const next = line ? `${line} ${word}` : word
+      if (line && ctx.measureText(next).width > width-8) { lines.push(line); line = word } else line = next
+    }
+    if (line) lines.push(line)
+    if (lines.length * size * 1.12 <= height) break
+  }
+  ctx.fillStyle = '#29170b'; ctx.textBaseline = 'top'
+  lines.forEach((line,i) => ctx.fillText(line,left+3,top+i*size*1.12))
+  const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16
+  return {map,url:canvas.toDataURL(),title:spec.title,sample:false,aspect:620/852}
 }
 
 function reactionCard(source: HTMLImageElement, spec: ComponentSpec): HeroCardAsset {
