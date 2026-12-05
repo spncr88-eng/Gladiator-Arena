@@ -18,7 +18,7 @@ export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
       if (face.includes('Forged') || face.includes('Maul')) {
         for (const x of [-25, 25]) { ctx.moveTo(x, -92); ctx.lineTo(x, -65) }
       }
-      for (const y of [48, 56, 64, 72]) { ctx.moveTo(-5, y); ctx.lineTo(5, y - 3) }
+      for (const y of (face.includes('Axe Double') ? [28, 36, 44, 52] : [48, 56, 64, 72])) { ctx.moveTo(-5, y); ctx.lineTo(5, y - 3) }
       ctx.stroke()
     }
     if (face === 'Weapon Reroll Dagger Gaps') {
@@ -82,7 +82,7 @@ const WEAPON_MASTERY_OUTLINES: Record<string, string> = {
   'Weapon Reroll Hammer Maul Gaps': 'M -6 -100 L 6 -100 L 6 -95 L 27 -95 Q 37 -95 37 -82 L 37 -75 Q 37 -62 27 -62 L 7 -62 L 6 49 L 9 52 L 9 77 Q 0 88 -9 77 L -9 52 L -6 49 L -7 -62 L -27 -62 Q -37 -62 -37 -75 L -37 -82 Q -37 -95 -27 -95 L -6 -95 Z',
   'Weapon Reroll Axe Crescent Gaps': 'M -6 -103 L 6 -103 L 6 -93 Q 23 -91 34 -104 Q 50 -79 34 -54 Q 22 -67 6 -66 L 5 65 L 9 78 Q 1 86 -8 81 L -6 66 L -5 -72 L -19 -72 L -23 -78 L -19 -87 L -6 -87 Z',
   'Weapon Reroll Axe Bearded Gaps': 'M -6 -103 L 6 -103 L 6 -94 Q 20 -91 34 -102 Q 46 -79 35 -47 L 16 -54 L 22 -70 L 6 -72 Q 1 -8 6 54 L 12 77 Q 5 88 -6 83 Q -13 38 -8 -15 L -6 -76 L -19 -76 L -19 -88 L -6 -88 Z',
-  'Weapon Reroll Axe Double Gaps': 'M -5 -105 L 5 -105 L 5 -94 Q 21 -88 33 -103 Q 47 -78 33 -53 Q 20 -69 5 -66 L 5 66 L 8 78 L 0 85 L -8 78 L -5 66 L -5 -66 Q -20 -69 -33 -53 Q -47 -78 -33 -103 Q -21 -88 -5 -94 Z',
+  'Weapon Reroll Axe Double Gaps': 'M -5 -90 L 5 -90 L 5 -79 Q 21 -73 33 -88 Q 47 -63 33 -38 Q 20 -54 5 -51 L 5 46 L 8 58 L 0 65 L -8 58 L -5 46 L -5 -51 Q -20 -54 -33 -38 Q -47 -63 -33 -88 Q -21 -73 -5 -79 Z',
   'Weapon Reroll Dagger Gaps': 'M 0 -49 L 6 8 L 4 15 L 16 15 L 16 21 L 4 21 L 4 39 L 7 43 L 0 49 L -7 43 L -4 39 L -4 21 L -16 21 L -16 15 L -4 15 L -6 8 Z',
   'Weapon Reroll Greatsword Gaps': 'M 0 -91 L 11 -65 L 9 27 L 27 31 L 27 38 L 5 35 L 5 70 L 10 77 L 0 86 L -10 77 L -5 70 L -5 35 L -27 38 L -27 31 L -9 27 L -11 -65 Z',
   'Weapon Reroll Spear Gaps': 'M 0 -92 L 15 -56 L 5 -41 L 4 81 L -4 81 L -5 -41 L -15 -56 Z',
