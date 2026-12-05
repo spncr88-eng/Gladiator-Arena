@@ -23,7 +23,7 @@ export function TurnPanel({ state, mode, onIntent }: Props) {
         <button onClick={() => onIntent({ type: 'endActivation' })}>End activation</button>
       </>}
       {state.phase === 'betweenRound' && <button onClick={() => onIntent({ type: 'beginNextRound' })}>Begin next round</button>}
-      <p className="muted tiny">Experimental: initiative, movement, attacks, damage and turns use the existing prototype rules. New card abilities and current dice balance are not fully automated. Cubes and the dice box remain independent manual tools.</p>
+      <p className="muted tiny">Prototype rules. New card abilities and dice balance are unfinished.</p>
     </>}
   </aside>
 }

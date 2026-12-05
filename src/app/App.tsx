@@ -25,7 +25,6 @@ import { DiceTray } from './ui/DiceTray'
 import { PlaytestPanel } from './ui/PlaytestPanel'
 import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
-import { DiceFacePreview } from './ui/DiceFacePreview'
 
 function LoadingStatus() {
   const { active, progress, item, errors } = useProgress()
@@ -44,6 +43,7 @@ export default function App() {
     setMiniatures(value)
     try { localStorage.setItem('arena-miniatures-v1', JSON.stringify(value)) } catch { /* session selection still works */ }
   }
+  const [toolsOpen, setToolsOpen] = useState(false)
   const [mode, setMode] = useState<PlayMode>('board')
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useState<GameState>(() => createInitialState())
@@ -132,6 +132,7 @@ export default function App() {
           </div>
           <a href="/player-board-lab.html?layout=hero" target="_blank" rel="noreferrer">Design lab &amp; all components</a>
           <a href="/rulebook/START-HERE.html" target="_blank" rel="noreferrer">Rulebook</a>
+          <button className="reset-link" aria-expanded={toolsOpen} aria-controls="table-tools" onClick={() => setToolsOpen(open => !open)}>Table tools</button>
           <BackgroundMusic />
           <button
             type="button"
@@ -166,8 +167,12 @@ export default function App() {
           />
         </div>
 
-        <div className="side-col">
-          <TurnPanel state={state} mode={mode} onIntent={dispatch} />
+        <div className="side-col" hidden={!toolsOpen && mode === 'board' && !selected}>
+          <div id="table-tools" hidden={!toolsOpen}>
+            <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
+            <RosterPanel gladiators={state.gladiators} selectedId={state.selectedId} onSelect={onSelect}/>
+          </div>
+          {mode === 'automated' && <TurnPanel state={state} mode={mode} onIntent={dispatch} />}
           {mode === 'board' && selected && <aside className="panel">
             <h2>Manual adjustments · {selected.name}</h2>
             {(['health', 'stamina'] as const).map(resource => <label className="stat-row" key={resource}>
@@ -176,7 +181,8 @@ export default function App() {
                 value={selected[resource]} onChange={event => { const value = event.target.valueAsNumber; setState(s => adjustManualResource(s, mode, selected.id, resource, value)) }} />
             </label>)}
           </aside>}
-          <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
+          <div hidden={!toolsOpen}>
+          <details className="tool-section"><summary>Dice rolls & abilities</summary>
           <PowerDiceBox
             playtest={state.playtest}
             onRedCount={onRedCount}
@@ -189,7 +195,8 @@ export default function App() {
             onGoldDistribution={onGoldDistribution}
             onStationChange={onDiceStationChange}
           />
-          <DiceFacePreview />
+          </details>
+          <details className="tool-section"><summary>Advanced dice settings</summary>
           <PlaytestPanel
             playtest={state.playtest}
             onDistribution={(d: RedDistributionId) =>
@@ -204,8 +211,14 @@ export default function App() {
             onSilverCount={onSilverCount}
             onGoldCount={onGoldCount}
           />
-          <DiceTray event={state.diceEvent} />
-          <CombatPanel combat={state.lastCombat} />
+          </details>
+          <details className="tool-section"><summary>Match history</summary>
+            {state.diceEvent && <DiceTray event={state.diceEvent} />}
+            {state.lastCombat && <CombatPanel combat={state.lastCombat} />}
+            <CombatLog entries={state.log} />
+          </details>
+          </div>
+          {selected && <><button className="reset-link" onClick={onClearSelection}>Close fighter controls ×</button>
           <SelectionPanel
             selected={selected}
             redDiceCount={state.playtest.redDiceCount}
@@ -226,12 +239,7 @@ export default function App() {
               })
             }}
           />
-          <RosterPanel
-            gladiators={state.gladiators}
-            selectedId={state.selectedId}
-            onSelect={onSelect}
-          />
-          <CombatLog entries={state.log} />
+          </>}
         </div>
       </div>
     </div>
