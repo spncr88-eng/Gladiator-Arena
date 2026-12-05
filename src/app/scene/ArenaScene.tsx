@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
-import type { GameState } from '../../rules'
+import { legalMoves, type GameState } from '../../rules'
 import { HexBoard } from './HexBoard'
 import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
@@ -20,6 +20,7 @@ import {
 
 
 type Props = {
+  automated?: boolean
   state: GameState
   miniatures?: ArenaMiniatures
   onBoardCards?: (cards: CardPreview[]) => void
@@ -37,6 +38,7 @@ type Props = {
 
 export function ArenaScene({
   state,
+  automated = false,
   miniatures,
   onBoardCards,
   onInspectCard,
@@ -142,8 +144,8 @@ export function ArenaScene({
 
       <Suspense fallback={null}>
 
-        {/* Freeform drag places pieces; no legal-move hex highlights. */}
-        <HexBoard legalHexes={[]} onHexClick={() => {}} unlit={stoneUnlit} />
+        <HexBoard legalHexes={automated && state.activeGladiatorId ? legalMoves(state, state.activeGladiatorId) : []}
+          onHexClick={hex => { if (automated && state.activeGladiatorId) onPlace(state.activeGladiatorId, hex) }} unlit={stoneUnlit} />
         <ArenaPerimeter unlit={stoneUnlit} />
         <ArenaTerrain unlit={stoneUnlit} />
         {state.gladiators.map((g) => (
@@ -154,6 +156,7 @@ export function ArenaScene({
             selected={state.selectedId === g.id}
             onSelect={onSelect}
             onPlace={onPlace}
+            allowDrag={!automated}
             faceWorld={faceById.get(g.id) ?? null}
             yawOffset={yawOffsets[g.id] ?? 0}
           />
