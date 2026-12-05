@@ -2,8 +2,8 @@
 import { TACTICS } from './tacticsCards'
 
 export const COMPONENT_ROOT = '/models/props/player-board-lab/hero/components/'
-const GLADIATOR_SHEETS = ['gladiator-varro-selected', 'gladiator-felix-selected', 'gladiator-decimus-selected', 'gladiator-titus-selected', 'gladiator-cassius-selected', 'gladiator-livia-selected', 'gladiator-brutus-selected', 'gladiator-talon-selected'] as const
-const GLADIATOR_SIZES = [[1064,1479],[1064,1478],[1062,1481],[1061,1482],[1064,1478],[1070,1470],[1064,1478],[1064,1478]] as const
+const GLADIATOR_SHEETS = ['gladiator-varro-compact', 'gladiator-felix-compact', 'gladiator-decimus-compact', 'gladiator-titus-compact', 'gladiator-cassius-compact', 'gladiator-livia-compact', 'gladiator-brutus-compact', 'gladiator-talon-compact'] as const
+const GLADIATOR_SIZES = [[1126,1397],[1102,1427],[1126,1397],[1126,1397],[1126,1397],[1073,1466],[1101,1428],[1102,1427]] as const
 export const SHEETS = ['weapons', 'reactions', 'dice', ...GLADIATOR_SHEETS, 'equipment', 'rules', 'tactics'] as const
 export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules'
 export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string }
