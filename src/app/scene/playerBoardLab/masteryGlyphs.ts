@@ -3,11 +3,23 @@ import { drawRerollMark, drawResourceMark } from './diceGlyphs'
 
 /** Approved Mastery marks, in the same 512px safe area as the other dice. */
 export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
-  if (face === 'Sword Reroll') {
+  if (face === 'Sword Reroll' || face === 'Dagger Reroll') {
+    ctx.save(); ctx.translate(256, 256); ctx.scale(1.25, 1.25); ctx.translate(-256, -256)
     drawRerollMark(ctx)
-    // A smaller version of the existing gladius fits inside the refresh arrows.
-    ctx.save(); ctx.translate(256, 256); ctx.scale(.48, .48); ctx.translate(-256, -256)
-    drawCombatSymbol(ctx, 'hit', 512); ctx.restore(); return
+    ctx.restore()
+    if (face === 'Sword Reroll') {
+      ctx.save(); ctx.translate(256, 256); ctx.scale(.65, .65); ctx.translate(-256, -256)
+      drawCombatSymbol(ctx, 'hit', 512); ctx.restore()
+    } else {
+      // A short, broad triangular blade and compact grip distinguish the dagger.
+      ctx.save(); ctx.translate(256, 256); ctx.rotate(-Math.PI / 4)
+      ctx.fillStyle = '#e8dcc0'; ctx.strokeStyle = '#a8883a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'
+      const dagger = new Path2D('M 0 -40 L 13 8 L 5 13 L 5 17 L 18 17 L 18 23 L 5 23 L 5 39 L 8 42 L 8 47 L -8 47 L -8 42 L -5 39 L -5 23 L -18 23 L -18 17 L -5 17 L -5 13 L -13 8 Z')
+      ctx.fill(dagger); ctx.stroke(dagger)
+      ctx.beginPath(); ctx.moveTo(0, -31); ctx.lineTo(0, 10); ctx.stroke()
+      ctx.restore()
+    }
+    return
   }
   if (face === 'Reroll') { drawRerollMark(ctx); return }
   if (face === 'Accuracy') { drawCombatSymbol(ctx, 'hit', 512); return }
