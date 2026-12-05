@@ -7,7 +7,7 @@ import { CHARACTER_MAT as MAT, CHARACTER_MAT_PLACEMENTS, CHARACTER_MAT_SLOTS, ch
 export type ResourceKind = 'stamina' | 'focus'
 export type CubePosition = { x: number; z: number; surfaceY: number; yaw: number; slot: string | null }
 export type ResourceCube = { id: string; kind: ResourceKind; position: CubePosition }
-export const RESOURCE_CUBE = { edge: 0.14, bevel: 0.007, snapRadius: 0.12, lift: 0.1 } as const
+export const RESOURCE_CUBE = { edge: 0.115, bevel: 0.006, snapRadius: 0.1, lift: 0.1 } as const
 
 export const RESOURCE_SLOTS = (Object.keys(CHARACTER_MAT_PLACEMENTS) as MatPlayer[]).flatMap(player =>
   (['stamina', 'focus'] as ResourceKind[]).flatMap(kind => CHARACTER_MAT_SLOTS[kind].map((pixel, index) => {

@@ -1,0 +1,118 @@
+/* Revision 3: neutral bone, soot charcoal, aged bronze, restrained oxblood. */
+body{background:#211f1b;color:#2d2b24}
+.page{
+  background-color:#e7e3d4;
+  background-image:__PAGE_ART__;
+  background-position:center;
+  background-size:100% 100%;
+  color:#2d2b24;
+}
+.page:before,.page:after{display:none}
+.folio-top{color:#514c3c;border-bottom-color:#94805a;margin-bottom:18px;background:#ebe7dacc;box-shadow:0 0 5px 3px #ebe7da80}
+.eyebrow{color:#665532;margin-bottom:6px;text-shadow:0 1px 0 #f5f2e9}
+.page:not(.cover) h1{
+  color:#eee5c9;
+  background:repeating-linear-gradient(23deg,#c1a5680b 0 1px,transparent 1px 5px),linear-gradient(110deg,#201e18,#39362b 48%,#25221b);
+  border:2px solid #91733d;
+  box-shadow:inset 0 0 0 1px #c2a976,inset 0 4px 8px #090806b0,0 2px 0 #3e362370,0 0 0 1px #4b3d25;
+  font-size:30px;line-height:1.1;letter-spacing:.7px;text-transform:uppercase;
+  padding:7px 16px 6px;margin:0 -10px 9px;border-radius:5px;
+  text-shadow:0 2px 1px #0f0e0b;
+}
+.lead{color:#4d493b;border-bottom-color:#9a875e;padding-bottom:12px;margin-bottom:12px;text-shadow:0 1px 0 #f5f2e980}
+h2{color:#5a3023;text-shadow:0 1px 0 #f2efe3}
+h3{color:#594c31}
+.small,.caption{color:#555043}
+.panel,.sequence>div,.damage-example,.equipment-key>div,.quick-reference{
+  background:linear-gradient(135deg,#f4f1e7bc,#e5dfcdb0);
+  border-color:#a08b60;
+  box-shadow:inset 0 0 0 2px #f7f4e980,0 1px 2px #403b2d30;
+}
+.development{
+  background:linear-gradient(110deg,#f0ecdedf,#dfd7c3cf);
+  border-left-color:#64432a;
+  box-shadow:inset 0 0 0 1px #a08b60,inset 0 0 0 3px #f5f1e670,0 1px 2px #403b2d20;
+}
+.development>strong{color:#5d3f24;font-weight:700;letter-spacing:1.2px}
+.callout{border-color:#9c8960;background:#eee9da75}
+.stats{border-color:#9c8960;background:#eee9da80;box-shadow:inset 0 2px 3px #7766422b,inset 0 -2px 3px #7766422b}
+.stats b{text-shadow:0 1px 0 #f6f4ec}
+.stamina{color:#756024}
+.health,.heart{color:#81271f}
+.panel h3,.damage-example b,.quick-reference b{color:#583c29}
+li::marker{color:#785633}
+table{background:#f0ecdf80;box-shadow:0 0 0 1px #9c8554}
+thead,.action-order>div,.sequence b{
+  background:repeating-linear-gradient(23deg,#b4a4780b 0 1px,transparent 1px 5px),linear-gradient(105deg,#24221b,#3e392b 48%,#29251d);
+  color:#f0e6cb;
+  box-shadow:inset 0 1px 0 #b79d65,inset 0 -1px 0 #b79d65;
+}
+th{color:#f0e6cb;text-transform:uppercase;font-size:10.5px;letter-spacing:.45px;text-shadow:0 1px 1px #11100c}
+td{border-bottom-color:#b0a27f}
+td:first-child{color:#503d29}
+tbody tr:nth-child(even){background:#b3a88926}
+.contents a{border-bottom-color:#ab9c77;color:#3f3a2d}
+.contents a b{color:#685230}
+.weapon-entry,.gladiator-entry{border-bottom-color:#a08b60}
+.art-crop{box-shadow:0 2px 3px #302c2440}
+.weapon-entry .profile{color:#524b39}
+.focus-cost{color:#f0e5ca;background:linear-gradient(#454036,#28251e);border-color:#ab925d;box-shadow:inset 0 0 0 1px #d4c18a50}
+.stamina-cost{color:#fff2c9;background:linear-gradient(#99813d,#645322);border-color:#b2a06a;box-shadow:inset 0 0 0 1px #e7d89e50}
+.board-figure{border:2px solid #8e7546;box-shadow:0 0 0 1px #c4b27f}
+footer,.cover footer{color:#514b38;border:0;padding-top:0;bottom:35px;line-height:14px;font-size:9px}
+footer>span{background:#ebe7dae8;border-radius:2px;padding:1px 4px;text-shadow:0 1px 0 #f7f4e9}
+.edition-seal{color:#5d4b2c;border-top-color:#9c8554;text-shadow:0 1px 0 #f4f1e4}
+.edition-seal span{color:#696047}
+.toolbar{background:#25231d;border-bottom:2px solid #9a8050}
+.toolbar .primary{background:#51452d;border-color:#b5a071}
+.cover{padding:0;background:#1c1915;color:#eee1bc;text-align:center}
+.cover-inner{position:relative;width:100%;height:990px;z-index:1}
+.cover .crest,.cover-line,.cover-note{display:none}
+.cover-art{
+  position:absolute;left:0;top:0;z-index:0;
+  display:block;width:816px;height:1056px;max-width:none;object-fit:fill;
+  border:0;border-radius:0;box-shadow:none;
+}
+.cover-kicker,.cover h1,.cover-rule,.cover-edition,.cover-date{position:absolute;z-index:2;margin:0;padding:0;width:100%;left:0}
+.cover-kicker{top:36px;color:#c9b98e;text-shadow:0 1px 2px #000;font:10px Arial,sans-serif;font-weight:700;letter-spacing:3px}
+.cover h1{
+  top:63px;line-height:.98;font-size:54px;font-weight:normal;letter-spacing:3px;
+  color:#f1dfad;background:none;border:0;border-radius:0;box-shadow:none;
+  text-shadow:0 2px 0 #82643b,0 4px 3px #000,0 0 20px #0009;
+}
+.cover h1 span{font-size:76px;letter-spacing:12px;padding-left:12px}
+.cover-rule{
+  top:199px;left:278px;width:260px;padding:6px 0 5px;
+  color:#e0cc9b;background:linear-gradient(90deg,transparent,#1c1915e8 24%,#1c1915e8 76%,transparent);
+  border-top:1px solid #89723f;border-bottom:1px solid #89723f;
+  font-size:14px;font-weight:700;letter-spacing:6px;text-shadow:0 1px 2px #000;
+}
+.cover-edition{top:952px;color:#ead7aa;font:11px Arial,sans-serif;font-weight:700;letter-spacing:2px;text-shadow:0 2px 3px #000}
+.cover-date{top:975px;color:#c6b691;font-size:12px;line-height:15px;text-shadow:0 2px 3px #000}
+.cover footer{color:#d2c298;z-index:2}
+.cover footer>span{background:#191712b0;text-shadow:0 1px 2px #000}
+@media print{.page{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* Revision 4: opaque blood-red panels; no translucent or pink gradients. */
+.page:not(.cover) h1,thead,.action-order>div,.sequence b,.cover-rule{
+  background:#650b08!important;background-image:none!important;color:#f3dfac;
+}
+.development{
+  background:#68100b!important;background-image:none!important;color:#f5e8c8;
+  border-color:#aa8547;box-shadow:inset 0 0 0 1px #ab8648,inset 0 0 0 3px #3b0806;
+}
+.development>strong{color:#e6c16f}
+.development p{color:#f5e8c8}
+.cover-rule{color:#f3dfac;border-color:#b08a4b}
+/* Revision 5: all inset panels use opaque blood red. */
+.panel,.sequence>div,.damage-example,.equipment-key>div,.quick-reference{
+  background:#68100b!important;background-image:none!important;color:#f5e8c8!important;
+  border-color:#aa8547;box-shadow:inset 0 0 0 1px #ab8648;
+}
+.panel h3,.panel p,.panel li,.panel li::marker,.panel strong,.panel b,
+.sequence h3,.sequence p,.damage-example b,.damage-example span,.damage-example i,
+.equipment-key p,.equipment-key b,.equipment-key .heart,.quick-reference p,.quick-reference b{
+  color:#f5e8c8!important;text-shadow:none;
+}
+.panel .die-label{color:#e6c16f!important}
+.focus-cost{background:#302b21!important;background-image:none!important}
+.stamina-cost{background:#756024!important;background-image:none!important}

@@ -1,0 +1,36 @@
+{
+  "rules_edition": "0.2",
+  "theme_revision": 5,
+  "date": "2026-12-05",
+  "master_sha256": "a9273bb5967db0d6c30ff4aa82704ba3777f825b57c5945e25d99955f5af539f",
+  "visual_review": "All 16 final PDF pages reviewed via rendered contact sheets; changed Mastery and equipment pages also reviewed individually. No clipping or overlap.",
+  "rules_unchanged": false,
+  "interior_card_artwork_unchanged": false,
+  "pdf_pages": 16,
+  "picture_pages": 16,
+  "picture_zip_matches_pngs": true,
+  "minimum_footer_clearance": 12,
+  "exports": {
+    "Gladiator-Arena-Editable.html": "a9273bb5967db0d6c30ff4aa82704ba3777f825b57c5945e25d99955f5af539f",
+    "Gladiator-Arena-Rulebook.pdf": "c49ab167917195971abf83598d8ec2fc84d67c47a37a2e9528d704a2b68d5753",
+    "Gladiator-Arena-Picture-Pages.zip": "101d9317e20bd64fb19c9cc7590bfc2124054ddc427ed6d2ba0ec93d75e0cdf7"
+  },
+  "picture_sha256": {
+    "page-01.png": "f215b2cf8a02e8f0c4839b213f7db22088163dfd58918ba87f9436f5360a1d9e",
+    "page-02.png": "366786644380f92436ca0bc2f86a350db3532a8888ed6b53371963bdbb0c862a",
+    "page-03.png": "ef379611eda3c642657e24350c8522e4b0dbb7ac8cf246a75c8d2a03972a8f27",
+    "page-04.png": "c83e9661d45e76dc8fad4d611743d2b32cd6633fe2af5476908be91808485708",
+    "page-05.png": "130b2f7c4602d1bb2f19ee7899c2c543ae1ca6d002eba5c199f3a23fb38360d3",
+    "page-06.png": "affd09029d121d6f22e68b932b031cf1c5a5909f23fa70d312832134d6d0a315",
+    "page-07.png": "2c3c6461607469f88d95f7d1fdf09a35fb7ba8712779155ddcf138fc97cf6c52",
+    "page-08.png": "a6728fa60b51a8fdfc40a29574ff26cf334c86d3ddb2378a77b2e817e3b65b0b",
+    "page-09.png": "158db68c1cfa30ee788d7eaf9e16a5d25ddc7c9dfcc05cc8f96c82edc0931ead",
+    "page-10.png": "b7d4a563949af31feb41d4ecb62d0fce88babc4cf3c2c4dc8c918c06ccd4b4bc",
+    "page-11.png": "2e686029525daa28c381b8c24768312a07e6ee1de6eea474dcbd5061db63640d",
+    "page-12.png": "e02abcc5045f8de26203380593d7eb54070ba3d1c5f810e97c60c305ac300e6c",
+    "page-13.png": "bd996439a18ffdff0b7f77468d727a375efd32f6337adb615b3cf0fe27338808",
+    "page-14.png": "d8b2fa6ab496f874dbf19965dad517cd193e1f7ed903e59dd0f7d9a551009cae",
+    "page-15.png": "23c803d2ec94f26e4b6467db3d5ee28fbb792b05a8ae30b8a45decc0061ac513",
+    "page-16.png": "0a545388b2b29ab9986e23cedf227c5f1c3eb9dde20e507abf90b39a35ce2115"
+  }
+}

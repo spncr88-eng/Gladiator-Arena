@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-12-05T19:36:09.483Z",
+  "master": "Gladiator-Arena-Editable.html",
+  "sha256": "a9273bb5967db0d6c30ff4aa82704ba3777f825b57c5945e25d99955f5af539f",
+  "pageCount": 16,
+  "pages": [
+    {
+      "number": 1,
+      "title": "GLADIATOR ARENA",
+      "contentBottom": 990,
+      "footerTop": 1005,
+      "clearance": 15
+    },
+    {
+      "number": 2,
+      "title": "WELCOME TO THE ARENA",
+      "contentBottom": 896,
+      "footerTop": 1005,
+      "clearance": 109
+    },
+    {
+      "number": 3,
+      "title": "PREPARE FOR BATTLE",
+      "contentBottom": 961,
+      "footerTop": 1005,
+      "clearance": 44
+    },
+    {
+      "number": 4,
+      "title": "A ROUND IN THE ARENA",
+      "contentBottom": 976,
+      "footerTop": 1005,
+      "clearance": 29
+    },
+    {
+      "number": 5,
+      "title": "COMMIT TO A PLAN",
+      "contentBottom": 953,
+      "footerTop": 1005,
+      "clearance": 52
+    },
+    {
+      "number": 6,
+      "title": "RESOLVE AN EXCHANGE",
+      "contentBottom": 974,
+      "footerTop": 1005,
+      "clearance": 31
+    },
+    {
+      "number": 7,
+      "title": "REACTIONS",
+      "contentBottom": 924,
+      "footerTop": 1005,
+      "clearance": 81
+    },
+    {
+      "number": 8,
+      "title": "TRACK THE FIGHT",
+      "contentBottom": 911,
+      "footerTop": 1005,
+      "clearance": 94
+    },
+    {
+      "number": 9,
+      "title": "BLADES, MACE & AXE",
+      "contentBottom": 968,
+      "footerTop": 1005,
+      "clearance": 37
+    },
+    {
+      "number": 10,
+      "title": "HEAVY WEAPONS & REACH",
+      "contentBottom": 968,
+      "footerTop": 1005,
+      "clearance": 37
+    },
+    {
+      "number": 11,
+      "title": "THE FIRST FOUR",
+      "contentBottom": 909,
+      "footerTop": 1005,
+      "clearance": 96
+    },
+    {
+      "number": 12,
+      "title": "THE COMPLETE ROSTER",
+      "contentBottom": 910,
+      "footerTop": 1005,
+      "clearance": 95
+    },
+    {
+      "number": 13,
+      "title": "ATTACK, DEFENSE & MASTERY",
+      "contentBottom": 954,
+      "footerTop": 1005,
+      "clearance": 51
+    },
+    {
+      "number": 14,
+      "title": "RECOVER, FOCUS, OR SURGE",
+      "contentBottom": 969,
+      "footerTop": 1005,
+      "clearance": 36
+    },
+    {
+      "number": 15,
+      "title": "BUILD YOUR LOADOUT",
+      "contentBottom": 960,
+      "footerTop": 1005,
+      "clearance": 45
+    },
+    {
+      "number": 16,
+      "title": "THE NEXT RULES TO FINISH",
+      "contentBottom": 993,
+      "footerTop": 1005,
+      "clearance": 12
+    }
+  ],
+  "brokenImages": [],
+  "missingAnchors": [],
+  "scriptErrors": []
+}

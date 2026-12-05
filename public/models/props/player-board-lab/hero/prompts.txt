@@ -1,0 +1,29 @@
+Image generation provenance — December 3, 2026
+
+The approved concept was supplied as the visual reference for both edits.
+The functional study predates the 70 × 120 mm gladiator-card correction; the 3D layout is authoritative for dimensions.
+
+FUNCTIONAL STUDY
+References: hero-board-top-down.png and the December 3 Gladius/Axe and Mace/Dagger card sheets.
+Use case: precise-object-edit. Image1 is the approved hero board master. Images2 and3 are ACTUAL latest weapon card sheets; use their exact artwork as card faces where indicated, not inspiration for a redesign.
+Update this ONE approved Roman limestone tabletop board before its3D build. Preserve the exact warm limestone, bronze trim, recessed woven fabric, engraved serif lettering, modest header helmet and laurel, and clean layout. True top-down, one board, full sharp focus. No additional decorations.
+
+Change SHIELD label to OFFHAND and WEAPON label to MAIN HAND, exactly spelled. Keep HELMET, CUIRASS, GREAVES. All five equipment CARD SLOTS have exactly the same physical dimensions and2:3 portrait orientation in the body arrangement. Helmet above chest, greaves below, offhand to left and main hand to right. Gladiator portrait remains upper left at1.35 times mini card size.
+
+Use the GLADIUS card from LEFT HALF of Image2 in MAIN HAND. Use the DAGGER card from RIGHT HALF of Image3 in OFFHAND. Preserve the actual card illustrations, titles, icons and printed text as accurately as possible, contained within the equal-sized portrait slots. Remaining helmet,cuirass,greaves and gladiator card keep same art. Do not replace cards with loose weapons.
+
+Increase the board's useful width a little if needed, keeping component sizes fixed. Five dice trays on right each need comfortable capacity for10 D8 dice in one row without overlap, preserving finger clearance. Populate ATTACK with SIX D8 dice: three black, two white dagger dice with dark dagger glyphs, one red. Show the remaining right-side tray space empty. Other four dice trays stay with three dice each, leaving ample progression space. Each die remains a true octahedron with triangular faces.
+Expand STAMINA and FOCUS into generous rectangular recessed fabric areas with capacity for12 small cubes in TWO rows of6. Display6 yellow cubes in stamina's first row and6 purple cubes in focus's first row, leaving the second row empty. Preserve cubes as true cubes and same physical size.
+Keep4 small reaction card places lower right, first2 populated. Keep its label REACTIONS.
+Preserve calm stone gaps between the left identity/resources, center body equipment and right dice/reactions. No section overlaps, no cropping, no crowded decorations. Recessed fabric remains burgundy in this master, stone and metal never recolored. Other player fabric colors will be applied in3D later.
+Create one polished, physically convincing top-down product concept, same approved design with only the requested functional refinements, landscape3:2.
+
+CLEAN STONE DECK
+Reference: approved hero-board-top-down.png.
+Use case: precise-object-edit. Input is our approved Roman player board visual master. Produce a CLEAN PRODUCTION SURFACE TEXTURE for rebuilding this same object with real3D recesses.
+Preserve the approved warm finely porous limestone, restrained antique bronze corner plates, narrow carved Roman meander perimeter, and GLADIATOR ARENA header with its small helmet and laurel. Preserve their visual sophistication and coloring.
+Remove ALL cards, dice, cubes, ALL card frames and slots, ALL trays and fabric panels, ALL small labels including GLADIATOR/HELMET/SHIELD/CUIRASS/WEAPON/GREAVES/STAMINA/FOCUS/ATTACK/POWER/MASTERY/DEFENSE/REACTIONS, and ALL small laurels attached to those labels. Seamlessly fill ALL removed interiors with quiet continuous warm limestone. The complete area inside the perimeter and below the top header is now a clean unmarked stone surface. No hint of previous rectangles or shadows.
+Keep only the top-center GLADIATOR ARENA title/header with the small helmet and laurel, the narrow perimeter frieze, and the four modest bronze corner guards. Do not add ornament. These details come from the approved master.
+Perfectly perpendicular orthographic view. The flat rectangular top surface fills the canvas EDGE TO EDGE, no surrounding table, no exterior drop shadow, no perspective, no side wall. Crisp texture detail at highest resolution landscape3:2. Mostly even soft illumination suitable for a3D color texture, gentle authentic carved relief shading permitted along border and header. Fine stone grain, not coarse noise. No layout, labels, cards, dice, cubes, recesses or extra content in the large clear stone interior.
+Output one beautiful clean stone board top texture, same material and identity as reference.
+

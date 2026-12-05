@@ -1,0 +1,19 @@
+GLADIATOR ARENA - WEAPON-CARD RULEBOOK THEME
+
+Method: built-in image_gen tool (image-generation skill), December 4, 2026.
+Saved artwork: ../assets/weapon-card-parchment-v2.png
+Editable master: ../Gladiator-Arena-Editable.html
+Theme styles: weapon-card-theme.css
+Rules text: unchanged from development edition 0.1.
+
+Reference image:
+C:/Users/spncr/Documents/Codex/2026-11-30/files-pasted-by-the-user-gladiator/player-board-lab/public/models/props/player-board-lab/hero/components/weapons.png
+
+Generation prompt:
+Use case: style-transfer. Asset type: reusable blank illustrated RULEBOOK PAGE BACKGROUND for the same premium Roman tabletop game as the supplied weapon cards. The supplied weapon-card sheet is the sole visual style reference, not an edit target. Create ONE portrait page, US Letter 8.5:11 proportions, ideally 1700x2200 or higher proportional resolution. Flat straight-on print art, completely filled canvas, no desk, no perspective, no mockup, no multiple pages. The result must look like a large blank companion to these exact cards: warm cream antique parchment with fine natural mottling, ochre worn edges, dimensional weathered bronze / antique gold double frame, tiny dark crevices, rich hand-painted metal highlights. Match the actual reference card frames, parchment and restrained Roman ornament very closely. Outer antique gold frame occupies only the outer 3 percent of page width on each side, with gently chamfered/beveled inner corners. Modest elegant gold laurel sprigs confined to the four outer corners. At bottom center, a small bronze side-profile Roman helmet medallion with short laurel wings, strictly confined to the lowest 3.5 percent of page height, where no text will go. Quiet faded Colosseum silhouettes can appear ONLY in the narrow outside margin near the top left and top right, very faint and not in the central reading area. The ENTIRE interior from x=6 percent to x=94 percent, y=5 percent to y=94 percent must remain a continuous light parchment writing field with subtle authentic paper grain. No internal rules, no panels, no illustrations in that reading field; a long rulebook will be typeset over it. Make the paper richly tactile like the weapon cards, but sufficiently pale and low-contrast for small dark text. No red areas in this particular asset: burgundy title ribbons will be added separately as editable document elements. CRITICAL: zero text, letters, numerals, icons for dice, weapons, card grids, large central emblems or watermark. Do not add headings or any placeholder words. Output only the complete blank portrait page artwork.
+
+Layout integration:
+The generated artwork is embedded directly into the editable HTML, so it stays
+self-contained when saved. Native editable text sits above it. Burgundy panels
+use a tinted view of the same parchment texture, plus gold border styling.
+PDF and PNG pages are rendered from that saved editable master.

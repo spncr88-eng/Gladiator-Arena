@@ -1,0 +1,47 @@
+GLADIATOR ARENA — DECEMBER 5 PLAYTEST ASSET RELEASE
+
+Project chat audit
+Review reaction assets: approved Wind ripples board, preserved plain sand and
+alternatives, six portrait reactions, all eight miniatures in the component lab.
+Design five card back variants: approved helmet back; latest Mastery distribution
+4 Reroll / 2 Focus +1 / 1 Lock / 1 Wild, Technique deferred; rulebook edition 0.2.
+Compare card layout styles: eight matched weapons and six equipment gold laurels.
+Armor: six cards and approved wood, bronze, iron, Steel 5 finishes; PR 19.
+Gladiator Cards: eight rounded cards and matching equipment proportions.
+Gladiator Images and Models: seven optimized imports plus original Varro; PR 18.
+Plan polished gladiator game boards: component library, tactics, resource dice,
+Classic bold Concentration, trading-card-sized gladiator recesses; PRs 16/17.
+Create Gladiator Arena rulebook: blood-red theme; superseded by current edition 0.2.
+Review finalized game assets: corroborated the local/published split above.
+
+Included in the arena
+- All eight miniature options for each of two playtest fighters, saved locally.
+- Four approved ripple player boards with fitted equipment/gladiator cards,
+  reactions, current display dice, and ten spaces per dice/resource track.
+- 80 movable stamina/focus cubes, snapping to the new tray positions.
+- Click board cards to enlarge them; matching character card follows miniature.
+- Links to the complete Design Lab/component collection and current rulebook.
+- Production build includes both the arena and Design Lab entry points.
+
+Preservation
+Original miniature assets, original sand, parchment and sand alternatives remain.
+Raw high-resolution Tripo inputs and abandoned design studies remain local.
+Current rulebook HTML/PDF/pictures/source are included; historical local editions
+and duplicate ZIP exports are retained in the project's original Rulebook folder.
+
+Playtest scope
+This remains a manual tabletop prototype with two active fighters and four boards.
+Miniature selection is presentation-only; existing Marcus/Cassius playtest names,
+stats and combat definitions are not replaced by the eight card abilities.
+Board dice are visual components. The existing physics/combat dice box still uses
+its legacy distributions (including old Mastery and armor tiers). New card rules,
+drafting, inventory actions, reactions and character abilities are not automated.
+Use edition 0.2 and the component library as reference for manual rules testing;
+items marked In Development remain unresolved. Do not use legacy automated rolls
+to claim balance results for the newer component distributions.
+
+Validation
+111 tests passed after arena integration; production build passed.
+All eight GLBs match their roster-manifest SHA-256 values.
+Live arena: all four boards render; miniature selection and hex dragging checked.
+Lint reports existing React warnings but no errors.

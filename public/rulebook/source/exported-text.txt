@@ -1,0 +1,629 @@
+A GAME OF GLADIATORS, DICE & TACTICS
+GLADIATOR
+ARENA
+RULEBOOK
+DEVELOPMENT EDITION 0.2
+
+December 5, 2026
+
+GLADIATOR ARENA
+01
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+THE GAME
+WELCOME TO THE ARENA
+
+Build a gladiator, read your opponent, and make each move count.
+
+Gladiator Arena is a tactical tabletop game of arena combat. Gladiators combine weapons, equipment, reactions, and special moves on a hexagonal battlefield. The intended team format is two gladiators against two.
+
+6
+BASE HEALTH
+4
+BASE STAMINA
+3
+BASE MOVE
+
+All eight current gladiator cards share these printed base stats. Equipment and card effects may change them.
+
+How to use this book
+
+This is a living development rulebook. Current card text is recorded as printed. A box marked In Development identifies a missing rule, an unresolved conflict, or a design that is still being tested. It is not a rule to improvise silently.
+
+IN DEVELOPMENT
+
+The final match formats, starting positions, defeat trigger, and victory conditions still need a unified rules decision. Team elimination is the existing prototype objective; its final wording is not locked.
+
+Find a rule
+Prepare for battle
+03
+A round in the arena
+04
+Tactics cards
+05
+Movement & combat
+06
+Reactions
+07
+Conditions & resources
+08
+Weapons
+09–10
+Gladiators
+11–12
+Attack, defense & mastery dice
+13
+Gladiator dice
+14
+Equipment
+15
+Development register & quick reference
+16
+Development edition 0.2 · December 5, 2026
+02
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+SETUP
+PREPARE FOR BATTLE
+
+Choose a fighter and assemble the cards that define their approach.
+
+Gather the components
+A hex arena and gladiator miniatures.
+Gladiator cards and player boards.
+Weapon, equipment, and tactics cards.
+Attack, Defense, Mastery, and Gladiator Dice.
+Health tracking, Stamina and Focus markers, and condition tokens.
+
+Gladiator, weapon, and item cards share the crimson helmet-and-laurel back. Final quantities and starting dice allocations are In Development.
+
+The current draft reference
+Each player is shown 2 random gladiators before the draft.
+Draft from 8-card packs.
+Keep 6 drafted cards total.
+A two-handed weapon counts as 2 picks.
+The final build keeps 4 card slots of drafted gear or skills; a two-handed weapon counts as 2 of those slots.
+IN DEVELOPMENT
+
+Pack composition, passing direction, pick order, when to choose your gladiator, and the exact interaction between six kept cards and double-counted picks are not yet settled. Money, prices, and purchasing are also In Development.
+
+Arrange your player board
+
+Place your gladiator card in its identity space. Use the equipment spaces for your selected gear, and keep each dice family in its matching tray. Track Stamina and Focus separately.
+
+Artwork reference only. Sample cards, dice, and cubes in this board illustration do not establish a starting loadout or resource limit.
+
+Development edition 0.2 · December 5, 2026
+03
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+ROUND STRUCTURE
+A ROUND IN THE ARENA
+
+Reveal your plan, take your activation, then reset for the next exchange.
+
+A
+Reveal tactics
+
+Reveal initiative / tactics cards at the start of the round.
+
+B
+Determine order
+
+Determine who acts first and who acts second.
+
+C
+Activate
+
+A gladiator may move then attack, or attack then move.
+
+D
+Resolve combat
+
+Resolve reactions, Defense Dice, and damage.
+
+E
+Clean up
+
+Resolve end-of-round cleanup and applicable end-of-round dice, such as Endurance.
+
+Choose your order of actions
+MOVE → ATTACK
+ATTACK → MOVE
+
+Both orders appear in the current core rules. Timing on a specific card still matters: Livia’s Haste is played after initiative is revealed, while Talon’s Reversal is declared before Defense Dice are rolled.
+
+IN DEVELOPMENT
+
+The seven current tactics cards print a number, but the final meaning of that number, initiative ties, card selection and recovery, and team activation order are not fully specified. The older playable prototype alternates team activations; that procedure has not been established for the new tactics deck.
+
+Round and activation
+
+An activation is one gladiator’s opportunity to act. A round ends with cleanup. The meaning of “this turn” is In Development. Walk returns to hand at round end; other tactics recovery is not yet confirmed.
+
+Development edition 0.2 · December 5, 2026
+04
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+TACTICS
+COMMIT TO A PLAN
+
+The current seven-card tactics set replaces the earlier example cards.
+
+CARD	PRINTED NUMBER	CARD TEXT
+Haste	4	No additional effect.
+Sprint	3	Spend 1 Stamina to gain 1 Movement if you are not engaged.
+Footwork	2	You may move 1 hex after defending an attack.
+Counterattack	1	Roll 1 black Attack Die against each opponent that attacks you. This die cannot be blocked or defended.
+Concentration	0	Gain 2 Focus.
+Defensive Stance	0	Take 1 less damage from each attack this turn.
+Walk	0	Returns to your hand at the end of each round.
+
+Haste, Sprint, and Footwork, shown in their existing artwork.
+
+IN DEVELOPMENT
+
+Treat the numbers as printed values until the initiative and movement procedure is finalized. Confirm what “engaged” means, when ongoing tactics expire, whether retaliation effects can combine, and whether damage reduction can reduce an attack to zero.
+
+Two different cards share a name. The Haste tactic has a printed value of 4 and no additional effect. Livia’s Haste is her 5-Focus special move. They are separate abilities.
+Development edition 0.2 · December 5, 2026
+05
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+MOVEMENT & COMBAT
+RESOLVE AN EXCHANGE
+
+Keep attack results, reactions, and armor protection distinct.
+
+Move across hexes
+
+The current gladiator cards show Move 3. Bonuses and penalties change movement as their text directs.
+
+The playable prototype moves through adjacent empty hexes and does not allow movement into or through an occupied hex. Treat that as the working movement reference.
+
+Range 2 is printed on Spear and Trident. Final targeting details are still being defined.
+
+Build the attack
+
+Take the dice shown by your weapon’s equipped profile. Offhand profiles are listed separately. Mastery Dice modify an attack; they are not the same as weapon dice.
+
+Black and red dice include Crit results. Crit effects belong to the weapon. White dagger dice have only hits and blanks.
+
+Daggers cannot perform a power attack.
+
+The working combat sequence
+Choose a target within the weapon’s range and restrictions.
+Roll the attack pool and apply permitted modifications.
+Resolve reactions: reroll or cancel results as directed.
+Roll Defense Dice. Armor absorbs damage; it does not cancel dice.
+Apply remaining damage and the relevant card effects.
+Ordinary hits and armor
+2 + 1 + 0
+Double hit + hit + blank
+−
+1
+One shield of protection
+=
+2
+Damage remaining
+
+Prototype example without Crits, reactions, or specials. Hit = 1 damage; double hit = 2. Shield = 1 protection; double shield = 2. Excess protection is unused.
+
+IN DEVELOPMENT
+
+Finalize engagement, movement splitting, default melee range, blocked paths for attacks and pushes, power attack cost and bonus, Crit damage and repeat triggers, and the exact order of Mastery, reactions, and weapon effects. These must be resolved before this becomes a complete play procedure.
+
+Development edition 0.2 · December 5, 2026
+06
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+DEFENDING
+REACTIONS
+
+A reaction is an ability used in response to an event.
+
+The current reaction reference gives gladiators a common basic framework. Equipment can modify or improve reactions. The table below preserves the printed costs and effects.
+
+REACTION	STAMINA	PRINTED EFFECT
+Dodge I	1	Reroll 1 attack die.
+Dodge II	1	Reroll up to 2 attack dice.
+Block	3	Cancel 1 attack die. Shields may reduce this cost.
+Heavy Block	5	Cancel 2 attack dice.
+Brace	3	Before armor rolls, halve the incoming damage.
+Counterblow	1	Roll 1 unblockable black die back at the attacker.
+IN DEVELOPMENT
+
+Reaction availability, limits per attack, repeated use, and the timing window for each reaction are not fully defined. Dodge I and Dodge II both print a cost of 1 Stamina; access to their different tiers needs confirmation. Brace rounding and the minimum cost after shield discounts also need decisions.
+
+Retaliation wording
+
+Counterblow says “unblockable”. The Counterattack tactic says its die “cannot be blocked or defended.” Keep both texts intact until the final rules define whether they have the same interaction with armor.
+
+Heavy Block costs 5. The current gladiator cards print 4 base Stamina. How a fighter reaches 5 Stamina or reduces this cost remains In Development.
+Development edition 0.2 · December 5, 2026
+07
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+CONDITIONS & RESOURCES
+TRACK THE FIGHT
+
+Keep tokens near the affected gladiator and apply their stated timing.
+
+CONDITION	CURRENT REFERENCE
+Weapon Bind	The target cannot use Mastery Dice on their next attack.
+Knocked Down	The token says the target cannot move or attack until they stand up. War Hammer says a knocked down gladiator spends their next movement step standing up.
+Exhausted	The target cannot gain Focus and cannot take reactions this round.
+Ensnared	Unresolved conflict: the token sets Movement to 0 and prevents pushing; Felix’s Ensnare reduces Move by 2 during the target’s next activation. Do not combine these texts automatically.
+IN DEVELOPMENT
+
+Confirm standing-up cost and timing, token removal, stacking, and how different effects apply a condition. In particular, Brutus’s special move is named Exhaust, but its printed text drains Stamina and can cause Knockdown; it does not say to apply the Exhausted token.
+
+Stamina
+
+The current gladiator cards print 4 base Stamina. Spend Stamina when a card tells you to, such as a reaction or Sprint.
+
+Second Wind completely restores Stamina. Endurance Dice can recover Stamina at the applicable end-of-round step.
+
+Focus
+
+Gain 1 Focus when you attack and 1 Focus when you are attacked. Some cards and Mastery results grant more.
+
+Special moves spend Focus. The current roster’s printed costs range from 4 to 7.
+
+IN DEVELOPMENT
+
+Starting Focus, resource caps, whether printed Stamina is also the maximum, Focus timing, and Focus from additional or retaliatory attacks still need final wording. Ten spaces on a player board are physical capacity, not a confirmed resource cap.
+
+Development edition 0.2 · December 5, 2026
+08
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+WEAPON REFERENCE
+BLADES, MACE & AXE
+
+Read the equipped profile before assembling your attack dice.
+
+Gladius
+
+Printed value: 3
+
+Main hand: 3 black dice. Offhand: 1 black die.
+
+Crit · Pierce
+
+Ignore one successful enemy Defense Die.
+
+Mace
+
+Printed value: 3
+
+Main hand: 1 black and 2 red dice. Offhand: 1 red die.
+
+Crit · Concuss
+
+The target loses 1 Stamina.
+
+Dagger
+
+Printed value: 2
+
+Main hand: 4 white dice. Offhand: 2 white dice.
+
+Follow Through
+
+For every pair of white hits, roll 1 additional white die. Additional hits can form new pairs. Cannot perform power attack.
+
+Battle Axe
+
+Printed value: 5
+
+Two hands: 2 black and 2 red dice.
+
+Crit · Cleave
+
+Deal one additional damage for every surviving double-hit result.
+
+IN DEVELOPMENT
+
+Weapon pools and effect text follow the current weapon cards. Final Crit triggering, multiple Crit results, and Follow Through pair bookkeeping are In Development.
+
+Development edition 0.2 · December 5, 2026
+09
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+WEAPON REFERENCE
+HEAVY WEAPONS & REACH
+
+Read the equipped profile before assembling your attack dice.
+
+Greatsword
+
+Printed value: 5
+
+Two hands: 4 black dice.
+
+Crit · Rend
+
+If this attack deals damage, deal 1 additional damage.
+
+War Hammer
+
+Printed value: 5
+
+Two hands: 3 red dice.
+
+Crit · Crush
+
+If this attack deals damage, knock the target down. Knocked down gladiators spend their next movement step standing up.
+
+Spear
+
+Printed value: 4
+
+Two hands: 2 black and 1 red die. Range 2.
+
+Crit · Drive Back
+
+Push the target 1 hex.
+
+Trident
+
+Printed value: 4
+
+Two hands: 3 black dice. Range 2.
+
+Crit · Weapon Bind
+
+The target cannot use Mastery Dice on their next attack.
+
+IN DEVELOPMENT
+
+Spear and Trident are two-handed weapons. Final targeting through occupied hexes and blocked-push resolution remain In Development.
+
+Development edition 0.2 · December 5, 2026
+10
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+GLADIATOR REFERENCE
+THE FIRST FOUR
+
+Every current gladiator starts from the same printed stat line: 6 Health, 4 Stamina, 3 Move.
+
+Varro
+7 Focus
+Flurry
+
+Perform a second attack only with Weapon Dice.
+
+Felix
+4 Focus
+Ensnare
+
+Target loses 2 Move during their next activation.
+
+Decimus
+5 Focus
+Perfect Defense
+
+The attacker rerolls any number of attack dice chosen by the defender.
+
+Titus
+5 Focus
+Second Wind
+
+Completely restore your Stamina. Can also be used during an opponent’s activation before choosing a Reaction.
+
+IN DEVELOPMENT
+
+Felix’s printed Ensnare cost is 4 Focus. Older catalog text says 6; this book follows the current card. His movement reduction conflicts with the Ensnared token; see page 08.
+
+Development edition 0.2 · December 5, 2026
+11
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+GLADIATOR REFERENCE
+THE COMPLETE ROSTER
+
+Every current gladiator starts from the same printed stat line: 6 Health, 4 Stamina, 3 Move.
+
+Cassius
+6 Focus
+Blood Feast
+
+During this activation, heal for half the damage you deal, rounded up.
+
+Livia
+5 Focus
+Haste
+
+Play after initiative is revealed. Choose whether to go first or second. Gain 2 Move this round.
+
+Brutus
+4 Focus
+Exhaust
+
+If your attack deals damage, drain 2 Stamina from the opponent. Excess drain causes Knockdown.
+
+Talon
+5 Focus
+Reversal
+
+Before rolling Defense Dice, activate Reversal. If you take damage, return half the damage to the attacker, rounded down, to a minimum of 1.
+
+IN DEVELOPMENT
+
+Use each card’s stated rounding and timing. Other special-move limits, extra-attack Focus gain, healing caps, simultaneous effects, and retaliation interactions are In Development.
+
+Development edition 0.2 · December 5, 2026
+12
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+DICE REFERENCE
+ATTACK, DEFENSE & MASTERY
+
+Eight-sided dice. Each row accounts for all eight faces.
+
+Weapon Dice
+DIE	BLANK	HIT	DOUBLE HIT	CRIT
+ Black	2	4	1	1
+ Red	3	1	3	1
+ White	4	4	0	0
+
+Black and red use weapon Crits. White dice use Dagger’s Follow Through.
+
+Defense Dice
+DIE	BLANK	SHIELD	DOUBLE SHIELD
+ Wood	4	4	0
+ Bronze	3	5	0
+ Iron	2	6	0
+ Steel	1	6	1
+
+Latest four-tier table, replacing the older three-tier reference. Balance is In Development.
+
+Green Mastery Die
+FACE	COUNT / CHANCE	EFFECT
+Reroll	4 / 50%	Reroll one Attack or Power Die.
+Focus +1	2 / 25%	Gain 1 Focus toward your Special Move.
+Lock	1 / 12.5%	Protect a die result from targeted manipulation. Does not bypass armor.
+Wild	1 / 12.5%	Choose Reroll, Focus +1, or Lock.
+
+Symbols: curved arrows · head profile +1 · ancient lock · crown.
+
+IN DEVELOPMENT
+
+Technique is planned for a later version; its effect and face allocation are not yet defined. It is not on the current die. Starting Mastery pools, resolution order, reroll limits, and detailed Lock interactions remain open.
+
+Development edition 0.2 · December 5, 2026
+13
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+GLADIATOR DICE
+RECOVER, FOCUS, OR SURGE
+
+Blue Gladiator Dice have different roles. Brawling uses a six-sided die.
+
+Endurance · d8
+RECOVERY
+
+6 faces: recover 1 Stamina.
+1 face: recover 2 Stamina.
+1 face: blank.
+
+The core round reference places Endurance among end-of-round dice.
+
+Concentration · d8
+FOCUS
+
+6 faces: gain 2 Focus.
+2 faces: gain 1 Focus.
+
+This die is separate from the Concentration tactic, which says “Gain 2 Focus.”
+
+Adrenaline · d8
+ONCE PER FIGHT
+
+2 faces: gain 3 Focus.
+2 faces: recover 2 Stamina.
+2 faces: gain +2 red dice this turn.
+2 faces: gain +2 Movement this turn.
+
+Brawling · d6
+CLOSE COMBAT
+
+2 faces: Kick.
+1 face: Shove.
+1 face: Elbow.
+1 face: Trip.
+1 face: blank.
+
+IN DEVELOPMENT
+
+How these dice are acquired, starting quantities, activation costs, and roll timing are not fully specified. Confirm whether “once per fight” applies per Adrenaline die or per gladiator, and define the effects of Kick, Shove, Elbow, and Trip.
+
+Read the face, then its timing
+
+A recovery face is not an attack hit. A Focus face grants a resource. An Adrenaline bonus is temporary when the text says “this turn.” Preserve these differences when tracking the result.
+
+Artwork is not a dice distribution. The counts written in this book are the reference. Decorative icons on a board or a sample die do not add extra faces or grant starting dice.
+Development edition 0.2 · December 5, 2026
+14
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+EQUIPMENT
+BUILD YOUR LOADOUT
+
+Equipment adds protection, changes your resources, or improves a reaction.
+
+Current equipment designs
+
+The current six-card set is listed below with its printed values. Purchasing rules and final balance remain In Development.
+
+ITEM	VALUE	CURRENT EFFECT
+Wooden Shield	3	+1 Wood Defense Die. Block costs 1 less Stamina.
+Leather Cap	2	+1 maximum Health.
+Padded Vest	3	+1 Wood Defense Die and +1 maximum Health.
+Leather Boots	2	+1 Wood Defense Die.
+Bronze Helmet	3	+1 Bronze Defense Die.
+Bronze Shield	4	+1 Bronze Defense Die. Block costs 1 less Stamina.
+Read equipment bonuses
++1 ♥
+
+One additional maximum Health.
+
++1 
+
+One additional die of the shown defense material.
+
+A Health bonus raises maximum Health; it is not automatically a healing effect.
+
+Hands and equipment spaces
+
+Two-handed weapons count as two picks and two final-build slots. Gladius, Mace, and Dagger print separate offhand profiles; final pairing rules remain open.
+
+IN DEVELOPMENT
+
+Finalize legal weapon pairings, how offhand dice combine, slot limits, duplicate items, purchasing with printed values, and starting gear. Confirm whether a Health bonus also increases current Health when equipped.
+
+Use the named item’s bonus. Printed values do not yet establish a purchasing procedure.
+
+Development edition 0.2 · December 5, 2026
+15
+GLADIATOR ARENA
+RULEBOOK / DEVELOPMENT EDITION
+LIVING RULEBOOK
+THE NEXT RULES TO FINISH
+
+Use this register when updating the next edition.
+
+In Development
+AREA	STILL TO DECIDE
+Setup & victory	Match formats, starting positions, defeat trigger, and final win condition.
+Draft & equipment	Pack procedure, money, pick accounting, hand rules, and legal loadouts.
+Tactics & rounds	Meaning of printed values, ties, recovery, “turn,” and team activations.
+Combat & reactions	Range, power attacks, Crits, reaction windows, limits, and Brace rounding.
+Resources & conditions	Caps, starting Focus, extra-attack rewards, Knockdown, and Ensnared conflict.
+Dice & balance	Starting pools, Mastery timing, future Technique, blue-die timing, Brawling effects, and balance.
+At the table
+
+Base stats 6 Health · 4 Stamina · 3 Move.
+
+Round Reveal → determine order → activate → resolve → clean up.
+
+Activation Move then attack, or attack then move.
+
+Focus +1 when attacking; +1 when attacked. Additional-trigger timing is In Development.
+
+Defense Reactions can reroll or cancel dice. Armor absorbs damage.
+
+Special moves Spend the printed Focus cost and follow that card’s timing.
+
+Edition notes
+
+Updated December 5, 2026 against the current Labs catalog, eight gladiators, eight weapons, seven tactics, six equipment cards, and approved Mastery decisions. This edition adds the 4–2–1–1 Mastery die, future Technique note, shared card back, printed values, and current Spear and Trident profiles.
+
+Working movement, damage, and armor examples remain labeled as prototype references. The digital combat engine may lag these rules. Older Mastery faces (Precision, Accuracy, Upgrade, and Commit) are superseded; Technique is not yet playable. Unresolved rules remain listed above.
+
+GLADIATOR ARENA
+RULEBOOK 0.2
+Development edition 0.2 · December 5, 2026
+16

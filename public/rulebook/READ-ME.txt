@@ -1,0 +1,40 @@
+GLADIATOR ARENA RULEBOOK
+
+Current visual theme: blood-red panels, neutral parchment, and aged bronze.
+Theme revision 5 uses opaque blood-red title bars, all inset panels, development boxes, and cover strip throughout all 16 pages.
+The front cover features a painted Varro scene in the game's gladiator art style.
+Rules edition 0.2 · December 5, 2026. Updated Mastery, reach weapons, equipment values, and component references.
+The preceding full edition is preserved in editions/v0.1-before-rules-update-2026-12-05.
+
+Start with START-HERE.html. Bookmark that local page for easy access.
+
+Gladiator-Arena-Editable.html is the editable master.
+Open it in Chrome or Edge, choose Edit rulebook, type on the pages,
+and choose Save changes. Save back to this folder with the same filename.
+It is a self-contained HTML document with embedded artwork, not a Word file.
+Edits are not saved until you press Save changes. Closing the document with
+unsaved edits prompts a warning.
+
+Gladiator-Arena-Rulebook.pdf is the reading and printing edition.
+Picture-Rulebook.html is the gallery of all PNG picture pages.
+Gladiator-Arena-Picture-Pages.zip contains all picture pages.
+
+To update the PDF and pictures, save the editable master, then run:
+  .\Refresh-Pictures.ps1
+from a PowerShell window in this folder. Or ask Codex to refresh the images.
+The export uses installed Chrome or Edge and the bundled Codex runtime.
+It checks that text fits and stops if a page runs into its footer.
+The export never rebuilds or overwrites the editable master.
+
+The editable HTML is the single master. Export scripts render its saved
+content directly and never replace its wording with an older draft.
+
+The original 0.1 edition is preserved in editions/v0.1-2026-12-04.
+The preceding weapon-card theme is preserved in editions/v0.1-weapon-theme-2026-12-04.
+The current design source is archived in editions/v0.1-arena-theme-2026-12-04.
+For substantial future rule changes, save a new edition before replacing
+the current PDF and picture set. Update the visible edition/date as needed.
+
+This folder is inside the project's OneDrive location. Actual cloud sync
+and backup depend on the user's OneDrive configuration.
+

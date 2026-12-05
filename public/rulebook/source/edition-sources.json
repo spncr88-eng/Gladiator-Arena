@@ -1,0 +1,63 @@
+{
+  "edition": "0.2",
+  "date": "2026-12-05",
+  "master": "Gladiator-Arena-Editable.html",
+  "sources": [
+    {
+      "name": "arena",
+      "path": "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\public\\models\\arena\\original\\references\\original_arena.png",
+      "sha256": "c4813ec177dfb29312244537f2c97493fa097a57061bfb7c94048d8ad0a8c5c6"
+    },
+    {
+      "name": "board",
+      "path": "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\public\\models\\props\\player-board-lab\\hero\\approved-concept.png",
+      "sha256": "2697dc3b156bb5366f1c33200585265cab010abe94f3b9891ff0dbb729945df1"
+    },
+    {
+      "name": "gladiators",
+      "path": "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\public\\models\\props\\player-board-lab\\hero\\components\\gladiators-trading.png",
+      "sha256": "0dfd98a6c97655e2f182ccaf9e857dcb4a512a8157e270ee36ffed1ebb68db13"
+    },
+    {
+      "name": "weapons",
+      "path": "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\public\\models\\props\\player-board-lab\\hero\\components\\weapons.png",
+      "sha256": "21238897ebda950319b56908867d9d65372b7282fb32563a4db0b281ef8f1de0"
+    },
+    {
+      "name": "tactics",
+      "path": "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\public\\models\\props\\player-board-lab\\hero\\components\\tactics.png",
+      "sha256": "1a1698aa0fe72b5c07ccf7246eb5cdc1fab387dd78389a3511b71b563185ebb4"
+    }
+  ],
+  "rules_sources": [
+    "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\public\\models\\props\\player-board-lab\\hero\\components\\rules.png",
+    "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\public\\models\\props\\player-board-lab\\hero\\components\\reactions.png",
+    "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\public\\models\\props\\player-board-lab\\hero\\components\\dice.png",
+    "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\src\\app\\scene\\playerBoardLab\\componentCatalog.ts",
+    "C:\\Users\\spncr\\Documents\\Codex\\2026-11-30\\files-pasted-by-the-user-gladiator\\player-board-lab\\src\\app\\scene\\playerBoardLab\\tacticsCards.ts",
+    "C:\\Users\\spncr\\OneDrive\\Documents\\ChatGPT\\Gladiator Arena\\output\\gladiator-style-concepts-v1\\content-lock.json",
+    "Chat: Gladiator Balance Simulations (6b130472-0964-83e8-93a5-abd3c3b8d388), latest equipment discussion read December 4, 2026",
+    "Playable prototype: game/src/rules/movement.ts, armorResolve.ts, greenAbilities.ts and game/src/data/dice.ts (working examples only)",
+    "Current work/selected-cards/src/app/scene/playerBoardLab/{componentCatalog,armorCards,tacticsCards}.ts, read December 5, 2026",
+    "Current conversation: approved Mastery 4 Reroll / 2 Focus +1 / 1 Lock / 1 Wild; Technique deferred; shared card back"
+  ],
+  "decisions": [
+    "Current eight-gladiator cards control roster and Focus costs; Felix cost 4 preserved.",
+    "Seven-card tactics replace older four examples; printed values not assigned unconfirmed meanings.",
+    "Updated four-tier defense table is explicitly provisional.",
+    "New six-item armor designs remain In Development.",
+    "Missing and conflicting rules remain visible; no silent invented resolutions.",
+    "Mastery 4–2–1–1 supersedes previous Precision/Commit and Accuracy/Upgrade proposals. Technique remains future work.",
+    "Spear and Trident are two-handed; Trident has 3 black dice.",
+    "Leather Boots replaces older Leather Greaves label; record all equipment and weapon printed values without inventing purchasing rules."
+  ],
+  "theme_revision": 5,
+  "theme_source": {
+    "artwork": "assets/weapon-card-parchment-v3.png",
+    "cover_artwork": "assets/gladiator-cover-v3.png",
+    "prompt": "source/arena-theme-prompts.txt",
+    "method": "Built-in image_gen",
+    "reference": "Current weapon card sheet and Varro concept v1 gladiator artwork",
+    "rule_content_changed": false
+  }
+}
