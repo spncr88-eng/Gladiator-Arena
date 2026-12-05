@@ -1,13 +1,13 @@
 /** Supplied December 4 prototype references. Presentation data only, not combat rules. */
 import { TACTICS } from './tacticsCards'
-import { ARMOR } from './armorCards'
+import { ARMOR, ARMOR_SHEETS } from './armorCards'
 
 export const COMPONENT_ROOT = '/models/props/player-board-lab/hero/components/'
 const GLADIATOR_SHEETS = ['gladiator-varro-compact', 'gladiator-felix-compact', 'gladiator-decimus-compact', 'gladiator-titus-compact', 'gladiator-cassius-compact', 'gladiator-livia-compact', 'gladiator-brutus-compact', 'gladiator-talon-compact'] as const
 const GLADIATOR_SIZES = [[1126,1397],[1102,1427],[1126,1397],[1126,1397],[1126,1397],[1073,1466],[1101,1428],[1102,1427]] as const
-const WEAPON_SHEETS = ["weapon-gladius-approved","weapon-mace-approved","weapon-dagger-approved","weapon-axe-approved","weapon-greatsword-approved","weapon-war-hammer-approved","weapon-spear-approved","weapon-trident-approved"] as const
+const WEAPON_SHEETS = ["weapon-gladius-matched","weapon-mace-matched","weapon-dagger-matched","weapon-axe-matched","weapon-greatsword-matched","weapon-war-hammer-matched","weapon-spear-matched","weapon-trident-matched"] as const
 const WEAPON_SIZES = [[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470]] as const
-export const SHEETS = [...WEAPON_SHEETS, 'reactions', 'dice', ...GLADIATOR_SHEETS, 'armor-approved', 'rules', 'tactics'] as const
+export const SHEETS = [...WEAPON_SHEETS, 'reactions', 'dice', ...GLADIATOR_SHEETS, ...ARMOR_SHEETS, 'rules', 'tactics'] as const
 export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules'
 export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string }
 const weaponRows = [
@@ -51,9 +51,10 @@ export const DICE: ComponentSpec[] = [
   { id:'adrenaline',title:'Adrenaline · d8',color:'#244a99',faces:[...repeat('Focus +3',2),...repeat('Stamina +2',2),...repeat('Red dice +2',2),...repeat('Move +2',2)],text:['Once per fight. Extra red dice and movement last for this turn.'] },
   { id:'brawling',title:'Brawling · d6',color:'#244a99',faces:['Kick','Kick','Shove','Elbow','Trip','Blank'] },
 ].map(d => ({ ...d, category:'Dice',text:d.text ?? [] }))
+const WEAPON_VALUES = [3,3,2,5,5,5,4,4] as const
 export const CATALOG: ComponentSpec[] = [
   ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
-  ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text,sheet:WEAPON_SHEETS[i],rect:[0,0,...WEAPON_SIZES[i]]})),
+  ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text:[...text, `Value: ${WEAPON_VALUES[i]}`],sheet:WEAPON_SHEETS[i],rect:[0,0,...WEAPON_SIZES[i]]})),
   ...ARMOR,
   ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:'reactions',rect:[66,257+i*112,410,106]})),
   ...TACTICS,
