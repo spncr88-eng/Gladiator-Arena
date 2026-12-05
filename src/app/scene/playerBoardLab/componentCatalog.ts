@@ -16,8 +16,8 @@ const weaponRows = [
   ['axe','Battle Axe','Two hands: 2 black and 2 red dice.','Cleave — Deal one additional damage for every surviving double-hit result.'],
   ['greatsword','Greatsword','Two hands: 4 black dice.','Rend — If this attack deals damage, deal 1 additional damage.'],
   ['war-hammer','War Hammer','Two hands: 3 red dice.','Crush — If this attack deals damage, knock the target down. Knocked down gladiators spend their next movement step standing up.'],
-  ['spear','Spear','2 black and 1 red die. Range 2.','Drive Back — Push the target 1 hex.'],
-  ['trident','Trident','2 black dice. Range 2.','Weapon Bind — The target cannot use Mastery Dice on their next attack.'],
+  ['spear','Spear','Two hands: 2 black and 1 red die. Range 2.','Drive Back — Push the target 1 hex.'],
+  ['trident','Trident','Two hands: 3 black dice. Range 2.','Weapon Bind — The target cannot use Mastery Dice on their next attack.'],
 ]
 const rosterRows = [
   ['varro','Varro','HP 6 · Stamina 4 · Move 3','Flurry · 7 Focus','Perform a second attack only with Weapon Dice.'],
