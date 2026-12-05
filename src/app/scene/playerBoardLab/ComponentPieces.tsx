@@ -7,7 +7,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { drawCombatSymbol } from '../../dice/symbols/drawSymbol'
 import type { FaceSymbol } from '../../../data'
 import { BY_ID, type ComponentSpec } from './componentCatalog'
-import { armorSurface, isArmorDie } from './armorDice'
+import { isArmorDie } from './armorDice'
+import { APPROVED_ARMOR_FINISHES, SAVED_WOOD_DICE, STEEL_FINISH_METALNESS, TAN_WOOD_VARIANTS, tanWoodSurface } from './tanWoodDice'
 import { HeroEnvironment } from './HeroBoard'
 import { drawDefenseMark, drawResourceMark, drawRerollMark } from './diceGlyphs'
 
@@ -64,7 +65,8 @@ function metalGrain(iron:boolean) {
 }
 
 /** Reference-set dice only. Does not replace the match engine's distributions. */
-export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, studyFace }: {id:string;diameter?:number;x?:number;z?:number;floor?:number;index?:number;studyFace?:number}) {
+export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, studyFace, woodVariant }: {id:string;diameter?:number;x?:number;z?:number;floor?:number;index?:number;studyFace?:number;woodVariant?:number}) {
+  const armorIcon = useTexture('/models/props/player-board-lab/hero/components/' + (id === 'wood' ? 'armor-shield-matched.png' : 'armor-bronze-shield-matched.png'))
   const spec = BY_ID[id], d6=spec.faces!.length===6, scale=diameter/.84
   const shape = useMemo(() => d6 ? {geometry:new RoundedBoxGeometry(.58,.58,.58,3,.035),faceNormals:[]} : createBeveledOctahedron(.42,.032),[d6])
   const pose = useMemo(() => {
@@ -84,18 +86,19 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, stu
     return {q,y:floor-min*scale+.002}
   },[shape,d6,index,floor,scale,studyFace])
   const mats=useMemo(()=>{
-    const metal=['bronze','iron','steel'].includes(id),steel=id==='steel',iron=id==='iron'
+    const armor=isArmorDie(id), variant=woodVariant??APPROVED_ARMOR_FINISHES[id]??SAVED_WOOD_DICE.charcoal
+    const metal=false,steel=false,iron=false
     const grain=metal?metalGrain(iron):null
     const roughness=steel?.23:iron?.48:.34
     const finish={roughness:metal?roughness:.43,metalness:metal?1:0,envMapIntensity:metal?(steel?2.4:1.8):.3,
       ...(grain?{bumpMap:grain,bumpScale:iron?.009:.0025,roughnessMap:grain}:{}),anisotropy:steel?.35:0}
     const faceNames=spec.faces!
     const faces=faceNames.map((f,i)=>{
-      if(isArmorDie(id)) {const {map,bump}=armorSurface(id,f,19+i*17);return new THREE.MeshPhysicalMaterial({map,bumpMap:bump,bumpScale:id==='wood'?.075:.045,roughness:id==='wood'?.36:iron?.53:steel?.25:.40,metalness:id==='wood'?0:1,envMapIntensity:steel?1.6:1.15})}
+      if(armor) {const {map,bump}=tanWoodSurface(armorIcon.image as HTMLImageElement,f,variant,19+i*17,id);return new THREE.MeshPhysicalMaterial({map,bumpMap:bump,bumpScale:.012,roughness:TAN_WOOD_VARIANTS[variant].roughness,metalness:id === 'steel' ? STEEL_FINISH_METALNESS[variant] ?? 0 : 0,envMapIntensity:id === 'steel' && variant >= 28 ? 1.1 : .45})}
       return new THREE.MeshPhysicalMaterial({map:componentFace(spec,f),...finish})
     })
-    return d6?faces:[...faces,new THREE.MeshPhysicalMaterial({color:id==='steel'?'#a7aeba':id==='wood'?'#a26230':spec.color,...finish,roughness:id==='wood'?.32:metal?roughness*.72:.42})]
-  },[spec,id,d6])
+    return d6?faces:[...faces,new THREE.MeshPhysicalMaterial({color:armor?TAN_WOOD_VARIANTS[variant].color:spec.color,...finish,...(id === 'steel' && variant >= 28 ? {metalness:STEEL_FINISH_METALNESS[variant],envMapIntensity:1.1} : {}),roughness:armor?TAN_WOOD_VARIANTS[variant].roughness:.42})]
+  },[spec,id,d6,woodVariant,armorIcon])
   useEffect(()=>()=>{const textures=new Set<THREE.Texture>();mats.forEach(m=>{for(const t of [m.map,m.bumpMap,m.roughnessMap])if(t)textures.add(t);m.dispose()});textures.forEach(t=>t.dispose())},[mats])
   useEffect(()=>()=>shape.geometry.dispose(),[shape])
   return <mesh name={`${id}_${d6?'D6':'D8'}`} geometry={shape.geometry} material={mats} quaternion={pose.q} scale={scale} position={[x,pose.y,z]} castShadow receiveShadow />
@@ -139,6 +142,5 @@ export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
     <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#28231d" roughness={1}/></mesh>
     <OrbitControls target={[0,spec.category==='Dice'?.65:.2,0]} minDistance={3.5} maxDistance={12} maxPolarAngle={Math.PI/2-.04} enablePan={false}/>
   </Canvas><span>Drag to turn · Scroll to zoom</span></div>
-    {defense&&<section className="endurance-study"><h3>Wood → Bronze → Iron → Steel</h3><p>Carved wood, weathered bronze, forged iron, and polished steel with gold edging. Select an armor die in the collection to compare materials.</p></section>}</>
+    {defense&&<section className="endurance-study"><h3>Wood → Bronze → Iron → Steel</h3><p>Approved finishes: dark walnut wood, aged bronze, polished black iron with a medium-silver shield, and neutral brushed steel.</p></section>}</>
 }
-
