@@ -10,6 +10,7 @@ import { hexToWorld, worldToHex } from './hexMath'
 import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
 
 type Props = {
+  allowDrag?: boolean
   gladiator: GladiatorState
   selected: boolean
   onSelect: (id: string) => void
@@ -126,6 +127,7 @@ type OrbitLike = { enabled: boolean }
 
 export function GladiatorMesh({
   gladiator,
+  allowDrag = true,
   selected,
   onSelect,
   onPlace,
@@ -225,6 +227,7 @@ export function GladiatorMesh({
     if (gladiator.defeated) return
     if (e.button !== 0) return
     e.stopPropagation()
+    if (!allowDrag) { onSelect(gladiator.id); return }
     dragging.current = true
     moved.current = false
     pointerStart.current = { x: e.clientX, y: e.clientY }
@@ -244,7 +247,7 @@ export function GladiatorMesh({
       onPointerDown={handlePointerDown}
       onPointerOver={() => {
         if (!gladiator.defeated && !dragging.current) {
-          document.body.style.cursor = 'grab'
+          document.body.style.cursor = allowDrag ? 'grab' : 'pointer'
         }
       }}
       onPointerOut={() => {

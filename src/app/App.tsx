@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import './App.css'
+import { applyPlayIntent, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
 import { useProgress } from '@react-three/drei'
 import type { GoldDistributionId, HexCoord, RedDistributionId } from '../data'
 import {
@@ -43,6 +44,7 @@ export default function App() {
     setMiniatures(value)
     try { localStorage.setItem('arena-miniatures-v1', JSON.stringify(value)) } catch { /* session selection still works */ }
   }
+  const [mode, setMode] = useState<PlayMode>('board')
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useState<GameState>(() => createInitialState())
   /** Playtest miniature yaw offsets (radians) by gladiator id. */
@@ -58,10 +60,10 @@ export default function App() {
 
   const dispatch = useCallback((intent: Parameters<typeof applyIntent>[1]) => {
     setState((s) => {
-      const result = applyIntent(s, intent, rngRef.current)
+      const result = applyPlayIntent(s, mode, intent, rngRef.current)
       return result.ok ? result.state : s
     })
-  }, [])
+  }, [mode])
 
   const onSelect = useCallback(
     (id: string) => dispatch({ type: 'select', id }),
@@ -109,15 +111,8 @@ export default function App() {
   )
 
   const onPlace = useCallback((id: string, hex: HexCoord) => {
-    setState((s) => {
-      const result = applyIntent(
-        s,
-        { type: 'place', gladiatorId: id, to: hex },
-        rngRef.current,
-      )
-      return result.ok ? result.state : s
-    })
-  }, [])
+    dispatch({ type: mode === 'board' ? 'place' : 'move', gladiatorId: id, to: hex })
+  }, [dispatch, mode])
 
   const selected = getSelectedGladiator(state)
 
@@ -126,10 +121,15 @@ export default function App() {
       <header className="top-bar">
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
-          Free tabletop placement · Seven D8 types · Red Option{' '}
-          {state.playtest.redDistribution}
+          {mode === 'board' ? 'Board game · Manual playtest' : 'Automated · Experimental rules'}
         </p>
         <div className="header-actions">
+          <div className="play-mode-switch" role="group" aria-label="Play style">
+            {(['board', 'automated'] as const).map(value => <button key={value} aria-pressed={mode === value} onClick={() => {
+              if (value === 'automated') setState(resumeAutomation)
+              setMode(value)
+            }}>{value === 'board' ? 'Board game' : 'Automated (experimental)'}</button>)}
+          </div>
           <a href="/player-board-lab.html?layout=hero" target="_blank" rel="noreferrer">Design lab &amp; all components</a>
           <a href="/rulebook/START-HERE.html" target="_blank" rel="noreferrer">Rulebook</a>
           <BackgroundMusic />
@@ -139,7 +139,7 @@ export default function App() {
             onClick={() => {
               const playtest = state.playtest
               rngRef.current = createMatchRng(Date.now() % 1_000_000)
-              setState({ ...createInitialState(), playtest: { ...playtest } })
+              setState({ ...createInitialState(), phase: mode === 'automated' ? 'initiative' : 'table', playtest: { ...playtest } })
             }}
           >
             Reset table
@@ -156,6 +156,7 @@ export default function App() {
           <LoadingStatus/>
           <ArenaScene miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
             state={state}
+            automated={mode === 'automated'}
             onSelect={onSelect}
             onClearSelection={onClearSelection}
             onPlace={onPlace}
@@ -166,6 +167,15 @@ export default function App() {
         </div>
 
         <div className="side-col">
+          <TurnPanel state={state} mode={mode} onIntent={dispatch} />
+          {mode === 'board' && selected && <aside className="panel">
+            <h2>Manual adjustments · {selected.name}</h2>
+            {(['health', 'stamina'] as const).map(resource => <label className="stat-row" key={resource}>
+              {resource === 'health' ? 'Health' : 'Stamina'}
+              <input aria-label={'Manual ' + resource} type="number" min={0} max={resource === 'health' ? selected.healthMax : selected.staminaMax}
+                value={selected[resource]} onChange={event => { const value = event.target.valueAsNumber; setState(s => adjustManualResource(s, mode, selected.id, resource, value)) }} />
+            </label>)}
+          </aside>}
           <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
           <PowerDiceBox
             playtest={state.playtest}
@@ -195,7 +205,6 @@ export default function App() {
             onGoldCount={onGoldCount}
           />
           <DiceTray event={state.diceEvent} />
-          <TurnPanel state={state} />
           <CombatPanel combat={state.lastCombat} />
           <SelectionPanel
             selected={selected}

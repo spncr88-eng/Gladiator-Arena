@@ -1,3 +1,11 @@
 
 .header-actions a { color: #d9b66c; margin-right: 12px; font-size: 12px; }
 .panel select { background: #28251f; color: #eadbc0; border: 1px solid #65563c; padding: 6px; border-radius: 4px; }
+
+.play-mode-switch { display: flex; gap: 6px; flex-wrap: wrap; }
+.play-mode-switch button[aria-pressed="true"] { background: #71331f; border-color: #dfb66b; color: #fff0cf; }
+.side-col .panel input[type="number"] { width: 72px; padding: 5px; color: #f4dfb6; background: #251e17; border: 1px solid #8a7046; }
+
+.play-mode-switch button, .turn-panel button { padding: 7px 10px; border: 1px solid #76613d; border-radius: 5px; background: #30271c; color: #e6c78a; cursor: pointer; font: inherit; }
+.turn-panel button { margin: 3px 5px 3px 0; }
+.play-mode-switch button:hover, .turn-panel button:hover { border-color: #dfb66b; }

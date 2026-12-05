@@ -11,8 +11,7 @@ export function CombatPanel({ combat }: Props) {
       <h2>Combat</h2>
       {!combat ? (
         <p className="muted">
-          Activate, then click an adjacent enemy. Mixed red/blue pools apply
-          damage to HP.
+          Automated mode: activate a fighter, then use its Attack button against an adjacent rival. Results appear here.
         </p>
       ) : (
         <>

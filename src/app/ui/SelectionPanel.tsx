@@ -24,7 +24,7 @@ export function SelectionPanel({
       <aside className="panel">
         <h2>Selection</h2>
         <p className="muted">
-          Drag a miniature on the board, or pick one from the roster.
+          Select a miniature on the board, or pick one from the roster.
         </p>
       </aside>
     )
