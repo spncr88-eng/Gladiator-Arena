@@ -72,7 +72,7 @@ function Card({ slot, asset, onInspect, inspectionId = slot.id, flat = false }: 
       <meshStandardMaterial color="#c8a777" roughness={0.86} />
     </RoundedBox>}
     <mesh position={[slot.x, HERO.cardFloorY + (flat ? 0.001 : 0.021), slot.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} roughness={0.80} metalness={0} />
+      <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent={flat} alphaTest={flat ? 0.1 : 0} roughness={0.80} metalness={0} />
     </mesh>
   </group>
 }
