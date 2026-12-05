@@ -75,7 +75,7 @@ function Slab({ rect, theme }: { rect: Rect; theme: Settings['theme'] }) {
 }
 
 function Contents({ layout: id, settings: s, onInspect, onCards }: Omit<Props, 'onCamera'>) {
-  const sources = useTexture([MASTER, LAB_ASSET + 'gladiator-concept.png', COMPONENT_ROOT + 'weapons-compact.png'])
+  const sources = useTexture([MASTER, LAB_ASSET + 'gladiator-concept.png', COMPONENT_ROOT + BY_ID[s.weapon].sheet + '.png'])
   const [master, portrait, weapons] = sources
   const maps = useMemo(() => {
     const cards = {} as Record<CardId, THREE.Texture>
