@@ -7,6 +7,7 @@ import { legalMoves, type GameState } from '../../rules'
 import { HexBoard } from './HexBoard'
 import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
+import { TabletopMotion, type TablePositions } from './tabletopMotion'
 import { GladiatorMesh } from './GladiatorMesh'
 import type { ArenaMiniatures } from './ArenaMiniaturePicker'
 import type { CardPreview } from './playerBoardLab/LabScene'
@@ -28,7 +29,7 @@ type Props = {
   onSelect: (id: string) => void
   onClearSelection: () => void
   onPlace: (id: string, hex: HexCoord) => void
-  onFreePlace: (id: string, position: { x: number; z: number }) => void
+  onFreePlace: (id: string, position: { x: number; z: number }, resolved?: TablePositions) => void
   /** Playtest yaw offsets (radians) keyed by gladiator id. */
   yawOffsets: Record<string, number>
   /** Stone-top diagnostic: base-color only (no lighting on tiles). */
@@ -51,6 +52,10 @@ export function ArenaScene({
   stoneUnlit = false,
   diceStation = null,
 }: Props) {
+  const motion = useMemo(() => new TabletopMotion(Object.fromEntries(state.gladiators.map(g => {
+    const [x, , z] = hexToWorld(g.position, ARENA_CONFIG.hexSize)
+    return [g.id, automated ? { x, z } : g.tabletopPosition ?? { x, z }]
+  }))), [state.gladiators, automated])
   const faceById = useMemo(() => {
     const map = new Map<string, [number, number] | null>()
     for (const g of state.gladiators) {
@@ -157,6 +162,7 @@ export function ArenaScene({
             miniature={miniatures?.[g.team]}
             selected={state.selectedId === g.id}
             onSelect={onSelect}
+            motion={automated ? undefined : motion}
             onPlace={onFreePlace}
             worldPosition={automated ? undefined : g.tabletopPosition}
             allowDrag={!automated}

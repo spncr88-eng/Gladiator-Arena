@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 import { applyPlayIntent, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
+import type { TablePositions } from './scene/tabletopMotion'
 import { placeMiniature } from './scene/freePlacement'
 import { useProgress } from '@react-three/drei'
 import type { GoldDistributionId, HexCoord, RedDistributionId } from '../data'
@@ -115,8 +116,8 @@ export default function App() {
     dispatch({ type: mode === 'board' ? 'place' : 'move', gladiatorId: id, to: hex })
   }, [dispatch, mode])
 
-  const onFreePlace = useCallback((id: string, position: { x: number; z: number }) => {
-    if (mode === 'board') setState(s => placeMiniature(s, id, position))
+  const onFreePlace = useCallback((id: string, position: { x: number; z: number }, resolved?: TablePositions) => {
+    if (mode === 'board') setState(s => placeMiniature(s, id, position, resolved))
   }, [mode])
 
   useEffect(() => {

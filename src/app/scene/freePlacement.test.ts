@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { createInitialState, hexEquals } from '../../rules'
+import { createInitialState } from '../../rules'
 import { placeMiniature } from './freePlacement'
 
 describe('free miniature placement', () => {
-  it('preserves sub-hex drop coordinates and lets two pieces share a logical hex', () => {
+  it('preserves sub-hex drop coordinates when bases have room', () => {
     let state = createInitialState()
     const [a, b] = state.gladiators
     state = placeMiniature(state, a.id, { x: 0.27, z: 0.18 })
-    state = placeMiniature(state, b.id, { x: -0.28, z: -0.2 })
+    state = placeMiniature(state, b.id, { x: 1.75, z: 0.65 })
     expect(state.gladiators[0].tabletopPosition).toEqual({ x: 0.27, z: 0.18 })
-    expect(state.gladiators[1].tabletopPosition).toEqual({ x: -0.28, z: -0.2 })
-    expect(hexEquals(state.gladiators[0].position, state.gladiators[1].position)).toBe(true)
+    expect(state.gladiators[1].tabletopPosition).toEqual({ x: 1.75, z: 0.65 })
     expect(state.round).toBe(1)
   })
   it('keeps the original position for invalid or outside-arena drops', () => {
