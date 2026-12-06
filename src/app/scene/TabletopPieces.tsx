@@ -7,6 +7,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { TABLE } from './TableSurface'
 import { pieceOutline } from './pieceOutline'
+import { dropSurfaceY } from './dropSurface'
 import { prepareCardSound, playSelectedCardSound } from '../dice/cardSound'
 import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 
@@ -99,7 +100,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
     const choose=(pieces:Piece[])=>{
       for(const dispose of outlines.current.values())dispose()
       outlines.current.clear();groupSelection.current.clear()
-      for(const p of pieces){groupSelection.current.set(p.root,p);if(!p.card&&!p.flippable)outlines.current.set(p.root,pieceOutline(p.root))}
+      for(const p of pieces){groupSelection.current.set(p.root,p);if(pieces.length>1&&!p.card&&!p.flippable)outlines.current.set(p.root,pieceOutline(p.root))}
     }
     const release = (cancel: boolean) => {
       const d = drag.current
@@ -109,16 +110,12 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
         const piece=member.piece
         if(cancel||!d.moved){piece.root.position.copy(member.start);continue}
         const world=piece.root.getWorldPosition(new THREE.Vector3())
-        const ground=new THREE.Raycaster(new THREE.Vector3(world.x,15,world.z),new THREE.Vector3(0,-1,0))
-        const hit=ground.intersectObjects(scene.children,true).find(h=>{
-          if(!(h.object instanceof THREE.Mesh))return false
-          for(let o:THREE.Object3D|null=h.object;o;o=o.parent)if(!o.visible||o.userData.tabletopPiece)return false
-          return h.point.y>=TABLE.topY-.01&&h.point.y<4
-        })
-        world.y=(hit?.point.y??TABLE.topY)+.008
         if(piece.onDrop){const result=piece.onDrop(world,d.members.length>1,localPlayer);if(result)place(piece,result);else piece.root.position.copy(member.start)}
-        else if(d.members.length>1){place(piece,world);if(piece.card)equipment.equip(piece.card.key,null,null)}
-        else if(!snap(piece,world))place(piece,world)
+        else if(d.members.length>1||!snap(piece,world)){
+          world.y=dropSurfaceY(scene,world.x,world.z)+.008
+          place(piece,world)
+          if(d.members.length>1&&piece.card)equipment.equip(piece.card.key,null,null)
+        }
       }
       if(!cancel&&d.moved){
         if(d.members.some(m=>m.piece.card||m.piece.flippable))playSelectedCardSound()

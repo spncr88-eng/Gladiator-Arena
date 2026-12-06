@@ -29,6 +29,7 @@ export class EquipmentTable {
   equip(key:string,player:Player|null,slot:string|null):string[]{
     const card=this.cards.find(c=>c.key===key)
     if(!card || (slot&&!compatibleSlots(card.component).includes(slot)))return []
+    if(card.player===player&&card.slot===slot)return []
     const displaced=this.cards.filter(c=>c.key!==key&&c.player===player&&player!==null&&(
       c.slot===slot || (slot==='weapon'&&!WEAPON_DICE[card.component]?.off&&!!WEAPON_DICE[card.component]&&c.slot==='shield') ||
       (slot==='shield'&&c.slot==='weapon'&&!!WEAPON_DICE[c.component]&&!WEAPON_DICE[c.component].off)
