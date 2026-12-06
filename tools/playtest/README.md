@@ -1,43 +1,40 @@
 # Playtest deploy host helpers
 
-Linux scripts for a **dedicated deploy host** that serves **`playtest/live`** with Vite + Cloudflare tunnel. Same Gladiator-Arena repo — no second website.
+Linux scripts for a **dedicated deploy host** that serves **`playtest/live`** with Vite + **Cloudflare Quick Tunnel** (free; hostname rotates only if `cloudflared` restarts). Same Gladiator-Arena repo — no second website.
+
+Spencer’s standing choice: **keep free Quick Tunnel** — no paid hosting/domain required. See Project Context `docs/stable-playtest-url.md`.
 
 | Script | Purpose |
 | --- | --- |
-| `pull-live.sh` | `git fetch` + fast-forward to `origin/playtest/live` (refuses dirty / wrong branch) |
-| `serve-live.sh` | Soft-start Vite + tunnel (keeps healthy Vite / rooms; named tunnel if `CLOUDFLARE_TUNNEL_TOKEN` set) |
-| `watch-live.sh` | Loop: soft-pull tip every N seconds + restart only dead processes |
-| `stop-live.sh` | Stop watch / Vite / cloudflared recorded in pid files |
+| `pull-live.sh` | FF to `origin/playtest/live` (refuses dirty / wrong branch) |
+| `serve-live.sh` | Soft-start Vite + tunnel (**never** kills healthy tunnel/Vite) |
+| `watch-live.sh` | Soft-pull loop + crash recovery; syncs `playtest-link.md` |
+| `sync-playtest-link.sh` | Updates Project `playtest-link.md` hostname + tip SHA |
+| `stop-live.sh` | Stop watch / Vite / cloudflared pid files |
 
-## Quick start
+## Relaunch (if cloud host / agent dies)
 
 ```bash
 git fetch origin
 git checkout playtest/live
 git pull --ff-only origin playtest/live
-./tools/playtest/serve-live.sh
-# Public URL printed + written to playtest-tunnel-url.txt
-# Copy into Project Context docs/playtest-link.md when the hostname changes
-
-# Hands-off auto-pull (preferred on a persistent host):
-nohup ./tools/playtest/watch-live.sh >/dev/null 2>&1 &
+export PLAYTEST_LOG_DIR=/tmp/gladiator-playtest/logs
+export PLAYTEST_URL_FILE=/tmp/gladiator-playtest/url.txt
+./tools/playtest/serve-live.sh          # new quick-tunnel URL if cloudflared was dead
+./tools/playtest/sync-playtest-link.sh  # pin URL + tip in Project docs/playtest-link.md
+nohup ./tools/playtest/watch-live.sh >>"$PLAYTEST_LOG_DIR/playtest-watch.log" 2>&1 &
+# Tell coordinator/Spencer the URL if it changed
 ```
 
-After a merge into `playtest/live`, `watch-live.sh` (or `./tools/playtest/pull-live.sh`) fast-forwards. Vite HMR usually applies changes without dropping multiplayer rooms. Hard-refresh browsers if needed.
+Prefer **not** setting `PLAYTEST_FORCE_RESTART=1` — that kills cloudflared and rotates the public hostname.
 
-Verify the served tip:
+## Tip check (non-blocking)
 
 ```bash
 curl -fsS http://127.0.0.1:5173/api/version
-# or via the public tunnel host: /api/version
+# Lanes: report "merged" after squash; "confirmed live" only if /api/version sha matches — do not poll/wait
 ```
 
-Force a full Vite+tunnel bounce (drops rooms): `PLAYTEST_FORCE_RESTART=1 ./tools/playtest/serve-live.sh`
+## Named tunnel (optional later)
 
-## Named tunnel (stable hostname)
-
-Blocked until Spencer provides Cloudflare tunnel credentials. Then set `CLOUDFLARE_TUNNEL_TOKEN` on the deploy host (Cursor secret / env) and re-run `serve-live.sh`. Do **not** invent tokens or commit secrets.
-
-See Project Context `docs/stable-playtest-url.md` for ranked hosting options.
-
-Windows local Master Design Lab multiplayer remains `tools/multiplayer/OPEN-MULTIPLAYER.ps1` (ports 5200/5201).
+Only if Spencer later provides `CLOUDFLARE_TUNNEL_TOKEN`. Do **not** invent tokens. Default remains Quick Tunnel.
