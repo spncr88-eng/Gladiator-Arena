@@ -12,9 +12,18 @@ function ctx(): AudioContext {
   return sharedCtx
 }
 
-/** A quieter tabletop tap for a miniature base, triggered only when it touches down. */
+/** Unlock during pickup so a browser can start audio before release. */
+export function prepareTabletopAudio(): void {
+  try { ctx() } catch { /* Audio is optional. */ }
+}
+
+/** Wait for audio activation before scheduling the short impact. */
 export function playMiniatureSetDownSound(): void {
-  try { playClackSound(0.6) } catch { /* Unsupported audio must never interrupt placement. */ }
+  try {
+    const ac = ctx()
+    if (ac.state === 'running') playClackSound(1)
+    else void ac.resume().then(() => { if (ac.state === 'running') playClackSound(1) }).catch(() => {})
+  } catch { /* Unsupported audio must never interrupt placement. */ }
 }
 
 function noiseBuffer(ac: AudioContext, seconds: number): AudioBuffer {
