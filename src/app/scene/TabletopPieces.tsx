@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { useThree, type ThreeEvent } from '@react-three/fiber'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { TABLE } from './TableSurface'
 import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 
-type Piece = { root: THREE.Group; face: THREE.Group; flippable: boolean }
+type Piece = { root: THREE.Group; face: THREE.Group; flippable: boolean; flipWidth?: number }
 type Drag = { piece: Piece; pointer: number; x: number; y: number; start: THREE.Vector3; world: THREE.Vector3; anchor: THREE.Vector3; plane: THREE.Plane; moved: boolean; controls: { enabled: boolean } | null; enabled: boolean }
 const Context = createContext<null | { enabled: boolean; start: (event: ThreeEvent<PointerEvent>, piece: Piece) => void; forget: (root: THREE.Group) => void }>(null)
 export function useTabletopPieces() { return useContext(Context) }
@@ -13,6 +13,23 @@ export function useTabletopPieces() { return useContext(Context) }
 export function TabletopPieces({ enabled, children }: { enabled: boolean; children: ReactNode }) {
   const { camera, gl, controls, scene } = useThree()
   const selected = useRef<Piece | null>(null), drag = useRef<Drag | null>(null)
+  const flips = useRef(new Map<THREE.Group, {piece: Piece; from: number; elapsed: number}>())
+  useFrame((_, delta) => {
+    for (const [face, flip] of flips.current) {
+      flip.elapsed = Math.min(0.46, flip.elapsed + delta)
+      const t = flip.elapsed / 0.46, eased = t*t*(3-2*t)
+      const arc = Math.sin(Math.PI * eased), width = flip.piece.flipWidth ?? 1.2
+      // The right edge rises first: a positive Z turn tips the card to its left.
+      face.rotation.z = flip.from + Math.PI * eased
+      face.position.set(-width * 0.12 * arc, (width / 2 + 0.12) * arc, 0)
+      if (t === 1) {
+        face.rotation.z = (flip.from + Math.PI) % (Math.PI * 2)
+        face.position.set(0,0,0)
+        flips.current.delete(face)
+        if (drag.current?.piece.root !== flip.piece.root) sound.current()
+      }
+    }
+  })
   const sound = useRef(playMiniatureSetDownSound); sound.current = playMiniatureSetDownSound
   const api = useMemo(() => {
     const ray = new THREE.Raycaster(), point = new THREE.Vector3()
@@ -74,7 +91,7 @@ export function TabletopPieces({ enabled, children }: { enabled: boolean; childr
         if(orbit) orbit.enabled=false
         gl.domElement.setPointerCapture(e.pointerId); gl.domElement.style.cursor='grabbing'
       },
-      forget(root: THREE.Group) { if(drag.current?.piece.root===root) release(true); if(selected.current?.root===root)selected.current=null },
+      forget(root: THREE.Group) { for (const [face, flip] of flips.current) if(flip.piece.root===root){face.rotation.z=(flip.from+Math.PI)%(Math.PI*2);face.position.set(0,0,0);flips.current.delete(face)}; if(drag.current?.piece.root===root) release(true); if(selected.current?.root===root)selected.current=null },
     }
   }, [enabled,camera,gl,controls,scene])
   useEffect(() => {
@@ -85,7 +102,11 @@ export function TabletopPieces({ enabled, children }: { enabled: boolean; childr
     const key=(e:KeyboardEvent)=>{
       if(e.ctrlKey || e.metaKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]')))return
       if(e.key==='Escape'){cancel();deselect()}
-      if(enabled && e.key.toLowerCase()==='f' && !e.repeat && selected.current?.flippable){e.preventDefault();selected.current.face.rotation.z=selected.current.face.rotation.z===0?Math.PI:0}
+      if(enabled && e.key.toLowerCase()==='f' && !e.repeat && selected.current?.flippable){
+        e.preventDefault()
+        const piece=selected.current
+        if(!flips.current.has(piece.face)) flips.current.set(piece.face,{piece,from:piece.face.rotation.z,elapsed:0})
+      }
     }
     gl.domElement.addEventListener('pointerdown',deselect,true)
     window.addEventListener('pointermove',api.move);window.addEventListener('pointerup',up)
@@ -96,11 +117,11 @@ export function TabletopPieces({ enabled, children }: { enabled: boolean; childr
   return <Context.Provider value={api}>{children}</Context.Provider>
 }
 
-export function TabletopPiece({ position, flippable=false, children, onInspect }: { position: [number,number,number]; flippable?: boolean; children: ReactNode; onInspect?:()=>void }) {
+export function TabletopPiece({ position, flippable=false, flipWidth, children, onInspect }: { position: [number,number,number]; flippable?: boolean; flipWidth?: number; children: ReactNode; onInspect?:()=>void }) {
   const api=useTabletopPieces(),root=useRef<THREE.Group>(null),face=useRef<THREE.Group>(null)
   useEffect(()=>{const object=root.current;return()=>{if(object)api?.forget(object)}},[api])
   return <group ref={root} position={position} userData={{tabletopPiece:true}}
-    onPointerDown={e=>{if(root.current&&face.current)api?.start(e,{root:root.current,face:face.current,flippable})}}
+    onPointerDown={e=>{if(root.current&&face.current)api?.start(e,{root:root.current,face:face.current,flippable,flipWidth})}}
     onClick={e=>{e.stopPropagation();if(!api?.enabled&&e.delta<4)onInspect?.()}}
     onDoubleClick={e=>{e.stopPropagation();onInspect?.()}}
     onPointerOver={e=>{e.stopPropagation()}}>

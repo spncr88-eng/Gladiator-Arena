@@ -5,7 +5,8 @@ import * as THREE from 'three'
 import { TabletopPieces, useTabletopPieces } from './TabletopPieces'
 import type { ThreeEvent } from '@react-three/fiber'
 import { playMiniatureSetDownSound } from '../dice/diceSound'
-vi.mock('@react-three/fiber',()=>({useThree:()=>view}))
+let frame: (_: unknown, delta: number) => void
+vi.mock('@react-three/fiber',()=>({useThree:()=>view,useFrame:(fn:typeof frame)=>{frame=fn}}))
 vi.mock('../dice/diceSound',()=>({prepareTabletopAudio:vi.fn(),playMiniatureSetDownSound:vi.fn()}))
 const canvas=document.createElement('canvas')
 canvas.getBoundingClientRect=()=>({left:0,top:0,width:800,height:600,right:800,bottom:600,x:0,y:0,toJSON(){}})
@@ -26,11 +27,13 @@ function pointer(type:string,x:number,y:number){const e=new MouseEvent(type,{cli
 afterEach(()=>{cleanup();vi.clearAllMocks();view.controls.enabled=true})
 it('flips only the selected card once per press and ignores typing and modifier shortcuts',()=>{
   const {face,start}=setup();start();pointer('pointerup',400,300)
-  fireEvent.keyDown(window,{key:'f'});expect(face.rotation.z).toBe(Math.PI)
+  fireEvent.keyDown(window,{key:'f'});expect(face.rotation.z).toBe(0)
+  frame(null,.23);expect(face.rotation.z).toBeCloseTo(Math.PI/2);expect(face.position.y).toBeGreaterThan(.6);expect(face.position.x).toBeLessThan(0)
+  frame(null,.23);expect(face.rotation.z).toBe(Math.PI);expect(face.position.y).toBe(0)
   fireEvent.keyDown(window,{key:'f',repeat:true});expect(face.rotation.z).toBe(Math.PI)
   fireEvent.keyDown(window,{key:'f',ctrlKey:true});expect(face.rotation.z).toBe(Math.PI)
   const input=document.createElement('input');document.body.append(input);fireEvent.keyDown(input,{key:'f'});input.remove();expect(face.rotation.z).toBe(Math.PI)
-  fireEvent.keyDown(window,{key:'f'});expect(face.rotation.z).toBe(0)
+  fireEvent.keyDown(window,{key:'f'});frame(null,.46);expect(face.rotation.z).toBe(0)
 })
 it('keeps a click stationary and cancels a drag under rotated, scaled board parents',()=>{
   const {root,start}=setup(),initial=root.position.clone();start();pointer('pointerup',400,300)
