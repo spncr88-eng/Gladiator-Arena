@@ -54,3 +54,24 @@ it('does not grab or flip pieces in automated mode',()=>{
   const {root,face,start}=setup(false),initial=root.position.clone();start();pointer('pointerup',460,320);fireEvent.keyDown(window,{key:'f'})
   expect(root.position.equals(initial)).toBe(true);expect(face.rotation.z).toBe(0);expect(playMiniatureSetDownSound).not.toHaveBeenCalled()
 })
+
+it('flips a hovered card without first selecting it',()=>{
+  const {root,face}=setup()
+  api!.hover({root,face,flippable:true})
+  fireEvent.keyDown(window,{key:'f'});frame(null,.46)
+  expect(face.rotation.z).toBe(Math.PI)
+  api!.hover(null);fireEvent.keyDown(window,{key:'f'});frame(null,.46)
+  expect(face.rotation.z).toBe(Math.PI)
+})
+it('equips a card from a rotated parent into the green world slot',()=>{
+  const {root,face}=setup()
+  const piece={root,face,flippable:true,card:{key:'remote-gladius',component:'gladius',player:'A' as const,slot:'weapon'}}
+  const unregister=api!.register(piece)
+  api!.equip(piece)
+  const assigned=api!.equipment.snapshot().find(c=>c.key==='remote-gladius')!
+  expect(assigned.player).toBe('C');expect(assigned.slot).toBe('weapon')
+  const world=root.getWorldPosition(new THREE.Vector3())
+  expect(world.x).toBeCloseTo(-.58*.42);expect(world.z).toBeCloseTo(-10.8-.35*.42)
+  expect(new THREE.Vector3(0,0,1).applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion())).z).toBeCloseTo(-1)
+  unregister()
+})

@@ -150,7 +150,7 @@ export default function App() {
       <header className="top-bar">
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
-          {mode === 'board' ? 'Board game · Manual playtest' : 'Automated · Experimental rules'}
+          {mode === 'board' ? 'Board game · Playing as Green' : 'Automated · Experimental rules'}
         </p>
         <div className="header-actions">
           <div className="play-mode-switch" role="group" aria-label="Play style">
@@ -204,7 +204,9 @@ export default function App() {
           <div id="table-tools" hidden={!toolsOpen}>
             <details className="tool-section"><summary>Controls</summary><div className="panel">
               <p>Left click: select · Left drag: move pieces</p>
-              <p>F: flip selected card · Double-click card: inspect</p>
+              <p>F: flip hovered / selected card · Double-click: inspect</p>
+              <p>Testing as Green · Right-click card: equip to green board</p>
+              <p>Drop near a matching green slot to snap into place</p>
               <p>Hold Z while dragging: lower to the board</p>
               <p>Q / E: turn 60° · Shift + wheel: turn 5°</p>
               <p>Right drag: orbit · Middle drag / WASD: pan</p>

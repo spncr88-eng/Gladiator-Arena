@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import type { Player } from './tabletopEquipment'
 import { TABLE } from './TableSurface'
 import { ARENA_BOARD_SCALE, CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import { ResourceCubes } from './ResourceCubes'
@@ -17,7 +18,7 @@ export const CharacterMats = memo(function CharacterMats({ miniatures, onCards =
     {Object.entries(CHARACTER_MAT_PLACEMENTS).map(([player, placement]) => {
       const gladiator = player === 'A' ? miniatures?.A ?? 'felix' : player === 'B' ? miniatures?.B ?? 'cassius' : player === 'C' ? 'livia' : 'varro'
       return <group key={player} name={`CharacterMat_${player}`} position={[placement.x, TABLE.topY, placement.z]} rotation={[0, placement.yaw, 0]} scale={ARENA_BOARD_SCALE}>
-        <HeroBoard settings={{ ...defaults('hero'), theme: placement.accent, gladiator }} resourceCubes={false}
+        <HeroBoard player={player as Player} settings={{ ...defaults('hero'), theme: placement.accent, gladiator }} resourceCubes={false}
           onCards={player === 'A' ? onCards : ignoreCards} onInspect={onInspect}/>
       </group>
     })}

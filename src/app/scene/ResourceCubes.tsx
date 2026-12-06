@@ -1,3 +1,4 @@
+import { LOCAL_PLAYER } from './tabletopEquipment'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -58,7 +59,7 @@ export function ResourceCubes() {
       const point = project(event.clientX, event.clientY, active.plane)
       const cube = cubesRef.current.find(item => item.id === active.id)!
       if (active.moved && point) {
-        const position = resourceCubeDrop(cube, point.x + active.offsetX, point.z + active.offsetZ, cubesRef.current)
+        const position = resourceCubeDrop(cube, point.x + active.offsetX, point.z + active.offsetZ, cubesRef.current, LOCAL_PLAYER)
         if (position) {
           const next = cubesRef.current.map(item => item.id === cube.id ? { ...item, position } : item)
           cubesRef.current = next
