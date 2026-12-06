@@ -135,7 +135,6 @@ export function GladiatorMesh({
   const group = useRef<THREE.Group>(null)
   const shadow = useRef<THREE.Group>(null)
   const landingShadow = useRef<THREE.Mesh>(null)
-  const ring = useRef<THREE.Mesh>(null)
   const { camera, gl, controls } = useThree()
   const drag = useRef<MiniatureDrag | null>(null)
   const lowerHeld = useRef(false)
@@ -184,10 +183,7 @@ export function GladiatorMesh({
       landingShadow.current.visible = height > 0
       landingShadow.current.position.y = floorOffset + 0.004
     }
-    if (ring.current) {
-      ring.current.visible = selected || !!session
-      ring.current.position.y = floorOffset + 0.006
-    }
+
   }
   const poseRef = useRef(applyPose)
   poseRef.current = applyPose
@@ -293,10 +289,6 @@ export function GladiatorMesh({
         <mesh ref={landingShadow} visible={false} rotation={[-Math.PI / 2, 0, 0]} raycast={() => {}}>
           <circleGeometry args={[baseRadius, 48]} />
           <meshBasicMaterial color="#100a06" transparent opacity={0.32} depthWrite={false} toneMapped={false} />
-        </mesh>
-        <mesh ref={ring} visible={selected} rotation={[-Math.PI / 2, 0, 0]} raycast={() => {}}>
-          <ringGeometry args={[baseRadius + 0.02, baseRadius + 0.07, 48]} />
-          <meshBasicMaterial color="#f5e6a0" toneMapped={false} />
         </mesh>
       </>}
     </group>
