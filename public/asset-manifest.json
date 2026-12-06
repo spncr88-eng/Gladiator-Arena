@@ -31,6 +31,11 @@
       "id": "strength",
       "title": "Strength",
       "path": "approved/training/strength-conditioning-v2.png"
+    },
+    {
+      "id": "max-stamina",
+      "title": "Max Stamina",
+      "path": "approved/training/max-stamina-conditioning-v3.png"
     }
   ],
   "pendingTraining": [
@@ -1498,6 +1503,11 @@
       "path": "experiments/training/max-stamina-conditioning-v2.png",
       "sha256": "ecdb307fe1a57d268f14cd1e5d2d499a9f4562c7c8ecd2005c3719e36e447f7f",
       "bytes": 3048671
+    },
+    {
+      "path": "approved/training/max-stamina-conditioning-v3.png",
+      "sha256": "003bc71ce29d7cb201d98f0d5489f83b741869c1b5765f0baba81f9f6833f42b",
+      "bytes": 2958856
     }
   ]
 }
