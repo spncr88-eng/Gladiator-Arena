@@ -1,3 +1,4 @@
+import { CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import { EquipmentTable, LOCAL_PLAYER, compatibleSlots, type Player } from './tabletopEquipment'
 import { boardSlot } from './tabletopSlots'
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react'
@@ -65,7 +66,7 @@ export function TabletopPieces({ enabled, children }: { enabled: boolean; childr
       const displaced=equipment.equip(piece.card.key,LOCAL_PLAYER,slot)
       displaced.forEach((key)=>{const other=registered.current.get(key);if(other){
         // Leave replaced cards face-up in a visible staging area beside green's board.
-        const positions=Array.from({length:16},(_,i)=>new THREE.Vector3(-3.7-(i%4)*.95,TABLE.topY+.008,-11.7+Math.floor(i/4)*1.15))
+        const positions=Array.from({length:16},(_,i)=>new THREE.Vector3(-3.7-(i%4)*.95,TABLE.topY+.008,CHARACTER_MAT_PLACEMENTS[LOCAL_PLAYER].z + (CHARACTER_MAT_PLACEMENTS[LOCAL_PLAYER].z>0?1:-1)*(.9-Math.floor(i/4)*1.15)))
         const spot=positions.find(p=>![...registered.current.values()].some(c=>c.card&&c.root!==other.root&&c.root.getWorldPosition(new THREE.Vector3()).distanceTo(p)<.85))??positions[15]
         place(other,spot)
       }})

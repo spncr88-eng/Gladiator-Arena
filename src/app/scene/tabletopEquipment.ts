@@ -1,5 +1,5 @@
 export type Player = 'A'|'B'|'C'|'D'
-export const LOCAL_PLAYER: Player = 'C' // Green, until player identity is connected.
+export const LOCAL_PLAYER: Player = 'D' // Green, until player identity is connected.
 export type CardPlacement = {key:string;component:string;player:Player|null;slot:string|null}
 export const WEAPON_DICE: Record<string,{main:string[];off?:string[]}> = {
   gladius:{main:['black','black','black'],off:['black']},

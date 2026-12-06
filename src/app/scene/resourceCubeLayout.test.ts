@@ -46,9 +46,9 @@ describe('manual resource cube placement', () => {
 })
 
 it('snaps cubes generously into a free green slot without taking an occupied slot',()=>{
-  const cubes=initialResourceCubes(),cube=cubes.find(c=>c.id==='C-stamina-0')!,slot=RESOURCE_SLOTS.find(s=>s.id===cube.id)!
-  const drop=resourceCubeDrop(cube,slot.x-.14,slot.z,cubes,'C')!
+  const cubes=initialResourceCubes(),cube=cubes.find(c=>c.id==='D-stamina-0')!,slot=RESOURCE_SLOTS.find(s=>s.id===cube.id)!
+  const drop=resourceCubeDrop(cube,slot.x-.14,slot.z,cubes,'D')!
   expect(drop.slot).toBe(slot.id);expect(drop.x).toBe(slot.x);expect(drop.z).toBe(slot.z)
   const other=cubes.find(c=>c.id==='A-stamina-0')!
-  expect(resourceCubeDrop(other,slot.x,slot.z,cubes,'C')).toBeNull()
+  expect(resourceCubeDrop(other,slot.x,slot.z,cubes,'D')).toBeNull()
 })

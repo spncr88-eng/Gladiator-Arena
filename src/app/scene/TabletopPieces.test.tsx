@@ -69,9 +69,9 @@ it('equips a card from a rotated parent into the green world slot',()=>{
   const unregister=api!.register(piece)
   api!.equip(piece)
   const assigned=api!.equipment.snapshot().find(c=>c.key==='remote-gladius')!
-  expect(assigned.player).toBe('C');expect(assigned.slot).toBe('weapon')
+  expect(assigned.player).toBe('D');expect(assigned.slot).toBe('weapon')
   const world=root.getWorldPosition(new THREE.Vector3())
-  expect(world.x).toBeCloseTo(-.58*.42);expect(world.z).toBeCloseTo(-10.8-.35*.42)
-  expect(new THREE.Vector3(0,0,1).applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion())).z).toBeCloseTo(-1)
+  expect(world.x).toBeCloseTo(.58*.42);expect(world.z).toBeCloseTo(10.8+.35*.42)
+  expect(new THREE.Vector3(0,0,1).applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion())).z).toBeCloseTo(1)
   unregister()
 })
