@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalS
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { TABLE } from './TableSurface'
+import { pieceOutline } from './pieceOutline'
 import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 
 type CardInfo = {key:string;component:string;player:Player;slot:string}
@@ -25,7 +26,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
   const equipment=useMemo(()=>new EquipmentTable(),[])
   const registered=useRef(new Map<string,Piece>())
   const groupSelection=useRef(new Map<THREE.Group,Piece>())
-  const outlines=useRef(new Map<THREE.Group,THREE.BoxHelper>())
+  const outlines=useRef(new Map<THREE.Group,()=>void>())
   const tosses=useRef(new Map<THREE.Mesh,DieToss>())
   const marquee=useRef<{pointer:number;x:number;y:number;lastX:number;lastY:number;moved:boolean;enabled:boolean}|null>(null)
   const boxElement=useRef<HTMLDivElement|null>(null)
@@ -34,7 +35,6 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
   const flips = useRef(new Map<THREE.Group, {piece: Piece; from: number; direction: number; elapsed: number}>())
   useFrame((_, delta) => {
     for(const [mesh,toss] of tosses.current){if(advanceDieToss(toss,delta)){tosses.current.delete(mesh);sound.current()}}
-    for(const helper of outlines.current.values())helper.update()
     for (const [face, flip] of flips.current) {
       flip.elapsed = Math.min(0.46, flip.elapsed + delta)
       const t = flip.elapsed / 0.46, eased = t*t*(3-2*t)
@@ -96,9 +96,9 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
       return false
     }
     const choose=(pieces:Piece[])=>{
-      for(const helper of outlines.current.values()){scene.remove(helper);helper.geometry.dispose();(helper.material as THREE.Material).dispose()}
+      for(const dispose of outlines.current.values())dispose()
       outlines.current.clear();groupSelection.current.clear()
-      for(const p of pieces){groupSelection.current.set(p.root,p);const helper=new THREE.BoxHelper(p.root,0x80d8ff);helper.userData.tabletopPiece=true;helper.raycast=()=>{};scene.add(helper);outlines.current.set(p.root,helper)}
+      for(const p of pieces){groupSelection.current.set(p.root,p);if(!p.card&&!p.flippable)outlines.current.set(p.root,pieceOutline(p.root))}
     }
     const release = (cancel: boolean) => {
       const d = drag.current
@@ -156,7 +156,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
         if(orbit) orbit.enabled=false
         gl.domElement.setPointerCapture(e.pointerId); gl.domElement.style.cursor='grabbing'
       },
-      forget(root: THREE.Group) { groupSelection.current.delete(root);const helper=outlines.current.get(root);if(helper){scene.remove(helper);helper.geometry.dispose();(helper.material as THREE.Material).dispose();outlines.current.delete(root)};root.traverse(o=>{if(o instanceof THREE.Mesh)tosses.current.delete(o)}); for (const [face, flip] of flips.current) if(flip.piece.root===root){face.rotation.z=flip.from+flip.direction*Math.PI;face.position.set(0,0,0);flips.current.delete(face)}; if(drag.current?.piece.root===root) release(true); if(selected.current?.root===root)selected.current=null; if(hovered.current?.root===root)hovered.current=null },
+      forget(root: THREE.Group) { groupSelection.current.delete(root);outlines.current.get(root)?.();outlines.current.delete(root);root.traverse(o=>{if(o instanceof THREE.Mesh)tosses.current.delete(o)}); for (const [face, flip] of flips.current) if(flip.piece.root===root){face.rotation.z=flip.from+flip.direction*Math.PI;face.position.set(0,0,0);flips.current.delete(face)}; if(drag.current?.piece.root===root) release(true); if(selected.current?.root===root)selected.current=null; if(hovered.current?.root===root)hovered.current=null },
     }
   }, [enabled,localPlayer,camera,gl,controls,scene,equipment])
   useEffect(() => {
