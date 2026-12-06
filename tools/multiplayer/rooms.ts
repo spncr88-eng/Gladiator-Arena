@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { draftReducer, type DraftState, type DraftAction } from '../../src/app/openingDraft/draftState.ts'
 
+// Lane path-proof: owned by Multiplayer; harmless marker for playtest/live merge flow.
 type Cell = { revision: number; value: unknown }
 type Member = { token: string; seen: number }
 type Room = { members: Member[]; cells: Record<string, Cell>; draft?: DraftState<unknown>; touched: number }
