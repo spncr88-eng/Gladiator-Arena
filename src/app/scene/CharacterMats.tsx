@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { TABLE } from './TableSurface'
 import { ARENA_BOARD_SCALE, CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import { ResourceCubes } from './ResourceCubes'
@@ -7,7 +8,9 @@ import type { ArenaMiniatures } from './ArenaMiniaturePicker'
 import type { CardPreview } from './playerBoardLab/LabScene'
 
 const ignoreCards = () => {}
-export function CharacterMats({ miniatures, onCards = ignoreCards, onInspect = ignoreCards }: {
+// Keep board meshes, materials and dice out of miniature selection/drag updates.
+// The board props change only for actual miniature/card configuration changes.
+export const CharacterMats = memo(function CharacterMats({ miniatures, onCards = ignoreCards, onInspect = ignoreCards }: {
   miniatures?: ArenaMiniatures; onCards?: (cards: CardPreview[]) => void; onInspect?: (id: string) => void
 }) {
   return <group name="CharacterMats">
@@ -20,4 +23,4 @@ export function CharacterMats({ miniatures, onCards = ignoreCards, onInspect = i
     })}
     <ResourceCubes/>
   </group>
-}
+})
