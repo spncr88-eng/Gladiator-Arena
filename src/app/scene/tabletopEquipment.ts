@@ -27,6 +27,7 @@ export class EquipmentTable {
   subscribe=(fn:()=>void)=>{this.listeners.add(fn);return()=>{this.listeners.delete(fn)}}
   private publish(cards:CardPlacement[]){this.cards=cards;this.listeners.forEach(fn=>fn())}
   register(card:CardPlacement){if(!this.cards.some(c=>c.key===card.key))this.publish([...this.cards,card])}
+  restore(card:CardPlacement){this.publish(this.cards.map(c=>c.key===card.key?card:c))}
   remove(key:string){this.publish(this.cards.filter(c=>c.key!==key))}
   equip(key:string,player:Player|null,slot:string|null):string[]{
     const card=this.cards.find(c=>c.key===key)

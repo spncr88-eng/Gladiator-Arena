@@ -1,3 +1,4 @@
+import {useSharedState} from './multiplayer/client'
 import { PLAYER_COLORS, playerForColor, type PlayerColor } from './scene/tabletopEquipment'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
@@ -44,7 +45,7 @@ function LoadingStatus() {
 export default function App() {
   const [boardCards, setBoardCards] = useState<CardPreview[]>([])
   const [inspectCard, setInspectCard] = useState<string | null>(null)
-  const [miniatures, setMiniatures] = useState<ArenaMiniatures>(() => {
+  const [miniatures, setMiniatures] = useSharedState<ArenaMiniatures>('miniatures',() => {
     let saved: Partial<ArenaMiniatures> = {}
     try { saved = JSON.parse(localStorage.getItem('arena-miniatures-v1') ?? '{}') ?? {} } catch { /* use defaults */ }
     const query = new URLSearchParams(window.location.search)
@@ -54,7 +55,7 @@ export default function App() {
     setMiniatures(value)
     try { localStorage.setItem('arena-miniatures-v1', JSON.stringify(value)) } catch { /* session selection still works */ }
   }
-  const [sheets, setSheets] = useState<TableSheets>(() => {
+  const [sheets, setSheets] = useSharedState<TableSheets>('sheets',() => {
     try { return tableSheets(JSON.parse(localStorage.getItem('arena-character-sheets-v1') ?? '{}')) } catch { return tableSheets() }
   })
   const [sheetPlayer, setSheetPlayer] = useState<keyof TableSheets>('A')
@@ -67,11 +68,11 @@ export default function App() {
   const [toolsOpen, setToolsOpen] = useState(false)
   const [playerColor,setPlayerColor]=useState<PlayerColor>(()=>{try{return PLAYER_COLORS[playerForColor(localStorage.getItem('arena-player-color-v1')??'green')]}catch{return 'green'}})
   const chooseColor=(color:PlayerColor)=>{setPlayerColor(color);try{localStorage.setItem('arena-player-color-v1',color)}catch{/* Keep session selection. */}}
-  const [mode, setMode] = useState<PlayMode>('board')
+  const [mode, setMode] = useSharedState<PlayMode>('mode','board')
   const rngRef = useRef<Rng>(createMatchRng(42))
-  const [state, setState] = useState<GameState>(() => createInitialState())
+  const [state, setState] = useSharedState<GameState>('game',() => createInitialState())
   /** Playtest miniature yaw offsets (radians) by gladiator id. */
-  const [yawOffsets, setYawOffsets] = useState<Record<string, number>>({})
+  const [yawOffsets, setYawOffsets] = useSharedState<Record<string, number>>('yaw',{})
   const [diceStation, setDiceStation] = useState<DiceStationState | null>(null)
   const onDiceStationChange = useCallback((station: DiceStationState) => {
     setDiceStation(station)

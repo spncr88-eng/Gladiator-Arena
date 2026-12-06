@@ -1,3 +1,4 @@
+import {connectPiece,connectEquipment} from '../multiplayer/pieces'
 import { createHeldCardPreview, type CardPeekArt } from './heldCardPreview'
 import { formationDelta, insideSelection, startDieToss, advanceDieToss, type DieToss } from './tabletopSelection'
 import { CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
@@ -27,6 +28,7 @@ export function useEquipmentCards(){const api=useTabletopPieces();return useSync
 export function TabletopPieces({ enabled, localPlayer = 'D', children, resolveSlot=boardSlot, tableHalf=12.5 }: { enabled: boolean; localPlayer?:Player; children: ReactNode; resolveSlot?:typeof boardSlot; tableHalf?:number }) {
   const { camera, gl, controls, scene } = useThree()
   const equipment=useMemo(()=>new EquipmentTable(),[])
+  useEffect(()=>connectEquipment(equipment),[equipment])
   const registered=useRef(new Map<string,Piece>())
   const groupSelection=useRef(new Map<THREE.Group,Piece>())
   const outlines=useRef(new Map<THREE.Group,()=>void>())
@@ -151,7 +153,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children, resolveSl
         if (!enabled || e.button!==0 || drag.current) return
         const orbit = controls as unknown as {enabled:boolean} | null
         if (orbit && !orbit.enabled) return
-        e.stopPropagation(); selected.current=piece; prepareTabletopAudio()
+        e.stopPropagation(); piece.root.userData.networkRemote=false; selected.current=piece; prepareTabletopAudio()
         if(piece.card||piece.flippable)prepareCardSound()
         if(!groupSelection.current.has(piece.root))choose([piece])
         for(const p of groupSelection.current.values())if(!p.onRoll)p.root.traverse(o=>{if(o instanceof THREE.Mesh){const toss=tosses.current.get(o);if(toss)advanceDieToss(toss,toss.duration);tosses.current.delete(o)}})
@@ -229,6 +231,7 @@ export function TabletopPiece({ preview, position, flippable=false, flipWidth, c
   const rollRef=useRef(onRoll);rollRef.current=onRoll
   const piece=()=>root.current&&face.current?{preview,root:root.current,face:face.current,flippable,flipWidth,card,dieTrack,onDrop,marquee:!dragHandleOnly,onRoll:onRoll?()=>rollRef.current?.():undefined}:null
   const latest=useRef(api);latest.current=api
+  useEffect(()=>{const p=piece();return p?connectPiece(p):undefined},[api?.equipment,card?.key])
   useEffect(()=>{const p=piece();return p?latest.current?.register(p):undefined},[api?.equipment,card?.key,card?.component,dieTrack,onDrop,onRoll])
   useEffect(()=>{const object=root.current;return()=>{if(object)api?.forget(object)}},[api])
   return <group ref={root} position={position} userData={{tabletopPiece:true}}

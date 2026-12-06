@@ -19,9 +19,10 @@ function BoxDie({id,x,z,nonce,onResult,halfW,halfD,bodies}:{id:string;x:number;z
  const root=useRef<THREE.Group>(null),last=useRef(nonce),toss=useRef<DieToss|null>(null)
  const body=useRef<BoxDiceBody|null>(null)
  const finish=()=>{body.current?.velocity.set(0,0);if(toss.current){toss.current.origin.copy(toss.current.mover.position);advanceDieToss(toss.current,toss.current.duration);toss.current=null;onResult()}}
- const rollDie=()=>{if(!root.current)return;finish();let mesh:THREE.Mesh|undefined;root.current.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.rollNormals)mesh=o});if(mesh){toss.current=startBoxDieToss(mesh,root.current.parent!.parent!,carrier.current!,halfW,halfD);if(toss.current&&body.current&&body.current.piece.parent===carrier.current){body.current.velocity.set(toss.current.travel.x*3.3,toss.current.travel.z*3.3);toss.current.travel.set(0,0,0)}}}
+ const rollDie=()=>{if(!root.current)return;root.current.parent!.parent!.userData.networkRemote=false;finish();let mesh:THREE.Mesh|undefined;root.current.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.rollNormals)mesh=o});if(mesh){toss.current=startBoxDieToss(mesh,root.current.parent!.parent!,carrier.current!,halfW,halfD);if(toss.current&&body.current&&body.current.piece.parent===carrier.current){body.current.velocity.set(toss.current.travel.x*3.3,toss.current.travel.z*3.3);toss.current.travel.set(0,0,0)}}}
  useEffect(()=>{const piece=root.current!.parent!.parent!;carrier.current=piece.parent;let mesh:THREE.Mesh|undefined;root.current!.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.rollNormals)mesh=o});if(mesh){body.current={piece,mesh,velocity:new THREE.Vector2()};bodies.add(body.current)}return()=>{if(body.current)bodies.delete(body.current);if(piece.parent!==carrier.current)piece.removeFromParent()}},[])
  const drop=useCallback((world:THREE.Vector3)=>{
+  root.current!.parent!.parent!.userData.networkRemote=false
   return dropBoxDie(scene,carrier.current!,root.current!.parent!.parent!,world,halfW,halfD)
  },[scene,halfW,halfD])
  useFrame((_,dt)=>{
@@ -37,7 +38,7 @@ export function MovableDiceBox() {
  const box=useDiceBox()!
  const dice=useMemo(()=>Object.entries(box.pool.rows).flatMap(([row,ids])=>ids.map((id,i)=>({id,key:row+':'+i}))),[box.pool.rows])
  const layout=boxLayout(dice.length),w=layout.halfW*2,d=layout.halfD*2
- useFrame((_,dt)=>{if(tray.current)stepBoxDiceCollisions([...bodies],tray.current,layout.halfW,layout.halfD,dt)})
+ useFrame((_,dt)=>{if(tray.current)stepBoxDiceCollisions([...bodies].filter(body=>!body.piece.userData.networkRemote),tray.current,layout.halfW,layout.halfD,dt)})
  const [nonce,setNonce]=useState(0),[rolling,setRolling]=useState(false)
  const done=useRef(new Set<string>()),expected=useRef(0)
  const [extra,setExtra]=useState('black')

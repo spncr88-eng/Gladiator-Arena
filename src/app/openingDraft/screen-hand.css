@@ -26,3 +26,11 @@
 .kept-gladiator{width:calc(var(--kept-height)/1.28);height:var(--kept-height);margin:0;flex:none}
 
 .kept-card.discard-selected{outline:4px solid #eb5e4e;outline-offset:-4px;filter:brightness(.65);transform:translateY(-10px)}
+
+.passing-hand{will-change:transform,opacity}
+.hand-leaving{animation:hand-pass-out .35s ease-in forwards;pointer-events:none}
+.hand-leaving .hand-card,.hand-arriving[aria-busy="true"] .hand-card{pointer-events:none}
+.hand-arriving{animation:hand-pass-in .35s ease-out both}
+@keyframes hand-pass-out{from{transform:translateX(0);opacity:1}to{transform:translateX(-45vw);opacity:0}}
+@keyframes hand-pass-in{from{transform:translateX(45vw);opacity:0}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){@keyframes hand-pass-out{from{opacity:1}to{opacity:0}}@keyframes hand-pass-in{from{opacity:0}to{opacity:1}}}

@@ -1,3 +1,6 @@
+import {DiceBoxProvider} from '../scene/DiceBoxContext'
+import {MovableDiceBox} from '../scene/MovableDiceBox'
+import {useRoom,sendDraft} from '../multiplayer/client'
 import {GladiatorModel} from '../scene/GladiatorMesh'
 import {GLADIATOR_MODELS,type MiniatureId} from '../scene/gladiatorModels'
 import {TacticsTableCards} from '../scene/TacticsTableCards'
@@ -66,7 +69,7 @@ function DraftBoard({draft,index}:{draft:DraftState<ComponentSpec>;index:number}
  const settings={...defaults('hero'),populated:finished,gladiator,theme:colors[index],focusAvailable:0}
  return <><group position={[-2,.01,-.5]} scale={.42}><HeroBoard player={player} settings={settings} loadout={finished?loadout:undefined} onInspect={noop} onCards={noop} resourceCubes={finished}/></group>{finished&&<Label text={'Health '+loadout.health+' · Stamina '+loadout.stamina.current+'/'+loadout.stamina.max+' · Gold '+loadout.gold+' · Block '+loadout.blockCost} x={-2} z={-2.7} size={.17}/>}</>
 }
-function Scene({draft,seat}:{draft:DraftState<ComponentSpec>;seat:number}){return <><ambientLight intensity={1.3}/><directionalLight position={[8,20,8]} intensity={2} castShadow shadow-mapSize={[2048,2048]}/><color attach="background" args={['#211b15']}/><mesh position={[0,-.31,0]} receiveShadow><boxGeometry args={[38,.6,38]}/><meshStandardMaterial color="#65462d" roughness={.9}/></mesh><Suspense fallback={null}><HexBoard legalHexes={[]} onHexClick={noop}/><ArenaPerimeter/><TabletopPieces enabled resolveSlot={draftSlot} tableHalf={18.5}>{positions.slice(0,2).map(([[x,z],yaw],i)=><group key={i} position={[x,0,z]} rotation={[0,yaw,0]}>
+function Scene({draft,seat,player=0}:{draft:DraftState<ComponentSpec>;seat:number;player?:number}){return <><ambientLight intensity={1.3}/><directionalLight position={[8,20,8]} intensity={2} castShadow shadow-mapSize={[2048,2048]}/><color attach="background" args={['#211b15']}/><mesh position={[0,-.31,0]} receiveShadow><boxGeometry args={[38,.6,38]}/><meshStandardMaterial color="#65462d" roughness={.9}/></mesh><Suspense fallback={null}><HexBoard legalHexes={[]} onHexClick={noop}/><ArenaPerimeter/><TabletopPieces enabled localPlayer={player===0?'D':'A'} resolveSlot={draftSlot} tableHalf={18.5}>{positions.slice(0,2).map(([[x,z],yaw],i)=><group key={i} position={[x,0,z]} rotation={[0,yaw,0]}>
  <DraftBoard draft={draft} index={i}/>
  {draft.finalized.every(Boolean)&&<>
  <Suspense fallback={null}><TabletopPiece position={[-2,.008,1.75]}><GladiatorModel url={GLADIATOR_MODELS[draft.gladiators[i]!.id as MiniatureId]} opacity={1}/></TabletopPiece></Suspense>
@@ -74,33 +77,38 @@ function Scene({draft,seat}:{draft:DraftState<ComponentSpec>;seat:number}){retur
  {draft.kept[i].map((c,j)=><Card key={j} spec={c} player={i===0?'D':'A'} cardKey={i+':draft:'+j} x={-2+(j-1.5)*.60} z={2.7}/>)}
  {['dodge-1','block'].map((id,j)=>{const slot=openingReactions[j];return <Card key={id} cardKey={i+':reaction:'+j} cardSlot={'reaction-'+j} player={i===0?'D':'A'} spec={BY_ID[id]} x={-2+slot.x*.42} z={-.5+slot.z*.42} y={.01+HERO.cardFloorY*.42} w={slot.width*.42} depth={slot.depth*.42}/>})}
  </>}
- </group>)}</TabletopPieces>{draft.finalized.every(Boolean)&&<TacticsTableCards localPlayer="D" placements={draftTacticsPlacements} stacked/>}</Suspense><OrbitControls makeDefault mouseButtons={{LEFT:undefined,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.ROTATE}} maxPolarAngle={Math.PI/2.1}/><View seat={seat}/></>}
+ </group>)}{draft.finalized.every(Boolean)&&<MovableDiceBox/>}{draft.finalized.every(Boolean)&&<TacticsTableCards localPlayer={player===0?'D':'A'} placements={draftTacticsPlacements} stacked/>}</TabletopPieces></Suspense><OrbitControls makeDefault mouseButtons={{LEFT:undefined,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.ROTATE}} maxPolarAngle={Math.PI/2.1}/><View seat={seat}/></>}
 export default function DraftGame(){
- const [seat,setSeat]=useState(0),[showHand,setShowHand]=useState(true)
- const [draft,dispatch]=useReducer(draftReducer<ComponentSpec>,undefined,()=>{
+ const room=useRoom(),player=room.active?room.seat:0
+ const [seat,setSeat]=useState(player),[showHand,setShowHand]=useState(true)
+ const [offlineDraft,offlineDispatch]=useReducer(draftReducer<ComponentSpec>,undefined,()=>{
   const glads=shuffle(CATALOG.filter(c=>c.category==='Gladiators')),cards=openingPacks()
   return createDraft([glads.slice(0,2),glads.slice(2,4)],[cards.slice(0,8),cards.slice(8,16)])
  })
+ const draft=(room.active?room.draft:offlineDraft) as DraftState<ComponentSpec>|undefined
+ const dispatch=(action:Parameters<typeof offlineDispatch>[0])=>{if(room.active)sendDraft(action);else offlineDispatch(action)}
+ useEffect(()=>{if(room.active&&room.connected&&room.seat===0&&!room.draft)sendDraft({initial:offlineDraft})},[room.active,room.connected,room.seat,room.draft,offlineDraft])
  useEffect(()=>{
-  if(draft.gladiators[1])return
+  if(room.active||!draft||draft.gladiators[1])return
   const timer=setTimeout(()=>dispatch({type:'gladiator',player:1,index:Math.floor(Math.random()*2)}),650)
   return()=>clearTimeout(timer)
- },[draft.gladiators[1]])
+ },[draft?.gladiators[1],room.active])
  useEffect(()=>{
-  if(!draft.gladiators.every(Boolean)||draft.ready[1]||draft.complete)return
+  if(room.active||!draft||!draft.gladiators.every(Boolean)||draft.ready[1]||draft.complete)return
   const timer=setTimeout(()=>dispatch({type:'pick',player:1,index:Math.floor(Math.random()*draft.packs[1].length),round:draft.round}),900)
   return()=>clearTimeout(timer)
- },[draft.gladiators,draft.ready[1],draft.round,draft.complete])
+ },[draft?.gladiators,draft?.ready[1],draft?.round,draft?.complete,room.active])
  useEffect(()=>{
-  if(!draft.ready.every(Boolean)||draft.complete)return
+  if(room.active||!draft||!draft.ready.every(Boolean)||draft.complete)return
   const timer=setTimeout(()=>dispatch({type:'pass',round:draft.round}),650)
   return()=>clearTimeout(timer)
- },[draft.ready,draft.round,draft.complete])
+ },[draft?.ready,draft?.round,draft?.complete,room.active])
  useEffect(()=>{
-  if(!draft.complete||draft.finalized[1])return
+  if(room.active||!draft||!draft.complete||draft.finalized[1])return
   const timer=setTimeout(()=>dispatch({type:'discard',player:1,index:draft.discardChoices[1].length?1:0}),350)
   return()=>clearTimeout(timer)
- },[draft.complete,draft.finalized[1],draft.discardChoices[1]])
- return <div className="opening-game"><header><strong>Opening draft · You + AI</strong><p>{draft.finalized.every(Boolean)?'Draft complete · Four cards kept each, face up in front of your board.':draft.complete?'Discard 2 of your six drafted cards · Keep 4.':'Pick '+draft.round+' of 6 · Pass left · AI: '+(!draft.gladiators[1]?'choosing gladiator':draft.ready[1]?'card selected':'choosing a card')}</p><button onClick={()=>setShowHand(v=>!v)}>{showHand?'Hide hand':'Show hand'}</button><button onClick={()=>setSeat(-1)}>Whole table</button><button onClick={()=>setSeat(0)}>Your board</button><button onClick={()=>window.location.reload()}>New draft</button><a href="/player-board-lab.html?layout=hero">Card library</a></header><Canvas shadows camera={{position:[0,11,21],fov:45,far:120}}><Scene draft={draft} seat={seat}/></Canvas>{showHand&&!draft.finalized[0]&&<ScreenHand draft={draft} onDiscard={index=>dispatch({type:'discard',player:0,index})} onChoose={index=>dispatch({type:'gladiator',player:0,index})} onPick={index=>dispatch({type:'pick',player:0,index,round:draft.round})} onClose={()=>setShowHand(false)}/>}</div>
+ },[draft?.complete,draft?.finalized[1],draft?.discardChoices[1],room.active])
+ if(!draft)return <p>Waiting for the host to deal…</p>
+ return <div className="opening-game"><header><strong>Opening draft · {room.active?'Two players online':'You + AI'}</strong><p>{draft.finalized.every(Boolean)?'Draft complete · Four cards kept each, face up in front of your board.':draft.complete?'Discard 2 of your six drafted cards · Keep 4.':'Pick '+draft.round+' of 6 · Pass left · Opponent: '+(!draft.gladiators[1-player]?'choosing gladiator':draft.ready[1-player]?'card selected':'choosing a card')}</p><button onClick={()=>setShowHand(v=>!v)}>{showHand?'Hide hand':'Show hand'}</button><button onClick={()=>setSeat(-1)}>Whole table</button><button onClick={()=>setSeat(player)}>Your board</button>{!room.active&&<button onClick={()=>window.location.reload()}>New draft</button>}<a href="/player-board-lab.html?layout=hero">Card library</a></header><Canvas shadows camera={{position:[0,11,21],fov:45,far:120}}><DiceBoxProvider><Scene draft={draft} seat={seat} player={player}/></DiceBoxProvider></Canvas>{showHand&&!draft.finalized[player]&&<ScreenHand seat={player} draft={draft} onDiscard={index=>dispatch({type:'discard',player,index})} onChoose={index=>dispatch({type:'gladiator',player,index})} onPick={index=>dispatch({type:'pick',player,index,round:draft.round})} onClose={()=>setShowHand(false)}/>}</div>
 }
 
