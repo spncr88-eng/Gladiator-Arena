@@ -39,6 +39,7 @@ function StoneHex({
   edgeRoughness,
   unlit,
   highlight,
+  highlightColor = '#d4c45a',
   onHexClick,
 }: {
   hex: HexCoord
@@ -52,6 +53,7 @@ function StoneHex({
   edgeRoughness: THREE.Texture
   unlit: boolean
   highlight: boolean
+  highlightColor?: string
   onHexClick?: (hex: HexCoord) => void
 }) {
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
@@ -121,7 +123,7 @@ function StoneHex({
         >
           <circleGeometry args={[ARENA_CONFIG.hexSize * 0.55, 6]} />
           <meshBasicMaterial
-            color="#d4c45a"
+            color={highlightColor}
             transparent
             opacity={0.55}
             toneMapped={false}
@@ -132,16 +134,30 @@ function StoneHex({
   )
 }
 
+export type HexHighlight = HexCoord | { hex: HexCoord; color?: string }
+
+function normalizeHighlights(legalHexes: HexHighlight[]): Map<string, string> {
+  const map = new Map<string, string>()
+  for (const entry of legalHexes) {
+    if ('hex' in entry) {
+      map.set(hexKey(entry.hex), entry.color ?? '#d4c45a')
+    } else {
+      map.set(hexKey(entry), '#d4c45a')
+    }
+  }
+  return map
+}
+
 type Props = {
-  legalHexes: HexCoord[]
+  legalHexes: HexHighlight[]
   onHexClick: (hex: HexCoord) => void
   /** Diagnostic: MeshBasicMaterial, no lighting contribution. */
   unlit?: boolean
 }
 
 export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
-  const legalSet = useMemo(
-    () => new Set(legalHexes.map(hexKey)),
+  const highlightByKey = useMemo(
+    () => normalizeHighlights(legalHexes),
     [legalHexes],
   )
 
@@ -221,9 +237,12 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
         <meshStandardMaterial color="#5a4330" roughness={1} metalness={0} />
       </mesh>
 
-      {tiles.map(({ hex, position, textureIndex, geometry }) => (
+      {tiles.map(({ hex, position, textureIndex, geometry }) => {
+        const key = hexKey(hex)
+        const color = highlightByKey.get(key)
+        return (
         <StoneHex
-          key={hexKey(hex)}
+          key={key}
           hex={hex}
           position={position}
           geometry={geometry}
@@ -234,10 +253,12 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
           edgeNormal={edgeNormal}
           edgeRoughness={edgeRoughness}
           unlit={unlit}
-          highlight={legalSet.has(hexKey(hex))}
+          highlight={color !== undefined}
+          highlightColor={color}
           onHexClick={onHexClick}
         />
-      ))}
+        )
+      })}
     </group>
   )
 }

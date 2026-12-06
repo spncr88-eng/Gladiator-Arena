@@ -6,15 +6,17 @@ import { applyPlayIntent, resumeAutomation, adjustManualResource, type PlayMode 
 import type { TablePositions } from './scene/tabletopMotion'
 import { placeMiniature } from './scene/freePlacement'
 import { useProgress } from '@react-three/drei'
-import type { GoldDistributionId, HexCoord, RedDistributionId } from '../data'
+import { ARENA_CONFIG, type GoldDistributionId, type HexCoord, type RedDistributionId } from '../data'
 import {
   applyIntent,
+  createDeploymentState,
   createInitialState,
   createMatchRng,
   getSelectedGladiator,
   type GameState,
   type Rng,
 } from '../rules'
+import { worldToHex } from './scene/hexMath'
 import { ArenaScene } from './scene/ArenaScene'
 import { ArenaMiniaturePicker, type ArenaMiniatures } from './scene/ArenaMiniaturePicker'
 import { miniatureId } from './scene/gladiatorModels'
@@ -27,6 +29,7 @@ import { CombatLog } from './ui/CombatLog'
 import { CombatPanel } from './ui/CombatPanel'
 import { DiceTray } from './ui/DiceTray'
 import { PlaytestPanel } from './ui/PlaytestPanel'
+import { DeploymentPanel } from './ui/DeploymentPanel'
 import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
 import { DropSoundPicker } from './ui/DropSoundPicker'
@@ -145,7 +148,20 @@ export default function App() {
   }, [dispatch, mode])
 
   const onFreePlace = useCallback((id: string, position: { x: number; z: number }, resolved?: TablePositions) => {
-    if (mode === 'board') setState(s => placeMiniature(s, id, position, resolved))
+    if (mode !== 'board') return
+    setState((s) => {
+      if (s.phase === 'deployment') {
+        const hex = worldToHex(position.x, position.z, ARENA_CONFIG.hexSize)
+        const result = applyPlayIntent(
+          s,
+          mode,
+          { type: 'place', gladiatorId: id, to: hex },
+          rngRef.current,
+        )
+        return result.ok ? result.state : s
+      }
+      return placeMiniature(s, id, position, resolved)
+    })
   }, [mode])
 
   useEffect(() => {
@@ -198,6 +214,25 @@ export default function App() {
               setMode(value)
             }}>{value === 'board' ? 'Board game' : 'Automated (experimental)'}</button>)}
           </div>
+          <label style={{display:'flex',alignItems:'center',gap:6}}>Gameplay test
+            <select
+              aria-label="Gameplay test"
+              value={state.phase === 'deployment' ? 'deployment' : 'table'}
+              onChange={(e) => {
+                const playtest = state.playtest
+                rngRef.current = createMatchRng(Date.now() % 1_000_000)
+                setBoardSelectedId(null)
+                if (e.target.value === 'deployment') {
+                  setState(createDeploymentState(playtest))
+                } else {
+                  setState({ ...createInitialState(), playtest: { ...playtest } })
+                }
+              }}
+            >
+              <option value="table">Normal table</option>
+              <option value="deployment">Deployment</option>
+            </select>
+          </label>
           <a href="/player-board-lab.html?layout=hero" target="_blank" rel="noreferrer">Design lab &amp; all components</a>
           <a href="/rulebook/START-HERE.html" target="_blank" rel="noreferrer">Rulebook</a>
           <button className="reset-link" aria-expanded={toolsOpen} aria-controls="table-tools" onClick={() => setToolsOpen(open => !open)}>Table tools</button>
@@ -241,7 +276,8 @@ export default function App() {
           />
         </div>
 
-        <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected}>
+        <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected && state.phase !== 'deployment'}>
+          {state.phase === 'deployment' && <DeploymentPanel state={viewState} onIntent={dispatch} />}
           <div id="table-tools" hidden={!toolsOpen}>
             <details className="tool-section"><summary>Controls</summary><div className="panel">
               <p>Left click: select · Left drag: move pieces</p>

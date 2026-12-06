@@ -8,6 +8,8 @@ import type { RolledFace } from './diceRoll'
 export type GladiatorId = string
 
 export type Phase =
+  /** Pre-combat gate-edge placement before the match unlocks. */
+  | 'deployment'
   /** Free tabletop placement — grab/drag pieces like TTS. */
   | 'table'
   | 'initiative'
@@ -90,6 +92,8 @@ export type GameState = {
   gladiators: GladiatorState[]
   selectedId: GladiatorId | null
   phase: Phase
+  /** Teams that locked their gate-edge placement this deployment. */
+  deploymentConfirmed: TeamId[]
   round: number
   initiativeRolls: InitiativeRoll[] | null
   initiativeWinner: TeamId | null

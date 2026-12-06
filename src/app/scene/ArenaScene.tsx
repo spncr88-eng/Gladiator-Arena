@@ -7,7 +7,11 @@ import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
-import { legalMoves, type GameState } from '../../rules'
+import {
+  deploymentHighlights,
+  legalMoves,
+  type GameState,
+} from '../../rules'
 import { HexBoard } from './HexBoard'
 import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
@@ -184,8 +188,32 @@ export function ArenaScene({
         by adding empty wait and stacking bandwidth fights after artificial delays.
       */}
       <Suspense fallback={null}>
-        <HexBoard legalHexes={automated && state.activeGladiatorId ? legalMoves(state, state.activeGladiatorId) : []}
-          onHexClick={hex => { if (automated && state.activeGladiatorId) onPlace(state.activeGladiatorId, hex) }} unlit={stoneUnlit} />
+        <HexBoard
+          legalHexes={
+            state.phase === 'deployment'
+              ? deploymentHighlights(state)
+              : automated && state.activeGladiatorId
+                ? legalMoves(state, state.activeGladiatorId)
+                : []
+          }
+          onHexClick={(hex) => {
+            if (state.phase === 'deployment') {
+              const id =
+                state.selectedId ??
+                state.gladiators.find(
+                  (g) =>
+                    !g.defeated &&
+                    !state.deploymentConfirmed.includes(g.team),
+                )?.id
+              if (id) onPlace(id, hex)
+              return
+            }
+            if (automated && state.activeGladiatorId) {
+              onPlace(state.activeGladiatorId, hex)
+            }
+          }}
+          unlit={stoneUnlit}
+        />
       </Suspense>
       <Suspense fallback={null}><ArenaTerrain unlit={stoneUnlit} /></Suspense>
       {state.gladiators.map((g) => (
@@ -199,7 +227,13 @@ export function ArenaScene({
           motion={automated ? undefined : motion}
           onPlace={onFreePlace}
           worldPosition={automated ? undefined : g.tabletopPosition}
-          allowDrag={!automated}
+          allowDrag={
+            !automated &&
+            !(
+              state.phase === 'deployment' &&
+              state.deploymentConfirmed.includes(g.team)
+            )
+          }
           faceWorld={automated ? faceById.get(g.id) ?? null : null}
           yawOffset={yawOffsets[g.id] ?? 0}
         />

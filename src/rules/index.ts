@@ -12,10 +12,21 @@ export type {
 } from './types'
 export {
   createInitialState,
+  createDeploymentState,
   createMatchRng,
   selectGladiator,
   getSelectedGladiator,
 } from './state'
+export {
+  deploymentHexes,
+  isDeploymentHex,
+  legalDeploymentHexes,
+  canConfirmDeployment,
+  deploymentHighlights,
+  isTeamDeploymentConfirmed,
+  teamGladiatorsInZone,
+  allDeploymentsConfirmed,
+} from './deployment'
 export { legalMoves, movementAllowance, isLegalMove } from './movement'
 export { applyIntent, type Intent, type IntentResult } from './intents'
 export {

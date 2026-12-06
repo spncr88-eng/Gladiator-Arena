@@ -6,6 +6,12 @@ import {
   type TeamId,
 } from '../data'
 import { formatCombatResult, resolveWeaponAttack } from './combat'
+import {
+  allDeploymentsConfirmed,
+  canConfirmDeployment,
+  isDeploymentHex,
+  isTeamDeploymentConfirmed,
+} from './deployment'
 import { hexEquals, inArena } from './hex'
 import {
   formatRoll,
@@ -31,6 +37,8 @@ export type Intent =
   | { type: 'select'; id: GladiatorId | null }
   /** Free tabletop placement (TTS-style) onto any empty arena hex. */
   | { type: 'place'; gladiatorId: GladiatorId; to: HexCoord }
+  /** Lock a team's gate-edge deployment once their fighters are in zone. */
+  | { type: 'confirmDeployment'; team: TeamId }
   | { type: 'rollInitiative' }
   | { type: 'chooseInitiativeOrder'; actFirst: boolean }
   | { type: 'selectActivatingGladiator'; gladiatorId: GladiatorId }
@@ -109,6 +117,17 @@ export function applyIntent(
       if (!inArena(intent.to)) {
         return { ok: false, error: 'Hex is outside the arena' }
       }
+      if (state.phase === 'deployment') {
+        if (isTeamDeploymentConfirmed(state, gladiator.team)) {
+          return { ok: false, error: 'Deployment is locked for this team' }
+        }
+        if (!isDeploymentHex(gladiator.team, intent.to)) {
+          return {
+            ok: false,
+            error: 'Place your gladiator in the highlighted deployment zone',
+          }
+        }
+      }
       if (hexEquals(gladiator.position, intent.to)) {
         return {
           ok: true,
@@ -126,7 +145,11 @@ export function applyIntent(
       }
       const gladiators = state.gladiators.map((g) =>
         g.id === intent.gladiatorId
-          ? { ...g, position: { ...intent.to } }
+          ? {
+              ...g,
+              position: { ...intent.to },
+              tabletopPosition: undefined,
+            }
           : g,
       )
       let next: GameState = {
@@ -136,8 +159,36 @@ export function applyIntent(
       }
       next = appendLog(
         next,
-        `${gladiator.name} placed on (${intent.to.q}, ${intent.to.r}).`,
+        state.phase === 'deployment'
+          ? `${gladiator.name} deploys on (${intent.to.q}, ${intent.to.r}). Confirm when ready.`
+          : `${gladiator.name} placed on (${intent.to.q}, ${intent.to.r}).`,
       )
+      return { ok: true, state: next }
+    }
+
+    case 'confirmDeployment': {
+      if (!canConfirmDeployment(state, intent.team)) {
+        return {
+          ok: false,
+          error: 'Place every gladiator in your deployment zone first',
+        }
+      }
+      let next: GameState = {
+        ...state,
+        deploymentConfirmed: [...state.deploymentConfirmed, intent.team],
+      }
+      next = appendLog(next, `Team ${intent.team} locks deployment.`)
+      if (allDeploymentsConfirmed(next)) {
+        next = {
+          ...next,
+          phase: 'table',
+          selectedId: null,
+        }
+        next = appendLog(
+          next,
+          'Deployment complete — gate zones clear. Match is ready.',
+        )
+      }
       return { ok: true, state: next }
     }
 

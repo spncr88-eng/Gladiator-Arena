@@ -15,7 +15,13 @@ export function resumeAutomation(state: GameState): GameState {
 }
 
 export function applyPlayIntent(state: GameState, mode: PlayMode, intent: Intent, rng: Rng) {
+  if (intent.type === 'confirmDeployment') {
+    return applyIntent(state, intent, rng)
+  }
   if (intent.type === 'place') {
+    if (state.phase === 'deployment') {
+      return applyIntent(state, intent, rng)
+    }
     if (mode !== 'board') return { ok: false as const, error: 'Switch to Board game mode for free placement.' }
     const result = applyIntent({ ...state, phase: 'table' }, intent, rng)
     return result.ok ? { ...result, state: { ...result.state, phase: state.phase } } : result
