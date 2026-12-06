@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
+import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
 import { hexKey } from '../../rules'
 import { TILE_METRICS, tileSurfaceY } from './beveledHexGeometry'
 import { hexToWorld } from './hexMath'
 import {
-  buildPerimeterRibbonGeometry,
   flatTopCorners,
-  perimeterLoops,
+  outlinePolylines,
 } from './deploymentZoneGeometry'
 
 const ZONE_Y = tileSurfaceY(ARENA_CONFIG.hexSize, TILE_METRICS)
@@ -20,14 +20,14 @@ export type DeploymentZoneSpec = {
   occupiedKeys: ReadonlySet<string>
 }
 
-const FILL = 0.16
-const FILL_HOVER = 0.3
-const FILL_OCCUPIED = 0.28
-const OUTLINE_OPACITY = 0.72
-const RIBBON_HALF = 0.035
+const FILL = 0.14
+const FILL_HOVER = 0.28
+const FILL_OCCUPIED = 0.26
+const OUTLINE_OPACITY = 0.9
 
 function hexFillGeometry(hex: HexCoord, y: number): THREE.BufferGeometry {
-  const corners = flatTopCorners(hex, ARENA_CONFIG.hexSize, 0.96)
+  // Slightly inset so fills sit inside the outline stroke.
+  const corners = flatTopCorners(hex, ARENA_CONFIG.hexSize, 0.97)
   const [cx, , cz] = hexToWorld(hex, ARENA_CONFIG.hexSize)
   const positions = [cx, y, cz]
   for (const c of corners) positions.push(c.x, y, c.z)
@@ -93,30 +93,26 @@ function ZoneFillHex({
 }
 
 function ZoneOutline({ hexes, color }: { hexes: HexCoord[]; color: string }) {
-  const geometry = useMemo(() => {
-    const loops = perimeterLoops(hexes, ARENA_CONFIG.hexSize, 0.992)
-    const { positions, indices } = buildPerimeterRibbonGeometry(
-      loops,
-      ZONE_Y + 0.014,
-      RIBBON_HALF,
-    )
-    const geo = new THREE.BufferGeometry()
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    geo.setIndex(new THREE.BufferAttribute(indices, 1))
-    return geo
-  }, [hexes])
+  const polylines = useMemo(
+    () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + 0.015),
+    [hexes],
+  )
 
   return (
-    <mesh geometry={geometry} frustumCulled={false}>
-      <meshBasicMaterial
-        color={color}
-        transparent
-        opacity={OUTLINE_OPACITY}
-        depthWrite={false}
-        toneMapped={false}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
+    <group>
+      {polylines.map((points, i) => (
+        <Line
+          key={i}
+          points={points}
+          color={color}
+          lineWidth={2.25}
+          transparent
+          opacity={OUTLINE_OPACITY}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      ))}
+    </group>
   )
 }
 
@@ -131,7 +127,6 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
     <group>
       {zones.map((zone) => (
         <group key={zone.color + zone.hexes.map(hexKey).join('|')}>
-          <ZoneOutline hexes={zone.hexes} color={zone.color} />
           {zone.hexes.map((hex) => {
             const key = hexKey(hex)
             return (
@@ -145,6 +140,7 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
               />
             )
           })}
+          <ZoneOutline hexes={zone.hexes} color={zone.color} />
         </group>
       ))}
     </group>
