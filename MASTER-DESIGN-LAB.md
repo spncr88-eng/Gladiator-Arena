@@ -43,3 +43,6 @@ Reviewed the recent project chats for cards, Master assets/resources, reactions/
 
 ## D8 size comparison
 The main game includes a numbered 16 mm face-to-face reference on player A’s board and three same-scale samples beside it. Open /?cam=dice-size. Dimensions are inferred from the existing 41 mm equipment-card convention, not screen pixels: board D8 7.10 mm across opposite faces, roll-box D8 36.30 mm, reference 16 mm (27.71 mm tip-to-tip). Roll-box/player-board linear ratio is 5.11. Reference choice follows the 16 mm convention described by https://www.thediceshoponline.com/pages/faqs and its standard D8 product; manufacturers’ sizing conventions vary. Existing playable dice sizes are unchanged.
+
+## Board row loading and movable dice box
+In Board game mode, click Attack, Power, Mastery, Gladiator Dice or Defense on a player board to load that exact visible inventory into the roll box. Rows combine for the same player; reclicking refreshes without duplication; switching players starts their pool. Clear box empties it. Drag the wooden box rim to carry the box and its contained dice; Roll or R on the selected box uses the approved catalog faces and reports results. The tray grows to fit the selected pool without shrinking the dice. Tokens stay on the boards. Automated experimental combat retains its separate legacy station.

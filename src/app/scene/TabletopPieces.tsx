@@ -12,7 +12,7 @@ import { prepareCardSound, playCardActionSound } from '../dice/cardSound'
 import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 
 type CardInfo = {key:string;component:string;player:Player;slot:string}
-type Piece = { onDrop?:(world:THREE.Vector3,group:boolean,player:Player)=>THREE.Vector3|null; card?:CardInfo; dieTrack?:string; root: THREE.Group; face: THREE.Group; flippable: boolean; flipWidth?: number }
+type Piece = { onRoll?:()=>void; onDrop?:(world:THREE.Vector3,group:boolean,player:Player)=>THREE.Vector3|null; card?:CardInfo; dieTrack?:string; root: THREE.Group; face: THREE.Group; flippable: boolean; flipWidth?: number }
 type Drag = { clearOnClick?:boolean; members:{piece:Piece;start:THREE.Vector3;world:THREE.Vector3}[]; piece: Piece; pointer: number; x: number; y: number; start: THREE.Vector3; world: THREE.Vector3; anchor: THREE.Vector3; plane: THREE.Plane; moved: boolean; controls: { enabled: boolean } | null; enabled: boolean }
 const Context = createContext<null | { enabled: boolean; localPlayer:Player; equipment:EquipmentTable; hover:(piece:Piece|null)=>void; equip:(piece:Piece)=>void; register:(piece:Piece)=>()=>void; start: (event: ThreeEvent<PointerEvent>, piece: Piece) => void; forget: (root: THREE.Group) => void }>(null)
 export function useTabletopPieces() { return useContext(Context) }
@@ -148,7 +148,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
         e.stopPropagation(); selected.current=piece; prepareTabletopAudio()
         if(piece.card||piece.flippable)prepareCardSound()
         if(!groupSelection.current.has(piece.root))choose([piece])
-        for(const p of groupSelection.current.values())p.root.traverse(o=>{if(o instanceof THREE.Mesh){const toss=tosses.current.get(o);if(toss)advanceDieToss(toss,toss.duration);tosses.current.delete(o)}})
+        for(const p of groupSelection.current.values())if(!p.onRoll)p.root.traverse(o=>{if(o instanceof THREE.Mesh){const toss=tosses.current.get(o);if(toss)advanceDieToss(toss,toss.duration);tosses.current.delete(o)}})
         const members=[...groupSelection.current.values()].map(p=>({piece:p,start:p.root.position.clone(),world:p.root.getWorldPosition(new THREE.Vector3())}))
 
         const world=piece.root.getWorldPosition(new THREE.Vector3())
@@ -195,7 +195,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
       if(e.key==='Escape'){cancel();deselect()}
       if(enabled&&e.key.toLowerCase()==='r'&&!e.repeat){
         e.preventDefault();if(drag.current)api.release(false);prepareTabletopAudio()
-        for(const p of groupSelection.current.values())p.root.traverse(o=>{if(o instanceof THREE.Mesh&&!tosses.current.has(o)){const toss=startDieToss(o,Math.random,p.root,(x,z)=>dropSurfaceY(scene,x,z));if(toss)tosses.current.set(o,toss)}})
+        for(const p of groupSelection.current.values())if(p.onRoll)p.onRoll();else p.root.traverse(o=>{if(o instanceof THREE.Mesh&&!tosses.current.has(o)){const toss=startDieToss(o,Math.random,p.root,(x,z)=>dropSurfaceY(scene,x,z));if(toss)tosses.current.set(o,toss)}})
       }
       const target=drag.current?.piece??hovered.current??selected.current
       if(enabled && e.key.toLowerCase()==='f' && !e.repeat && target?.flippable){
@@ -216,11 +216,12 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
   return <Context.Provider value={api}>{children}</Context.Provider>
 }
 
-export function TabletopPiece({ position, flippable=false, flipWidth, card, dieTrack, onDrop, children, onInspect }: { position: [number,number,number]; flippable?: boolean; flipWidth?: number; card?:CardInfo; dieTrack?:string; onDrop?:Piece['onDrop']; children: ReactNode; onInspect?:()=>void }) {
+export function TabletopPiece({ position, flippable=false, flipWidth, card, dieTrack, onDrop, onRoll, children, onInspect }: { position: [number,number,number]; flippable?: boolean; flipWidth?: number; card?:CardInfo; dieTrack?:string; onDrop?:Piece['onDrop']; onRoll?:()=>void; children: ReactNode; onInspect?:()=>void }) {
   const api=useTabletopPieces(),root=useRef<THREE.Group>(null),face=useRef<THREE.Group>(null)
-  const piece=()=>root.current&&face.current?{root:root.current,face:face.current,flippable,flipWidth,card,dieTrack,onDrop}:null
+  const rollRef=useRef(onRoll);rollRef.current=onRoll
+  const piece=()=>root.current&&face.current?{root:root.current,face:face.current,flippable,flipWidth,card,dieTrack,onDrop,onRoll:onRoll?()=>rollRef.current?.():undefined}:null
   const latest=useRef(api);latest.current=api
-  useEffect(()=>{const p=piece();return p?latest.current?.register(p):undefined},[api?.equipment,card?.key,card?.component,dieTrack,onDrop])
+  useEffect(()=>{const p=piece();return p?latest.current?.register(p):undefined},[api?.equipment,card?.key,card?.component,dieTrack,onDrop,onRoll])
   useEffect(()=>{const object=root.current;return()=>{if(object)api?.forget(object)}},[api])
   return <group ref={root} position={position} userData={{tabletopPiece:true}}
     onPointerDown={e=>{const p=piece();if(!p)return;if(e.button===2&&card&&api?.enabled){e.stopPropagation();return}api?.start(e,p)}}

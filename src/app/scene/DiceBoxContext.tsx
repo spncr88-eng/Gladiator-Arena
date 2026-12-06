@@ -1,0 +1,12 @@
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import type { Player } from './tabletopEquipment'
+import { loadDiceRow, type LoadedRows } from './boardDiceInventory'
+const DiceBoxContext=createContext<null|{pool:LoadedRows;load:(player:Player,track:string,ids:string[])=>void;clear:()=>void}>(null)
+export function DiceBoxProvider({children,enabled=true}:{children:ReactNode;enabled?:boolean}) {
+ const [pool,setPool]=useState<LoadedRows>({player:null,rows:{}})
+ const load=useCallback((player:Player,track:string,ids:string[])=>setPool(old=>loadDiceRow(old,player,track,ids)),[])
+ const clear=useCallback(()=>setPool({player:null,rows:{}}),[])
+ const value=useMemo(()=>({pool,load,clear}),[pool,load,clear])
+ return <DiceBoxContext.Provider value={enabled?value:null}>{children}</DiceBoxContext.Provider>
+}
+export const useDiceBox=()=>useContext(DiceBoxContext)

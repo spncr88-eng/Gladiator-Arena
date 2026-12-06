@@ -1,3 +1,5 @@
+import { DiceBoxProvider } from './DiceBoxContext'
+import { MovableDiceBox } from './MovableDiceBox'
 import type { Player } from './tabletopEquipment'
 import { TabletopPieces } from './TabletopPieces'
 import { Suspense, useMemo } from 'react'
@@ -165,7 +167,7 @@ export function ArenaScene({
         />
       )}
 
-      <TabletopPieces enabled={!automated} localPlayer={localPlayer}>
+      <DiceBoxProvider enabled={!automated}><TabletopPieces enabled={!automated} localPlayer={localPlayer}>
       <TableSurface />
       <DiceSizeReference/>
       <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
@@ -191,7 +193,7 @@ export function ArenaScene({
             yawOffset={yawOffsets[g.id] ?? 0}
           />
         ))}
-        {diceStation && <TableDiceStation station={diceStation} />}
+        {automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}
       </Suspense>
 
       <TabletopControls onFineRotate={onFineRotate} onCancel={onCancel}/>
@@ -213,7 +215,7 @@ export function ArenaScene({
         maxDistance={50}
         target={diceSizeView ? [-10.8, 0, 2.2] : tableView ? [0, 0, 0] : sheetEnd ? [0, 0, 10.8 * sheetEnd] : sheetSide ? [10.8 * sheetSide, 0, -0.8] : gateSide ? [8.1 * gateSide, 1, 0] : wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
       />
-      </TabletopPieces>
+      </TabletopPieces></DiceBoxProvider>
     </Canvas>
   )
 }

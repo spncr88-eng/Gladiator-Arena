@@ -1,3 +1,5 @@
+import { useDiceBox } from '../DiceBoxContext'
+import { boardTrackDice } from '../boardDiceInventory'
 import { characterSheet, STAMINA_YELLOW } from './characterSheet'
 import { engravingTexture } from './heroAssets'
 import { equipmentDice, type Player } from '../tabletopEquipment'
@@ -9,7 +11,7 @@ import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { type CardId, type Settings, type Slot } from './layout'
-import { HERO, createHeroLayout, cubePositions, diePositions, reactionSlots, shownCount } from './heroLayout'
+import { HERO, createHeroLayout, cubePositions, diePositions, reactionSlots } from './heroLayout'
 import { HERO_ASSET, createComponentAssets, type HeroCardAsset } from './heroAssets'
 import { deckGeometry, pocketRects } from './heroGeometry'
 import { OrnatePocket, OrnateWell, OrnateReactionsLabel, OrnateCrest, ornateCrop } from './ornateBoardArt'
@@ -28,10 +30,6 @@ function sharedCards(sources: THREE.Texture[], back: HTMLImageElement) {
     cardSets.set(back, cards)
   }
   return cards
-}
-const POOLS: Record<string, string[]> = {
-  attack: ['black', 'black', 'black', 'white', 'white', 'red', 'white', 'black', 'red', 'white'],
-  power: ['red'], mastery: ['green'], gladiator: ['endurance'], defense: ['wood', 'bronze', 'iron', 'steel'],
 }
 
 export function HeroEnvironment() {
@@ -91,8 +89,7 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
   resourceCubes?: boolean; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; surface?: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'
 }) {
   const sheet = characterSheet(s)
-  const strength = s.training.includes('training-strength')
-  const focusTraining = s.training.includes('training-focus')
+  const diceBox = useDiceBox()
   const equipped=useEquipmentCards()
   const suppliedDice=player?equipmentDice(equipped,player):[]
   const back = useTexture(CARD_BACK_URL)
@@ -141,12 +138,14 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
     </group>)}
     {layout.tracks.map(track => <group key={track.id}>
       <OrnatePocket source={approved} id={track.id === 'gladiator' ? 'gladiator-dice' : track.id} theme={s.theme} rect={track} wells />
+      {player && diceBox && track.kind==='dice' && <mesh name={'Load_'+player+'_'+track.id+'_dice'} position={[track.x,HERO.topY+.022,track.z-.48]} rotation={[-Math.PI/2,0,0]}
+        onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();diceBox.load(player,track.id,boardTrackDice(track,s,suppliedDice,player).map(d=>d.color))}}
+        onPointerOver={e=>{e.stopPropagation();document.body.style.cursor='pointer'}} onPointerOut={()=>{document.body.style.cursor=''}}>
+        <planeGeometry args={[track.width,.34]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/>
+      </mesh>}
       {track.kind === 'dice' && diePositions(track).map((p, i) => <OrnateWell key={`well-${i}`} {...p} map={materials.dieWell} width={0.39} depth={0.48} />)}
       {track.kind === 'dice'
-        ? s.populated && (player && ['attack','power','defense'].includes(track.id)
-          ? [...suppliedDice.filter(d=>d.track===track.id), ...(track.id==='power'&&strength?[{key:'training-strength',color:'conditioning-strength',track:'power'}]:[])].slice(0,10)
-          : diePositions(track).slice(0,shownCount(track,s.progression)+((track.id==='gladiator'&&focusTraining)||(track.id==='power'&&strength)?1:0)).map((_,i)=>({key:track.id+':'+i,color:track.id==='power'&&strength&&i===Math.min(9,shownCount(track,s.progression))?'conditioning-strength':track.id==='gladiator'?(focusTraining&&i===Math.min(9,shownCount(track,s.progression))?'concentration':s.blueDie):POOLS[track.id][i%POOLS[track.id].length]}))
-        ).map((die,i)=>{const p=diePositions(track)[i];return <TabletopPiece key={die.key} dieTrack={track.id} position={[p.x,HERO.trayFloorY,p.z]}><BoardToken id={die.color} weapon={s.weapon}/></TabletopPiece>})
+        ? boardTrackDice(track,s,suppliedDice,player).map((die,i)=>{const p=diePositions(track)[i];return <TabletopPiece key={die.key} dieTrack={track.id} position={[p.x,HERO.trayFloorY,p.z]}><BoardToken id={die.color} weapon={s.weapon}/></TabletopPiece>})
         : cubePositions(track).map((p, i) => <group key={i}>
           <OrnateWell {...p} map={materials.cubeWell} width={0.43} depth={0.39} />
           {track.kind === 'stamina' && i === sheet.stamina.max - 1 && <StaminaMaximum {...p} />}
