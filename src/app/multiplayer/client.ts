@@ -6,19 +6,84 @@ type Snapshot = {cells:Record<string,Cell>;seat:number;players:boolean[];draft?:
 export const roomId = new URLSearchParams(typeof location==='undefined'?'':location.search).get('room')
 let credential = '', connected = false, message = 'Connecting…'
 let snapshot:Snapshot={cells:{},seat:0,players:[]}
-const listeners=new Set<()=>void>()
-let version=0, queue=Promise.resolve()
+/** Room meta (connection / seat / players / draft) — not per-cell pose traffic. */
+const roomListeners=new Set<()=>void>()
+let roomVersion=0
+/** Per-key React subscribers for non-pose shared state. */
+const keyListeners=new Map<string,Set<()=>void>>()
+const keyVersion=new Map<string,number>()
+let queue=Promise.resolve()
 let joining:Promise<void>|undefined
 const pendingPoses=new Map<string,unknown>()
 let poseWriteQueued=false
-function queuePose(key:string,value:unknown){
-  pendingPoses.set(key,value)
+
+const isPoseKey=(key:string)=>key.startsWith('piece:')
+const bumpKey=(key:string)=>{keyVersion.set(key,(keyVersion.get(key)??0)+1);keyListeners.get(key)?.forEach(fn=>fn())}
+const emitRoom=()=>{roomVersion++;roomListeners.forEach(fn=>fn())}
+const subscribeRoom=(fn:()=>void)=>{roomListeners.add(fn);return()=>{roomListeners.delete(fn)}}
+const subscribeKey=(key:string,fn:()=>void)=>{
+  let set=keyListeners.get(key)
+  if(!set)keyListeners.set(key,set=new Set())
+  set.add(fn)
+  return()=>{set!.delete(fn);if(!set!.size)keyListeners.delete(key)}
+}
+
+/**
+ * Merge a server snapshot into local state.
+ * Unchanged revisions keep prior cell object identity so React memo keeps working.
+ * Pose (`piece:`) cells update silently — connectPiece polls readShared; no React emit.
+ */
+function accept(data:Snapshot){
+  const prev=snapshot
+  const nextCells:Record<string,Cell>=Object.create(null)
+  const changedKeys:string[]=[]
+  for(const [key,cell] of Object.entries(data.cells)){
+    const prior=prev.cells[key]
+    if(prior&&prior.revision===cell.revision)nextCells[key]=prior
+    else{nextCells[key]=cell;changedKeys.push(key)}
+  }
+  for(const key of Object.keys(prev.cells))if(!(key in data.cells))changedKeys.push(key)
+
+  const seatChanged=prev.seat!==data.seat
+  const playersChanged=JSON.stringify(prev.players)!==JSON.stringify(data.players)
+  const draftChanged=JSON.stringify(prev.draft)!==JSON.stringify(data.draft)
+  const wasDisconnected=!connected
+
+  snapshot={cells:nextCells,seat:data.seat,players:data.players,draft:data.draft}
+  connected=true
+  message='Connected'
+
+  if(wasDisconnected||seatChanged||playersChanged||draftChanged)emitRoom()
+  for(const key of changedKeys)if(!isPoseKey(key))bumpKey(key)
+}
+
+function schedulePoseFlush(){
   if(poseWriteQueued)return
   poseWriteQueued=true
-  queue=queue.then(async()=>{poseWriteQueued=false;const poses=Object.fromEntries(pendingPoses);pendingPoses.clear();accept((await request(`/${roomId}/poses`,{poses})).data)}).catch(error=>{message=error.message;connected=false;emit()})
+  queue=queue.then(async()=>{
+    try{
+      // Hold the coalesce flag for the whole round-trip so Cloudflare RTT cannot
+      // pile up one POST per response — pending keys overwrite in the map instead.
+      while(pendingPoses.size){
+        const poses=Object.fromEntries(pendingPoses)
+        pendingPoses.clear()
+        await request(`/${roomId}/poses`,{poses})
+        for(const [poseKey,poseValue] of Object.entries(poses)){
+          const prior=snapshot.cells[poseKey]
+          snapshot.cells[poseKey]={revision:(prior?.revision??0)+1,value:poseValue}
+        }
+      }
+    }finally{
+      poseWriteQueued=false
+      if(pendingPoses.size)schedulePoseFlush()
+    }
+  }).catch(error=>{poseWriteQueued=false;message=error.message;connected=false;emitRoom();if(pendingPoses.size)schedulePoseFlush()})
 }
-const emit=()=>{version++;listeners.forEach(fn=>fn())}
-const subscribe=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn)}}
+function queuePose(key:string,value:unknown){
+  pendingPoses.set(key,value)
+  schedulePoseFlush()
+}
+
 const storeKey=()=>`arena-room-${roomId}`
 async function request(path:string,body?:unknown) {
   const response=await fetch('/api/rooms'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(credential?{Authorization:`Bearer ${credential}`}:{})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(10000)})
@@ -26,9 +91,9 @@ async function request(path:string,body?:unknown) {
   if(!response.ok&&!(response.status===409&&data.cells))throw new Error(data.error??'Connection failed')
   return {data,conflict:response.status===409}
 }
-function accept(data:Snapshot){const changed=!connected||JSON.stringify(snapshot)!==JSON.stringify(data);if(changed)snapshot=data;connected=true;message='Connected';if(changed)emit()}
-export function roomStatus(){return {active:!!roomId,connected,message,...snapshot}}
-export function useRoom(){useSyncExternalStore(subscribe,()=>version);return roomStatus()}
+
+export function roomStatus(){return {active:!!roomId,connected,message,seat:snapshot.seat,players:snapshot.players,draft:snapshot.draft,cells:snapshot.cells}}
+export function useRoom(){useSyncExternalStore(subscribeRoom,()=>roomVersion);return roomStatus()}
 export async function createRoom(){const {data}=await request('',{});sessionStorage.setItem(`arena-room-${data.id}`,data.token);location.href=`/?setup=draft&room=${data.id}`}
 export function startRoom(){
   if(!roomId)return()=>{}
@@ -38,9 +103,9 @@ export function startRoom(){
       joining??=(async()=>{credential=sessionStorage.getItem(storeKey())??Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('');sessionStorage.setItem(storeKey(),credential);const {data}=await request(`/${roomId}/join`,{});credential=data.token;sessionStorage.setItem(storeKey(),credential)})()
       try{await joining}catch(error){joining=undefined;throw error}
       // Serialize polling and writes so an older response cannot overwrite a newer one.
-      queue=queue.then(async()=>{if(!stopped)accept((await request(`/${roomId}`)).data)}).catch(error=>{connected=false;message=error.message;emit()})
+      queue=queue.then(async()=>{if(!stopped)accept((await request(`/${roomId}`)).data)}).catch(error=>{connected=false;message=error.message;emitRoom()})
       await queue
-    }catch(error){connected=false;message=(error as Error).message;emit()}
+    }catch(error){connected=false;message=(error as Error).message;emitRoom()}
     if(!stopped)timer=setTimeout(poll,180)
   }
   void poll();return()=>{stopped=true;clearTimeout(timer)}
@@ -48,7 +113,7 @@ export function startRoom(){
 export function readShared<T>(key:string):T|undefined{return snapshot.cells[key]?.value as T|undefined}
 export function writeShared<T>(key:string,update:SetStateAction<T>,fallback:T){
   if(!roomId||!connected)return
-  if(key.startsWith('piece:')&&typeof update!=='function'){queuePose(key,update);return queue}
+  if(isPoseKey(key)&&typeof update!=='function'){queuePose(key,update);return queue}
   queue=queue.then(async()=>{
     for(let attempt=0;attempt<8;attempt++){
       const cell=snapshot.cells[key],old=(cell?.value??fallback) as T
@@ -57,16 +122,33 @@ export function writeShared<T>(key:string,update:SetStateAction<T>,fallback:T){
       accept(data);if(!conflict)return
     }
     throw new Error('Table is busy. Try that action again.')
-  }).catch(error=>{message=error.message;connected=false;emit()})
+  }).catch(error=>{message=error.message;connected=false;emitRoom()})
   return queue
 }
 export function sendDraft(action:DraftAction|{initial:DraftState<any>}){
-  queue=queue.then(async()=>accept((await request(`/${roomId}/draft`,'initial' in action?action:{action})).data)).catch(error=>{message=error.message;emit()})
+  queue=queue.then(async()=>accept((await request(`/${roomId}/draft`,'initial' in action?action:{action})).data)).catch(error=>{message=error.message;emitRoom()})
 }
 export function useSharedState<T>(key:string,initial:T|(()=>T)):[T,(update:SetStateAction<T>)=>void]{
   const [local,setLocal]=useState(initial)
-  const room=useRoom(),value=room.active?(readShared<T>(key)??local):local
+  const room=useRoom()
+  // Subscribe only to this key — pose traffic and other cells do not re-render this hook.
+  useSyncExternalStore(fn=>subscribeKey(key,fn),()=>keyVersion.get(key)??0)
+  const value=room.active?(readShared<T>(key)??local):local
   useEffect(()=>{if(room.active&&room.connected&&readShared(key)===undefined&&room.seat===0)writeShared(key,v=>v,local)},[key,room.active,room.connected,room.seat,local])
   const set=useCallback((update:SetStateAction<T>)=>{if(roomId)writeShared(key,update,local);else setLocal(update)},[key,local])
   return [value,set]
+}
+
+/** Test helpers — not used by the game UI. */
+export const __test={
+  accept,
+  isPoseKey,
+  readSnapshot:()=>snapshot,
+  reset(){
+    snapshot={cells:{},seat:0,players:[]}
+    connected=false;message='Connecting…';roomVersion=0;keyVersion.clear()
+    pendingPoses.clear();poseWriteQueued=false;queue=Promise.resolve()
+  },
+  getPoseWriteQueued:()=>poseWriteQueued,
+  getPendingPoseCount:()=>pendingPoses.size,
 }

@@ -21,6 +21,18 @@ test('concurrent updates reject stale state and retain other pieces',async()=>{
  await api(`/${h.id}/state`,h.token,{key:'piece:two',revision:0,value:3})
  expect(Object.keys((await api(`/${h.id}`,h.token)).data.cells)).toHaveLength(2)
 })
+test('pose writes acknowledge without returning the full room snapshot',async()=>{
+ const {data:h}=await api('','',{})
+ await api(`/${h.id}/state`,h.token,{key:'game',revision:0,value:{selectedId:null}})
+ const pose={source:'tester',detached:false,p:[1,0,2],q:[0,0,0,1],face:[0,0,0,1],dice:[]}
+ const wrote=await api(`/${h.id}/poses`,h.token,{poses:{'piece:card':pose}})
+ expect(wrote.status).toBe(200)
+ expect(wrote.data).toEqual({ok:true})
+ expect(wrote.data.cells).toBeUndefined()
+ const room=await api(`/${h.id}`,h.token)
+ expect(room.data.cells['piece:card'].value).toEqual(pose)
+ expect(room.data.cells.game.value).toEqual({selectedId:null})
+})
 test('complete human draft, private hands, forged-seat rejection and reconnect',async()=>{
  const {data:h}=await api('','',{}),{data:g}=await api(`/${h.id}/join`,'',{})
  const initial=createDraft([['A','B'],['C','D']],[Array.from({length:8},(_,i)=>`g${i}`),Array.from({length:8},(_,i)=>`r${i}`)])
