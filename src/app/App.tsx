@@ -73,7 +73,13 @@ export default function App() {
   const chooseColor=(color:PlayerColor)=>{setPlayerColor(color);try{localStorage.setItem('arena-player-color-v1',color)}catch{/* Keep session selection. */}}
   const [mode, setMode] = useSharedState<PlayMode>('mode','board')
   const rngRef = useRef<Rng>(createMatchRng(42))
-  const [state, setState] = useSharedState<GameState>('game',() => createInitialState())
+  const [state, setState] = useSharedState<GameState>('game',() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('deployment') === '1' || params.get('test') === 'deployment') {
+      return createDeploymentState()
+    }
+    return createInitialState()
+  })
   /** Board-mode selection stays local so grabbing a miniature does not POST the full game cell. */
   const [boardSelectedId, setBoardSelectedId] = useState<string | null>(null)
   /** Pointer-over miniature for Q/E and Shift+wheel rotate (hover wins; no click). */
