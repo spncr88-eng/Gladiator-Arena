@@ -41,7 +41,8 @@ export const DROP_SOUNDS = [
   }
 ]
 const key = 'arena-drop-sound-comparison-v1'
-let selected = 'cinder', volume = 0.7
+// Spencer's approved drop sound: option 3 at 10% volume.
+let selected = 'plastic', volume = 0.1
 try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if ([...DROP_SOUNDS.map(s => s.id), 'original', 'off'].includes(saved.selected)) selected = saved.selected; if (typeof saved.volume === 'number') volume = Math.max(0, Math.min(1, saved.volume)) } catch { /* Defaults */ }
 let audio: HTMLAudioElement | null = null
 let loaded = ''
