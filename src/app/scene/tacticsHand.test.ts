@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { collectTactic, emptyTacticsHands, returnTactic, tacticsCardPosition } from './tacticsHand'
+import { collectTactic, emptyTacticsHands, returnTactics, tacticsCardPosition } from './tacticsHand'
 import { CHARACTER_MAT, CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import type { Player } from './tabletopEquipment'
 import { TACTICS } from './playerBoardLab/tacticsCards'
@@ -8,9 +8,11 @@ describe('initiative hands',()=>{
     const empty=emptyTacticsHands(),id=TACTICS[0].id
     expect(collectTactic(empty,'A','D',id)).toBe(empty)
     const held=collectTactic(empty,'D','D',id)
-    expect(held.D).toEqual([id]);expect(held.A).toEqual([])
+    expect(held.D).toEqual(TACTICS.map(c=>c.id));expect(held.A).toEqual([])
     expect(collectTactic(held,'D','D',id)).toBe(held)
-    expect(returnTactic(held,'D',id).D).toEqual([])
+    const both=collectTactic(held,'A','A',id)
+    const down=returnTactics(both,'D')
+    expect(down.D).toEqual([]);expect(down.A).toEqual(TACTICS.map(c=>c.id))
     expect(collectTactic(empty,'D','D','unknown')).toBe(empty)
   })
   it('lays all cards right of every board and inside the tabletop',()=>{

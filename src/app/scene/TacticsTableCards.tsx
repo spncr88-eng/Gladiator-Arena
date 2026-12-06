@@ -6,7 +6,7 @@ import { COMPONENT_ROOT } from './playerBoardLab/componentCatalog'
 import { TACTICS } from './playerBoardLab/tacticsCards'
 import { PLAYER_COLORS, type Player } from './tabletopEquipment'
 import { TABLE } from './TableSurface'
-import { collectTactic, emptyTacticsHands, returnTactic, tacticsCardPosition } from './tacticsHand'
+import { collectTactic, emptyTacticsHands, returnTactics, tacticsCardPosition } from './tacticsHand'
 import { prepareCardSound, playCardActionSound } from '../dice/cardSound'
 import './tactics-hand.css'
 
@@ -52,11 +52,11 @@ export function TacticsTableCards({localPlayer}: {localPlayer: Player}) {
     </group>)}
     <Html portal={{current:document.body}} calculatePosition={()=>[0,0]} wrapperClass="tactics-overlay-root" style={{pointerEvents:'none',width:'100vw',height:'100vh'}} zIndexRange={[20,20]}><>
       <section className="tactics-hand" aria-label="Your initiative hand">
-        <div className="tactics-hand-heading"><strong>{PLAYER_COLORS[localPlayer].toUpperCase()} · INITIATIVE · {hands[localPlayer].length} CARDS</strong><button onClick={()=>setOpen(v=>!v)}>{open?'Hide hand':'Show hand'}</button></div>
-        {open&&<><div className="tactics-hand-hint">Click your Tactics cards on the table to collect · Click a hand card to return · Alt to read</div>
+        <div className="tactics-hand-heading"><strong>{PLAYER_COLORS[localPlayer].toUpperCase()} · INITIATIVE · {hands[localPlayer].length} CARDS</strong>{hands[localPlayer].length>0&&<button onClick={()=>{prepareCardSound();playCardActionSound('drop');setHands(h=>returnTactics(h,localPlayer));setHover(null)}}>Set cards down</button>}<button onClick={()=>setOpen(v=>!v)}>{open?'Hide hand':'Show hand'}</button></div>
+        {open&&<><div className="tactics-hand-hint">Click any of your Tactics cards to collect all · Set cards down to return all · Alt to read</div>
           <div className="tactics-hand-row">{hands[localPlayer].map(id=>{
             const c=cards.find(c=>c.spec.id===id)!
-            return <button key={id} className="tactics-hand-card" aria-label={`Return ${c.spec.title} to table`} onPointerEnter={()=>setHover(id)} onPointerLeave={()=>setHover(null)} onFocus={()=>setHover(id)} onBlur={()=>setHover(null)} onClick={()=>{prepareCardSound();playCardActionSound('drop');setHands(h=>returnTactic(h,localPlayer,id));setHover(null)}}><img src={c.url} alt={c.spec.title} draggable={false}/></button>
+            return <button key={id} className="tactics-hand-card" aria-label={c.spec.title} onPointerEnter={()=>setHover(id)} onPointerLeave={()=>setHover(null)} onFocus={()=>setHover(id)} onBlur={()=>setHover(null)}><img src={c.url} alt={c.spec.title} draggable={false}/></button>
           })}</div></>}
       </section>
       {open&&alt&&focused&&<div className="tactics-hand-peek" role="img" aria-label={`${focused.spec.title} close-up`}><img src={focused.url} alt={focused.spec.title}/></div>}
