@@ -8,10 +8,14 @@ import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
 import {
-  deploymentHighlights,
+  deploymentHexes,
+  deploymentHighlightColor,
+  hexKey,
+  isTeamDeploymentConfirmed,
   legalMoves,
   type GameState,
 } from '../../rules'
+import type { DeploymentZoneSpec } from './HexBoard'
 import { HexBoard } from './HexBoard'
 import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
@@ -111,6 +115,31 @@ export function ArenaScene({
     return map
   }, [state.gladiators])
 
+  /** Visual-only unified zones; rules/eligibility unchanged. */
+  const deploymentZones = useMemo((): DeploymentZoneSpec[] => {
+    if (state.phase !== 'deployment') return []
+    const teams = new Set(
+      state.gladiators.filter((g) => !g.defeated).map((g) => g.team),
+    )
+    const zones: DeploymentZoneSpec[] = []
+    for (const team of teams) {
+      if (isTeamDeploymentConfirmed(state, team)) continue
+      const hexes = deploymentHexes(team)
+      const zoneKeys = new Set(hexes.map(hexKey))
+      const occupiedKeys = new Set(
+        state.gladiators
+          .filter((g) => !g.defeated && g.team === team && zoneKeys.has(hexKey(g.position)))
+          .map((g) => hexKey(g.position)),
+      )
+      zones.push({
+        color: deploymentHighlightColor(team),
+        hexes,
+        occupiedKeys,
+      })
+    }
+    return zones
+  }, [state])
+
   const closeCam =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cam') === 'close'
@@ -191,11 +220,12 @@ export function ArenaScene({
         <HexBoard
           legalHexes={
             state.phase === 'deployment'
-              ? deploymentHighlights(state)
+              ? []
               : automated && state.activeGladiatorId
                 ? legalMoves(state, state.activeGladiatorId)
                 : []
           }
+          zones={deploymentZones}
           onHexClick={(hex) => {
             if (state.phase === 'deployment') {
               const id =

@@ -9,6 +9,10 @@ import {
   rotateHexUvs,
   tileSurfaceY,
 } from './beveledHexGeometry'
+import {
+  DeploymentZoneOverlay,
+  type DeploymentZoneSpec,
+} from './DeploymentZoneOverlay'
 import { hexesInRadius, hexKey, hexToWorld } from './hexMath'
 import {
   STONE_TEST_CLUSTER,
@@ -40,6 +44,8 @@ function StoneHex({
   unlit,
   highlight,
   highlightColor = '#d4c45a',
+  /** When true, hex stays clickable but skips the per-hex marker (zone overlay owns visuals). */
+  zoneMember = false,
   onHexClick,
 }: {
   hex: HexCoord
@@ -54,6 +60,7 @@ function StoneHex({
   unlit: boolean
   highlight: boolean
   highlightColor?: string
+  zoneMember?: boolean
   onHexClick?: (hex: HexCoord) => void
 }) {
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
@@ -99,6 +106,8 @@ function StoneHex({
     return [top, mkEdge(0.18), mkEdge(0.65)]
   }, [topMap, topNormal, topRoughness, edgeMap, edgeNormal, edgeRoughness, unlit])
 
+  const showMarker = highlight && !zoneMember
+
   return (
     <group>
       <mesh
@@ -115,7 +124,7 @@ function StoneHex({
           document.body.style.cursor = 'auto'
         }}
       />
-      {highlight && (
+      {showMarker && (
         <mesh
           position={[position[0], STONE_TILE_TOP_Y + 0.012, position[2]]}
           rotation={[-Math.PI / 2, 0, 0]}
@@ -151,15 +160,24 @@ function normalizeHighlights(legalHexes: HexHighlight[]): Map<string, string> {
 type Props = {
   legalHexes: HexHighlight[]
   onHexClick: (hex: HexCoord) => void
+  /** Unified deployment zones (outline + tint). Suppresses per-hex markers for those cells. */
+  zones?: DeploymentZoneSpec[]
   /** Diagnostic: MeshBasicMaterial, no lighting contribution. */
   unlit?: boolean
 }
 
-export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
+export function HexBoard({ legalHexes, onHexClick, zones = [], unlit = false }: Props) {
   const highlightByKey = useMemo(
     () => normalizeHighlights(legalHexes),
     [legalHexes],
   )
+  const zoneKeySet = useMemo(() => {
+    const set = new Set<string>()
+    for (const zone of zones) {
+      for (const hex of zone.hexes) set.add(hexKey(hex))
+    }
+    return set
+  }, [zones])
 
   const baseGeometry = useMemo(
     () => createBeveledFlatTopHexGeometry(ARENA_CONFIG.hexSize, TILE_METRICS),
@@ -240,6 +258,7 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
       {tiles.map(({ hex, position, textureIndex, geometry }) => {
         const key = hexKey(hex)
         const color = highlightByKey.get(key)
+        const inZone = zoneKeySet.has(key)
         return (
         <StoneHex
           key={key}
@@ -253,12 +272,18 @@ export function HexBoard({ legalHexes, onHexClick, unlit = false }: Props) {
           edgeNormal={edgeNormal}
           edgeRoughness={edgeRoughness}
           unlit={unlit}
-          highlight={color !== undefined}
+          highlight={color !== undefined || inZone}
           highlightColor={color}
+          zoneMember={inZone}
           onHexClick={onHexClick}
         />
         )
       })}
+      {zones.length > 0 && (
+        <DeploymentZoneOverlay zones={zones} onHexClick={onHexClick} />
+      )}
     </group>
   )
 }
+
+export type { DeploymentZoneSpec }
