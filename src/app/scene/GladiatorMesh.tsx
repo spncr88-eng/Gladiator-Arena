@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
@@ -7,9 +7,9 @@ import { ARENA_CONFIG } from '../../data'
 import type { GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
 import { hexToWorld } from './hexMath'
-import { createGrabAnchor } from './grabAnchor'
+import { MiniatureDrag } from './miniatureDrag'
 import type { TabletopMotion, TablePositions } from './tabletopMotion'
-import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
+import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
 
 type Props = {
   allowDrag?: boolean
@@ -28,8 +28,6 @@ type Props = {
 }
 
 
-const DRAG_LIFT = 0.8
-const DRAG_THRESHOLD_PX = 4
 
 /**
  * Yaw so model +Z aims at (targetX, targetZ) from (fromX, fromZ).
@@ -128,218 +126,179 @@ export const GladiatorModel = memo(function GladiatorModel({
 })
 
 type OrbitLike = { enabled: boolean }
+const typing = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || !!target.closest('input, textarea, select, [role="textbox"], [role="dialog"]'))
 
 export function GladiatorMesh({
-  gladiator,
-  allowDrag = true,
-  selected,
-  onSelect,
-  onPlace,
-  worldPosition,
-  motion,
-  faceWorld,
-  yawOffset,
-  miniature,
+  gladiator, allowDrag = true, selected, onSelect, onPlace,
+  worldPosition, motion, faceWorld, yawOffset, miniature,
 }: Props) {
   const group = useRef<THREE.Group>(null)
+  const shadow = useRef<THREE.Group>(null)
+  const landingShadow = useRef<THREE.Mesh>(null)
+  const ring = useRef<THREE.Mesh>(null)
   const { camera, gl, controls } = useThree()
-  const [lifted, setLifted] = useState(false)
+  const drag = useRef<MiniatureDrag | null>(null)
+  const lowerHeld = useRef(false)
+  const pointer = useRef({ x: 0, y: 0, dirty: false })
+  const pointerId = useRef(0)
+  const controlsWasEnabled = useRef(true)
   const motionRef = useRef(motion)
   motionRef.current = motion
-  const pointer = useRef({ x: 0, y: 0, dirty: false })
-  const dragging = useRef(false)
-  const moved = useRef(false)
-  const grabOffset = useRef({ x: 0, z: 0 })
-  const pointerStart = useRef({ x: 0, y: 0 })
-  const controlsWasEnabled = useRef(true)
-  const groundPlane = useMemo(
-    () => new THREE.Plane(new THREE.Vector3(0, 1, 0), -STONE_TILE_TOP_Y),
-    [],
-  )
   const raycaster = useMemo(() => new THREE.Raycaster(), [])
-  const hitPoint = useMemo(() => new THREE.Vector3(), [])
+  const ndc = useMemo(() => new THREE.Vector2(), [])
 
   const [hexX, , hexZ] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
   const opacity = gladiator.defeated ? 0.35 : 1
   const modelUrl = miniature ? GLADIATOR_MODELS[miniature] : gladiatorModelUrl(gladiator)
+  const baseRadius = miniatureBaseRadius(modelUrl)
   const groundY = STONE_TILE_TOP_Y + (usesLegacyGrounding(modelUrl) ? 0.05 : 0)
-
-  const x = worldPosition?.x ?? hexX
-  const z = worldPosition?.z ?? hexZ
-  const y = lifted ? groundY + DRAG_LIFT : groundY
+  const x = worldPosition?.x ?? hexX, z = worldPosition?.z ?? hexZ
   const rest = useRef({ x, z, groundY })
   rest.current = { x, z, groundY }
-
-  const baseYaw = faceWorld
-    ? yawToward(x, z, faceWorld[0], faceWorld[1])
-    : 0
+  const baseYaw = faceWorld ? yawToward(x, z, faceWorld[0], faceWorld[1]) : 0
   const yaw = baseYaw + yawOffset
 
-  const projectToGround = (clientX: number, clientY: number) => {
+  const pointerRay = (clientX: number, clientY: number) => {
     const rect = gl.domElement.getBoundingClientRect()
-    const ndc = new THREE.Vector2(
-      ((clientX - rect.left) / rect.width) * 2 - 1,
-      -((clientY - rect.top) / rect.height) * 2 + 1,
-    )
+    ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
     raycaster.setFromCamera(ndc, camera)
-    if (!raycaster.ray.intersectPlane(groundPlane, hitPoint)) return null
-    return { x: hitPoint.x, z: hitPoint.z }
+    return raycaster.ray
   }
-
+  const rayRef = useRef(pointerRay)
+  rayRef.current = pointerRay
   const onPlaceRef = useRef(onPlace)
   onPlaceRef.current = onPlace
-  const projectRef = useRef(projectToGround)
-  projectRef.current = projectToGround
   const gladiatorIdRef = useRef(gladiator.id)
   gladiatorIdRef.current = gladiator.id
 
-  // Share a lightweight base solver; update Three transforms without React renders per frame.
-  useFrame(() => {
-    if (!group.current) return
-    const solver = motionRef.current
-    if (dragging.current && pointer.current.dirty) {
-      pointer.current.dirty = false
-      const ground = projectRef.current(pointer.current.x, pointer.current.y)
-      if (ground) solver?.move(gladiatorIdRef.current, { x: ground.x + grabOffset.current.x, z: ground.z + grabOffset.current.z })
+  // Keep transform ownership here. React selection/height renders must never replay old XZ props.
+  const applyPose = () => {
+    const session = drag.current
+    const point = (session?.motion ?? motionRef.current)?.positions[gladiatorIdRef.current] ?? rest.current
+    const height = session?.height ?? 0
+    group.current?.position.set(point.x, rest.current.groundY + height, point.z)
+    if (shadow.current) shadow.current.visible = height === 0
+    // The base footprint stays on the tabletop at the exact drop XZ, independent of light direction.
+    const floorOffset = STONE_TILE_TOP_Y - rest.current.groundY - height
+    if (landingShadow.current) {
+      landingShadow.current.visible = height > 0
+      landingShadow.current.position.y = floorOffset + 0.004
     }
-    const point = solver?.positions[gladiatorIdRef.current] ?? rest.current
-    const height = dragging.current ? DRAG_LIFT : 0
-    group.current.position.set(point.x, rest.current.groundY + height, point.z)
+    if (ring.current) {
+      ring.current.visible = selected || !!session
+      ring.current.position.y = floorOffset + 0.006
+    }
+  }
+  const poseRef = useRef(applyPose)
+  poseRef.current = applyPose
+  useLayoutEffect(() => { applyPose() }, [x, z, groundY, selected])
+  useFrame(() => {
+    if (drag.current && pointer.current.dirty) {
+      pointer.current.dirty = false
+      drag.current.update(rayRef.current(pointer.current.x, pointer.current.y), pointer.current)
+    }
+    applyPose()
   })
 
   useEffect(() => {
-    const restore = () => {
-      pointer.current.dirty = false
-      motionRef.current?.cancel()
-      const point = motionRef.current?.positions[gladiatorIdRef.current] ?? rest.current
-      group.current?.position.set(point.x, rest.current.groundY, point.z)
-      setLifted(false)
-    }
-    const finish = (clientX: number, clientY: number) => {
-      if (!dragging.current) return
-      dragging.current = false
+    const releaseControls = () => {
       document.body.style.cursor = 'auto'
       const orbit = controls as OrbitLike | null
       if (orbit) orbit.enabled = controlsWasEnabled.current
-
-      const ground = projectRef.current(clientX, clientY)
-      pointer.current.dirty = false
-      const current = motionRef.current?.positions[gladiatorIdRef.current] ?? rest.current
-      group.current?.position.set(current.x, rest.current.groundY, current.z)
-      setLifted(false)
-      if (!ground || !moved.current) {
-        moved.current = false
-        restore()
-        return
-      }
-      moved.current = false
-      const solver = motionRef.current
-      solver?.move(gladiatorIdRef.current, { x: ground.x + grabOffset.current.x, z: ground.z + grabOffset.current.z })
-      const positions = solver?.finish()
-      const landed = positions?.[gladiatorIdRef.current] ?? rest.current
-      group.current?.position.set(landed.x, rest.current.groundY, landed.z)
-      onPlaceRef.current(gladiatorIdRef.current, landed, positions)
     }
-    const onMove = (ev: PointerEvent) => {
-      if (!dragging.current) return
-      const dx = ev.clientX - pointerStart.current.x
-      const dy = ev.clientY - pointerStart.current.y
-      if (dx * dx + dy * dy > DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX) {
-        moved.current = true
-      }
-      pointer.current = { x: ev.clientX, y: ev.clientY, dirty: true }
-    }
-    const onUp = (ev: PointerEvent) => finish(ev.clientX, ev.clientY)
     const cancel = () => {
-      if (!dragging.current) return
-      dragging.current = false
-      moved.current = false
-      restore()
-      document.body.style.cursor = 'auto'
-      const orbit = controls as OrbitLike | null
-      if (orbit) orbit.enabled = controlsWasEnabled.current
+      if (!drag.current) return
+      drag.current.cancel()
+      drag.current = null
+      pointer.current.dirty = false
+      poseRef.current()
+      releaseControls()
     }
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') cancel() }
-    window.addEventListener('blur', cancel)
-    window.addEventListener('keydown', escape)
+    const onMove = (event: PointerEvent) => {
+      if (!drag.current || event.pointerId !== pointerId.current) return
+      pointer.current = { x: event.clientX, y: event.clientY, dirty: true }
+    }
+    const onUp = (event: PointerEvent) => {
+      const session = drag.current
+      if (!session || event.button !== 0 || event.pointerId !== pointerId.current) return
+      const positions = session.finish(rayRef.current(event.clientX, event.clientY), { x: event.clientX, y: event.clientY })
+      drag.current = null
+      pointer.current.dirty = false
+      poseRef.current()
+      releaseControls()
+      if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
+    }
+    const lower = (value: boolean) => {
+      lowerHeld.current = value
+      const session = drag.current
+      if (!session) return
+      session.setLowered(value, rayRef.current(pointer.current.x, pointer.current.y), pointer.current)
+      pointer.current.dirty = false
+      poseRef.current()
+    }
+    const down = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { cancel(); return }
+      if (typing(event.target) || event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.key.toLowerCase() === 'z') {
+        if (drag.current) event.preventDefault()
+        lower(true)
+      }
+    }
+    const up = (event: KeyboardEvent) => { if (event.key.toLowerCase() === 'z') lower(false) }
+    const blur = () => { lowerHeld.current = false; cancel() }
+    window.addEventListener('blur', blur)
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', cancel)
     return () => {
+      window.removeEventListener('blur', blur)
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', cancel)
-      window.removeEventListener('blur', cancel)
-      window.removeEventListener('keydown', escape)
-      cancel()
+      blur()
     }
   }, [controls])
 
-  const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
-    if (gladiator.defeated) return
-    if (e.button !== 0) return
-    e.stopPropagation()
-    if (!allowDrag) { onSelect(gladiator.id); return }
-    motionRef.current?.begin()
-    dragging.current = true
-    moved.current = false
-    pointerStart.current = { x: e.clientX, y: e.clientY }
-    onSelect(gladiator.id)
+  const handlePointerDown = (event: ThreeEvent<PointerEvent>) => {
+    if (gladiator.defeated || event.button !== 0 || drag.current) return
+    event.stopPropagation()
+    if (!allowDrag || !motionRef.current) { onSelect(gladiator.id); return }
+    pointerId.current = event.pointerId
+    pointer.current = { x: event.clientX, y: event.clientY, dirty: false }
+    drag.current = new MiniatureDrag(motionRef.current, gladiator.id, event.point, pointerRay(event.clientX, event.clientY), pointer.current, lowerHeld.current)
     const orbit = controls as OrbitLike | null
     controlsWasEnabled.current = orbit?.enabled ?? true
     if (orbit) orbit.enabled = false
     document.body.style.cursor = 'grabbing'
-    const anchor = createGrabAnchor(e.point, { x, z }, DRAG_LIFT)
-    groundPlane.copy(anchor.plane)
-    grabOffset.current = anchor.offset
-    const ground = projectToGround(e.clientX, e.clientY)
-    if (ground) {
-      motionRef.current?.move(gladiator.id, { x: ground.x + anchor.offset.x, z: ground.z + anchor.offset.z })
-      const point = motionRef.current?.positions[gladiator.id] ?? { x, z }
-      group.current?.position.set(point.x, groundY + DRAG_LIFT, point.z)
-      setLifted(true)
-    }
+    applyPose()
+    onSelect(gladiator.id)
   }
 
   return (
-    <group
-      ref={group}
-      position={[x, y, z]}
-      onPointerDown={handlePointerDown}
-      onPointerOver={() => {
-        if (!gladiator.defeated && !dragging.current) {
-          document.body.style.cursor = allowDrag ? 'grab' : 'pointer'
-        }
-      }}
-      onPointerOut={() => {
-        if (!dragging.current) document.body.style.cursor = 'auto'
-      }}
-    >
+    <group ref={group} onPointerDown={handlePointerDown}
+      onPointerOver={() => { if (!gladiator.defeated && !drag.current) document.body.style.cursor = allowDrag ? 'grab' : 'pointer' }}
+      onPointerOut={() => { if (!drag.current) document.body.style.cursor = 'auto' }}>
       <group rotation={[0, yaw, 0]}>
         <GladiatorModel url={modelUrl} opacity={opacity} />
       </group>
-
-      {!gladiator.defeated && (
-        <group visible={!lifted}>
-        <ContactShadows
-          position={[0, 0.001, 0]}
-          opacity={0.78}
-          scale={1.15}
-          blur={0.85}
-          far={0.5}
-          resolution={512}
-          frames={1}
-          color="#100a06"
-        />
+      {!gladiator.defeated && <>
+        <group ref={shadow}>
+          <ContactShadows position={[0, 0.001, 0]} opacity={0.78} scale={1.15} blur={0.85}
+            far={0.5} resolution={512} frames={1} color="#100a06" />
         </group>
-      )}
-
-      {(selected || lifted) && !gladiator.defeated && (
-        <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.48, 0.58, 32]} />
+        <mesh ref={landingShadow} visible={false} rotation={[-Math.PI / 2, 0, 0]} raycast={() => {}}>
+          <circleGeometry args={[baseRadius, 48]} />
+          <meshBasicMaterial color="#100a06" transparent opacity={0.32} depthWrite={false} toneMapped={false} />
+        </mesh>
+        <mesh ref={ring} visible={selected} rotation={[-Math.PI / 2, 0, 0]} raycast={() => {}}>
+          <ringGeometry args={[baseRadius + 0.02, baseRadius + 0.07, 48]} />
           <meshBasicMaterial color="#f5e6a0" toneMapped={false} />
         </mesh>
-      )}
+      </>}
     </group>
   )
 }

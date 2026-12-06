@@ -202,6 +202,7 @@ export default function App() {
           <div id="table-tools" hidden={!toolsOpen}>
             <details className="tool-section"><summary>Controls</summary><div className="panel">
               <p>Left click: select · Left drag: move miniature</p>
+              <p>Hold Z while dragging: lower to the board</p>
               <p>Q / E: turn 60° · Shift + wheel: turn 5°</p>
               <p>Right drag: orbit · Middle drag / WASD: pan</p>
               <p>Wheel: zoom · Space: reset view · Escape: cancel</p>

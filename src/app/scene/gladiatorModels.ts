@@ -13,6 +13,21 @@ export const GLADIATOR_MODELS = {
 } as const
 export type MiniatureId = keyof typeof GLADIATOR_MODELS
 
+// Fitted to the lower 12% of each shipped GLB, excluding protruding weapons and
+// stray rim vertices (95th percentile radius). Selection rings are not colliders.
+const BASE_RADII: Record<string, number> = {
+  [GLADIATOR_MODELS.varro]: 0.335,
+  [GLADIATOR_MODELS.felix]: 0.4,
+  [GLADIATOR_MODELS.talon]: 0.33,
+  [GLADIATOR_MODELS.cassius]: 0.37,
+  [GLADIATOR_MODELS.titus]: 0.43,
+  [GLADIATOR_MODELS.livia]: 0.34,
+  [GLADIATOR_MODELS.brutus]: 0.37,
+  [GLADIATOR_MODELS.decimus]: 0.355,
+  '/models/gladiators/axe/hero.glb': 0.39,
+}
+export const miniatureBaseRadius = (url: string) => BASE_RADII[url] ?? 0.4
+
 const LEGACY_MODELS = {
   A: '/models/gladiators/axe/hero.glb',
   B: GLADIATOR_MODELS.varro,
