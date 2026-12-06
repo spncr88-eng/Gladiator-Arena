@@ -5,11 +5,14 @@ import { drawCombatSymbol } from '../../dice/symbols/drawSymbol'
 import { daggerFaceTexture } from './heroAssets'
 import { componentFace } from './ComponentPieces'
 import { drawMasteryMark } from './masteryGlyphs'
-import { drawDefenseMark } from './diceGlyphs'
+import { ShieldToken } from './ShieldToken'
 import { BY_ID } from './componentCatalog'
 
 /** Flat inventory marker, deliberately without die roll normals. */
-export function BoardToken({id, weapon}: {id:string;weapon?:string}) {
+export function BoardToken(props: {id:string;weapon?:string}) {
+  return ['wood','bronze','iron','steel'].includes(props.id) ? <ShieldToken id={props.id}/> : <SquareToken {...props}/>
+}
+function SquareToken({id, weapon}: {id:string;weapon?:string}) {
   const map=useMemo(()=>{
     const canvas=document.createElement('canvas');canvas.width=canvas.height=512
     const ctx=canvas.getContext('2d')!
@@ -23,9 +26,7 @@ export function BoardToken({id, weapon}: {id:string;weapon?:string}) {
       const family=id.startsWith('mastery-')?id.slice(8):({mace:'blunt','war-hammer':'blunt',axe:'axe',spear:'spear',trident:'spear',dagger:'dagger'} as Record<string,string>)[weapon ?? ''] ?? 'sword'
       ctx.save();ctx.translate(256,256);ctx.scale(1.65,1.65);ctx.translate(-256,-256)
       drawMasteryMark(ctx,'Weapon Reroll '+marks[family]+' Gaps');ctx.restore()
-    } else if (['wood','bronze','iron','steel'].includes(id)) {
-      ctx.save();ctx.translate(256,256);ctx.scale(1.65,1.65);ctx.translate(-256,-256)
-      drawDefenseMark(ctx);ctx.restore()
+
     } else if (!['black','red','conditioning-strength'].includes(id)) {
       const face=componentFace(BY_ID[id],BY_ID[id].faces!.find(f=>f!=='Blank')!)
       ctx.drawImage(face.image as HTMLCanvasElement,-128,-128,768,768);face.dispose()

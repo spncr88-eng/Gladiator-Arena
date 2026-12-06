@@ -50,37 +50,11 @@ function miniGladius(
   ctx.restore()
 }
 
-/** Reroll — circular arrows around a small Roman sword. */
+/** Reroll — Roman sword without circular arrows. */
 export function drawRerollGlyph(ctx: CanvasRenderingContext2D, scale: number) {
   ctx.save()
   ctx.scale(scale / 78, scale / 78)
   paint(ctx)
-
-  // Twin curved arrows
-  ctx.lineWidth = 3.2
-  ctx.strokeStyle = IVORY
-  // Top arc (arrowhead on right)
-  ctx.beginPath()
-  ctx.arc(0, 0, 26, Math.PI * 0.95, Math.PI * 1.85, false)
-  ctx.stroke()
-  ctx.beginPath()
-  ctx.moveTo(22, -14)
-  ctx.lineTo(30, -6)
-  ctx.lineTo(18, -4)
-  ctx.closePath()
-  ctx.fillStyle = IVORY
-  ctx.fill()
-
-  // Bottom arc (arrowhead on left)
-  ctx.beginPath()
-  ctx.arc(0, 0, 26, Math.PI * -0.05, Math.PI * 0.85, false)
-  ctx.stroke()
-  ctx.beginPath()
-  ctx.moveTo(-22, 14)
-  ctx.lineTo(-30, 6)
-  ctx.lineTo(-18, 4)
-  ctx.closePath()
-  ctx.fill()
 
   miniGladius(ctx, 28, 0, 0)
   ctx.restore()

@@ -128,6 +128,20 @@ export function tanWoodSurface(source: HTMLImageElement, face: string, variant: 
   ctx.putImageData(pixels, 0, 0); hc.putImageData(relief, 0, 0)
   if (face === 'Block' || face === 'Double block') {
     // Source coordinates on armor-shield-matched.png (979 × 1607).
+    const icon = defenseShieldArtwork(source, tier, variant)
+    if (face === 'Double block') {
+      ctx.drawImage(icon, 163, 194, 90, 98)
+      ctx.drawImage(icon, 259, 194, 90, 98)
+    } else ctx.drawImage(icon, 177, 161, 158, 171)
+  }
+  const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16
+  const bump = new THREE.CanvasTexture(height); bump.anisotropy = 16
+  surfaceCache.set(key, { map, bump })
+  return { map: map.clone(), bump: bump.clone() }
+}
+
+/** Exact shield cutout shared by dice faces and physical shield tokens. */
+export function defenseShieldArtwork(source: HTMLImageElement, tier: string, variant: number) {
     const icon = document.createElement('canvas'); icon.width = 114; icon.height = 123
     const ink = icon.getContext('2d')!
     ink.beginPath(); ink.moveTo(57, 3); ink.quadraticCurveTo(38, 18, 5, 17)
@@ -151,13 +165,6 @@ export function tanWoodSurface(source: HTMLImageElement, face: string, variant: 
       }
       ink.putImageData(metal, 0, 0)
     }
-    if (face === 'Double block') {
-      ctx.drawImage(icon, 163, 194, 90, 98)
-      ctx.drawImage(icon, 259, 194, 90, 98)
-    } else ctx.drawImage(icon, 177, 161, 158, 171)
-  }
-  const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16
-  const bump = new THREE.CanvasTexture(height); bump.anisotropy = 16
-  surfaceCache.set(key, { map, bump })
-  return { map: map.clone(), bump: bump.clone() }
+
+  return icon
 }

@@ -1,11 +1,9 @@
 import { drawCombatSymbol } from '../../dice/symbols/drawSymbol'
-import { drawRerollMark, drawResourceMark } from './diceGlyphs'
+import { drawResourceMark } from './diceGlyphs'
 
 /** Approved Mastery marks, in the same 512px safe area as the other dice. */
 export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
   if (face.startsWith('Weapon Reroll')) {
-    ctx.save(); ctx.translate(256, 256); ctx.scale(1.25, 1.25); ctx.translate(-256, -256)
-    drawSplitRefresh(ctx, /Axe|Hammer/.test(face)); ctx.restore()
     ctx.save(); ctx.translate(256, 256); ctx.rotate(-Math.PI / 4)
     ctx.fillStyle = '#e8dcc0'; ctx.strokeStyle = '#a8883a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'
     if (face === 'Weapon Reroll Dagger Gaps') ctx.scale(1, 1.65)
@@ -27,7 +25,7 @@ export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
     }
     ctx.restore(); return
   }
-  if (face === 'Reroll') { drawRerollMark(ctx); return }
+  if (face === 'Reroll') { drawMasteryMark(ctx, 'Weapon Reroll Greatsword Gaps'); return }
   if (face === 'Accuracy') { drawCombatSymbol(ctx, 'hit', 512); return }
   if (face === 'Focus +1') { drawResourceMark(ctx, 'thought', '+1'); return }
   if (face === 'Upgrade') {
@@ -62,19 +60,6 @@ export function drawMasteryMark(ctx: CanvasRenderingContext2D, face: string) {
     for (const x of [-27, 0, 27]) { ctx.beginPath(); ctx.arc(x, 19, 4, 0, Math.PI * 2); ctx.fill() }
   }
   ctx.restore()
-}
-
-/** Refresh arrows shared by the approved weapon mastery family. */
-function drawSplitRefresh(ctx: CanvasRenderingContext2D, wideHead: boolean) {
-      // Opposing breaks line up with the diagonal sword, leaving both ends clear.
-      ctx.translate(256, 256)
-      ctx.strokeStyle = '#f3ddb0'; ctx.fillStyle = '#f3ddb0'; ctx.lineWidth = 13; ctx.lineCap = 'round'
-      for (const axis of [-3 * Math.PI / 4, Math.PI / 4]) {
-        const end = axis + Math.PI - (wideHead ? .85 : .46)
-        ctx.beginPath(); ctx.arc(0, 0, 55, axis + (wideHead ? .77 : .38), end); ctx.stroke()
-        ctx.save(); ctx.rotate(end); ctx.translate(55, 0)
-        ctx.fill(new Path2D('M 0 9 L -13 -9 L 13 -9 Z')); ctx.restore()
-      }
 }
 
 const WEAPON_MASTERY_OUTLINES: Record<string, string> = {
