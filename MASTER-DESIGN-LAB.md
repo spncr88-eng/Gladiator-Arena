@@ -55,3 +55,5 @@ Dice in the tray support individual and rectangle selection. Hold left mouse on 
 The manual roll box now uses the same 16 mm opposite-face D8 size as the numbered reference (about 44% of the previous roll-box width); the comparison strip reflects this current size. Historical 36.30 mm tray measurements above describe the earlier oversized dice. Dedicated red, black and white rim buttons each add one matching die per click. The general die selector remains available.
 
 Roll-box dice now tumble with a randomized sideways toss and varied bounce height. Landing paths stay inside the tray walls and preserve individual selection and carrying with the box.
+
+Tray dice now have collision footprints that enclose their spinning corners, gentle momentum exchange, wall rebounds and friction. Dropping dice onto each other separates them; picked-up dice remain under pointer control.

@@ -10,29 +10,34 @@ import { TRAY_D8_TIP_WORLD } from './diceDimensions'
 import { TABLE } from './TableSurface'
 import { advanceDieToss, type DieToss } from './tabletopSelection'
 import { playTossSound, playClackSound, prepareTabletopAudio } from '../dice/diceSound'
+import { stepBoxDiceCollisions, type BoxDiceBody } from './boxDiceCollisions'
 import { startBoxDieToss } from './boxDieToss'
 import { diceBoxRestPosition, dropBoxDie, BOX_SCALE as SCALE } from './diceBoxPlacement'
 const START:[number,number,number]=[7.8,TABLE.topY+.12*SCALE+.008,8]
-function BoxDie({id,x,z,nonce,onResult,halfW,halfD}:{id:string;x:number;z:number;nonce:number;onResult:()=>void;halfW:number;halfD:number}) {
+function BoxDie({id,x,z,nonce,onResult,halfW,halfD,bodies}:{id:string;x:number;z:number;nonce:number;onResult:()=>void;halfW:number;halfD:number;bodies:Set<BoxDiceBody>}) {
  const scene=useThree(s=>s.scene),carrier=useRef<THREE.Object3D|null>(null)
  const root=useRef<THREE.Group>(null),last=useRef(nonce),toss=useRef<DieToss|null>(null)
- const finish=()=>{if(toss.current){advanceDieToss(toss.current,toss.current.duration);toss.current=null;onResult()}}
- const rollDie=()=>{if(!root.current)return;finish();let mesh:THREE.Mesh|undefined;root.current.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.rollNormals)mesh=o});if(mesh){toss.current=startBoxDieToss(mesh,root.current.parent!.parent!,carrier.current!,halfW,halfD)}}
- useEffect(()=>{const piece=root.current!.parent!.parent!;carrier.current=piece.parent;return()=>{if(piece.parent!==carrier.current)piece.removeFromParent()}},[])
+ const body=useRef<BoxDiceBody|null>(null)
+ const finish=()=>{body.current?.velocity.set(0,0);if(toss.current){toss.current.origin.copy(toss.current.mover.position);advanceDieToss(toss.current,toss.current.duration);toss.current=null;onResult()}}
+ const rollDie=()=>{if(!root.current)return;finish();let mesh:THREE.Mesh|undefined;root.current.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.rollNormals)mesh=o});if(mesh){toss.current=startBoxDieToss(mesh,root.current.parent!.parent!,carrier.current!,halfW,halfD);if(toss.current&&body.current&&body.current.piece.parent===carrier.current){body.current.velocity.set(toss.current.travel.x*3.3,toss.current.travel.z*3.3);toss.current.travel.set(0,0,0)}}}
+ useEffect(()=>{const piece=root.current!.parent!.parent!;carrier.current=piece.parent;let mesh:THREE.Mesh|undefined;root.current!.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.rollNormals)mesh=o});if(mesh){body.current={piece,mesh,velocity:new THREE.Vector2()};bodies.add(body.current)}return()=>{if(body.current)bodies.delete(body.current);if(piece.parent!==carrier.current)piece.removeFromParent()}},[])
  const drop=useCallback((world:THREE.Vector3)=>{
   return dropBoxDie(scene,carrier.current!,root.current!.parent!.parent!,world,halfW,halfD)
  },[scene,halfW,halfD])
  useFrame((_,dt)=>{
   if(last.current!==nonce&&root.current){last.current=nonce;rollDie()}
+  if(toss.current&&body.current?.piece.parent===carrier.current)toss.current.origin.copy(toss.current.mover.position)
   if(toss.current&&advanceDieToss(toss.current,dt)){onResult();toss.current=null;playClackSound(.4)}
- })
+ },-1)
  return <TabletopPiece position={[x,.015,z]} onDrop={drop} onRoll={rollDie}><group ref={root} onPointerDown={finish}><ComponentDie id={id} diameter={TRAY_D8_TIP_WORLD/SCALE}/></group></TabletopPiece>
 }
 
 export function MovableDiceBox() {
+ const bodies=useMemo(()=>new Set<BoxDiceBody>(),[]),tray=useRef<THREE.Group>(null)
  const box=useDiceBox()!
  const dice=useMemo(()=>Object.entries(box.pool.rows).flatMap(([row,ids])=>ids.map((id,i)=>({id,key:row+':'+i}))),[box.pool.rows])
  const layout=boxLayout(dice.length),w=layout.halfW*2,d=layout.halfD*2
+ useFrame((_,dt)=>{if(tray.current)stepBoxDiceCollisions([...bodies],tray.current,layout.halfW,layout.halfD,dt)})
  const [nonce,setNonce]=useState(0),[rolling,setRolling]=useState(false)
  const done=useRef(new Set<string>()),expected=useRef(0)
  const [extra,setExtra]=useState('black')
@@ -44,12 +49,12 @@ export function MovableDiceBox() {
  const [previous,setPrevious]=useState(signature)
  if(previous!==signature){setPrevious(signature);setRolling(false)}
  return <TabletopPiece position={START} onDrop={drop} onRoll={roll} dragHandleOnly>
-  <group name="Movable_roll_box" scale={SCALE}>
+  <group ref={tray} name="Movable_roll_box" scale={SCALE}>
    <GrabHandle x={layout.halfW-.12} z={layout.halfD+.28}/>
    <mesh position={[0,-.06,0]} receiveShadow><boxGeometry args={[w,.12,d]}/><meshStandardMaterial color="#3a3228" roughness={.9}/></mesh>
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,.01,0]} receiveShadow><planeGeometry args={[w-.35,d-.35]}/><meshStandardMaterial color="#2c4a38" roughness={1}/></mesh>
    {[[0,.425,-d/2+.11,w,.85,.22],[0,.425,d/2-.11,w,.85,.22],[-w/2+.11,.425,0,.22,.85,d],[w/2-.11,.425,0,.22,.85,d]].map((v,i)=><mesh key={i} position={[v[0],v[1],v[2]]} castShadow><boxGeometry args={[v[3],v[4],v[5]]}/><meshStandardMaterial color="#5a4a38" roughness={.75}/></mesh>)}
-   {dice.map((die,i)=><BoxDie key={signature+die.key} id={die.id} x={(i%layout.columns-(layout.columns-1)/2)*.92} z={(Math.floor(i/layout.columns)-(layout.rows-1)/2)*.92} nonce={nonce} halfW={layout.halfW} halfD={layout.halfD} onResult={()=>{done.current.add(die.key);if(done.current.size>=expected.current)setRolling(false)}}/>)}
+   {dice.map((die,i)=><BoxDie key={signature+die.key} id={die.id} x={(i%layout.columns-(layout.columns-1)/2)*.92} z={(Math.floor(i/layout.columns)-(layout.rows-1)/2)*.92} nonce={nonce} halfW={layout.halfW} halfD={layout.halfD} bodies={bodies} onResult={()=>{done.current.add(die.key);if(done.current.size>=expected.current)setRolling(false)}}/>)}
    <mesh position={[0,.75,layout.halfD+.26]} castShadow><boxGeometry args={[w,.2,.76]}/><meshStandardMaterial color="#5a4a38" roughness={.75}/></mesh>
    <RimButton label={rolling?'ROLLING…':'ROLL '+dice.length} x={-.85} z={layout.halfD+.25} width={1.45} color="#315b39" disabled={rolling||!dice.length} onClick={roll}/>
    <RimButton label="CLEAR" x={.85} z={layout.halfD+.25} width={1.05} onClick={box.clear}/>
