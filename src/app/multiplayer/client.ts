@@ -94,7 +94,17 @@ async function request(path:string,body?:unknown) {
 
 export function roomStatus(){return {active:!!roomId,connected,message,seat:snapshot.seat,players:snapshot.players,draft:snapshot.draft,cells:snapshot.cells}}
 export function useRoom(){useSyncExternalStore(subscribeRoom,()=>roomVersion);return roomStatus()}
-export async function createRoom(){const {data}=await request('',{});sessionStorage.setItem(`arena-room-${data.id}`,data.token);location.href=`/?setup=draft&room=${data.id}`}
+/** True when the URL asks to skip the opening draft and land on the shared board. */
+export function skipOpeningDraft(search=typeof location==='undefined'?'':location.search){
+  const params=new URLSearchParams(search)
+  return params.get('setup')==='multiplayer'||params.get('skipDraft')==='1'
+}
+export async function createRoom(){
+  const {data}=await request('',{})
+  sessionStorage.setItem(`arena-room-${data.id}`,data.token)
+  // Keep ?setup=draft as the normal host path; multiplayer/skipDraft jump straight to the board.
+  location.href=skipOpeningDraft()?`/?setup=multiplayer&room=${data.id}`:`/?setup=draft&room=${data.id}`
+}
 export function startRoom(){
   if(!roomId)return()=>{}
   let stopped=false,timer:ReturnType<typeof setTimeout>

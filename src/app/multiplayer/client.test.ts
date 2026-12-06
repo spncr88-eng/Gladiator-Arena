@@ -1,5 +1,13 @@
 import { afterEach, expect, test } from 'vitest'
-import { __test, readShared } from './client'
+import { __test, readShared, skipOpeningDraft } from './client'
+
+test('skipOpeningDraft matches setup=multiplayer and skipDraft=1', () => {
+  expect(skipOpeningDraft('')).toBe(false)
+  expect(skipOpeningDraft('?setup=draft')).toBe(false)
+  expect(skipOpeningDraft('?setup=multiplayer')).toBe(true)
+  expect(skipOpeningDraft('?skipDraft=1')).toBe(true)
+  expect(skipOpeningDraft('?setup=multiplayer&room=abc')).toBe(true)
+})
 
 afterEach(() => __test.reset())
 
