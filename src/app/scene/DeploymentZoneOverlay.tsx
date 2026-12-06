@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
-import { Line } from '@react-three/drei'
+import { Line, useThree } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
-import { hexKey } from '../../rules'
+import { hexKey, inArena } from '../../rules'
 import { TILE_METRICS, tileSurfaceY } from './beveledHexGeometry'
-import { hexToWorld } from './hexMath'
+import { hexToWorld, worldToHex } from './hexMath'
 import {
   flatTopCorners,
   outlinePolylines,
@@ -20,14 +21,24 @@ export type DeploymentZoneSpec = {
   occupiedKeys: ReadonlySet<string>
 }
 
-const FILL = 0.14
-const FILL_HOVER = 0.28
-const FILL_OCCUPIED = 0.26
-const OUTLINE_OPACITY = 0.9
+type HexVisualState = 'idle' | 'hover' | 'occupied'
 
-function hexFillGeometry(hex: HexCoord, y: number): THREE.BufferGeometry {
-  // Slightly inset so fills sit inside the outline stroke.
-  const corners = flatTopCorners(hex, ARENA_CONFIG.hexSize, 0.97)
+const FILL: Record<HexVisualState, number> = {
+  idle: 0.12,
+  hover: 0.34,
+  occupied: 0.42,
+}
+
+const HEX_LINE: Record<Exclude<HexVisualState, 'idle'>, { width: number; opacity: number }> = {
+  hover: { width: 2.4, opacity: 0.92 },
+  occupied: { width: 3.1, opacity: 1 },
+}
+
+const ZONE_OUTLINE = { width: 2.1, opacity: 0.78 }
+const WARM_CENTER = '#fff1c2'
+
+function hexFillGeometry(hex: HexCoord, y: number, scale: number): THREE.BufferGeometry {
+  const corners = flatTopCorners(hex, ARENA_CONFIG.hexSize, scale)
   const [cx, , cz] = hexToWorld(hex, ARENA_CONFIG.hexSize)
   const positions = [cx, y, cz]
   for (const c of corners) positions.push(c.x, y, c.z)
@@ -39,65 +50,121 @@ function hexFillGeometry(hex: HexCoord, y: number): THREE.BufferGeometry {
   return geo
 }
 
-function ZoneFillHex({
+function hexOutlinePoints(
+  hex: HexCoord,
+  y: number,
+  scale = 1,
+): [number, number, number][] {
+  const corners = flatTopCorners(hex, ARENA_CONFIG.hexSize, scale)
+  const pts = corners.map((c) => [c.x, y, c.z] as [number, number, number])
+  pts.push(pts[0]!)
+  return pts
+}
+
+function ZoneHex({
   hex,
   color,
-  occupied,
+  visual,
   interactive,
   onHexClick,
 }: {
   hex: HexCoord
   color: string
-  occupied: boolean
+  visual: HexVisualState
   interactive: boolean
   onHexClick?: (hex: HexCoord) => void
 }) {
-  const [hovered, setHovered] = useState(false)
-  const geometry = useMemo(
-    () => hexFillGeometry(hex, ZONE_Y + 0.008),
+  const fillGeo = useMemo(
+    () => hexFillGeometry(hex, ZONE_Y + 0.008, 0.97),
     [hex],
   )
-
-  const opacity = occupied ? FILL_OCCUPIED : hovered ? FILL_HOVER : FILL
+  const warmGeo = useMemo(
+    () => hexFillGeometry(hex, ZONE_Y + 0.01, 0.55),
+    [hex],
+  )
+  const outline = useMemo(
+    () => hexOutlinePoints(hex, ZONE_Y + 0.016, 1),
+    [hex],
+  )
+  const glowOutline = useMemo(
+    () => hexOutlinePoints(hex, ZONE_Y + 0.014, 1.035),
+    [hex],
+  )
   const handle = (e: ThreeEvent<MouseEvent>) => {
     if (!interactive || !onHexClick) return
     e.stopPropagation()
     onHexClick(hex)
   }
+  const accent = visual === 'idle' ? null : HEX_LINE[visual]
 
   return (
-    <mesh
-      geometry={geometry}
-      onClick={handle}
-      onPointerOver={(e) => {
-        if (!interactive) return
-        e.stopPropagation()
-        setHovered(true)
-        document.body.style.cursor = 'pointer'
-      }}
-      onPointerOut={() => {
-        setHovered(false)
-        document.body.style.cursor = 'auto'
-      }}
-    >
-      <meshBasicMaterial
-        color={color}
-        transparent
-        opacity={opacity}
-        depthWrite={false}
-        toneMapped={false}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
+    <group>
+      <mesh
+        geometry={fillGeo}
+        onClick={handle}
+        onPointerOver={(e) => {
+          if (!interactive) return
+          e.stopPropagation()
+          document.body.style.cursor = 'pointer'
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = 'auto'
+        }}
+      >
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={FILL[visual]}
+          depthWrite={false}
+          toneMapped={false}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+
+      {visual === 'occupied' && (
+        <mesh geometry={warmGeo}>
+          <meshBasicMaterial
+            color={WARM_CENTER}
+            transparent
+            opacity={0.38}
+            depthWrite={false}
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      )}
+
+      {accent && (
+        <>
+          <Line
+            points={glowOutline}
+            color={color}
+            lineWidth={visual === 'occupied' ? 5.5 : 4}
+            transparent
+            opacity={visual === 'occupied' ? 0.28 : 0.2}
+            depthWrite={false}
+            toneMapped={false}
+          />
+          <Line
+            points={outline}
+            color={color}
+            lineWidth={accent.width}
+            transparent
+            opacity={accent.opacity}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </>
+      )}
+    </group>
   )
 }
 
-function ZoneOutline({ hexes, color }: { hexes: HexCoord[]; color: string }) {
+function ZonePerimeter({ hexes, color }: { hexes: HexCoord[]; color: string }) {
   const polylines = useMemo(
-    () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + 0.015),
+    () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + 0.018),
     [hexes],
   )
-
   return (
     <group>
       {polylines.map((points, i) => (
@@ -105,9 +172,9 @@ function ZoneOutline({ hexes, color }: { hexes: HexCoord[]; color: string }) {
           key={i}
           points={points}
           color={color}
-          lineWidth={2.25}
+          lineWidth={ZONE_OUTLINE.width}
           transparent
-          opacity={OUTLINE_OPACITY}
+          opacity={ZONE_OUTLINE.opacity}
           depthWrite={false}
           toneMapped={false}
         />
@@ -116,31 +183,115 @@ function ZoneOutline({ hexes, color }: { hexes: HexCoord[]; color: string }) {
   )
 }
 
+/** Pointer → table plane → hex, so drag-over highlights work even when the mini blocks the tile. */
+function usePointerHexKey(enabled: boolean): string | null {
+  const { camera, gl } = useThree()
+  const [key, setKey] = useState<string | null>(null)
+  const scratch = useMemo(
+    () => ({
+      ndc: new THREE.Vector2(),
+      raycaster: new THREE.Raycaster(),
+      plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -ZONE_Y),
+      hit: new THREE.Vector3(),
+      pointer: { x: 0, y: 0, active: false },
+    }),
+    [],
+  )
+
+  useEffect(() => {
+    if (!enabled) {
+      setKey(null)
+      return
+    }
+    const el = gl.domElement
+    const onMove = (event: PointerEvent) => {
+      scratch.pointer.x = event.clientX
+      scratch.pointer.y = event.clientY
+      scratch.pointer.active = true
+    }
+    const onLeave = () => {
+      scratch.pointer.active = false
+      setKey(null)
+    }
+    el.addEventListener('pointermove', onMove)
+    el.addEventListener('pointerleave', onLeave)
+    return () => {
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerleave', onLeave)
+    }
+  }, [enabled, gl, scratch])
+
+  useFrame(() => {
+    if (!enabled || !scratch.pointer.active) {
+      return
+    }
+    const rect = gl.domElement.getBoundingClientRect()
+    scratch.ndc.set(
+      ((scratch.pointer.x - rect.left) / rect.width) * 2 - 1,
+      -((scratch.pointer.y - rect.top) / rect.height) * 2 + 1,
+    )
+    scratch.raycaster.setFromCamera(scratch.ndc, camera)
+    const hit = scratch.raycaster.ray.intersectPlane(scratch.plane, scratch.hit)
+    const next =
+      hit && inArena(worldToHex(hit.x, hit.z, ARENA_CONFIG.hexSize))
+        ? hexKey(worldToHex(hit.x, hit.z, ARENA_CONFIG.hexSize))
+        : null
+    setKey((prev) => (prev === next ? prev : next))
+  })
+
+  return key
+}
+
 type Props = {
   zones: DeploymentZoneSpec[]
   onHexClick?: (hex: HexCoord) => void
 }
 
-/** Unified deployment fills + continuous perimeter; hover/occupied brighten a single hex. */
+/**
+ * Unified zone perimeter + per-hex idle/hover/occupied states
+ * (hover while dragging a gladiator over a tile, warm center when placed).
+ */
 export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
+  const zoneKeySet = useMemo(() => {
+    const set = new Set<string>()
+    for (const zone of zones) for (const hex of zone.hexes) set.add(hexKey(hex))
+    return set
+  }, [zones])
+  const occupiedAll = useMemo(() => {
+    const set = new Set<string>()
+    for (const zone of zones) for (const key of zone.occupiedKeys) set.add(key)
+    return set
+  }, [zones])
+
+  const pointerKey = usePointerHexKey(zones.length > 0)
+  const hoverKey =
+    pointerKey && zoneKeySet.has(pointerKey) && !occupiedAll.has(pointerKey)
+      ? pointerKey
+      : null
+
   return (
     <group>
       {zones.map((zone) => (
         <group key={zone.color + zone.hexes.map(hexKey).join('|')}>
           {zone.hexes.map((hex) => {
             const key = hexKey(hex)
+            const visual: HexVisualState = zone.occupiedKeys.has(key)
+              ? 'occupied'
+              : hoverKey === key
+                ? 'hover'
+                : 'idle'
             return (
-              <ZoneFillHex
+              <ZoneHex
                 key={key}
                 hex={hex}
                 color={zone.color}
-                occupied={zone.occupiedKeys.has(key)}
+                visual={visual}
                 interactive={Boolean(onHexClick)}
                 onHexClick={onHexClick}
               />
             )
           })}
-          <ZoneOutline hexes={zone.hexes} color={zone.color} />
+          <ZonePerimeter hexes={zone.hexes} color={zone.color} />
         </group>
       ))}
     </group>
