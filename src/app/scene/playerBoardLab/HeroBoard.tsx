@@ -5,14 +5,14 @@ import { engravingTexture } from './heroAssets'
 import { equipmentDice, type Player } from '../tabletopEquipment'
 import { TabletopPiece, useEquipmentCards } from '../TabletopPieces'
 import { attachCardBacks, CARD_BACK_URL } from './cardBacks'
-import { useEffect, useMemo } from 'react'
+import { Suspense, startTransition, useEffect, useMemo, useState } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { type CardId, type Settings, type Slot } from './layout'
 import { HERO, createHeroLayout, cubePositions, diePositions, reactionSlots } from './heroLayout'
-import { HERO_ASSET, createComponentAssets, type HeroCardAsset } from './heroAssets'
+import { HERO_ASSET, createComponentAssets, ensureCardDataUrl, type HeroCardAsset } from './heroAssets'
 import { deckGeometry, pocketRects } from './heroGeometry'
 import { OrnatePocket, OrnateWell, OrnateReactionsLabel, OrnateCrest, ornateCrop } from './ornateBoardArt'
 import { ornateMaterial } from './ornateMaterial'
@@ -23,13 +23,72 @@ import { BoardToken } from './BoardToken'
 // One texture set shared by the four arena boards and library in this page.
 // The image-loader cache owns its lifetime; avoid rebuilding during Suspense retries.
 const cardSets = new WeakMap<HTMLImageElement, Record<string, HeroCardAsset>>()
+
+/** Opening-draft / library path: full catalog with inspect data URLs. */
 export function sharedCards(sources: THREE.Texture[], back: HTMLImageElement) {
   let cards = cardSets.get(back)
   if (!cards) {
-    cards = attachCardBacks(createComponentAssets(Object.fromEntries(SHEETS.map((name, i) => [name, sources[i + 1].image as HTMLImageElement]))), back)
+    const sheets = Object.fromEntries(SHEETS.map((name, i) => [name, sources[i + 1]!.image as HTMLImageElement]))
+    cards = attachCardBacks(createComponentAssets(sheets, { dataUrls: true }), back, { dataUrls: true, fast: false })
     cardSets.set(back, cards)
   }
   return cards
+}
+
+const boardCardCache = new WeakMap<HTMLImageElement, Record<string, HeroCardAsset>>()
+/** Only one board runs the full-catalog fill + inspect URL encoding. */
+let catalogFill: Promise<void> | null = null
+
+function reactionIdsFor(settings: Settings) {
+  return settings.reactionSet === 'advanced'
+    ? ['heavy-block', 'brace', 'counterblow', 'dodge-2']
+    : ['dodge-1', 'dodge-2', 'block', 'brace']
+}
+
+/** Cards that sit on a populated hero board (not the full library). */
+export function boardCardIds(settings: Settings): string[] {
+  return [
+    'helmet', 'cuirass', 'greaves', settings.offhand, settings.weapon, settings.gladiator,
+    ...reactionIdsFor(settings),
+  ]
+}
+
+function yieldFrame() {
+  return new Promise<void>(resolve => {
+    requestAnimationFrame(() => resolve())
+  })
+}
+
+function previewFromCards(
+  cards: Record<string, HeroCardAsset>,
+  settings: Settings,
+  { encodeUrls = false, includeCatalog = false }: { encodeUrls?: boolean; includeCatalog?: boolean } = {},
+): CardPreview[] {
+  const ids: Record<string, string> = {
+    helmet: 'helmet', cuirass: 'cuirass', greaves: 'greaves',
+    shield: settings.offhand, weapon: settings.weapon, gladiator: settings.gladiator,
+    reaction: settings.reactionSet === 'advanced' ? 'heavy-block' : 'dodge-1',
+  }
+  const slotPreviews = Object.entries(ids).map(([id, componentId]) => {
+    const card = cards[componentId]
+    return {
+      id, componentId, title: card?.title ?? componentId,
+      url: card ? (encodeUrls ? ensureCardDataUrl(card) : card.url) : '',
+      backUrl: card?.backUrl, sample: false,
+    }
+  })
+  if (!includeCatalog) return slotPreviews
+  return [
+    ...slotPreviews,
+    ...CATALOG.map(c => {
+      const card = cards[c.id]
+      return {
+        id: 'component:' + c.id, componentId: c.id, title: c.title,
+        url: card ? (encodeUrls ? ensureCardDataUrl(card) : card.url) : '',
+        backUrl: card?.backUrl, sample: false,
+      }
+    }),
+  ]
 }
 
 export function HeroEnvironment() {
@@ -84,6 +143,110 @@ function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' 
   </RoundedBox>
 }
 
+/**
+ * Loads sheet PNGs then builds only the cards on this board, chunked across frames.
+ * Full catalog + inspect data URLs fill in after the board is already interactive.
+ */
+function HeroBoardCards({
+  settings: s,
+  back,
+  player,
+  loadout,
+  onInspect,
+  onCards,
+  layout,
+}: {
+  settings: Settings
+  back: THREE.Texture
+  player?: Player
+  loadout?: { stamina: { max: number; current: number }; dice: import('../boardDiceInventory').BoardDie[] }
+  onInspect: (id: CardPreview['id']) => void
+  onCards: (cards: CardPreview[]) => void
+  layout: ReturnType<typeof createHeroLayout>
+}) {
+  const textures = useTexture(SHEETS.map(name => COMPONENT_ROOT + name + '.png'))
+  const [cards, setCards] = useState<Record<string, HeroCardAsset> | null>(null)
+  const neededIds = useMemo(
+    () => new Set(boardCardIds(s)),
+    [s.gladiator, s.offhand, s.weapon, s.reactionSet],
+  )
+
+  useEffect(() => {
+    let cancelled = false
+    const backImage = back.image as HTMLImageElement
+    const sheets = Object.fromEntries(SHEETS.map((name, i) => [name, textures[i]!.image as HTMLImageElement]))
+
+    const run = async () => {
+      let cache = boardCardCache.get(backImage)
+      if (!cache) {
+        cache = {}
+        boardCardCache.set(backImage, cache)
+      }
+
+      // Phase 1: only cards visible on this mat — no toDataURL, fast backs.
+      const missing = [...neededIds].filter(id => !cache![id])
+      if (missing.length) {
+        const built = createComponentAssets(sheets, { onlyIds: new Set(missing), dataUrls: false })
+        attachCardBacks(built, backImage, { dataUrls: false, fast: true })
+        Object.assign(cache, built)
+        await yieldFrame()
+        if (cancelled) return
+      }
+
+      const boardCards = Object.fromEntries([...neededIds].map(id => [id, cache![id]!]).filter(([, c]) => c))
+      startTransition(() => { if (!cancelled) setCards(boardCards) })
+      // Slot previews without PNG encoding — keeps the board mount off the main-thread cliff.
+      onCards(previewFromCards(boardCards, s, { encodeUrls: false, includeCatalog: false }))
+
+      // Phase 2: one shared catalog fill + sparse URL encoding across frames.
+      if (!catalogFill) {
+        catalogFill = (async () => {
+          const remaining = CATALOG.filter(c => c.sheet && c.rect && sheets[c.sheet!] && !cache![c.id]).map(c => c.id)
+          for (let i = 0; i < remaining.length; i += 3) {
+            await yieldFrame()
+            const batch = new Set(remaining.slice(i, i + 3))
+            const built = createComponentAssets(sheets, { onlyIds: batch, dataUrls: false })
+            attachCardBacks(built, backImage, { dataUrls: false, fast: true })
+            Object.assign(cache!, built)
+          }
+          const ids = Object.keys(cache!)
+          for (let i = 0; i < ids.length; i += 2) {
+            await yieldFrame()
+            for (const id of ids.slice(i, i + 2)) ensureCardDataUrl(cache![id]!)
+          }
+        })()
+      }
+      await catalogFill
+      if (cancelled) return
+      onCards(previewFromCards(cache!, s, { encodeUrls: true, includeCatalog: true }))
+    }
+
+    void run()
+    return () => { cancelled = true }
+  }, [textures, back, neededIds, s, onCards])
+
+  if (!cards) return null
+
+  const reactionIds = reactionIdsFor(s)
+  const shownIds: Record<CardId, string> = {
+    helmet: 'helmet', cuirass: 'cuirass', greaves: 'greaves',
+    shield: s.offhand, weapon: s.weapon, gladiator: s.gladiator, reaction: reactionIds[0]!,
+  }
+  return <>
+    {layout.cards.map(slot => {
+      const asset = cards[shownIds[slot.id]]
+      if (!s.populated || loadout || !asset) return null
+      return <Card key={slot.id} player={player} slot={slot} asset={asset} inspectionId={'component:' + shownIds[slot.id]} onInspect={onInspect} />
+    })}
+    {reactionSlots(layout.reactions).map((slot, i) => {
+      const asset = cards[reactionIds[i]!]
+      if (!s.populated || loadout || !(i < 2 || s.progression === 'full') || !asset) return null
+      return <Card key={`reaction-${i}`} player={player} cardSlot={`reaction-${i}`} slot={slot} asset={asset}
+        inspectionId={'component:' + reactionIds[i]} onInspect={onInspect} />
+    })}
+  </>
+}
+
 export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples', resourceCubes = true, player, loadout }: {
   loadout?: {stamina:{max:number;current:number};dice:import('../boardDiceInventory').BoardDie[]};
   player?:Player;
@@ -92,28 +255,21 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
   const sheet = characterSheet(s)
   const stamina = loadout?.stamina ?? sheet.stamina
   const diceBox = useDiceBox()
-  const equipped=useEquipmentCards()
-  const suppliedDice=player?equipmentDice(equipped,player):[]
+  const equipped = useEquipmentCards()
+  const suppliedDice = player ? equipmentDice(equipped, player) : []
+  // Board shell only — do not wait on the ~82MB component sheet atlas.
   const back = useTexture(CARD_BACK_URL)
   const sand = useTexture(HERO_ASSET + (surface === 'parchment' || surface === 'sand' ? 'ornate-sand-deck.png' : 'ornate-sand-' + surface + '.png'))
   const approved = useTexture(HERO_ASSET + 'ornate-approved.png').image as HTMLImageElement
-  const sources = useTexture([HERO_ASSET + 'ornate-empty-deck.png', ...SHEETS.map(name => COMPONENT_ROOT + name + '.png'),
-    '/models/arena/tile-edges/sandstone-edge-normal.png', '/models/arena/tile-edges/sandstone-edge-color.png'])
-  const deck = sources[0], stoneEdge = sources[SHEETS.length + 2]
+  const sources = useTexture([
+    HERO_ASSET + 'ornate-empty-deck.png',
+    '/models/arena/tile-edges/sandstone-edge-normal.png',
+    '/models/arena/tile-edges/sandstone-edge-color.png',
+  ])
+  const deck = sources[0]!, stoneEdge = sources[2]!
   const { width, depth } = s
   const layout = useMemo(() => createHeroLayout({ width, depth }), [width, depth])
   const geometry = useMemo(() => deckGeometry(width, depth, pocketRects(layout)), [width, depth, layout])
-  const cards = sharedCards(sources, back.image as HTMLImageElement)
-  const reactionIds = s.reactionSet === 'advanced' ? ['heavy-block','brace','counterblow','dodge-2'] : ['dodge-1','dodge-2','block','brace']
-  const shownIds: Record<CardId,string> = {helmet:'helmet',cuirass:'cuirass',greaves:'greaves',shield:s.offhand,weapon:s.weapon,gladiator:s.gladiator,reaction:reactionIds[0]}
-  const shown = Object.fromEntries(Object.entries(shownIds).map(([slot,id])=>[slot,cards[id]])) as Record<CardId,HeroCardAsset>
-  useEffect(() => {
-    const ids: Record<string,string> = {helmet:'helmet',cuirass:'cuirass',greaves:'greaves',shield:s.offhand,weapon:s.weapon,gladiator:s.gladiator,reaction:s.reactionSet==='advanced'?'heavy-block':'dodge-1'}
-    onCards([
-      ...Object.entries(ids).map(([id,componentId])=>({id,componentId,title:cards[componentId].title,url:cards[componentId].url,backUrl:cards[componentId].backUrl,sample:false})),
-      ...CATALOG.map(c=>({id:'component:'+c.id,componentId:c.id,title:c.title,url:cards[c.id]?.url??'',backUrl:cards[c.id]?.backUrl,sample:false})),
-    ])
-  }, [cards,s.offhand,s.weapon,s.gladiator,s.reactionSet,onCards])
 
   const materials = useMemo(() => {
     const color = ornateCrop((surface !== 'parchment' ? sand : deck).image as HTMLImageElement, [30, 60, 1494, 924])
@@ -129,6 +285,7 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
   }, [deck, sand, surface, stoneEdge, approved, s.theme])
   useEffect(() => () => { materials.top.dispose(); materials.side.dispose(); materials.maps.forEach(m => m.dispose()) }, [materials])
   useEffect(() => () => geometry.dispose(), [geometry])
+
   return <group name="Approved_Ornate_Player_Board">
     <RoundedBox args={[s.width, 0.20, s.depth]} radius={0.075} smoothness={4} position={[0, 0.10, 0]} material={materials.side} castShadow receiveShadow />
     <mesh name="Limestone_with_actual_recesses" geometry={geometry} material={[materials.top, materials.side]}
@@ -136,7 +293,6 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
     <OrnateCrest source={deck.image as HTMLImageElement} width={width} depth={depth} />
     {layout.cards.map(slot => <group key={slot.id}>
       <OrnatePocket source={approved} id={slot.id} theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
-      {s.populated && !loadout && <Card player={player} slot={slot} asset={shown[slot.id]} inspectionId={'component:' + shownIds[slot.id]} onInspect={onInspect} />}
     </group>)}
     {layout.tracks.map(track => <group key={track.id}>
       <OrnatePocket source={approved} id={track.id === 'gladiator' ? 'gladiator-dice' : track.id} theme={s.theme} rect={track} wells />
@@ -157,8 +313,10 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
     <OrnateReactionsLabel source={approved} rect={layout.reactions} />
     {reactionSlots(layout.reactions).map((slot, i) => <group key={i}>
       <OrnatePocket source={approved} id="reaction" theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
-      {s.populated && !loadout && (i < 2 || s.progression === 'full') && <Card player={player} cardSlot={`reaction-${i}`} slot={slot} asset={cards[reactionIds[i]]}
-        inspectionId={'component:'+reactionIds[i]} onInspect={onInspect} />}
     </group>)}
+    {/* Sheets + atlas work run after the limestone board is already on screen. */}
+    <Suspense fallback={null}>
+      <HeroBoardCards settings={s} back={back} player={player} loadout={loadout} onInspect={onInspect} onCards={onCards} layout={layout} />
+    </Suspense>
   </group>
 }
