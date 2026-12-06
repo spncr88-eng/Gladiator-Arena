@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { createBeveledOctahedron } from '../dice/geometry/beveledOctahedron'
 import { ARENA_BOARD_SCALE } from './characterMatLayout'
+import { TabletopPiece } from './TabletopPieces'
 import { TABLE } from './TableSurface'
 import { BOARD_D8_TIP_WORLD, TRAY_D8_TIP_WORLD, STANDARD_D8_TIP_WORLD, tipToFaceMm } from './diceDimensions'
 
@@ -32,7 +33,7 @@ export function NumberedReferenceD8({diameter, x=0,z=0,color='#eee5cc',floor=0}:
     });return [...faces,new THREE.MeshStandardMaterial({color,roughness:.4})]
   },[color])
   useEffect(()=>()=>{shape.geometry.dispose();materials.forEach(m=>{m.map?.dispose();m.dispose()})},[shape,materials])
-  return <mesh name="Numbered_D8_size_reference" position={[x,floor+diameter/(2*Math.sqrt(3))+.003,z]} quaternion={q} scale={diameter/.84} geometry={shape.geometry} material={materials} castShadow receiveShadow/>
+  return <TabletopPiece position={[x,floor,z]}><mesh userData={{rollNormals:shape.faceNormals}} name="Numbered_D8_size_reference" position={[0,diameter/(2*Math.sqrt(3))+.003,0]} quaternion={q} scale={diameter/.84} geometry={shape.geometry} material={materials} castShadow receiveShadow/></TabletopPiece>
 }
 export function DiceSizeReference() {
   const samples=[{name:'Player board',tip:BOARD_D8_TIP_WORLD,x:-4,color:'#97b890'},{name:'Standard reference',tip:STANDARD_D8_TIP_WORLD,x:0,color:'#eee5cc'},{name:'Roll box',tip:TRAY_D8_TIP_WORLD,x:4,color:'#dc8164'}]
