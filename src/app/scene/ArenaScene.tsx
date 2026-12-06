@@ -130,6 +130,8 @@ export function ArenaScene({
   return (
     <Canvas
       shadows
+      // Cap DPR — full devicePixelRatio × walls/shadows is a sustained playtest killer.
+      dpr={[1, 1.5]}
       camera={{
         position: diceSizeView ? [-18, 11, 3] : tableView ? [0, 33, 23] : sheetEnd ? [0, 5.6, 15 * sheetEnd] : sheetSide ? [15 * sheetSide, 5.6, -0.8] : gateSide ? [1.4 * gateSide, 3.9, 3 * gateSide] : wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [20, 35, 25],
         fov: wallOverview ? 45 : closeCam ? 35 : 40,
@@ -142,6 +144,7 @@ export function ArenaScene({
         toneMapping: THREE.ACESFilmicToneMapping,
         // Slightly dimmer overall presentation; preserve the warm light rig.
         toneMappingExposure: 0.98,
+        powerPreference: 'high-performance',
       }}
     >
       <color attach="background" args={['#2a241c']} />
@@ -152,8 +155,8 @@ export function ArenaScene({
         position={[10, 18, 7]}
         intensity={stoneUnlit ? 0 : 1.7}
         color="#ffd9a3"
-        // 36 world units at 3072 preserves the approved 24/2048 texel density.
-        shadow-mapSize={[3072, 3072]}
+        // 2048 keeps playtest shadow quality; 3072 × wall casters crushed frame time.
+        shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.00015}
         shadow-normalBias={0.025}
       >
