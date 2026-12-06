@@ -23,7 +23,7 @@ import { BoardToken } from './BoardToken'
 // One texture set shared by the four arena boards and library in this page.
 // The image-loader cache owns its lifetime; avoid rebuilding during Suspense retries.
 const cardSets = new WeakMap<HTMLImageElement, Record<string, HeroCardAsset>>()
-function sharedCards(sources: THREE.Texture[], back: HTMLImageElement) {
+export function sharedCards(sources: THREE.Texture[], back: HTMLImageElement) {
   let cards = cardSets.get(back)
   if (!cards) {
     cards = attachCardBacks(createComponentAssets(Object.fromEntries(SHEETS.map((name, i) => [name, sources[i + 1].image as HTMLImageElement]))), back)
@@ -46,12 +46,12 @@ export function HeroEnvironment() {
   return null
 }
 
-function Card({ slot, asset, onInspect, inspectionId = slot.id, player, cardSlot = slot.id }: {
-  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']; player?:Player; cardSlot?:string
+export function Card({ slot, asset, onInspect, inspectionId = slot.id, player, cardSlot = slot.id, cardKey }: {
+  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']; player?:Player; cardSlot?:string; cardKey?:string
 }) {
   const width = slot.width, depth = slot.depth
   const h = Math.min(depth, width / asset.aspect), w = h * asset.aspect
-  return <TabletopPiece preview={{front:asset.map,back:asset.backMap,title:asset.title}} position={[slot.x, HERO.cardFloorY, slot.z]} flippable flipWidth={w} card={player?{key:`${player}:${cardSlot}`,component:String(inspectionId).replace("component:",""),player,slot:cardSlot}:undefined} onInspect={() => onInspect(inspectionId)}>
+  return <TabletopPiece preview={{front:asset.map,back:asset.backMap,title:asset.title}} position={[slot.x, HERO.cardFloorY, slot.z]} flippable flipWidth={w} card={player?{key:cardKey??`${player}:${cardSlot}`,component:String(inspectionId).replace("component:",""),player,slot:cardSlot}:undefined} onInspect={() => onInspect(inspectionId)}>
     {asset.backMap && <mesh position={[0, -0.001, 0]} rotation={[Math.PI / 2, 0, Math.PI]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.backMap} transparent alphaTest={0.1} roughness={0.8} /></mesh>}
     <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent alphaTest={0.1} roughness={0.80} metalness={0} />
@@ -84,11 +84,13 @@ function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' 
   </RoundedBox>
 }
 
-export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples', resourceCubes = true, player }: {
+export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples', resourceCubes = true, player, loadout }: {
+  loadout?: {stamina:{max:number;current:number};dice:import('../boardDiceInventory').BoardDie[]};
   player?:Player;
   resourceCubes?: boolean; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; surface?: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'
 }) {
   const sheet = characterSheet(s)
+  const stamina = loadout?.stamina ?? sheet.stamina
   const diceBox = useDiceBox()
   const equipped=useEquipmentCards()
   const suppliedDice=player?equipmentDice(equipped,player):[]
@@ -134,28 +136,28 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
     <OrnateCrest source={deck.image as HTMLImageElement} width={width} depth={depth} />
     {layout.cards.map(slot => <group key={slot.id}>
       <OrnatePocket source={approved} id={slot.id} theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
-      {s.populated && <Card player={player} slot={slot} asset={shown[slot.id]} inspectionId={'component:' + shownIds[slot.id]} onInspect={onInspect} />}
+      {s.populated && !loadout && <Card player={player} slot={slot} asset={shown[slot.id]} inspectionId={'component:' + shownIds[slot.id]} onInspect={onInspect} />}
     </group>)}
     {layout.tracks.map(track => <group key={track.id}>
       <OrnatePocket source={approved} id={track.id === 'gladiator' ? 'gladiator-dice' : track.id} theme={s.theme} rect={track} wells />
       {player && diceBox && track.kind==='dice' && <mesh name={'Load_'+player+'_'+track.id+'_dice'} position={[track.x,HERO.topY+.022,track.z-.48]} rotation={[-Math.PI/2,0,0]}
-        onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();diceBox.load(player,track.id,boardTrackDice(track,s,suppliedDice,player).map(d=>d.color))}}
+        onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();diceBox.load(player,track.id,(loadout?loadout.dice.filter(d=>d.track===track.id).slice(0,10):boardTrackDice(track,s,suppliedDice,player)).map(d=>d.color))}}
         onPointerOver={e=>{e.stopPropagation();document.body.style.cursor='pointer'}} onPointerOut={()=>{document.body.style.cursor=''}}>
         <planeGeometry args={[track.width,.34]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/>
       </mesh>}
       {track.kind === 'dice' && diePositions(track).map((p, i) => <OrnateWell key={`well-${i}`} {...p} map={materials.dieWell} width={0.39} depth={0.48} />)}
       {track.kind === 'dice'
-        ? boardTrackDice(track,s,suppliedDice,player).map((die,i)=>{const p=diePositions(track)[i];return <TabletopPiece key={die.key} dieTrack={track.id} position={[p.x,HERO.trayFloorY,p.z]}><BoardToken id={die.color} weapon={s.weapon}/></TabletopPiece>})
+        ? (loadout?loadout.dice.filter(d=>d.track===track.id).slice(0,10):boardTrackDice(track,s,suppliedDice,player)).map((die,i)=>{const p=diePositions(track)[i];return <TabletopPiece key={die.key} dieTrack={track.id} position={[p.x,HERO.trayFloorY,p.z]}><BoardToken id={die.color} weapon={s.weapon}/></TabletopPiece>})
         : cubePositions(track).map((p, i) => <group key={i}>
           <OrnateWell {...p} map={materials.cubeWell} width={0.43} depth={0.39} />
-          {track.kind === 'stamina' && i === sheet.stamina.max - 1 && <StaminaMaximum {...p} />}
-          {resourceCubes && s.populated && i < (track.kind === 'stamina' ? sheet.stamina.current : s.focusAvailable) && <Cube {...p} kind={track.kind === 'stamina' ? 'stamina' : 'focus'} />}
+          {track.kind === 'stamina' && i === stamina.max - 1 && <StaminaMaximum {...p} />}
+          {resourceCubes && s.populated && i < (track.kind === 'stamina' ? stamina.current : s.focusAvailable) && <Cube {...p} kind={track.kind === 'stamina' ? 'stamina' : 'focus'} />}
         </group>)}
     </group>)}
     <OrnateReactionsLabel source={approved} rect={layout.reactions} />
     {reactionSlots(layout.reactions).map((slot, i) => <group key={i}>
       <OrnatePocket source={approved} id="reaction" theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
-      {s.populated && (i < 2 || s.progression === 'full') && <Card player={player} cardSlot={`reaction-${i}`} slot={slot} asset={cards[reactionIds[i]]}
+      {s.populated && !loadout && (i < 2 || s.progression === 'full') && <Card player={player} cardSlot={`reaction-${i}`} slot={slot} asset={cards[reactionIds[i]]}
         inspectionId={'component:'+reactionIds[i]} onInspect={onInspect} />}
     </group>)}
   </group>

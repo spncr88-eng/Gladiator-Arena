@@ -1,3 +1,13 @@
+/** Shared by game cards, standalone previews, and downloadable card renders. */
+export function renderGladiatorCard(source: HTMLImageElement, id: string) {
+  const canvas = document.createElement('canvas')
+  canvas.width = source.naturalWidth || source.width
+  canvas.height = source.naturalHeight || source.height
+  canvas.getContext('2d')!.drawImage(source, 0, 0)
+  applyStaminaBadgeColor(canvas, id, canvas.width, canvas.height)
+  return canvas
+}
+
 /** Match the stamina resource color in the rendered card, retaining the original artwork. */
 export function applyStaminaBadgeColor(canvas: HTMLCanvasElement, id: string, sourceWidth: number, sourceHeight: number) {
   const ctx = canvas.getContext('2d')!

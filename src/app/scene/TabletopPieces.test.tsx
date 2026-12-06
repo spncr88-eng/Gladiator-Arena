@@ -159,3 +159,10 @@ it('shows only the hovered card while Alt is held, switches cards, and clears on
   expect(overlay.style.display).toBe('none');input.remove()
  } finally {context.mockRestore()}
 })
+it('equips an owned loose hammer instead of targeting its staging location',()=>{
+ const {root,face}=setup()
+ const piece={root,face,flippable:true,card:{key:'draft-hammer',component:'war-hammer',player:'D' as const,slot:'loose'}}
+ const unregister=api!.register(piece);api!.equip(piece)
+ expect(api!.equipment.snapshot().find(c=>c.key==='draft-hammer')?.slot).toBe('weapon')
+ unregister()
+})

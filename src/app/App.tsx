@@ -171,7 +171,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="top-bar">
+      <header className="top-bar"><a href="/?setup=draft" className="draft-start-link">Start opening draft</a>
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
           {mode === 'board' ? `Board game · Playing as ${playerColor[0].toUpperCase()+playerColor.slice(1)}` : 'Automated · Experimental rules'}

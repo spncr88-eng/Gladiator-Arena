@@ -10,6 +10,8 @@ export const WEAPON_DICE: Record<string,{main:string[];off?:string[]}> = {
   'war-hammer':{main:['red','red','red']},spear:{main:['black','black','red']},trident:{main:['black','black','black']},
 }
 export function compatibleSlots(component:string):string[] {
+  if(component.startsWith('training-')||['gold-1','gold-2'].includes(component))return [component+':0',component+':1']
+  if(component.startsWith('tactic-'))return ['tactic']
   if(WEAPON_DICE[component])return WEAPON_DICE[component].off?['weapon','shield']:['weapon']
   if(['shield','bronze-shield'].includes(component))return ['shield']
   if(['helmet','leather-cap'].includes(component))return ['helmet']

@@ -10,7 +10,7 @@ import { collectTactic, emptyTacticsHands, returnTactics, tacticsCardPosition } 
 import { prepareCardSound, playCardActionSound } from '../dice/cardSound'
 import './tactics-hand.css'
 
-export function TacticsTableCards({localPlayer}: {localPlayer: Player}) {
+export function TacticsTableCards({localPlayer,placements=CHARACTER_MAT_PLACEMENTS,stacked=false}: {localPlayer: Player;placements?:Partial<Record<Player,{x:number;z:number;yaw:number}>>;stacked?:boolean}) {
   const source = useTexture(COMPONENT_ROOT + 'tactics.png')
   const cards = useMemo(() => TACTICS.map(spec => {
     const [x,y,w,h] = spec.rect!
@@ -39,14 +39,14 @@ export function TacticsTableCards({localPlayer}: {localPlayer: Player}) {
   }
   const focused=cards.find(c=>c.spec.id===hover)
   return <>
-    {Object.entries(CHARACTER_MAT_PLACEMENTS).map(([owner,p])=><group key={owner} name={`Tactics_${owner}`} position={[p.x,TABLE.topY+.009,p.z]} rotation={[0,p.yaw,0]}>
+    {Object.entries(placements).map(([owner,p])=><group key={owner} name={`Tactics_${owner}`} position={[p.x,TABLE.topY+.009,p.z]} rotation={[0,p.yaw,0]}>
       {cards.map((c,i)=>{
         if(hands[owner as Player].includes(c.spec.id))return null
-        const [x,z]=tacticsCardPosition(i, owner as Player)
-        return <mesh key={c.spec.id} name={`${owner}_${c.spec.id}`} position={[x,0,z]} rotation={[-Math.PI/2,0,0]}
+        const [x,z]=stacked?[1.45+i*.009,-1.25+i*.009]:tacticsCardPosition(i, owner as Player)
+        return <mesh key={c.spec.id} name={`${owner}_${c.spec.id}`} position={[x,stacked?i*.004+.019:0,z]} rotation={[-Math.PI/2,0,0]}
           onPointerDown={e=>{if(e.button===0){e.stopPropagation();e.nativeEvent.stopPropagation()}}}
           onClick={e=>{if(e.button===0&&e.delta<4){e.stopPropagation();collect(owner as Player,c.spec.id)}}}>
-          <planeGeometry args={[.82,.82/c.aspect]}/><meshStandardMaterial map={c.map} roughness={.9}/>
+          <planeGeometry args={[stacked?.504:.82,(stacked?.504:.82)/c.aspect]}/><meshStandardMaterial map={c.map} roughness={.9}/>
         </mesh>
       })}
     </group>)}
