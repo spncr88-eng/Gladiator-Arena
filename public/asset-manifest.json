@@ -60,9 +60,34 @@
       "bytes": 2869861
     },
     {
+      "path": "approved/training/focus-conditioning-v3.png",
+      "sha256": "e4d55764b3ed88d45f5bf4d8da76ee5152f06b4e5de6bb3f9711603dff4cfba3",
+      "bytes": 2665415
+    },
+    {
       "path": "approved/training/focus-training-v2.png",
       "sha256": "b37efacb04181ff2101694245660ca126559822939c468861eefcadbeaa49afd",
       "bytes": 2738425
+    },
+    {
+      "path": "approved/training/max-stamina-conditioning-v3.png",
+      "sha256": "003bc71ce29d7cb201d98f0d5489f83b741869c1b5765f0baba81f9f6833f42b",
+      "bytes": 2958856
+    },
+    {
+      "path": "approved/training/max-stamina-conditioning-v4.png",
+      "sha256": "fac6c428ba158414789a2423b1637ba8b0795bdbf120d5e8752dc22e0fcad08f",
+      "bytes": 2860991
+    },
+    {
+      "path": "approved/training/max-stamina-conditioning-v5.png",
+      "sha256": "7c4092cbd0b9ea7e36a07ba7355d5382402bebe2458b816639d65a8ed635c473",
+      "bytes": 2824233
+    },
+    {
+      "path": "approved/training/strength-conditioning-v2.png",
+      "sha256": "19c612b90eca871d987320aad171b7cf2b4d19a530f5b84f60c5a16d6dcebb84",
+      "bytes": 2683031
     },
     {
       "path": "approved/training/strength-training-v1.png",
@@ -78,6 +103,11 @@
       "path": "audio/arena-theme.mp3",
       "sha256": "038136b746360a7c3fd58daea068566f0eac94456512e633e9d81503c4df2af5",
       "bytes": 7473154
+    },
+    {
+      "path": "audio/miniature-drop/plastic.mp3",
+      "sha256": "d782dee89995479889b28e0bb14443db455cfaca38aad33b1efe8bc4bb8b0eb7",
+      "bytes": 5394
     },
     {
       "path": "draft-review/axe-mastery-training-v1.png",
@@ -235,6 +265,11 @@
       "bytes": 282995
     },
     {
+      "path": "draft-review/endurance-conditioning-v3.png",
+      "sha256": "dff35bfec5f6956edf7057ca34fcf480aac7bc8ccbabf7393d741e1356900019",
+      "bytes": 2673288
+    },
+    {
       "path": "draft-review/endurance-training-v1.png",
       "sha256": "07b2b5974df757470555fc6871e32425349fb00db9f77669fd6b40cb9c371060",
       "bytes": 2883585
@@ -303,6 +338,91 @@
       "path": "draft-review/sword-mastery-v1.png",
       "sha256": "108cd747be42b248fdfda4bad113774e82ba8f3a9cb9d11f955580537f29238f",
       "bytes": 2902611
+    },
+    {
+      "path": "experiments/training/conditioning-prompts.txt",
+      "sha256": "d3b00a7ff4e5d87093eeb4c2a12fa20e16f712694276460c3708672e00a0b300",
+      "bytes": 2408
+    },
+    {
+      "path": "experiments/training/gold-2-option-1.png",
+      "sha256": "0082e31aa727d4475b61ccb1a3ac4d21071fb9373a6cbb317c0b4b513655d3b1",
+      "bytes": 2606855
+    },
+    {
+      "path": "experiments/training/gold-2-option-2.png",
+      "sha256": "26e93250f97c799bb1fec282e10ef211cb88e6875351d3ef624a684c4db7d74f",
+      "bytes": 2566103
+    },
+    {
+      "path": "experiments/training/gold-2-option-3.png",
+      "sha256": "43ffd20860cb8e38ec5c619b80cbb28765c5d4fa02ee5aacd9726bb45d8ab64a",
+      "bytes": 2604037
+    },
+    {
+      "path": "experiments/training/gold-2-v1-prompt.txt",
+      "sha256": "6e0462f01717fa51788d85daeb265a87422b6b830df948521ad0954502f90888",
+      "bytes": 1017
+    },
+    {
+      "path": "experiments/training/gold-2-v1.png",
+      "sha256": "88fe0af9e88083aa0f8f8d469e1dd0ed5d5810abe29174cc29a1e5dbdc4f637e",
+      "bytes": 2717890
+    },
+    {
+      "path": "experiments/training/gold-options-prompts.txt",
+      "sha256": "620341ae53220899337f0010551900df1a2b691901ab139cd4f9c0af9ef7c683",
+      "bytes": 1765
+    },
+    {
+      "path": "experiments/training/max-stamina-badge-prompt.txt",
+      "sha256": "21142de451108d58c105cccf23497dfe7bdd3f23c65487f533cd9c456c6746a7",
+      "bytes": 969
+    },
+    {
+      "path": "experiments/training/max-stamina-coastal-cube-prompt.txt",
+      "sha256": "52d90adc87db08a4eb311f7d48e2ff06a9d713fe3793b71a51cffe8ae989c3db",
+      "bytes": 737
+    },
+    {
+      "path": "experiments/training/max-stamina-conditioning-v2.png",
+      "sha256": "ecdb307fe1a57d268f14cd1e5d2d499a9f4562c7c8ecd2005c3719e36e447f7f",
+      "bytes": 3048671
+    },
+    {
+      "path": "experiments/training/max-stamina-no-plus-prompt.txt",
+      "sha256": "ea2473d4890de1115029dbb32d6de6cc53312c3afc5be736c0d5a41f1aff00f1",
+      "bytes": 584
+    },
+    {
+      "path": "experiments/training/max-stamina-outdoor-option-1.png",
+      "sha256": "32291529bd0b04a4d09e696251de34b1b545835dfeed4b4ad6d797c0b37dedc1",
+      "bytes": 3173120
+    },
+    {
+      "path": "experiments/training/max-stamina-outdoor-option-2.png",
+      "sha256": "f98cdca2d1ba2d3253f0d7169efc1247574cbd99f7c190a8ea376b0be38f5fcd",
+      "bytes": 3117736
+    },
+    {
+      "path": "experiments/training/max-stamina-outdoor-option-3.png",
+      "sha256": "37ee61a7f698e8d7c48030dc8beb3ab0ac94eb9e1c55096661344a9b846365bf",
+      "bytes": 3172619
+    },
+    {
+      "path": "experiments/training/max-stamina-training-v1-prompt.txt",
+      "sha256": "47a687f8682664e0fd6fdd6a86a7e6bc67600ffb6387400fca59a17aa5a4b56b",
+      "bytes": 1561
+    },
+    {
+      "path": "experiments/training/max-stamina-training-v1.png",
+      "sha256": "88134b55b45ff72486941d3ce230c3ba72dcf27762ddac9904e7af618136feae",
+      "bytes": 2822559
+    },
+    {
+      "path": "experiments/training/strength-training-v1.png",
+      "sha256": "dbcfe3d84ac551545540ef417b54a890e50b7973fb8a376d33e4fe773a326725",
+      "bytes": 2785329
     },
     {
       "path": "favicon.svg",
@@ -410,6 +530,11 @@
       "bytes": 1527
     },
     {
+      "path": "models/arena/original/STONE_EDGE_SOURCE.txt",
+      "sha256": "d6cec1f2e407e1f9acf991f2e12b8ace8fc0cf82f295df3ce4f996ec66b32136",
+      "bytes": 355
+    },
+    {
       "path": "models/arena/original/previews/board_preview.jpg",
       "sha256": "60abb18135ba9dfd731a8c5e9a81399d772870dfd2edca894a484b77ab153d10",
       "bytes": 747946
@@ -438,11 +563,6 @@
       "path": "models/arena/original/stone_edge_quiet.png",
       "sha256": "04c1f62f771dedd5c0cf920e008ae9217a957dfbb1396c48fe5859338d0393f4",
       "bytes": 225395
-    },
-    {
-      "path": "models/arena/original/STONE_EDGE_SOURCE.txt",
-      "sha256": "d6cec1f2e407e1f9acf991f2e12b8ace8fc0cf82f295df3ce4f996ec66b32136",
-      "bytes": 355
     },
     {
       "path": "models/arena/original/stone_top/stone_01_weathered_crack_color.png",
@@ -1335,6 +1455,16 @@
       "bytes": 41596416
     },
     {
+      "path": "rulebook/READ-ME.txt",
+      "sha256": "113abbdf7a1c626112bd16425c657fb5ae9b6d66f431b2bfcab928b2f993cc32",
+      "bytes": 2229
+    },
+    {
+      "path": "rulebook/Refresh-Pictures.ps1",
+      "sha256": "a3cabe2eeda5bf63248c9bdb114c7a9cbce4d6e811a1be65ca373f6f81ab2779",
+      "bytes": 1887
+    },
+    {
       "path": "rulebook/pictures/page-01.png",
       "sha256": "f215b2cf8a02e8f0c4839b213f7db22088163dfd58918ba87f9436f5360a1d9e",
       "bytes": 4586062
@@ -1415,16 +1545,6 @@
       "bytes": 3381773
     },
     {
-      "path": "rulebook/READ-ME.txt",
-      "sha256": "113abbdf7a1c626112bd16425c657fb5ae9b6d66f431b2bfcab928b2f993cc32",
-      "bytes": 2229
-    },
-    {
-      "path": "rulebook/Refresh-Pictures.ps1",
-      "sha256": "a3cabe2eeda5bf63248c9bdb114c7a9cbce4d6e811a1be65ca373f6f81ab2779",
-      "bytes": 1887
-    },
-    {
       "path": "rulebook/source/apply_theme.py",
       "sha256": "5b767626a61799196031405cb41ed3fb1f958dd7ceaaf0588f2afc6aa9a08f16",
       "bytes": 954
@@ -1440,14 +1560,14 @@
       "bytes": 6575
     },
     {
-      "path": "rulebook/source/exported-text.txt",
-      "sha256": "df8117296e885579b714e09ec20d1682e59c8b1549cca29844b632b2471adba0",
-      "bytes": 20552
-    },
-    {
       "path": "rulebook/source/export_rulebook.cjs",
       "sha256": "d77efa1fcf518c4523f4fd11cc6c8c5464f9f3a9521404096afcd410dde7dba4",
       "bytes": 4263
+    },
+    {
+      "path": "rulebook/source/exported-text.txt",
+      "sha256": "df8117296e885579b714e09ec20d1682e59c8b1549cca29844b632b2471adba0",
+      "bytes": 20552
     },
     {
       "path": "rulebook/source/finish_export.py",
@@ -1483,41 +1603,13 @@
       "path": "symbols/precision.svg",
       "sha256": "b52616827bc2c82694e51fa8e9906fd3c7e41e6d978d9a5738e09bfcef78f76a",
       "bytes": 1254
-    },
-    {
-      "path": "draft-review/endurance-conditioning-v3.png",
-      "sha256": "dff35bfec5f6956edf7057ca34fcf480aac7bc8ccbabf7393d741e1356900019",
-      "bytes": 2673288
-    },
-    {
-      "path": "approved/training/focus-conditioning-v3.png",
-      "sha256": "e4d55764b3ed88d45f5bf4d8da76ee5152f06b4e5de6bb3f9711603dff4cfba3",
-      "bytes": 2665415
-    },
-    {
-      "path": "approved/training/strength-conditioning-v2.png",
-      "sha256": "19c612b90eca871d987320aad171b7cf2b4d19a530f5b84f60c5a16d6dcebb84",
-      "bytes": 2683031
-    },
-    {
-      "path": "experiments/training/max-stamina-conditioning-v2.png",
-      "sha256": "ecdb307fe1a57d268f14cd1e5d2d499a9f4562c7c8ecd2005c3719e36e447f7f",
-      "bytes": 3048671
-    },
-    {
-      "path": "approved/training/max-stamina-conditioning-v3.png",
-      "sha256": "003bc71ce29d7cb201d98f0d5489f83b741869c1b5765f0baba81f9f6833f42b",
-      "bytes": 2958856
-    },
-    {
-      "path": "approved/training/max-stamina-conditioning-v4.png",
-      "sha256": "fac6c428ba158414789a2423b1637ba8b0795bdbf120d5e8752dc22e0fcad08f",
-      "bytes": 2860991
-    },
-    {
-      "path": "approved/training/max-stamina-conditioning-v5.png",
-      "sha256": "7c4092cbd0b9ea7e36a07ba7355d5382402bebe2458b816639d65a8ed635c473",
-      "bytes": 2824233
     }
-  ]
+  ],
+  "approvedMiniatureDropSound": {
+    "id": "plastic",
+    "title": "Small plastic hit",
+    "comparisonOption": 3,
+    "volume": 0.1,
+    "path": "audio/miniature-drop/plastic.mp3"
+  }
 }
