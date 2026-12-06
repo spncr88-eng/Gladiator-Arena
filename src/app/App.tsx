@@ -203,7 +203,8 @@ export default function App() {
         <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected}>
           <div id="table-tools" hidden={!toolsOpen}>
             <details className="tool-section"><summary>Controls</summary><div className="panel">
-              <p>Left click: select · Left drag: move miniature</p>
+              <p>Left click: select · Left drag: move pieces</p>
+              <p>F: flip selected card · Double-click card: inspect</p>
               <p>Hold Z while dragging: lower to the board</p>
               <p>Q / E: turn 60° · Shift + wheel: turn 5°</p>
               <p>Right drag: orbit · Middle drag / WASD: pan</p>

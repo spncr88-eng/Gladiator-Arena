@@ -7,7 +7,7 @@ export const CARD_BACK_URL = '/models/props/player-board-lab/hero/card-back-cres
 /** Match both the pixel dimensions and cut silhouette of each existing front. */
 export function attachCardBacks(cards: Record<string, HeroCardAsset>, source: HTMLImageElement) {
   for (const spec of CATALOG) {
-    if (!['Gladiators', 'Weapons', 'Armor'].includes(spec.category)) continue
+    if (!['Gladiators', 'Weapons', 'Armor', 'Reactions'].includes(spec.category)) continue
     const card = cards[spec.id], front = card.map.image as HTMLCanvasElement
     const canvas = document.createElement('canvas')
     canvas.width = front.width; canvas.height = front.height

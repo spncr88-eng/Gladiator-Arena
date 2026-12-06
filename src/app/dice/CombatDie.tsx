@@ -1,3 +1,4 @@
+import { TabletopPiece } from '../scene/TabletopPieces'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RigidBody, type RapierRigidBody } from '@react-three/rapier'
@@ -22,6 +23,7 @@ import {
   clampWorldToTray,
   isOutsideTray,
   trayLocalToWorld,
+  trayWorldToLocal,
   type TrayFrame,
 } from './trayFrame'
 
@@ -86,6 +88,7 @@ export function CombatDie({
   onSettled,
   trayFrame = IDENTITY_TRAY_FRAME,
 }: Props) {
+  const [restPose, setRestPose] = useState<{position:[number,number,number];q:THREE.Quaternion;bottom:number}|null>(null)
   const bodyRef = useRef<RapierRigidBody>(null)
   const meshRef = useRef<THREE.Mesh>(null)
   const settledRef = useRef(false)
@@ -159,6 +162,12 @@ export function CombatDie({
     lockToResult(body)
     window.setTimeout(() => {
       locking.current = false
+      const local = trayWorldToLocal(frameRef.current, body.translation())
+      const r = body.rotation(), q = new THREE.Quaternion(r.x,r.y,r.z,r.w)
+      const positions=geometry.getAttribute('position'), v=new THREE.Vector3()
+      let bottom=Infinity
+      for(let i=0;i<positions.count;i++) bottom=Math.min(bottom,v.fromBufferAttribute(positions,i).applyQuaternion(q).y)
+      setRestPose({position:[local.x,local.y+bottom,local.z],q,bottom})
       onSettledRef.current(id)
     }, 60)
   }
@@ -278,6 +287,10 @@ export function CombatDie({
       finish(body, tossNonce)
     }
   })
+
+  if (restPose) return <TabletopPiece position={restPose.position}>
+    <mesh geometry={geometry} material={materials} quaternion={restPose.q} position={[0,-restPose.bottom,0]} castShadow receiveShadow />
+  </TabletopPiece>
 
   return (
     <RigidBody

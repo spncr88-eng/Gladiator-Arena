@@ -1,3 +1,4 @@
+import { TabletopPiece } from '../TabletopPieces'
 import { attachCardBacks, CARD_BACK_URL } from './cardBacks'
 import { useEffect, useMemo } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
@@ -49,14 +50,12 @@ function Card({ slot, asset, onInspect, inspectionId = slot.id }: {
 }) {
   const width = slot.width, depth = slot.depth
   const h = Math.min(depth, width / asset.aspect), w = h * asset.aspect
-  return <group name={`Card_${slot.label || asset.title}`} onClick={event => { event.stopPropagation(); if (event.delta < 4) onInspect(inspectionId) }}
-    onPointerOver={event => { event.stopPropagation(); document.body.style.cursor = 'zoom-in' }}
-    onPointerOut={() => { document.body.style.cursor = '' }}>
-    {asset.backMap && <mesh position={[slot.x, HERO.cardFloorY, slot.z]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.backMap} transparent alphaTest={0.1} roughness={0.8} /></mesh>}
-    <mesh position={[slot.x, HERO.cardFloorY + 0.001, slot.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+  return <TabletopPiece position={[slot.x, HERO.cardFloorY, slot.z]} flippable onInspect={() => onInspect(inspectionId)}>
+    {asset.backMap && <mesh position={[0, -0.001, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.backMap} transparent alphaTest={0.1} roughness={0.8} /></mesh>}
+    <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent alphaTest={0.1} roughness={0.80} metalness={0} />
     </mesh>
-  </group>
+  </TabletopPiece>
 }
 
 function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' }) {
@@ -118,8 +117,8 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
       <OrnatePocket source={approved} id={track.id === 'gladiator' ? 'gladiator-dice' : track.id} theme={s.theme} rect={track} wells />
       {track.kind === 'dice' && diePositions(track).map((p, i) => <OrnateWell key={`well-${i}`} {...p} map={materials.dieWell} width={0.39} depth={0.48} />)}
       {track.kind === 'dice'
-        ? s.populated && diePositions(track).slice(0, shownCount(track, s.progression)).map((p, i) => <ComponentDie key={i} {...p} index={i} diameter={HERO.diceDiameter} floor={HERO.trayFloorY}
-          id={track.id === 'gladiator' ? s.blueDie : POOLS[track.id][i % POOLS[track.id].length]} />)
+        ? s.populated && diePositions(track).slice(0, shownCount(track, s.progression)).map((p, i) => <TabletopPiece key={i} position={[p.x,HERO.trayFloorY,p.z]}><ComponentDie index={i} diameter={HERO.diceDiameter}
+          id={track.id === 'gladiator' ? s.blueDie : POOLS[track.id][i % POOLS[track.id].length]} /></TabletopPiece>)
         : cubePositions(track).map((p, i) => <group key={i}>
           <OrnateWell {...p} map={materials.cubeWell} width={0.43} depth={0.39} />
           {resourceCubes && s.populated && i < shownCount(track, s.progression) && <Cube {...p} kind={track.kind === 'stamina' ? 'stamina' : 'focus'} />}

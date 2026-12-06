@@ -1,0 +1,51 @@
+/** @vitest-environment jsdom */
+import { afterEach, expect, it, vi } from 'vitest'
+import { cleanup, render, fireEvent } from '@testing-library/react'
+import * as THREE from 'three'
+import { TabletopPieces, useTabletopPieces } from './TabletopPieces'
+import type { ThreeEvent } from '@react-three/fiber'
+import { playMiniatureSetDownSound } from '../dice/diceSound'
+vi.mock('@react-three/fiber',()=>({useThree:()=>view}))
+vi.mock('../dice/diceSound',()=>({prepareTabletopAudio:vi.fn(),playMiniatureSetDownSound:vi.fn()}))
+const canvas=document.createElement('canvas')
+canvas.getBoundingClientRect=()=>({left:0,top:0,width:800,height:600,right:800,bottom:600,x:0,y:0,toJSON(){}})
+canvas.setPointerCapture=vi.fn();canvas.hasPointerCapture=()=>false
+const camera=new THREE.PerspectiveCamera(40,800/600,.1,100)
+camera.position.set(0,10,10);camera.lookAt(0,0,0);camera.updateMatrixWorld()
+const view={camera,gl:{domElement:canvas},controls:{enabled:true},scene:new THREE.Scene()}
+let api:ReturnType<typeof useTabletopPieces>
+function Probe(){api=useTabletopPieces();return null}
+function setup(enabled=true){
+  render(<TabletopPieces enabled={enabled}><Probe/></TabletopPieces>)
+  const parent=new THREE.Group();parent.scale.setScalar(.42);parent.rotation.y=Math.PI/2;parent.position.set(3,0,2)
+  const root=new THREE.Group(),face=new THREE.Group();root.add(face);parent.add(root);root.position.set(1,.2,1);parent.updateMatrixWorld(true)
+  const start=(x=400,y=300)=>api!.start({button:0,pointerId:1,clientX:x,clientY:y,stopPropagation:vi.fn()} as unknown as ThreeEvent<PointerEvent>,{root,face,flippable:true})
+  return {root,face,start}
+}
+function pointer(type:string,x:number,y:number){const e=new MouseEvent(type,{clientX:x,clientY:y});Object.defineProperty(e,'pointerId',{value:1});window.dispatchEvent(e)}
+afterEach(()=>{cleanup();vi.clearAllMocks();view.controls.enabled=true})
+it('flips only the selected card once per press and ignores typing and modifier shortcuts',()=>{
+  const {face,start}=setup();start();pointer('pointerup',400,300)
+  fireEvent.keyDown(window,{key:'f'});expect(face.rotation.z).toBe(Math.PI)
+  fireEvent.keyDown(window,{key:'f',repeat:true});expect(face.rotation.z).toBe(Math.PI)
+  fireEvent.keyDown(window,{key:'f',ctrlKey:true});expect(face.rotation.z).toBe(Math.PI)
+  const input=document.createElement('input');document.body.append(input);fireEvent.keyDown(input,{key:'f'});input.remove();expect(face.rotation.z).toBe(Math.PI)
+  fireEvent.keyDown(window,{key:'f'});expect(face.rotation.z).toBe(0)
+})
+it('keeps a click stationary and cancels a drag under rotated, scaled board parents',()=>{
+  const {root,start}=setup(),initial=root.position.clone();start();pointer('pointerup',400,300)
+  expect(root.position.equals(initial)).toBe(true);expect(playMiniatureSetDownSound).not.toHaveBeenCalled()
+  start();pointer('pointermove',450,325);expect(root.position.equals(initial)).toBe(false);expect(view.controls.enabled).toBe(false)
+  fireEvent.keyDown(window,{key:'Escape'});expect(root.position.equals(initial)).toBe(true);expect(view.controls.enabled).toBe(true)
+  expect(playMiniatureSetDownSound).not.toHaveBeenCalled()
+})
+it('drops at the release coordinates on the table and sounds once',()=>{
+  const {root,start}=setup();start();pointer('pointerup',460,320)
+  expect(root.getWorldPosition(new THREE.Vector3()).y).toBeCloseTo(-.012)
+  expect(view.controls.enabled).toBe(true);expect(playMiniatureSetDownSound).toHaveBeenCalledTimes(1)
+  pointer('pointerup',460,320);expect(playMiniatureSetDownSound).toHaveBeenCalledTimes(1)
+})
+it('does not grab or flip pieces in automated mode',()=>{
+  const {root,face,start}=setup(false),initial=root.position.clone();start();pointer('pointerup',460,320);fireEvent.keyDown(window,{key:'f'})
+  expect(root.position.equals(initial)).toBe(true);expect(face.rotation.z).toBe(0);expect(playMiniatureSetDownSound).not.toHaveBeenCalled()
+})

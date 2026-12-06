@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 import { cubeSurface, initialResourceCubes, resourceCubeDrop, RESOURCE_CUBE, type ResourceCube, type CubePosition } from './resourceCubeLayout'
 
 type OrbitLike = { enabled: boolean }
@@ -20,6 +21,8 @@ export function ResourceCubes() {
   const [preview, setPreview] = useState<{ id: string; position: CubePosition } | null>(null)
   const cubesRef = useRef(cubes)
   const gesture = useRef<Gesture | null>(null)
+  const playDropRef = useRef(playMiniatureSetDownSound)
+  playDropRef.current = playMiniatureSetDownSound
   const { camera, gl, controls } = useThree()
   const ray = useMemo(() => new THREE.Raycaster(), [])
   const project = useCallback((clientX: number, clientY: number, plane: THREE.Plane) => {
@@ -60,6 +63,7 @@ export function ResourceCubes() {
           const next = cubesRef.current.map(item => item.id === cube.id ? { ...item, position } : item)
           cubesRef.current = next
           setCubes(next)
+          playDropRef.current()
         }
       }
       release()
@@ -91,6 +95,7 @@ export function ResourceCubes() {
     const orbit = controls as OrbitLike | null
     // A different interaction holding the camera lock owns this pointer sequence.
     if (orbit && !orbit.enabled) return
+    prepareTabletopAudio()
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -event.point.y)
     gesture.current = {
       id: cube.id, pointer: event.pointerId, startX: event.clientX, startY: event.clientY,

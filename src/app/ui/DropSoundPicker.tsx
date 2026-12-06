@@ -30,7 +30,7 @@ export function DropSoundPicker() {
       <label style={{display:'block',marginTop:12}}>Clip volume · {Math.round(choice.volume * 100)}%
         <input aria-label="Drop clip volume" type="range" min="0" max="1" step="0.05" value={choice.volume} onChange={event => change(choice.selected,Number(event.target.value))}/>
       </label>
-      <p style={{fontSize:12}}>Choose a sound, then pick up and drop a miniature. Your choice is remembered.</p>
+      <p style={{fontSize:12}}>Choose a sound, then pick up and drop a miniature, cube, card, or die. Your choice is remembered.</p>
       {lastPlayed && <p role="status" style={{fontSize:12}}>Last played: {lastPlayed}</p>}
       {error && <p role="alert">Audio could not start. Try Preview sound again.</p>}
     </div>
