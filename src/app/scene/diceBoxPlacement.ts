@@ -11,3 +11,10 @@ export function diceBoxRestPosition(scene:THREE.Object3D,p:THREE.Vector3,halfW:n
  for(let ix=0;ix<=nx;ix++)for(let iz=0;iz<=nz;iz++)top=Math.max(top,dropSurfaceY(scene,x-w+ix*2*w/nx,z-d+iz*2*d/nz))
  return new THREE.Vector3(x,top+.12*BOX_SCALE+.008,z)
 }
+
+/** Preserve a die's world size when taking it out or returning it to the scaled tray. */
+export function dropBoxDie(scene:THREE.Object3D,box:THREE.Object3D,piece:THREE.Object3D,world:THREE.Vector3,halfW:number,halfD:number) {
+ const local=box.worldToLocal(world.clone())
+ if(Math.abs(local.x)<halfW-.45&&Math.abs(local.z)<halfD-.45){box.attach(piece);return box.localToWorld(new THREE.Vector3(local.x,.015,local.z))}
+ scene.attach(piece);return new THREE.Vector3(world.x,dropSurfaceY(scene,world.x,world.z)+.008,world.z)
+}

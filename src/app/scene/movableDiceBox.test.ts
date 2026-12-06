@@ -26,3 +26,13 @@ it('rests its underside above the table and raised tiles, including partial over
  const movedBox=new THREE.Mesh(new THREE.BoxGeometry(4,2,4));movedBox.userData.tabletopPiece=true;scene.add(movedBox)
  expect(diceBoxRestPosition(scene,new THREE.Vector3(),2.15,1.7).y-.12*BOX_SCALE).toBeCloseTo(.308)
 })
+
+import { dropBoxDie } from './diceBoxPlacement'
+it('detaches dice without changing size and carries them again after returning to the tray',()=>{
+ const scene=new THREE.Scene(),box=new THREE.Group(),die=new THREE.Group();box.position.set(3,.4,2);box.scale.setScalar(BOX_SCALE);box.userData.tabletopPiece=true;scene.add(box);box.add(die);scene.updateMatrixWorld(true)
+ const put=(world:THREE.Vector3)=>{const target=dropBoxDie(scene,box,die,world,2.15,1.7);die.position.copy(die.parent!.worldToLocal(target));scene.updateMatrixWorld(true)}
+ put(new THREE.Vector3(8,1,8));expect(die.parent).toBe(scene);expect(die.getWorldScale(new THREE.Vector3()).x).toBeCloseTo(BOX_SCALE)
+ box.position.x+=1;scene.updateMatrixWorld(true);expect(die.getWorldPosition(new THREE.Vector3()).x).toBeCloseTo(8)
+ put(box.localToWorld(new THREE.Vector3(.5,.5,0)));expect(die.parent).toBe(box);expect(die.position.y).toBeCloseTo(.015);expect(die.getWorldScale(new THREE.Vector3()).x).toBeCloseTo(BOX_SCALE)
+ const before=die.getWorldPosition(new THREE.Vector3());box.position.x+=2;scene.updateMatrixWorld(true);expect(die.getWorldPosition(new THREE.Vector3()).x-before.x).toBeCloseTo(2)
+})

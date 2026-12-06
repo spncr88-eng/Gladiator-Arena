@@ -12,7 +12,7 @@ import { prepareCardSound, playCardActionSound } from '../dice/cardSound'
 import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 
 type CardInfo = {key:string;component:string;player:Player;slot:string}
-type Piece = { onRoll?:()=>void; onDrop?:(world:THREE.Vector3,group:boolean,player:Player)=>THREE.Vector3|null; card?:CardInfo; dieTrack?:string; root: THREE.Group; face: THREE.Group; flippable: boolean; flipWidth?: number }
+type Piece = { marquee?:boolean; onRoll?:()=>void; onDrop?:(world:THREE.Vector3,group:boolean,player:Player)=>THREE.Vector3|null; card?:CardInfo; dieTrack?:string; root: THREE.Group; face: THREE.Group; flippable: boolean; flipWidth?: number }
 type Drag = { clearOnClick?:boolean; members:{piece:Piece;start:THREE.Vector3;world:THREE.Vector3}[]; piece: Piece; pointer: number; x: number; y: number; start: THREE.Vector3; world: THREE.Vector3; anchor: THREE.Vector3; plane: THREE.Plane; moved: boolean; controls: { enabled: boolean } | null; enabled: boolean }
 const Context = createContext<null | { enabled: boolean; localPlayer:Player; equipment:EquipmentTable; hover:(piece:Piece|null)=>void; equip:(piece:Piece)=>void; register:(piece:Piece)=>()=>void; start: (event: ThreeEvent<PointerEvent>, piece: Piece) => void; forget: (root: THREE.Group) => void }>(null)
 export function useTabletopPieces() { return useContext(Context) }
@@ -182,7 +182,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
     const endBox=(cancel=false)=>{
       const m=marquee.current;if(!m)return
       marquee.current=null;overlay.style.display='none'
-      if(!cancel){camera.updateMatrixWorld();api.choose(m.moved?[...registered.current.values()].filter(p=>insideSelection(new THREE.Box3().setFromObject(p.root).getCenter(new THREE.Vector3()),camera,canvas.getBoundingClientRect(),{x:m.x,y:m.y},{x:m.lastX,y:m.lastY})):[])}
+      if(!cancel){camera.updateMatrixWorld();api.choose(m.moved?[...registered.current.values()].filter(p=>p.marquee!==false&&insideSelection(new THREE.Box3().setFromObject(p.root).getCenter(new THREE.Vector3()),camera,canvas.getBoundingClientRect(),{x:m.x,y:m.y},{x:m.lastX,y:m.lastY})):[])}
       if(controls)(controls as unknown as {enabled:boolean}).enabled=m.enabled
       if(canvas.hasPointerCapture(m.pointer))canvas.releasePointerCapture(m.pointer)
     }
@@ -216,15 +216,15 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
   return <Context.Provider value={api}>{children}</Context.Provider>
 }
 
-export function TabletopPiece({ position, flippable=false, flipWidth, card, dieTrack, onDrop, onRoll, children, onInspect }: { position: [number,number,number]; flippable?: boolean; flipWidth?: number; card?:CardInfo; dieTrack?:string; onDrop?:Piece['onDrop']; onRoll?:()=>void; children: ReactNode; onInspect?:()=>void }) {
+export function TabletopPiece({ position, flippable=false, flipWidth, card, dieTrack, onDrop, onRoll, dragHandleOnly=false, children, onInspect }: { position: [number,number,number]; flippable?: boolean; flipWidth?: number; card?:CardInfo; dieTrack?:string; onDrop?:Piece['onDrop']; onRoll?:()=>void; dragHandleOnly?:boolean; children: ReactNode; onInspect?:()=>void }) {
   const api=useTabletopPieces(),root=useRef<THREE.Group>(null),face=useRef<THREE.Group>(null)
   const rollRef=useRef(onRoll);rollRef.current=onRoll
-  const piece=()=>root.current&&face.current?{root:root.current,face:face.current,flippable,flipWidth,card,dieTrack,onDrop,onRoll:onRoll?()=>rollRef.current?.():undefined}:null
+  const piece=()=>root.current&&face.current?{root:root.current,face:face.current,flippable,flipWidth,card,dieTrack,onDrop,marquee:!dragHandleOnly,onRoll:onRoll?()=>rollRef.current?.():undefined}:null
   const latest=useRef(api);latest.current=api
   useEffect(()=>{const p=piece();return p?latest.current?.register(p):undefined},[api?.equipment,card?.key,card?.component,dieTrack,onDrop,onRoll])
   useEffect(()=>{const object=root.current;return()=>{if(object)api?.forget(object)}},[api])
   return <group ref={root} position={position} userData={{tabletopPiece:true}}
-    onPointerDown={e=>{const p=piece();if(!p)return;if(e.button===2&&card&&api?.enabled){e.stopPropagation();return}api?.start(e,p)}}
+    onPointerDown={e=>{if(dragHandleOnly){let o:THREE.Object3D|null=e.object;while(o&&o!==root.current&&!o.userData.dragHandle)o=o.parent;if(!o?.userData.dragHandle)return}const p=piece();if(!p)return;if(e.button===2&&card&&api?.enabled){e.stopPropagation();return}api?.start(e,p)}}
     onContextMenu={e=>{if(card&&api?.enabled){e.stopPropagation();e.nativeEvent.preventDefault();const p=piece();if(p)api.equip(p)}}}
     onClick={e=>{e.stopPropagation();if(!api?.enabled&&e.delta<4)onInspect?.()}}
     onDoubleClick={e=>{e.stopPropagation();onInspect?.()}}
