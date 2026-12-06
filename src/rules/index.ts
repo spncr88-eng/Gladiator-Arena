@@ -23,6 +23,7 @@ export {
   legalDeploymentHexes,
   canConfirmDeployment,
   deploymentHighlights,
+  deploymentHighlightColor,
   isTeamDeploymentConfirmed,
   teamGladiatorsInZone,
   allDeploymentsConfirmed,
