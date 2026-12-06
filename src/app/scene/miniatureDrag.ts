@@ -25,7 +25,11 @@ export class MiniatureDrag {
     this.plane = anchor.plane
     this.offset = anchor.offset
     motion.begin()
-    this.moveToRay(ray)
+    // Lift vertically in place; calibrate dragging to the cursor instead of moving the base toward it.
+    if (ray.intersectPlane(this.plane, this.hit)) {
+      const origin = motion.positions[id]
+      this.offset = { x: origin.x - this.hit.x, z: origin.z - this.hit.z }
+    }
   }
 
   private moveToRay(ray: THREE.Ray) {

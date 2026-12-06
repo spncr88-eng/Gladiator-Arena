@@ -22,6 +22,16 @@ function setup(view: number[]) {
 
 describe('miniature grab and release', () => {
   for (const view of [[0, 8, 15], [10, 25, 12]]) {
+    it(`lifts straight up without moving either base at camera ${view}`, () => {
+      const { motion, drag, cursor, rayAt } = setup(view)
+      expect(drag.height).toBe(DRAG_LIFT)
+      expect(motion.positions).toEqual({ a: { x: -1, z: 0 }, b: { x: 2, z: 0 } })
+      drag.update(rayAt(cursor), cursor)
+      expect(motion.positions.a).toEqual({ x: -1, z: 0 })
+      const next = { x: cursor.x + 0.000001, y: cursor.y }
+      drag.update(rayAt(next), next)
+      expect(Math.hypot(motion.positions.a.x + 1, motion.positions.a.z)).toBeLessThan(0.0001)
+    })
     it(`commits the exact preview without another collision solve at camera ${view}`, () => {
       const { motion, drag, cursor, rayAt } = setup(view)
       const target = { x: cursor.x + 0.12, y: cursor.y + 0.05 }
