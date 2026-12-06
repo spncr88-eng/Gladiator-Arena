@@ -148,8 +148,9 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
         e.stopPropagation(); selected.current=piece; prepareTabletopAudio()
         if(piece.card||piece.flippable)prepareCardSound()
         if(!groupSelection.current.has(piece.root))choose([piece])
+        for(const p of groupSelection.current.values())p.root.traverse(o=>{if(o instanceof THREE.Mesh){const toss=tosses.current.get(o);if(toss)advanceDieToss(toss,toss.duration);tosses.current.delete(o)}})
         const members=[...groupSelection.current.values()].map(p=>({piece:p,start:p.root.position.clone(),world:p.root.getWorldPosition(new THREE.Vector3())}))
-        for(const m of members)m.piece.root.traverse(o=>{if(o instanceof THREE.Mesh){const toss=tosses.current.get(o);if(toss)advanceDieToss(toss,toss.duration);tosses.current.delete(o)}})
+
         const world=piece.root.getWorldPosition(new THREE.Vector3())
         const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-world.y-0.5)
         const anchor=project(e.clientX,e.clientY,plane)
@@ -194,7 +195,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
       if(e.key==='Escape'){cancel();deselect()}
       if(enabled&&e.key.toLowerCase()==='r'&&!e.repeat){
         e.preventDefault();if(drag.current)api.release(false);prepareTabletopAudio()
-        for(const p of groupSelection.current.values())p.root.traverse(o=>{if(o instanceof THREE.Mesh&&!tosses.current.has(o)){const toss=startDieToss(o);if(toss)tosses.current.set(o,toss)}})
+        for(const p of groupSelection.current.values())p.root.traverse(o=>{if(o instanceof THREE.Mesh&&!tosses.current.has(o)){const toss=startDieToss(o,Math.random,p.root,(x,z)=>dropSurfaceY(scene,x,z));if(toss)tosses.current.set(o,toss)}})
       }
       const target=drag.current?.piece??hovered.current??selected.current
       if(enabled && e.key.toLowerCase()==='f' && !e.repeat && target?.flippable){
