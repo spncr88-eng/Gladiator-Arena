@@ -1,6 +1,4 @@
-import { ARENA_CONFIG } from '../../data'
-import { inArena } from '../../rules'
-import { worldToHex } from './hexMath'
+import { TABLE } from './TableSurface'
 
 export type TablePoint = { x: number; z: number }
 export type TablePositions = Record<string, TablePoint>
@@ -8,7 +6,14 @@ export const BASE_DIAMETER = 0.8
 // Resting bases accept only a small fraction of an incoming push.
 export const RESTING_PUSH_SHARE = 0.05
 const copy = (positions: TablePositions): TablePositions => Object.fromEntries(Object.entries(positions).map(([id, p]) => [id, { ...p }]))
-const inside = (p: TablePoint, radius: number) => Number.isFinite(p.x) && Number.isFinite(p.z) && Array.from({ length: 8 }, (_, i) => i * Math.PI / 4).every(angle => inArena(worldToHex(p.x + Math.cos(angle) * radius, p.z + Math.sin(angle) * radius, ARENA_CONFIG.hexSize)))
+
+/** Confine free drag to the wooden table — arena hexes are not a hard wall. */
+export function onTable(p: TablePoint, radius: number): boolean {
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) return false
+  const halfW = TABLE.width / 2 - radius
+  const halfD = TABLE.depth / 2 - radius
+  return Math.abs(p.x) <= halfW && Math.abs(p.z) <= halfD
+}
 
 /** Small, deterministic disc solver. Substeps prevent fast pointer moves tunnelling through bases. */
 export class TabletopMotion {
@@ -23,7 +28,7 @@ export class TabletopMotion {
   finish() { this.lastTarget = null; this.snapshot = null; return copy(this.positions) }
   move(id: string, target: TablePoint) {
     const start = this.positions[id]
-    if (!start || !inside(target, this.radius(id))) return
+    if (!start || !onTable(target, this.radius(id))) return
     if (this.lastTarget?.id === id && this.lastTarget.point.x === target.x && this.lastTarget.point.z === target.z) return
     const distance = Math.hypot(target.x - start.x, target.z - start.z)
     const steps = Math.max(1, Math.ceil(distance / (this.radius(id) * 0.4)))
@@ -61,10 +66,9 @@ export class TabletopMotion {
         }
         if (!touching) break
       }
-      const valid = ids.every(a => inside(next[a], this.radius(a))) && ids.every((a, i) => ids.slice(i + 1).every(b => Math.hypot(next[a].x - next[b].x, next[a].z - next[b].z) >= this.radius(a) + this.radius(b) - 0.0001))
-      if (!valid) break // Block against the edge; never leave overlapping bases.
+      const valid = ids.every(a => onTable(next[a], this.radius(a))) && ids.every((a, i) => ids.slice(i + 1).every(b => Math.hypot(next[a].x - next[b].x, next[a].z - next[b].z) >= this.radius(a) + this.radius(b) - 0.0001))
+      if (!valid) break // Block against the table rim; never leave overlapping bases.
       this.positions = next
     }
   }
 }
-
