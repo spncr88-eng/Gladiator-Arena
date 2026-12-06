@@ -9,7 +9,14 @@ const token = () => randomBytes(24).toString('hex')
 export function createRoomHandler() {
   const rooms = new Map<string, Room>()
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    const url = new URL(req.url ?? '/', 'http://localhost')
+    // Cloudflare quick tunnels sometimes probe with req.url === '//' which throws
+    // `new URL('//', base)` (protocol-relative empty host) and would crash Vite.
+    let url: URL
+    try {
+      url = new URL(req.url ?? '/', 'http://localhost')
+    } catch {
+      return next()
+    }
     if (!url.pathname.startsWith('/api/rooms')) return next()
     const send = (status: number, value: unknown) => { res.writeHead(status, {'Content-Type':'application/json','Cache-Control':'no-store'}); res.end(JSON.stringify(value)) }
     // Same-origin requests only; never expose the development filesystem through this API.
