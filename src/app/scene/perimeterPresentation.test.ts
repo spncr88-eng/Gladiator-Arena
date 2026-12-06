@@ -68,4 +68,12 @@ describe('decorative perimeter LODs', () => {
       if (obj instanceof THREE.Mesh) expect(obj.castShadow).toBe(false)
     })
   })
+  it('keeps deferred near jobs until attach so default orbit can stay far-only', () => {
+    const {scene, source} = fixture()
+    const {deferredNear, farDistance} = createPerimeterPresentation(scene, false, 1, { includeNear: false })
+    expect(deferredNear[0]!.origin.x).toBeCloseTo(source.position.x)
+    expect(farDistance).toBe(12)
+    // Unattached: only far level exists — default playtest camera never pays ~4.8M near tris.
+    expect(deferredNear[0]!.lod.levels).toHaveLength(1)
+  })
 })

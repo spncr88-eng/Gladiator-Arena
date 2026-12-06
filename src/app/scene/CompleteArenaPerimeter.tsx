@@ -1,45 +1,56 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
+import * as THREE from 'three'
 import { ARENA_CONFIG } from '../../data'
-import { attachNearPerimeterLevel, createPerimeterPresentation } from './perimeterPresentation'
+import { attachNearPerimeterLevel, createPerimeterPresentation, type DeferredNearLevel } from './perimeterPresentation'
 
-const MODEL = '/models/arena/complete-perimeter/perimeter.glb?v=pattern-2'
-/** High-detail meshes attached per frame after the far ring is on screen. */
-const NEAR_BATCH = 2
+export const PERIMETER_MODEL = '/models/arena/complete-perimeter/perimeter.glb?v=pattern-2'
+/** Overlap ~56MB download/parse with hex/board work so wall Suspense is mostly warm. */
+useGLTF.preload(PERIMETER_MODEL)
+
+/** One near mesh per frame, and only when the camera actually needs high detail. */
+const NEAR_BATCH = 1
+/** Attach a little before LOD would switch so the first close frame is not bare far. */
+const NEAR_APPROACH = 1.15
 
 /** Static architecture. Gates are decorative; rules and hex picking are unchanged. */
 export function CompleteArenaPerimeter({ unlit = false }: { unlit?: boolean }) {
-  const { scene } = useGLTF(MODEL)
-  // Far-only first: ~780k tris + textures, not the full ~4.8M high LOD in one hitch.
+  const { scene } = useGLTF(PERIMETER_MODEL)
+  // Far-only first: ~780k tris + textures. Near (~4.8M) stays off GPU until the
+  // camera approaches — default playtest orbit never needs it.
   const { root, materials, deferredNear, farDistance } = useMemo(
     () => createPerimeterPresentation(scene, unlit, ARENA_CONFIG.hexSize, { includeNear: false }),
     [scene, unlit],
   )
-  const jobs = useRef(deferredNear)
-  jobs.current = deferredNear
+  const pending = useRef<DeferredNearLevel[]>([])
+  const scratch = useRef(new THREE.Vector3())
+  const scale = ARENA_CONFIG.hexSize
+
+  useEffect(() => {
+    pending.current = deferredNear.slice()
+  }, [deferredNear])
 
   useEffect(() => () => materials.forEach(material => material.dispose()), [materials])
 
-  useEffect(() => {
-    let cancelled = false
-    let index = 0
-    let raf = 0
-    const pump = () => {
-      if (cancelled) return
-      const batch = jobs.current.slice(index, index + NEAR_BATCH)
-      for (const job of batch) attachNearPerimeterLevel(job, farDistance)
-      index += NEAR_BATCH
-      if (index < jobs.current.length) raf = requestAnimationFrame(pump)
+  useFrame(({ camera }) => {
+    const jobs = pending.current
+    if (!jobs.length) return
+    const threshold = farDistance * scale * NEAR_APPROACH
+    let attached = 0
+    for (let i = 0; i < jobs.length && attached < NEAR_BATCH; ) {
+      const job = jobs[i]!
+      // LOD origins are authored in local/unscaled space; root scale matches ARENA hexSize.
+      const world = scratch.current.copy(job.origin).multiplyScalar(scale)
+      if (camera.position.distanceTo(world) > threshold) {
+        i++
+        continue
+      }
+      attachNearPerimeterLevel(job, farDistance)
+      jobs.splice(i, 1)
+      attached++
     }
-    // Two frames after far ring mounts so decode/upload can settle before near uploads.
-    raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(pump)
-    })
-    return () => {
-      cancelled = true
-      cancelAnimationFrame(raf)
-    }
-  }, [deferredNear, farDistance])
+  })
 
-  return <primitive object={root} scale={ARENA_CONFIG.hexSize} dispose={null} />
+  return <primitive object={root} scale={scale} dispose={null} />
 }

@@ -212,10 +212,11 @@ export function ArenaScene({
       <Suspense fallback={null}>{automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}</Suspense>
       <DiceSizeReference/>
       {/*
-        ~56MB perimeter: wait until boards have a head start so wall stream does not
-        collide with limestone GPU upload / shield-token decode.
+        Perimeter GLB is preloaded at module import. Two-frame DeferredMount lets
+        hex/board claim first paint; far ring mounts warm. Near detail attaches
+        only when the camera approaches (see CompleteArenaPerimeter).
       */}
-      <DeferredMount delayMs={1200}>
+      <DeferredMount delayMs={0}>
         <Suspense fallback={null}><ArenaPerimeter unlit={stoneUnlit} /></Suspense>
       </DeferredMount>
 

@@ -13,8 +13,8 @@ export type DeferredNearLevel = {
  * Never mutate or dispose useGLTF's cached meshes/materials.
  *
  * Mount path: far (LOD1) levels first so the ring appears without uploading
- * ~4.8M high-detail triangles in one frame. Near levels attach later via
- * `attachNearPerimeterLevel` across animation frames.
+ * ~4.8M high-detail triangles. Near levels stay deferred until the camera
+ * approaches; `attachNearPerimeterLevel` adds them one mesh at a time.
  */
 export function createPerimeterPresentation(
   scene: THREE.Object3D,
