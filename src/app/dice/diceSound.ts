@@ -1,3 +1,4 @@
+import { prepareDropSound, playSelectedDropSound } from './dropSound'
 /** Procedural dice whoosh / clack — no external audio files. */
 
 let sharedCtx: AudioContext | null = null
@@ -14,12 +15,13 @@ function ctx(): AudioContext {
 
 /** Unlock during pickup so a browser can start audio before release. */
 export function prepareTabletopAudio(): void {
-  try { ctx() } catch { /* Audio is optional. */ }
+  try { ctx(); prepareDropSound() } catch { /* Audio is optional. */ }
 }
 
 /** Wait for audio activation before scheduling the short impact. */
 export function playMiniatureSetDownSound(): void {
   try {
+    if (playSelectedDropSound()) return
     const ac = ctx()
     if (ac.state === 'running') playClackSound(1)
     else void ac.resume().then(() => { if (ac.state === 'running') playClackSound(1) }).catch(() => {})

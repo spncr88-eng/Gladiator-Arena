@@ -27,6 +27,7 @@ import { DiceTray } from './ui/DiceTray'
 import { PlaytestPanel } from './ui/PlaytestPanel'
 import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
+import { DropSoundPicker } from './ui/DropSoundPicker'
 
 function LoadingStatus() {
   const { active, progress, item, errors } = useProgress()
@@ -162,6 +163,7 @@ export default function App() {
           <a href="/rulebook/START-HERE.html" target="_blank" rel="noreferrer">Rulebook</a>
           <button className="reset-link" aria-expanded={toolsOpen} aria-controls="table-tools" onClick={() => setToolsOpen(open => !open)}>Table tools</button>
           <BackgroundMusic />
+          <DropSoundPicker />
           <button
             type="button"
             className="reset-link"
