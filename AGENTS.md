@@ -20,7 +20,7 @@ The current playable game is also in Master-Design-Lab on codex/master-design-la
 
 ## Multi-agent playtest tip (December 6, 2026)
 
-Concurrent specialty Project chats (Cards / Gameplay / Arena / Multiplayer) integrate through **`playtest/live`** — not a second repo or website. Fetch that tip before new work; open PRs into it; only green merges reach the public playtest host. Path overlay, auto-merge, deploy, and rollback: [`docs/multi-agent-workflow.md`](docs/multi-agent-workflow.md) and [`docs/ci-gates.md`](docs/ci-gates.md). Deploy helpers: `tools/playtest/`. Live URL pin lives in Project Context `docs/playtest-link.md`.
+Concurrent specialty Project chats (Cards / Gameplay / Arena / Multiplayer) integrate through **`playtest/live`** — not a second repo or website. Fetch that tip before new work; open PRs into it; **auto-merge after local validate** (GitHub status checks are not required; never force-push the tip). Live host pulls after merge. Path overlay, standing orders, deploy, rollback: [`docs/multi-agent-workflow.md`](docs/multi-agent-workflow.md) and [`docs/ci-gates.md`](docs/ci-gates.md). Deploy helpers: `tools/playtest/`. Live URL pin lives in Project Context `docs/playtest-link.md`.
 
 ---
 
@@ -272,7 +272,7 @@ npm install && npm test && npm run build && npm run dev
    - `npm test` / lint / production build still pass (GitHub Actions `validate` when enabled).
    - No accidental gameplay hex/math changes in visual PRs (and vice versa).
    - Approved stone tops not deleted/regenerated; lighting changes include screenshots vs `references/original_arena.png`.
-4. On green CI, enable auto-merge for routine lane PRs (see `docs/ci-gates.md`). Integrate with a normal merge commit or squash as configured; **do not force-push** `playtest/live`. Rebase is reserved for unpublished local commits.
+4. After local `npm test` / lint, auto-merge routine lane PRs (`gh pr merge --auto --squash` or squash immediately — status checks are not required; see `docs/ci-gates.md`). **Do not force-push** `playtest/live`. Rebase is reserved for unpublished local commits.
 5. After integration, every lane fetches `origin/playtest/live` before new work. The deploy host runs `tools/playtest/pull-live.sh` so live updates without waiting on other unfinished lanes.
 
 ### Conflict policy

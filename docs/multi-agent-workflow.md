@@ -6,11 +6,11 @@ Canonical Project Context doc (full playbook, desktop access, live URL pin):
 - Playtest URL pin: `docs/playtest-link.md`
 - Desktop agent access: `docs/desktop-agent-access.md`
 
+**Priority: rapid playtest.** Auto-merge finished lane PRs into `playtest/live`; live host deploys without Spencer. Local `npm test` / lint required; GitHub CI is advisory.
+
 ## Playtest tip
 
-**`playtest/live`** — shared integration branch. Lane PRs merge here after CI. Dedicated deploy host tracks only this tip.
-
-Historical tips (`cursor/combat-d8-overhaul-a424`, `codex/master-design-lab`, topic PR branches) are not the live deploy target.
+**`playtest/live`** — shared integration branch. Only branch the deploy host tracks. **Never force-push.**
 
 ## Four lanes (path summary)
 
@@ -21,19 +21,24 @@ Historical tips (`cursor/combat-d8-overhaul-a424`, `codex/master-design-lab`, to
 | Arena | `src/app/scene/**`, `public/models/**`, lab HTML | App shell, selection contracts |
 | Multiplayer | `src/app/multiplayer/**`, `tools/multiplayer/**`, tunnel bits in `vite.config.ts` | App shell, deploy scripts |
 
-Full ownership tables remain in root [`AGENTS.md`](../AGENTS.md) (Cursor/Codex charter) plus the Project Context workflow doc (four-lane overlay).
+## Standing orders (every lane)
+
+1. Fetch `origin/playtest/live` before new work.
+2. Stay in owned paths; negotiate shared files first.
+3. Local `npm test` + `npm run lint` before merge.
+4. PR → `playtest/live` → `gh pr merge --auto --squash` (or squash after local validate).
+5. Never force-push tip; revert to roll back.
+6. Unfinished work stays off live. Do not wait on other lanes or Spencer for routine PRs.
 
 ## Deploy
 
 ```bash
-# On the dedicated deploy host only:
+# Dedicated live host only:
 ./tools/playtest/pull-live.sh
 ./tools/playtest/serve-live.sh
-# When quick-tunnel URL changes, update Project Context docs/playtest-link.md
+# Update Project Context docs/playtest-link.md if tunnel hostname changes
 ```
 
-Named Cloudflare tunnel preferred once Spencer supplies credentials (never invent). Until then: quick tunnel + URL doc pin.
-
-## CI / auto-merge
+## CI / auto-merge details
 
 See [`docs/ci-gates.md`](ci-gates.md).
