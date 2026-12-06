@@ -51,3 +51,5 @@ Roll-box controls are physical raised buttons on its wooden edges: Roll, Clear, 
 
 Dice in the tray support individual and rectangle selection. Hold left mouse on the gold hand grip at the corner to move the box; other surfaces allow dice selection. Dice dropped outside detach from the tray, and dice returned inside are carried again. The tray itself is excluded from rectangle selection.
 
+
+The manual roll box now uses the same 16 mm opposite-face D8 size as the numbered reference (about 44% of the previous roll-box width); the comparison strip reflects this current size. Historical 36.30 mm tray measurements above describe the earlier oversized dice. Dedicated red, black and white rim buttons each add one matching die per click. The general die selector remains available.

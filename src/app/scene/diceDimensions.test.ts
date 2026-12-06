@@ -8,7 +8,7 @@ it('constructs a reference 16 mm across opposite faces using the actual octahedr
  for(let i=0;i<positions.count;i++){const d=v.fromBufferAttribute(positions,i).dot(faceNormals[0]);lo=Math.min(lo,d);hi=Math.max(hi,d)}
  expect((hi-lo)*STANDARD_D8_TIP_WORLD/.84/WORLD_UNITS_PER_MM).toBeCloseTo(16,4)
  expect(tipToFaceMm(BOARD_D8_TIP_WORLD)).toBeCloseTo(7.10,2)
- expect(tipToFaceMm(TRAY_D8_TIP_WORLD)).toBeCloseTo(36.30,2)
- expect(TRAY_D8_TIP_WORLD/BOARD_D8_TIP_WORLD).toBeCloseTo(5.1111,4)
+ expect(tipToFaceMm(TRAY_D8_TIP_WORLD)).toBeCloseTo(16,4)
+ expect(TRAY_D8_TIP_WORLD).toBe(STANDARD_D8_TIP_WORLD)
  geometry.dispose()
 })

@@ -3,7 +3,7 @@ import { dropSurfaceY } from './dropSurface'
 export const BOX_SCALE=.92
 /** Sample the whole footprint so even a box straddling the arena edge clears the tiles. */
 export function diceBoxRestPosition(scene:THREE.Object3D,p:THREE.Vector3,halfW:number,halfD:number) {
- const w=halfW*BOX_SCALE,d=(halfD+.64)*BOX_SCALE
+ const w=halfW*BOX_SCALE,d=(halfD+1.24)*BOX_SCALE
  const x=THREE.MathUtils.clamp(p.x,-13+w+.1,13-w-.1),z=THREE.MathUtils.clamp(p.z,-13+d+.1,13-d-.1)
  scene.updateMatrixWorld(true)
  let top=-Infinity

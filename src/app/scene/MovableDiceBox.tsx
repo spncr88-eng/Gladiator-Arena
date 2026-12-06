@@ -6,6 +6,7 @@ import { BY_ID, DICE } from './playerBoardLab/componentCatalog'
 import { useDiceBox } from './DiceBoxContext'
 import { boxLayout } from './boardDiceInventory'
 import { TabletopPiece } from './TabletopPieces'
+import { TRAY_D8_TIP_WORLD } from './diceDimensions'
 import { TABLE } from './TableSurface'
 import { startDieToss, advanceDieToss, type DieToss } from './tabletopSelection'
 import { playTossSound, playClackSound, prepareTabletopAudio } from '../dice/diceSound'
@@ -24,7 +25,7 @@ function BoxDie({id,x,z,nonce,onResult,halfW,halfD}:{id:string;x:number;z:number
   if(last.current!==nonce&&root.current){last.current=nonce;rollDie()}
   if(toss.current&&advanceDieToss(toss.current,dt)){onResult();toss.current=null;playClackSound(.4)}
  })
- return <TabletopPiece position={[x,.015,z]} onDrop={drop} onRoll={rollDie}><group ref={root} onPointerDown={finish}><ComponentDie id={id} diameter={.84}/></group></TabletopPiece>
+ return <TabletopPiece position={[x,.015,z]} onDrop={drop} onRoll={rollDie}><group ref={root} onPointerDown={finish}><ComponentDie id={id} diameter={TRAY_D8_TIP_WORLD/SCALE}/></group></TabletopPiece>
 }
 
 export function MovableDiceBox() {
@@ -51,18 +52,21 @@ export function MovableDiceBox() {
    <mesh position={[0,.75,layout.halfD+.26]} castShadow><boxGeometry args={[w,.2,.76]}/><meshStandardMaterial color="#5a4a38" roughness={.75}/></mesh>
    <RimButton label={rolling?'ROLLING…':'ROLL '+dice.length} x={-.85} z={layout.halfD+.25} width={1.45} color="#315b39" disabled={rolling||!dice.length} onClick={roll}/>
    <RimButton label="CLEAR" x={.85} z={layout.halfD+.25} width={1.05} onClick={box.clear}/>
-   <mesh position={[0,.75,-layout.halfD-.26]} castShadow><boxGeometry args={[w,.2,.76]}/><meshStandardMaterial color="#5a4a38" roughness={.75}/></mesh>
+   <mesh position={[0,.75,-layout.halfD-.56]} castShadow><boxGeometry args={[w,.2,1.36]}/><meshStandardMaterial color="#5a4a38" roughness={.75}/></mesh>
+   <RimButton label="+ RED" x={-1.36} z={-layout.halfD-.88} width={1.22} color="#a52c26" onClick={()=>box.add('red')}/>
+   <RimButton label="+ BLACK" x={0} z={-layout.halfD-.88} width={1.22} color="#191919" onClick={()=>box.add('black')}/>
+   <RimButton label="+ WHITE" x={1.36} z={-layout.halfD-.88} width={1.22} color="#e9e2d1" ink="#25211b" onClick={()=>box.add('white')}/>
    <RimButton label="‹" x={-1.76} z={-layout.halfD-.25} width={.4} onClick={()=>setExtra(DICE[(DICE.findIndex(d=>d.id===extra)+DICE.length-1)%DICE.length].id)}/>
    <RimButton label={BY_ID[extra].title} x={-.4} z={-layout.halfD-.25} width={2.1} onClick={()=>setExtra(DICE[(DICE.findIndex(d=>d.id===extra)+1)%DICE.length].id)}/>
-   <RimButton label="ADD DIE" x={1.32} z={-layout.halfD-.25} width={1.25} disabled={dice.length>=50} onClick={()=>box.load(box.pool.player??'A','extra',[...(box.pool.rows.extra??[]),extra])}/>
+   <RimButton label="ADD DIE" x={1.32} z={-layout.halfD-.25} width={1.25} onClick={()=>box.add(extra)}/>
 
   </group>
  </TabletopPiece>
 }
 
-function RimButton({label,x,z,width,onClick,disabled=false,color='#695435'}:{label:string;x:number;z:number;width:number;onClick:()=>void;disabled?:boolean;color?:string}) {
+function RimButton({label,x,z,width,onClick,disabled=false,color='#695435',ink='#f9e8bc'}:{label:string;x:number;z:number;width:number;onClick:()=>void;disabled?:boolean;color?:string;ink?:string}) {
  const [hover,setHover]=useState(false),[pressed,setPressed]=useState(false)
- const texture=useMemo(()=>{const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d')!;ctx.fillStyle='#f9e8bc';ctx.font='bold 48px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,64,480);const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;return t},[label])
+ const texture=useMemo(()=>{const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d')!;ctx.fillStyle=ink;ctx.font='bold 48px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,64,480);const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;return t},[label,ink])
  useEffect(()=>()=>texture.dispose(),[texture])
  return <group name={'Roll_box_button_'+label} position={[x,pressed?.87:.9,z]} onPointerDown={e=>{e.stopPropagation();if(!disabled)setPressed(true)}} onPointerUp={e=>{e.stopPropagation();setPressed(false)}} onPointerOver={e=>{e.stopPropagation();setHover(true)}} onPointerOut={()=>{setHover(false);setPressed(false)}} onClick={e=>{e.stopPropagation();if(!disabled)onClick()}}>
   <mesh castShadow><boxGeometry args={[width,.12,.5]}/><meshStandardMaterial color={disabled?'#48443b':hover?'#977841':color} roughness={.45} metalness={.25}/></mesh>
