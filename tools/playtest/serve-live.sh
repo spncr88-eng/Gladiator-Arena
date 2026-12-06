@@ -83,7 +83,20 @@ tunnel_alive() {
   fi
 }
 
+recover_url_from_log() {
+  local url=""
+  if [[ -f "$TUNNEL_LOG" ]]; then
+    url="$(grep -Eo 'https://[a-zA-Z0-9-]+\.trycloudflare\.com' "$TUNNEL_LOG" | tail -n1 || true)"
+  fi
+  if [[ -n "$url" ]]; then
+    echo "${url}/?setup=multiplayer" | tee "$URL_FILE" >/dev/null
+    echo "$url"
+  fi
+}
+
 start_tunnel() {
+  # Prefer keeping the current public URL — only call this when the tunnel process is dead
+  # or PLAYTEST_FORCE_RESTART=1. Quick tunnel hostnames rotate on every cloudflared start.
   stop_pidfile "$LOG_DIR/playtest-tunnel.pid"
   : >"$TUNNEL_LOG"
   if [[ -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]]; then
@@ -111,11 +124,20 @@ start_tunnel() {
   fi
 
   echo "${url}/?setup=multiplayer" | tee "$URL_FILE"
-  echo "Update Project Context docs/playtest-link.md with: $url" >&2
+  echo "Quick tunnel hostname may have rotated — sync playtest-link.md." >&2
+  if [[ -x "$ROOT/tools/playtest/sync-playtest-link.sh" ]]; then
+    "$ROOT/tools/playtest/sync-playtest-link.sh" || true
+  fi
 }
 
-if tunnel_alive && [[ -f "$URL_FILE" ]] && [[ "$FORCE_RESTART" != "1" ]]; then
-  echo "Tunnel already running — keeping hostname ($(cat "$URL_FILE"))." >&2
+if [[ "$FORCE_RESTART" == "1" ]]; then
+  start_tunnel
+elif tunnel_alive; then
+  if [[ ! -f "$URL_FILE" ]]; then
+    recover_url_from_log >/dev/null || true
+  fi
+  echo "Tunnel already running — keeping hostname ($(cat "$URL_FILE" 2>/dev/null || echo unknown))." >&2
 else
+  echo "Tunnel process down — starting new quick tunnel (hostname will likely change)." >&2
   start_tunnel
 fi

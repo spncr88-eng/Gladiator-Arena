@@ -67,3 +67,4 @@ playtest-watch.pid
 playtest-vite.log
 playtest-tunnel.log
 playtest-watch.log
+playtest-url-changed.flag
