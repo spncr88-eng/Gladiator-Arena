@@ -74,6 +74,14 @@ body {
   cursor: pointer;
 }
 
+@media (max-width: 1400px) {
+  .header-actions {
+    position: static;
+    flex-wrap: wrap;
+    margin-top: 0.6rem;
+  }
+}
+
 .music-toggle:hover,
 .reset-link:hover {
   color: var(--text-h);

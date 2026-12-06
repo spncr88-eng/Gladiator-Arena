@@ -5,6 +5,8 @@ import * as THREE from 'three'
 import { TabletopPieces, useTabletopPieces } from './TabletopPieces'
 import type { ThreeEvent } from '@react-three/fiber'
 import { playMiniatureSetDownSound } from '../dice/diceSound'
+import { playSelectedCardSound } from '../dice/cardSound'
+vi.mock('../dice/cardSound',()=>({prepareCardSound:vi.fn(),playSelectedCardSound:vi.fn()}))
 let frame: (_: unknown, delta: number) => void
 vi.mock('@react-three/fiber',()=>({useThree:()=>view,useFrame:(fn:typeof frame)=>{frame=fn}}))
 vi.mock('../dice/diceSound',()=>({prepareTabletopAudio:vi.fn(),playMiniatureSetDownSound:vi.fn()}))
@@ -48,8 +50,9 @@ it('keeps a click stationary and cancels a drag under rotated, scaled board pare
 it('drops at the release coordinates on the table and sounds once',()=>{
   const {root,start}=setup();start();pointer('pointerup',460,320)
   expect(root.getWorldPosition(new THREE.Vector3()).y).toBeCloseTo(-.012)
-  expect(view.controls.enabled).toBe(true);expect(playMiniatureSetDownSound).toHaveBeenCalledTimes(1)
-  pointer('pointerup',460,320);expect(playMiniatureSetDownSound).toHaveBeenCalledTimes(1)
+  expect(view.controls.enabled).toBe(true);expect(playSelectedCardSound).toHaveBeenCalledTimes(1)
+  expect(playMiniatureSetDownSound).not.toHaveBeenCalled()
+  pointer('pointerup',460,320);expect(playSelectedCardSound).toHaveBeenCalledTimes(1)
 })
 it('does not grab or flip pieces in automated mode',()=>{
   const {root,face,start}=setup(false),initial=root.position.clone();start();pointer('pointerup',460,320);fireEvent.keyDown(window,{key:'f'})
@@ -128,6 +131,6 @@ it('lets a piece claim the press before empty-space selection, regardless of can
   expect(document.body.querySelector<HTMLElement>('div[style*="9999"]')?.style.display).toBe('none')
   pointer('pointerup',450,325)
   expect(view.controls.enabled).toBe(true)
-  expect(playMiniatureSetDownSound).toHaveBeenCalledTimes(1)
+  expect(playSelectedCardSound).toHaveBeenCalledTimes(1)
  } finally {canvas.removeEventListener('pointerdown',pieceDown)}
 })

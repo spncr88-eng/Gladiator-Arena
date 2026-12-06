@@ -29,6 +29,7 @@ import { PlaytestPanel } from './ui/PlaytestPanel'
 import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
 import { DropSoundPicker } from './ui/DropSoundPicker'
+import { CardSoundPicker } from './ui/CardSoundPicker'
 
 function LoadingStatus() {
   const { active, progress, item, errors } = useProgress()
@@ -172,6 +173,7 @@ export default function App() {
           <button className="reset-link" aria-expanded={toolsOpen} aria-controls="table-tools" onClick={() => setToolsOpen(open => !open)}>Table tools</button>
           <BackgroundMusic />
           <DropSoundPicker />
+          <CardSoundPicker />
           <button
             type="button"
             className="reset-link"

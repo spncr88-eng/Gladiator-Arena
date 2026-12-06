@@ -7,6 +7,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { TABLE } from './TableSurface'
 import { pieceOutline } from './pieceOutline'
+import { prepareCardSound, playSelectedCardSound } from '../dice/cardSound'
 import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 
 type CardInfo = {key:string;component:string;player:Player;slot:string}
@@ -46,7 +47,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
         face.rotation.z = flip.from + flip.direction * Math.PI
         face.position.set(0,0,0)
         flips.current.delete(face)
-        if (drag.current?.piece.root !== flip.piece.root) sound.current()
+        if (drag.current?.piece.root !== flip.piece.root) playSelectedCardSound()
       }
     }
   })
@@ -119,7 +120,10 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
         else if(d.members.length>1){place(piece,world);if(piece.card)equipment.equip(piece.card.key,null,null)}
         else if(!snap(piece,world))place(piece,world)
       }
-      if(!cancel&&d.moved)sound.current()
+      if(!cancel&&d.moved){
+        if(d.members.some(m=>m.piece.card||m.piece.flippable))playSelectedCardSound()
+        if(d.members.some(m=>!m.piece.card&&!m.piece.flippable))sound.current()
+      }
       if(!cancel&&!d.moved&&d.clearOnClick)choose([])
       if (d.controls) d.controls.enabled = d.enabled
       gl.domElement.style.cursor = ''
@@ -139,12 +143,13 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
       enabled, localPlayer, move, release, equipment, choose,
       hover(piece:Piece|null){hovered.current=piece},
       register(piece:Piece){const id=piece.card?.key??piece.root.uuid;registered.current.set(id,piece);if(piece.card)equipment.register({...piece.card});return()=>{registered.current.delete(id);if(piece.card)equipment.remove(id)}},
-      equip(piece:Piece){if(!enabled||!piece.card)return;const slots=compatibleSlots(piece.card.component);const current=equipment.snapshot().find(c=>c.key===piece.card!.key);const preferred=current?.player===localPlayer&&current.slot?current.slot:slots.includes(piece.card.slot)?piece.card.slot:slots[0];if(preferred){prepareTabletopAudio();equipTo(piece,preferred);sound.current()}},
+      equip(piece:Piece){if(!enabled||!piece.card)return;const slots=compatibleSlots(piece.card.component);const current=equipment.snapshot().find(c=>c.key===piece.card!.key);const preferred=current?.player===localPlayer&&current.slot?current.slot:slots.includes(piece.card.slot)?piece.card.slot:slots[0];if(preferred){prepareTabletopAudio();equipTo(piece,preferred);playSelectedCardSound()}},
       start(e: ThreeEvent<PointerEvent>, piece: Piece) {
         if (!enabled || e.button!==0 || drag.current) return
         const orbit = controls as unknown as {enabled:boolean} | null
         if (orbit && !orbit.enabled) return
         e.stopPropagation(); selected.current=piece; prepareTabletopAudio()
+        if(piece.card||piece.flippable)prepareCardSound()
         if(!groupSelection.current.has(piece.root))choose([piece])
         const members=[...groupSelection.current.values()].map(p=>({piece:p,start:p.root.position.clone(),world:p.root.getWorldPosition(new THREE.Vector3())}))
         for(const m of members)m.piece.root.traverse(o=>{if(o instanceof THREE.Mesh){const toss=tosses.current.get(o);if(toss)advanceDieToss(toss,toss.duration);tosses.current.delete(o)}})
@@ -197,6 +202,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
       const target=drag.current?.piece??hovered.current??selected.current
       if(enabled && e.key.toLowerCase()==='f' && !e.repeat && target?.flippable){
         e.preventDefault()
+        prepareCardSound()
         const piece=target
         if(!flips.current.has(piece.face)) flips.current.set(piece.face,{piece,from:piece.face.rotation.z,direction:Math.cos(piece.face.rotation.z)<0?-1:1,elapsed:0})
       }
