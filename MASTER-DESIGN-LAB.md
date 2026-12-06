@@ -57,3 +57,6 @@ The manual roll box now uses the same 16 mm opposite-face D8 size as the numbere
 Roll-box dice now tumble with a randomized sideways toss and varied bounce height. Landing paths stay inside the tray walls and preserve individual selection and carrying with the box.
 
 Tray dice now have collision footprints that enclose their spinning corners, gentle momentum exchange, wall rebounds and friction. Dropping dice onto each other separates them; picked-up dice remain under pointer control.
+
+## Combat Turn reference
+Approved muted-gold Combat Turn v2 is on the main table to the left of each player board, oriented for that player. Cards are thin, transparent outside their rounded borders, movable, and support Alt-hover close-up. Reactions and Defense Dice say Any order; upkeep is separate at end of round. Artwork: public/approved/rules/combat-turn-v2.png. This reference does not change automated combat rules.

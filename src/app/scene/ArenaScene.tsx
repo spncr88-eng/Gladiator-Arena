@@ -21,6 +21,7 @@ import { TabletopControls } from './TabletopControls'
 import { TableSurface } from './TableSurface'
 import { DiceSizeReference } from './D8SizeComparison'
 import { CharacterMats } from './CharacterMats'
+import { CombatTurnCards } from './CombatTurnCards'
 import {
   TableDiceStation,
   type DiceStationState,
@@ -171,6 +172,7 @@ export function ArenaScene({
       <TableSurface />
       <DiceSizeReference/>
       <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
+      <Suspense fallback={null}><CombatTurnCards/></Suspense>
 
       <Suspense fallback={null}>
 

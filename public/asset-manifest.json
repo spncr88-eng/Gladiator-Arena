@@ -1730,6 +1730,11 @@
       "path": "audio/drop-comparison/wood4.mp3",
       "sha256": "b397e782bbcb16caec252a99e8ef37b4cb6a4c0a6881bc32eed0ac415f732e9e",
       "bytes": 1151981
+    },
+    {
+      "path": "approved/rules/combat-turn-v2.png",
+      "sha256": "a4d07127bfd15ceec7d5bf009ab61010ace4b96f11ea2721d4d3b8aeb3ff25ec",
+      "bytes": 2770203
     }
   ],
   "approvedMiniatureDropSound": {
@@ -1748,5 +1753,11 @@
     "drop": "audio/card-comparison/card-stack-set-down-poker-table-SBA-300156334.mp3",
     "equip": "audio/card-comparison/credit-card-slide-pick-up-table-SBA-300120428.mp3",
     "volumeDefault": 0.1
+  },
+  "approvedCombatReference": {
+    "path": "approved/rules/combat-turn-v2.png",
+    "title": "Combat Turn",
+    "placement": "One copy to the left of each player board",
+    "approved": "2026-12-05"
   }
 }

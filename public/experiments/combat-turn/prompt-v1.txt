@@ -1,0 +1,35 @@
+Mode: Built-in image_gen. Review candidate, not approved.
+Use case: infographic-diagram.
+Create ONE finished portrait COMBAT TURN reference card for the Gladiator Arena tabletop game. Input image is STYLE REFERENCE ONLY. Match its rounded ornate gold frame, Greek key corners, burgundy red header with cream serif lettering and gold laurels, warm parchment panel, red footer and central golden helmet medallion. Flat face-on card, no perspective, transparent outside rounded gold border, no black edges. Do not include coins or gold reward content. No scene illustration: use space for very legible large typeset rules, restrained gold dividers, numbered rows. Refined print quality. Card aspect around 0.72 width/height, high resolution.
+Text must be exactly as follows, with clear hierarchy. Title in top burgundy strip. Small START OF ROUND section first, YOUR ACTIVATION section contains numbered steps, END OF ROUND distinct at bottom, followed by reminder. Keep all text comfortably inside frame. Emphasize 'Either order' under step 3. Avoid extra rules or extra text.
+Verbatim text:
+COMBAT TURN
+
+START OF ROUND
+Reveal Tactics cards to determine who goes first.
+
+YOUR ACTIVATION
+Move before or after your attack.
+
+1. Choose a target
+Check weapon range and restrictions.
+
+2. Roll attack dice
+Apply allowed modifications.
+
+3. Reactions & Defense Dice
+Either order.
+
+4. Resolve the attack
+Apply damage and card effects.
+
+5. Finish your activation
+Move if you have not already.
+
+END OF ROUND
+Upkeep
+Resolve end-of-round effects and recovery.
+
+Use Focus, Stamina, and abilities
+when their rules allow.
+
