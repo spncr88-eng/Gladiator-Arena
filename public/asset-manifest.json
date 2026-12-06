@@ -41,12 +41,24 @@
       "id": "gold-2",
       "title": "2 Gold",
       "path": "approved/training/gold-2-v1.png"
+    },
+    {
+      "id": "spear",
+      "title": "Spear Mastery",
+      "path": "approved/training/spear-mastery-training-v2.png"
+    },
+    {
+      "id": "endurance",
+      "title": "Endurance",
+      "path": "approved/training/endurance-conditioning-v3.png"
+    },
+    {
+      "id": "gold-1",
+      "title": "1 Gold",
+      "path": "approved/training/gold-1-v1.png"
     }
   ],
-  "pendingTraining": [
-    "Spear Mastery",
-    "Endurance"
-  ],
+  "pendingTraining": [],
   "note": "Inventory includes preserved alternatives. Current selections are defined by componentCatalog.ts, heroAssets.ts and tanWoodDice.ts; historical files are not automatically approved.",
   "files": [
     {
@@ -1613,6 +1625,21 @@
       "path": "approved/training/gold-2-v1.png",
       "sha256": "88fe0af9e88083aa0f8f8d469e1dd0ed5d5810abe29174cc29a1e5dbdc4f637e",
       "bytes": 2717890
+    },
+    {
+      "path": "approved/training/spear-mastery-training-v2.png",
+      "sha256": "b6cabee2de445c7ee10c927fa3062ac12b58abc3eb4dc197c9131d29ac3623c9",
+      "bytes": 2822825
+    },
+    {
+      "path": "approved/training/endurance-conditioning-v3.png",
+      "sha256": "dff35bfec5f6956edf7057ca34fcf480aac7bc8ccbabf7393d741e1356900019",
+      "bytes": 2673288
+    },
+    {
+      "path": "approved/training/gold-1-v1.png",
+      "sha256": "89d8c4528869048a202c68790845638ab7e1e3ec9a60b0feab23461834b74844",
+      "bytes": 2444002
     }
   ],
   "approvedMiniatureDropSound": {
@@ -1621,5 +1648,9 @@
     "comparisonOption": 3,
     "volume": 0.1,
     "path": "audio/miniature-drop/plastic.mp3"
+  },
+  "trainingRelease": {
+    "approved": "2026-12-05",
+    "count": 11
   }
 }
