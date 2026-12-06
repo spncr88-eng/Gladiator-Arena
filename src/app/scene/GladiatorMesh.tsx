@@ -276,7 +276,7 @@ export function GladiatorMesh({
   }
 
   return (
-    <group ref={group} onPointerDown={handlePointerDown}
+    <group ref={group} userData={{tabletopPiece:true}} onPointerDown={handlePointerDown}
       onPointerOver={() => { if (!gladiator.defeated && !drag.current) document.body.style.cursor = allowDrag ? 'grab' : 'pointer' }}
       onPointerOut={() => { if (!drag.current) document.body.style.cursor = 'auto' }}>
       <group rotation={[0, yaw, 0]}>

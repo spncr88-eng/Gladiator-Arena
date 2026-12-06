@@ -21,3 +21,16 @@ it('lands on the surface without raycasting movable pieces or distant meshes', (
   expect(cardRaycast).not.toHaveBeenCalled()
   expect(dropSurfaceY(scene, -20, 0)).toBe(-.02)
 })
+
+it('skips geometry underneath a known landing surface and refreshes moved bounds', () => {
+  const scene=new THREE.Scene()
+  const top=new THREE.Mesh(new THREE.BoxGeometry(2,.2,2))
+  top.position.y=1
+  const bottom=new THREE.Mesh(new THREE.BoxGeometry(2,.2,2))
+  scene.add(top,bottom);scene.updateMatrixWorld(true)
+  const bottomRaycast=vi.spyOn(bottom,'raycast')
+  expect(dropSurfaceY(scene,0,0)).toBeCloseTo(1.1)
+  expect(bottomRaycast).not.toHaveBeenCalled()
+  top.position.x=10;scene.updateMatrixWorld(true)
+  expect(dropSurfaceY(scene,0,0)).toBeCloseTo(.1)
+})

@@ -34,8 +34,27 @@ const key = 'arena-card-sound-comparison-v1'
 // Separate comparison settings for cards.
 let selected = '1', volume = 0.1
 try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if ([...CARD_SOUNDS.map(s => s.id), 'off'].includes(saved.selected)) selected = saved.selected; if (typeof saved.volume === 'number') volume = Math.max(0, Math.min(1, saved.volume)) } catch { /* Defaults */ }
-let audio: HTMLAudioElement | null = null
-let loaded = ''
+let context: AudioContext | null = null
+let source: AudioBufferSourceNode | null = null
+let request = 0
+const buffers = new Map<string, AudioBuffer>()
+const loading = new Map<string, Promise<AudioBuffer>>()
+const failed = () => window.dispatchEvent(new Event('card-sound-error'))
+function load(id: string, ac: AudioContext): Promise<AudioBuffer> {
+  const ready = buffers.get(id)
+  if (ready) return Promise.resolve(ready)
+  let pending = loading.get(id)
+  if (!pending) {
+    const clip = CARD_SOUNDS.find(s=>s.id===id)!
+    pending = fetch(clip.url).then(response=>{
+      if(!response.ok)throw new Error('Card audio unavailable')
+      return response.arrayBuffer()
+    }).then(data=>ac.decodeAudioData(data)).then(buffer=>{buffers.set(id,buffer);return buffer})
+      .catch(error=>{loading.delete(id);throw error})
+    loading.set(id,pending)
+  }
+  return pending
+}
 export function getCardSound() {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? '{}')
@@ -45,29 +64,38 @@ export function getCardSound() {
   return { selected, volume }
 }
 export function setCardSound(id: string, level: number) {
-  audio?.pause()
+  request++; source?.stop(); source=null
   selected = id; volume = Math.max(0, Math.min(1, level))
   try { localStorage.setItem(key, JSON.stringify({selected,volume})) } catch { /* Session choice still works. */ }
   prepareCardSound()
 }
 export function prepareCardSound() {
   getCardSound()
-  const clip = CARD_SOUNDS.find(s => s.id === selected)
-  if (!clip || loaded === selected) return
-  audio?.pause()
-  audio = new Audio(clip.url)
-  audio.preload = 'auto'
-  loaded = selected
-  audio.load()
+  try {
+    const ac = context ??= new AudioContext({latencyHint:'interactive'})
+    if(ac.state==='suspended')void ac.resume().catch(()=>{})
+    // Decode ahead of the gesture; releasing a card never has to seek an MP3.
+    for(const clip of CARD_SOUNDS)void load(clip.id,ac).catch(()=>{})
+  } catch { /* Sound must not interrupt dragging. */ }
 }
 export function playSelectedCardSound(): boolean {
-  getCardSound()
   if (selected === 'off') return true
-  prepareCardSound()
-  if (audio) {
-    audio.pause(); audio.currentTime = 0; audio.volume = volume
-    const label = CARD_SOUNDS.find(s => s.id === selected)?.label
-    void audio.play().then(() => window.dispatchEvent(new CustomEvent('card-sound-played', { detail: label }))).catch(() => window.dispatchEvent(new Event('card-sound-error')))
-  }
+  try {
+    const ac = context ??= new AudioContext({latencyHint:'interactive'})
+    const id=selected, level=volume, ticket=++request
+    const play = (buffer: AudioBuffer) => {
+      if(ticket!==request)return
+      source?.stop()
+      const next=ac.createBufferSource(),gain=ac.createGain()
+      next.buffer=buffer;gain.gain.value=level
+      next.connect(gain);gain.connect(ac.destination);source=next
+      next.onended=()=>{next.disconnect();gain.disconnect();if(source===next)source=null}
+      next.start()
+      window.dispatchEvent(new CustomEvent('card-sound-played',{detail:CARD_SOUNDS.find(s=>s.id===id)?.label}))
+    }
+    const ready=buffers.get(id)
+    if(ready&&ac.state==='running')play(ready)
+    else void Promise.all([load(id,ac),ac.resume()]).then(([buffer])=>play(buffer)).catch(failed)
+  } catch { failed() }
   return true
 }

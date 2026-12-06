@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CARD_SOUNDS, getCardSound, setCardSound } from '../dice/cardSound'
+import { CARD_SOUNDS, getCardSound, setCardSound, prepareCardSound } from '../dice/cardSound'
 import { playSelectedCardSound } from '../dice/cardSound'
 
 export function CardSoundPicker() {
@@ -7,6 +7,7 @@ export function CardSoundPicker() {
   const [lastPlayed, setLastPlayed] = useState('')
   const [error, setError] = useState(false)
   useEffect(() => {
+    prepareCardSound()
     const failed = () => setError(true)
     const played = (event: Event) => setLastPlayed(String((event as CustomEvent).detail))
     window.addEventListener('card-sound-played', played)
