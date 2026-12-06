@@ -8,6 +8,7 @@ import type { GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
 import { hexToWorld } from './hexMath'
 import { MiniatureDrag } from './miniatureDrag'
+import { playMiniatureSetDownSound } from '../dice/diceSound'
 import type { TabletopMotion, TablePositions } from './tabletopMotion'
 import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
 
@@ -209,20 +210,24 @@ export function GladiatorMesh({
     const onUp = (event: PointerEvent) => {
       const session = drag.current
       if (!session || event.button !== 0 || event.pointerId !== pointerId.current) return
+      const wasRaised = session.height > 0
       const positions = session.finish(rayRef.current(event.clientX, event.clientY), { x: event.clientX, y: event.clientY })
       drag.current = null
       pointer.current.dirty = false
       poseRef.current()
       releaseControls()
       if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
+      if (wasRaised) playMiniatureSetDownSound()
     }
     const lower = (value: boolean) => {
       lowerHeld.current = value
       const session = drag.current
       if (!session) return
+      const touchesDown = value && session.height > 0
       session.setLowered(value, rayRef.current(pointer.current.x, pointer.current.y), pointer.current)
       pointer.current.dirty = false
       poseRef.current()
+      if (touchesDown) playMiniatureSetDownSound()
     }
     const down = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { cancel(); return }

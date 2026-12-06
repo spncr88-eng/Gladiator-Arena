@@ -7,9 +7,14 @@ function ctx(): AudioContext {
     sharedCtx = new AudioContext()
   }
   if (sharedCtx.state === 'suspended') {
-    void sharedCtx.resume()
+    void sharedCtx.resume().catch(() => { /* Audio may be blocked; keep tabletop input responsive. */ })
   }
   return sharedCtx
+}
+
+/** A quieter tabletop tap for a miniature base, triggered only when it touches down. */
+export function playMiniatureSetDownSound(): void {
+  try { playClackSound(0.6) } catch { /* Unsupported audio must never interrupt placement. */ }
 }
 
 function noiseBuffer(ac: AudioContext, seconds: number): AudioBuffer {
