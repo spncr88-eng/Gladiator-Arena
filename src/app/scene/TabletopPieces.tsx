@@ -13,17 +13,17 @@ export function useTabletopPieces() { return useContext(Context) }
 export function TabletopPieces({ enabled, children }: { enabled: boolean; children: ReactNode }) {
   const { camera, gl, controls, scene } = useThree()
   const selected = useRef<Piece | null>(null), drag = useRef<Drag | null>(null)
-  const flips = useRef(new Map<THREE.Group, {piece: Piece; from: number; elapsed: number}>())
+  const flips = useRef(new Map<THREE.Group, {piece: Piece; from: number; direction: number; elapsed: number}>())
   useFrame((_, delta) => {
     for (const [face, flip] of flips.current) {
       flip.elapsed = Math.min(0.46, flip.elapsed + delta)
       const t = flip.elapsed / 0.46, eased = t*t*(3-2*t)
       const arc = Math.sin(Math.PI * eased), width = flip.piece.flipWidth ?? 1.2
-      // The right edge rises first: a positive Z turn tips the card to its left.
-      face.rotation.z = flip.from + Math.PI * eased
-      face.position.set(-width * 0.12 * arc, (width / 2 + 0.12) * arc, 0)
+      // Front turns left; the back retraces the turn to the right.
+      face.rotation.z = flip.from + flip.direction * Math.PI * eased
+      face.position.set(-flip.direction * width * 0.12 * arc, (width / 2 + 0.12) * arc, 0)
       if (t === 1) {
-        face.rotation.z = (flip.from + Math.PI) % (Math.PI * 2)
+        face.rotation.z = flip.from + flip.direction * Math.PI
         face.position.set(0,0,0)
         flips.current.delete(face)
         if (drag.current?.piece.root !== flip.piece.root) sound.current()
@@ -91,7 +91,7 @@ export function TabletopPieces({ enabled, children }: { enabled: boolean; childr
         if(orbit) orbit.enabled=false
         gl.domElement.setPointerCapture(e.pointerId); gl.domElement.style.cursor='grabbing'
       },
-      forget(root: THREE.Group) { for (const [face, flip] of flips.current) if(flip.piece.root===root){face.rotation.z=(flip.from+Math.PI)%(Math.PI*2);face.position.set(0,0,0);flips.current.delete(face)}; if(drag.current?.piece.root===root) release(true); if(selected.current?.root===root)selected.current=null },
+      forget(root: THREE.Group) { for (const [face, flip] of flips.current) if(flip.piece.root===root){face.rotation.z=flip.from+flip.direction*Math.PI;face.position.set(0,0,0);flips.current.delete(face)}; if(drag.current?.piece.root===root) release(true); if(selected.current?.root===root)selected.current=null },
     }
   }, [enabled,camera,gl,controls,scene])
   useEffect(() => {
@@ -105,7 +105,7 @@ export function TabletopPieces({ enabled, children }: { enabled: boolean; childr
       if(enabled && e.key.toLowerCase()==='f' && !e.repeat && selected.current?.flippable){
         e.preventDefault()
         const piece=selected.current
-        if(!flips.current.has(piece.face)) flips.current.set(piece.face,{piece,from:piece.face.rotation.z,elapsed:0})
+        if(!flips.current.has(piece.face)) flips.current.set(piece.face,{piece,from:piece.face.rotation.z,direction:Math.cos(piece.face.rotation.z)<0?-1:1,elapsed:0})
       }
     }
     gl.domElement.addEventListener('pointerdown',deselect,true)

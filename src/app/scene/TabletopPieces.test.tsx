@@ -33,7 +33,9 @@ it('flips only the selected card once per press and ignores typing and modifier 
   fireEvent.keyDown(window,{key:'f',repeat:true});expect(face.rotation.z).toBe(Math.PI)
   fireEvent.keyDown(window,{key:'f',ctrlKey:true});expect(face.rotation.z).toBe(Math.PI)
   const input=document.createElement('input');document.body.append(input);fireEvent.keyDown(input,{key:'f'});input.remove();expect(face.rotation.z).toBe(Math.PI)
-  fireEvent.keyDown(window,{key:'f'});frame(null,.46);expect(face.rotation.z).toBe(0)
+  fireEvent.keyDown(window,{key:'f'});frame(null,.23)
+  expect(face.rotation.z).toBeCloseTo(Math.PI/2);expect(face.position.x).toBeGreaterThan(0);expect(face.position.y).toBeGreaterThan(.6)
+  frame(null,.23);expect(face.rotation.z).toBe(0);expect(face.position.length()).toBe(0)
 })
 it('keeps a click stationary and cancels a drag under rotated, scaled board parents',()=>{
   const {root,start}=setup(),initial=root.position.clone();start();pointer('pointerup',400,300)
