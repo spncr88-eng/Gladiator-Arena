@@ -212,10 +212,10 @@ export function ArenaScene({
       <Suspense fallback={null}>{automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}</Suspense>
       <DiceSizeReference/>
       {/*
-        ~56MB perimeter: wait two frames so hex/mini/board requests claim the first
-        network slots, then stream walls without blocking the critical Suspense trees.
+        ~56MB perimeter: wait until boards have a head start so wall stream does not
+        collide with limestone GPU upload / shield-token decode.
       */}
-      <DeferredMount delayMs={0}>
+      <DeferredMount delayMs={1200}>
         <Suspense fallback={null}><ArenaPerimeter unlit={stoneUnlit} /></Suspense>
       </DeferredMount>
 

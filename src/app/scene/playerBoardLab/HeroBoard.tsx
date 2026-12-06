@@ -6,7 +6,7 @@ import { equipmentDice, type Player } from '../tabletopEquipment'
 import { TabletopPiece, useEquipmentCards } from '../TabletopPieces'
 import { attachCardBacks, CARD_BACK_URL } from './cardBacks'
 import { startTransition, useEffect, useMemo, useState } from 'react'
-import { RoundedBox, useTexture } from '@react-three/drei'
+import { RoundedBox } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -143,21 +143,77 @@ function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' 
   </RoundedBox>
 }
 
-/** Shared sheet Image decode — no Suspense, so limestone boards never remount. */
+/** Image decode helpers — never Suspense; limestone boards must not remount. */
+const imageCache = new Map<string, Promise<HTMLImageElement>>()
+function loadImage(url: string) {
+  let pending = imageCache.get(url)
+  if (!pending) {
+    pending = new Promise((resolve, reject) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.onload = () => resolve(img)
+      img.onerror = () => reject(new Error(`Failed to load ${url}`))
+      img.src = url
+    })
+    imageCache.set(url, pending)
+  }
+  return pending
+}
+
+function textureFromImage(image: HTMLImageElement) {
+  const map = new THREE.Texture(image)
+  map.colorSpace = THREE.SRGBColorSpace
+  map.needsUpdate = true
+  return map
+}
+
 let sheetImagesPromise: Promise<Record<string, HTMLImageElement>> | null = null
 function loadSheetImages() {
   if (!sheetImagesPromise) {
-    sheetImagesPromise = Promise.all(
-      SHEETS.map(name => new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image()
-        img.decoding = 'async'
-        img.onload = () => resolve(img)
-        img.onerror = () => reject(new Error(`Failed to load ${name}`))
-        img.src = COMPONENT_ROOT + name + '.png'
-      })),
-    ).then(images => Object.fromEntries(SHEETS.map((name, i) => [name, images[i]!])))
+    sheetImagesPromise = Promise.all(SHEETS.map(name => loadImage(COMPONENT_ROOT + name + '.png')))
+      .then(images => Object.fromEntries(SHEETS.map((name, i) => [name, images[i]!])))
   }
   return sheetImagesPromise
+}
+
+type ShellTextures = {
+  back: THREE.Texture
+  sand: THREE.Texture
+  approved: HTMLImageElement
+  deck: THREE.Texture
+  stoneEdge: THREE.Texture
+}
+
+type ShellMaterials = {
+  top: THREE.Material
+  side: THREE.MeshStandardMaterial
+  dieWell: THREE.Texture
+  cubeWell: THREE.Texture
+}
+
+const shellCache = new Map<string, Promise<ShellTextures>>()
+const shellMaterialsCache = new Map<string, ShellMaterials>()
+const shellGeometryCache = new Map<string, THREE.BufferGeometry>()
+function loadShellTextures(surface: string) {
+  const sandUrl = HERO_ASSET + (surface === 'parchment' || surface === 'sand' ? 'ornate-sand-deck.png' : 'ornate-sand-' + surface + '.png')
+  let pending = shellCache.get(sandUrl)
+  if (!pending) {
+    pending = Promise.all([
+      loadImage(CARD_BACK_URL),
+      loadImage(sandUrl),
+      loadImage(HERO_ASSET + 'ornate-approved.png'),
+      loadImage(HERO_ASSET + 'ornate-empty-deck.png'),
+      loadImage('/models/arena/tile-edges/sandstone-edge-color.png'),
+    ]).then(([back, sand, approved, deck, stoneEdge]) => ({
+      back: textureFromImage(back),
+      sand: textureFromImage(sand),
+      approved,
+      deck: textureFromImage(deck),
+      stoneEdge: textureFromImage(stoneEdge),
+    }))
+    shellCache.set(sandUrl, pending)
+  }
+  return pending
 }
 
 /**
@@ -215,21 +271,21 @@ function HeroBoardCards({
       startTransition(() => { if (!cancelled) setCards(boardCards) })
       onCards(previewFromCards(boardCards, s, { encodeUrls: false, includeCatalog: false }))
 
-      // Phase 2: one shared catalog fill + sparse URL encoding across frames.
+      // Phase 2: one shared catalog fill — 1 card / frame so it does not collide
+      // with walls stream or board GPU upload.
       if (!catalogFill) {
         catalogFill = (async () => {
+          await yieldFrame(); await yieldFrame()
           const remaining = CATALOG.filter(c => c.sheet && c.rect && sheets[c.sheet!] && !cache![c.id]).map(c => c.id)
-          for (let i = 0; i < remaining.length; i += 3) {
+          for (const id of remaining) {
             await yieldFrame()
-            const batch = new Set(remaining.slice(i, i + 3))
-            const built = createComponentAssets(sheets, { onlyIds: batch, dataUrls: false })
+            const built = createComponentAssets(sheets, { onlyIds: new Set([id]), dataUrls: false })
             attachCardBacks(built, backImage, { dataUrls: false, fast: true })
             Object.assign(cache!, built)
           }
-          const ids = Object.keys(cache!)
-          for (let i = 0; i < ids.length; i += 2) {
+          for (const id of Object.keys(cache!)) {
             await yieldFrame()
-            for (const id of ids.slice(i, i + 2)) ensureCardDataUrl(cache![id]!)
+            ensureCardDataUrl(cache![id]!)
           }
         })()
       }
@@ -269,43 +325,67 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
   player?:Player;
   resourceCubes?: boolean; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; surface?: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'
 }) {
+  const [shell, setShell] = useState<ShellTextures | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    void loadShellTextures(surface).then(next => { if (!cancelled) setShell(next) })
+    return () => { cancelled = true }
+  }, [surface])
+  // Stay mounted as an empty group until shell images arrive — no Suspense blanking.
+  if (!shell) return <group name="Approved_Ornate_Player_Board" />
+  return <HeroBoardShell settings={s} onInspect={onInspect} onCards={onCards} surface={surface} resourceCubes={resourceCubes} player={player} loadout={loadout} shell={shell} />
+}
+
+function HeroBoardShell({ settings: s, onInspect, onCards, surface, resourceCubes, player, loadout, shell }: {
+  loadout?: {stamina:{max:number;current:number};dice:import('../boardDiceInventory').BoardDie[]};
+  player?:Player;
+  resourceCubes: boolean; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; surface: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'
+  shell: ShellTextures
+}) {
   const sheet = characterSheet(s)
   const stamina = loadout?.stamina ?? sheet.stamina
   const diceBox = useDiceBox()
   const equipped = useEquipmentCards()
   const suppliedDice = player ? equipmentDice(equipped, player) : []
-  // Board shell only — do not wait on the ~82MB component sheet atlas.
-  const back = useTexture(CARD_BACK_URL)
-  const sand = useTexture(HERO_ASSET + (surface === 'parchment' || surface === 'sand' ? 'ornate-sand-deck.png' : 'ornate-sand-' + surface + '.png'))
-  const approved = useTexture(HERO_ASSET + 'ornate-approved.png').image as HTMLImageElement
-  const sources = useTexture([
-    HERO_ASSET + 'ornate-empty-deck.png',
-    '/models/arena/tile-edges/sandstone-edge-normal.png',
-    '/models/arena/tile-edges/sandstone-edge-color.png',
-  ])
-  const deck = sources[0]!, stoneEdge = sources[2]!
+  const { back, sand, approved, deck, stoneEdge } = shell
   const { width, depth } = s
   const layout = useMemo(() => createHeroLayout({ width, depth }), [width, depth])
-  const geometry = useMemo(() => deckGeometry(width, depth, pocketRects(layout)), [width, depth, layout])
-
-  const materials = useMemo(() => {
-    const color = ornateCrop((surface !== 'parchment' ? sand : deck).image as HTMLImageElement, [30, 60, 1494, 924])
-    const edge = stoneEdge.clone(); edge.colorSpace = THREE.SRGBColorSpace; edge.wrapS = edge.wrapT = THREE.RepeatWrapping; edge.anisotropy = 16; edge.needsUpdate = true
-    const dieWell = ornateCrop(approved, [985, 180, 48, 48], s.theme)
-    const cubeWell = ornateCrop(approved, [113, 656, 55, 47], s.theme)
-    return {
-      top: ornateMaterial({ map: color }, surface !== 'parchment' ? 0.62 : 1.32),
-      side: new THREE.MeshStandardMaterial({ color: '#806040', map: edge, roughness: 0.95, envMapIntensity: 0.08 }),
-      dieWell, cubeWell,
-      maps: [color, edge, dieWell, cubeWell],
+  const geometry = useMemo(() => {
+    const key = `${width}x${depth}`
+    let cached = shellGeometryCache.get(key)
+    if (!cached) {
+      cached = deckGeometry(width, depth, pocketRects(layout))
+      shellGeometryCache.set(key, cached)
     }
-  }, [deck, sand, surface, stoneEdge, approved, s.theme])
-  // Dispose only when this board unmounts or materials truly replace — avoid mid-frame flash.
+    return cached
+  }, [width, depth, layout])
+  // Tokens after shell paint so shield-image decode cannot contend with limestone GPU upload.
+  const [tokensReady, setTokensReady] = useState(false)
   useEffect(() => {
-    const current = materials
-    return () => { current.top.dispose(); current.side.dispose(); current.maps.forEach(m => m.dispose()) }
-  }, [materials])
-  useEffect(() => () => geometry.dispose(), [geometry])
+    let id = 0
+    const outer = requestAnimationFrame(() => { id = requestAnimationFrame(() => setTokensReady(true)) })
+    return () => { cancelAnimationFrame(outer); cancelAnimationFrame(id) }
+  }, [])
+
+  // Shared across the four mats + Strict Mode remounts — disposing on unmount
+  // was blanking already-visible limestone when React double-mounted in DEV.
+  const materials = useMemo(() => {
+    const key = `${surface}:${s.theme}`
+    let cached = shellMaterialsCache.get(key)
+    if (!cached) {
+      const color = ornateCrop((surface !== 'parchment' ? sand : deck).image as HTMLImageElement, [30, 60, 1494, 924])
+      const edge = stoneEdge.clone(); edge.colorSpace = THREE.SRGBColorSpace; edge.wrapS = edge.wrapT = THREE.RepeatWrapping; edge.anisotropy = 16; edge.needsUpdate = true
+      const dieWell = ornateCrop(approved, [985, 180, 48, 48], s.theme)
+      const cubeWell = ornateCrop(approved, [113, 656, 55, 47], s.theme)
+      cached = {
+        top: ornateMaterial({ map: color }, surface !== 'parchment' ? 0.62 : 1.32),
+        side: new THREE.MeshStandardMaterial({ color: '#806040', map: edge, roughness: 0.95, envMapIntensity: 0.08 }),
+        dieWell, cubeWell,
+      }
+      shellMaterialsCache.set(key, cached)
+    }
+    return cached
+  }, [deck, sand, surface, stoneEdge, approved, s.theme])
 
   return <group name="Approved_Ornate_Player_Board">
     <RoundedBox args={[s.width, 0.20, s.depth]} radius={0.075} smoothness={4} position={[0, 0.10, 0]} material={materials.side} castShadow receiveShadow />
@@ -324,7 +404,7 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
       </mesh>}
       {track.kind === 'dice' && diePositions(track).map((p, i) => <OrnateWell key={`well-${i}`} {...p} map={materials.dieWell} width={0.39} depth={0.48} />)}
       {track.kind === 'dice'
-        ? (loadout?loadout.dice.filter(d=>d.track===track.id).slice(0,10):boardTrackDice(track,s,suppliedDice,player)).map((die,i)=>{const p=diePositions(track)[i];return <TabletopPiece key={die.key} dieTrack={track.id} position={[p.x,HERO.trayFloorY,p.z]}><BoardToken id={die.color} weapon={s.weapon}/></TabletopPiece>})
+        ? tokensReady && (loadout?loadout.dice.filter(d=>d.track===track.id).slice(0,10):boardTrackDice(track,s,suppliedDice,player)).map((die,i)=>{const p=diePositions(track)[i];return <TabletopPiece key={die.key} dieTrack={track.id} position={[p.x,HERO.trayFloorY,p.z]}><BoardToken id={die.color} weapon={s.weapon}/></TabletopPiece>})
         : cubePositions(track).map((p, i) => <group key={i}>
           <OrnateWell {...p} map={materials.cubeWell} width={0.43} depth={0.39} />
           {track.kind === 'stamina' && i === stamina.max - 1 && <StaminaMaximum {...p} />}
@@ -335,7 +415,6 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
     {reactionSlots(layout.reactions).map((slot, i) => <group key={i}>
       <OrnatePocket source={approved} id="reaction" theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
     </group>)}
-    {/* Async sheet load — no Suspense — so this limestone shell never unmounts. */}
     <HeroBoardCards settings={s} back={back} player={player} loadout={loadout} onInspect={onInspect} onCards={onCards} layout={layout} />
   </group>
 }
