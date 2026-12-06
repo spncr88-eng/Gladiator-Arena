@@ -14,7 +14,7 @@ import { HeroEnvironment } from './HeroBoard'
 import { drawDefenseMark, drawResourceMark, drawRerollMark } from './diceGlyphs'
 
 const SYMBOLS: Record<string,FaceSymbol> = { Blank:'blank', Hit:'hit', 'Double hit':'doubleHit',Crit:'critical',Block:'shield','Double block':'doubleShield',Reroll:'reroll',Precision:'precision',Lock:'lock',Commit:'commit',Wild:'wild',Kick:'kick' }
-function componentFace(spec: ComponentSpec, face: string) {
+export function componentFace(spec: ComponentSpec, face: string) {
   const c = document.createElement('canvas'); c.width = c.height = 512
   const ctx = c.getContext('2d')!
   ctx.fillStyle = spec.color!; ctx.fillRect(0,0,512,512)
