@@ -9,7 +9,7 @@ import { STONE_TILE_TOP_Y } from './HexBoard'
 import { hexToWorld } from './hexMath'
 import { MiniatureDrag } from './miniatureDrag'
 import type { TabletopMotion, TablePositions } from './tabletopMotion'
-import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
+import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
 
 type Props = {
   allowDrag?: boolean
@@ -134,7 +134,6 @@ export function GladiatorMesh({
 }: Props) {
   const group = useRef<THREE.Group>(null)
   const shadow = useRef<THREE.Group>(null)
-  const landingShadow = useRef<THREE.Mesh>(null)
   const { camera, gl, controls } = useThree()
   const drag = useRef<MiniatureDrag | null>(null)
   const lowerHeld = useRef(false)
@@ -149,7 +148,6 @@ export function GladiatorMesh({
   const [hexX, , hexZ] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
   const opacity = gladiator.defeated ? 0.35 : 1
   const modelUrl = miniature ? GLADIATOR_MODELS[miniature] : gladiatorModelUrl(gladiator)
-  const baseRadius = miniatureBaseRadius(modelUrl)
   const groundY = STONE_TILE_TOP_Y + (usesLegacyGrounding(modelUrl) ? 0.05 : 0)
   const x = worldPosition?.x ?? hexX, z = worldPosition?.z ?? hexZ
   const rest = useRef({ x, z, groundY })
@@ -177,12 +175,6 @@ export function GladiatorMesh({
     const height = session?.height ?? 0
     group.current?.position.set(point.x, rest.current.groundY + height, point.z)
     if (shadow.current) shadow.current.visible = height === 0
-    // The base footprint stays on the tabletop at the exact drop XZ, independent of light direction.
-    const floorOffset = STONE_TILE_TOP_Y - rest.current.groundY - height
-    if (landingShadow.current) {
-      landingShadow.current.visible = height > 0
-      landingShadow.current.position.y = floorOffset + 0.004
-    }
 
   }
   const poseRef = useRef(applyPose)
@@ -286,10 +278,6 @@ export function GladiatorMesh({
           <ContactShadows position={[0, 0.001, 0]} opacity={0.78} scale={1.15} blur={0.85}
             far={0.5} resolution={512} frames={1} color="#100a06" />
         </group>
-        <mesh ref={landingShadow} visible={false} rotation={[-Math.PI / 2, 0, 0]} raycast={() => {}}>
-          <circleGeometry args={[baseRadius, 48]} />
-          <meshBasicMaterial color="#100a06" transparent opacity={0.32} depthWrite={false} toneMapped={false} />
-        </mesh>
       </>}
     </group>
   )
