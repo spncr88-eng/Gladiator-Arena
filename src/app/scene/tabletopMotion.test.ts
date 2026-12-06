@@ -60,6 +60,11 @@ describe('tabletop base collisions', () => {
     expect(motion.positions.a.x).toBeLessThan(5.8)
     separated(motion)
   })
+  it('allows dragging past the arena rim onto the table', () => {
+    const motion = new TabletopMotion({ a: { x: 4, z: 0 } })
+    motion.move('a', { x: 10, z: 0 })
+    expect(motion.positions.a.x).toBeCloseTo(10)
+  })
   it('restores all displaced pieces when a drag is cancelled', () => {
     const positions = { a: { x: -2, z: 0 }, b: { x: 0, z: 0 } }
     const motion = new TabletopMotion(positions)

@@ -6,7 +6,7 @@ import { applyPlayIntent, resumeAutomation, adjustManualResource, type PlayMode 
 import type { TablePositions } from './scene/tabletopMotion'
 import { placeMiniature } from './scene/freePlacement'
 import { useProgress } from '@react-three/drei'
-import { ARENA_CONFIG, type GoldDistributionId, type HexCoord, type RedDistributionId } from '../data'
+import { type GoldDistributionId, type HexCoord, type RedDistributionId } from '../data'
 import {
   applyIntent,
   createDeploymentState,
@@ -16,7 +16,6 @@ import {
   type GameState,
   type Rng,
 } from '../rules'
-import { worldToHex } from './scene/hexMath'
 import { ArenaScene } from './scene/ArenaScene'
 import { ArenaMiniaturePicker, type ArenaMiniatures } from './scene/ArenaMiniaturePicker'
 import { miniatureId } from './scene/gladiatorModels'
@@ -155,19 +154,9 @@ export default function App() {
 
   const onFreePlace = useCallback((id: string, position: { x: number; z: number }, resolved?: TablePositions) => {
     if (mode !== 'board') return
-    setState((s) => {
-      if (s.phase === 'deployment') {
-        const hex = worldToHex(position.x, position.z, ARENA_CONFIG.hexSize)
-        const result = applyPlayIntent(
-          s,
-          mode,
-          { type: 'place', gladiatorId: id, to: hex },
-          rngRef.current,
-        )
-        return result.ok ? result.state : s
-      }
-      return placeMiniature(s, id, position, resolved)
-    })
+    // Free drag always uses tabletop placement — including during deployment —
+    // so pieces can leave the gate zone or the arena. Ready still requires zone hexes.
+    setState((s) => placeMiniature(s, id, position, resolved))
   }, [mode])
 
   useEffect(() => {

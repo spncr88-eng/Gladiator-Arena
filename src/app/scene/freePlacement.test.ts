@@ -12,10 +12,25 @@ describe('free miniature placement', () => {
     expect(state.gladiators[1].tabletopPosition).toEqual({ x: 1.75, z: 0.65 })
     expect(state.round).toBe(1)
   })
-  it('keeps the original position for invalid or outside-arena drops', () => {
-    const state = createInitialState(), id = state.gladiators[0].id
+
+  it('allows drops off the arena onto the table', () => {
+    const state = createInitialState()
+    const id = state.gladiators[0]!.id
+    const next = placeMiniature(state, id, { x: 9.5, z: 0 })
+    expect(next.gladiators.find((g) => g.id === id)?.tabletopPosition).toEqual({
+      x: 9.5,
+      z: 0,
+    })
+    // Off-board staging hex — not a gate deployment cell.
+    expect(next.gladiators.find((g) => g.id === id)?.position).toEqual({
+      q: 0,
+      r: 0,
+    })
+  })
+
+  it('keeps the original position for invalid drops', () => {
+    const state = createInitialState(), id = state.gladiators[0]!.id
     expect(placeMiniature(state, id, { x: Infinity, z: 0 })).toBe(state)
     expect(placeMiniature(state, id, { x: 999, z: 999 })).toBe(state)
   })
 })
-
