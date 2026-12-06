@@ -1,3 +1,5 @@
+import { NumberedReferenceD8 } from './D8SizeComparison'
+import { STANDARD_D8_TIP_WORLD } from './diceDimensions'
 import { memo } from 'react'
 import type { Player } from './tabletopEquipment'
 import { TABLE } from './TableSurface'
@@ -19,6 +21,7 @@ export const CharacterMats = memo(function CharacterMats({ miniatures, sheets = 
   return <group name="CharacterMats">
     {Object.entries(CHARACTER_MAT_PLACEMENTS).map(([player, placement]) => {
       return <group key={player} name={`CharacterMat_${player}`} position={[placement.x, TABLE.topY, placement.z]} rotation={[0, placement.yaw, 0]} scale={ARENA_BOARD_SCALE}>
+        {player === 'A' && <NumberedReferenceD8 diameter={STANDARD_D8_TIP_WORLD / ARENA_BOARD_SCALE} x={-2.5} z={-2.8} floor={.31}/>}
         <HeroBoard player={player as Player} settings={selected[player as keyof TableSheets]} resourceCubes={false}
           onCards={player === 'A' ? onCards : ignoreCards} onInspect={onInspect}/>
       </group>

@@ -1,3 +1,4 @@
+vi.mock('./D8SizeComparison', () => ({ NumberedReferenceD8: () => null }))
 /** @vitest-environment jsdom */
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'

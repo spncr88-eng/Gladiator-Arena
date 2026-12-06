@@ -17,6 +17,7 @@ import type { CardPreview } from './playerBoardLab/LabScene'
 import { hexToWorld } from './hexMath'
 import { TabletopControls } from './TabletopControls'
 import { TableSurface } from './TableSurface'
+import { DiceSizeReference } from './D8SizeComparison'
 import { CharacterMats } from './CharacterMats'
 import {
   TableDiceStation,
@@ -115,13 +116,14 @@ export function ArenaScene({
   const gateSide = gateView === 'gate-east' ? 1 : gateView === 'gate-west' ? -1 : 0
   const sheetSide = gateView === 'sheet-a' ? -1 : gateView === 'sheet' || gateView === 'sheet-b' ? 1 : 0
   const sheetEnd = gateView === 'sheet-c' ? -1 : gateView === 'sheet-d' ? 1 : 0
+  const diceSizeView = gateView === 'dice-size'
   const tableView = gateView === 'table'
 
   return (
     <Canvas
       shadows
       camera={{
-        position: tableView ? [0, 33, 23] : sheetEnd ? [0, 5.6, 15 * sheetEnd] : sheetSide ? [15 * sheetSide, 5.6, -0.8] : gateSide ? [1.4 * gateSide, 3.9, 3 * gateSide] : wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [20, 35, 25],
+        position: diceSizeView ? [-18, 11, 3] : tableView ? [0, 33, 23] : sheetEnd ? [0, 5.6, 15 * sheetEnd] : sheetSide ? [15 * sheetSide, 5.6, -0.8] : gateSide ? [1.4 * gateSide, 3.9, 3 * gateSide] : wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [20, 35, 25],
         fov: wallOverview ? 45 : closeCam ? 35 : 40,
         near: 0.1,
         far: 100,
@@ -165,6 +167,7 @@ export function ArenaScene({
 
       <TabletopPieces enabled={!automated} localPlayer={localPlayer}>
       <TableSurface />
+      <DiceSizeReference/>
       <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
 
       <Suspense fallback={null}>
@@ -208,7 +211,7 @@ export function ArenaScene({
         maxPolarAngle={Math.PI / 2.4}
         minDistance={closeCam || wallCam || wallOverview || wallJoint || gateSide || sheetSide || sheetEnd ? 1.2 : 6}
         maxDistance={50}
-        target={tableView ? [0, 0, 0] : sheetEnd ? [0, 0, 10.8 * sheetEnd] : sheetSide ? [10.8 * sheetSide, 0, -0.8] : gateSide ? [8.1 * gateSide, 1, 0] : wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
+        target={diceSizeView ? [-10.8, 0, 2.2] : tableView ? [0, 0, 0] : sheetEnd ? [0, 0, 10.8 * sheetEnd] : sheetSide ? [10.8 * sheetSide, 0, -0.8] : gateSide ? [8.1 * gateSide, 1, 0] : wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
       />
       </TabletopPieces>
     </Canvas>
