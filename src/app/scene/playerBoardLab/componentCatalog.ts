@@ -9,8 +9,8 @@ const WEAPON_SHEETS = ["weapon-gladius-matched","weapon-mace-matched","weapon-da
 const WEAPON_SIZES = [[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470]] as const
 const REACTION_SHEETS = ['reaction-dodge-1-portrait', 'reaction-dodge-2-portrait', 'reaction-block-portrait', 'reaction-heavy-block-portrait', 'reaction-brace-portrait', 'reaction-counterblow-portrait'] as const
 export const SHEETS = [...WEAPON_SHEETS, ...REACTION_SHEETS, 'reactions', 'dice', ...GLADIATOR_SHEETS, ...ARMOR_SHEETS, 'rules', 'tactics'] as const
-export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules' | 'Training'
-export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string; imageUrl?: string }
+export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules' | 'Training' | 'Conditioning'
+export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string; imageUrl?: string; baseStamina?: number; staminaBonus?: number }
 const weaponRows = [
   ['gladius','Gladius','Main Hand: 3 black dice. Offhand: 1 black die.','Pierce — Ignore one successful enemy Defense Die.'],
   ['mace','Mace','Main Hand: 1 black and 2 red dice. Offhand: 1 red die.','Concuss — The target loses 1 Stamina.'],
@@ -48,7 +48,7 @@ export const DICE: ComponentSpec[] = [
   { id:'iron',title:'Iron defense · d8',color:'#454b50',faces:[...repeat('Blank',2),...repeat('Block',6)] },
   { id:'steel',title:'Steel defense · d8',color:'#929da6',faces:['Blank',...repeat('Block',6),'Double block'] },
   { id:'endurance',title:'Endurance · d8',color:'#244a99',faces:[...repeat('Stamina +1',6),'Stamina +2','Blank'] },
-  { id:'concentration',title:'Concentration · d8',color:'#244a99',faces:[...repeat('Focus +2',6),...repeat('Focus +1',2)] },
+  { id:'concentration',title:'Focus · d8',color:'#e87524',faces:[...repeat('Focus +2',6),...repeat('Focus +1',2)] },
   { id:'adrenaline',title:'Adrenaline · d8',color:'#244a99',faces:[...repeat('Focus +3',2),...repeat('Stamina +2',2),...repeat('Red dice +2',2),...repeat('Move +2',2)],text:['Once per fight. Extra red dice and movement last for this turn.'] },
   { id:'brawling',title:'Brawling · d6',color:'#244a99',faces:['Kick','Kick','Shove','Elbow','Trip','Blank'] },
 ].map(d => ({ ...d, category:'Dice',text:d.text ?? [] }))
@@ -58,23 +58,24 @@ export const CATALOG: ComponentSpec[] = [
 {"id":"training-axe","title":"Axe Mastery","category":"Training","text":["Approved card artwork.","Add 1 Axe Mastery die to your character."],"imageUrl":"/approved/training/axe-mastery-training-v7.png"},
 {"id":"training-dagger","title":"Dagger Mastery","category":"Training","text":["Approved card artwork.","Add 1 Dagger Mastery die to your character."],"imageUrl":"/approved/training/dagger-ludus-option-2.png"},
 {"id":"training-blunt","title":"Blunt Mastery","category":"Training","text":["Approved card artwork.","Add 1 Blunt Mastery die to your character."],"imageUrl":"/approved/training/blunt-ludus-option-5.png"},
-{"id":"training-max-stamina","title":"Max Stamina","category":"Training","text":["Conditioning card.","Increase your maximum Stamina by 2."],"imageUrl":"/approved/training/max-stamina-conditioning-v4.png"},
-{"id":"training-strength","title":"Strength","category":"Training","text":["Approved card artwork.","Add 1 Power die to your character."],"imageUrl":"/approved/training/strength-conditioning-v2.png"},
-{"id":"training-focus","title":"Focus","category":"Training","text":["Approved card artwork.","Add 1 Focus die to your character."],"imageUrl":"/approved/training/focus-conditioning-v3.png"},
+{"id":"training-max-stamina","staminaBonus":2,"title":"Max Stamina","category":"Conditioning","text":["Conditioning card.","Increase your maximum Stamina by 2."],"imageUrl":"/approved/training/max-stamina-conditioning-v5.png"},
+{"id":"training-strength","title":"Strength","category":"Conditioning","text":["Approved card artwork.","Add 1 Power die to your character."],"imageUrl":"/approved/training/strength-conditioning-v2.png"},
+{"id":"training-focus","title":"Focus","category":"Conditioning","text":["Approved card artwork.","Add 1 Focus die to your character."],"imageUrl":"/approved/training/focus-conditioning-v3.png"},
 
-  ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
+  ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',baseStamina:4,text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
   ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text:[...text, `Value: ${WEAPON_VALUES[i]}`],sheet:WEAPON_SHEETS[i],rect:[0,0,...WEAPON_SIZES[i]]})),
   ...ARMOR,
   ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:REACTION_SHEETS[i],rect:[68,80,984,1244]})),
   ...TACTICS,
   ...[['weapon-bind','Weapon Bind','#234c2b','The target cannot use Mastery Dice on their next attack.'],['knocked-down','Knocked Down','#8e2920','The target is down. They cannot move or attack until they stand up.'],['exhausted','Exhausted','#bf8c19','The target cannot gain Focus and cannot take reactions this round.'],['ensnared','Ensnared','#2f507c','The target’s Movement is reduced to 0 (they cannot move or be pushed).']].map(([id,title,color,rule],i): ComponentSpec => ({id,title,color,category:'Tokens',text:[rule,'Place on or near the gladiator board. Remove when its timing expires.'],sheet:'reactions',rect:[991,276+i*166,137,137],...(id==='ensnared'?{note:ENSNARE_NOTE}:{})})),
+  { ...DICE.find(d => d.id === 'red')!, id: 'conditioning-strength', title: 'Strength · d8', color: '#e87524', text: ['Orange Power die granted by Strength Conditioning. Same Power faces.'] },
   ...DICE.filter(d => d.id !== 'green'),
   { ...DICE.find(d => d.id === 'green')!, id: 'mastery-spear', title: 'Spear Mastery', text: ['Spear design for spear and trident mastery.', 'Weapon centered through the split refresh arrows. Same mastery face distribution.'] },
   { ...DICE.find(d => d.id === 'green')!, id: 'mastery-sword', title: 'Sword Mastery', text: ['Greatsword design for sword mastery.', 'Weapon centered through the split refresh arrows. Same mastery face distribution.'] },
   { ...DICE.find(d => d.id === 'green')!, id: 'mastery-dagger', title: 'Dagger Mastery', text: ['Selected Dagger 2 stiletto design.', 'Weapon centered through the split refresh arrows. Same mastery face distribution.'] },
   { ...DICE.find(d => d.id === 'green')!, id: 'mastery-blunt', title: 'Blunt Mastery', text: ['Selected forged hammer with beveled striking faces.', 'Approved mastery design. Split refresh arrows and unchanged face distribution.'] },
   { ...DICE.find(d => d.id === 'green')!, id: 'mastery-axe', title: 'Axe Mastery', text: ['Double crescent blades with a shorter reinforced handle.', 'Approved mastery design. Split refresh arrows and unchanged face distribution.'] },
-  {id:'stamina-cube',title:'Stamina cube',category:'Resources',color:'#c99a18',text:['Spend Stamina to perform actions such as attacking, moving, and specials.','10 spaces on the approved board.']},
+  {id:'stamina-cube',title:'Stamina cube',category:'Resources',color:'#e87524',text:['Spend Stamina to perform actions such as attacking, moving, and specials.','10 spaces on the approved board.']},
   {id:'focus-cube',title:'Focus cube',category:'Resources',color:'#694285',text:['Spend Focus to fuel powerful abilities and Mastery effects.','10 spaces on the approved board.']},
   {id:'draft-rules',title:'Draft & equipment',category:'Rules',sheet:'rules',rect:[0,0,1448,1086],text:['Each player is shown 2 random gladiators before the draft.','Draft from 8-card packs; keep 6 drafted cards total. Two-handed weapons count as 2 picks.','Current prototype cap: final build keeps 4 card slots of drafted gear / skills, with two-handed weapons counting as 2.','Basic Helmet, Shield, Cuirass and Greaves each add 1 Bronze Defense Die.','One weapon equipped at a time. One-handed weapons may have an offhand profile when paired.']},
   {id:'round-rules',title:'Turn structure & Focus',category:'Rules',sheet:'rules',rect:[0,0,1448,1086],text:['A. Reveal initiative / tactics cards.','B. Determine first and second player.','C. On activation, move then attack OR attack then move.','D. Resolve reactions, Defense Dice, and damage.','E. End-of-round cleanup and end-of-round dice such as Endurance.','Gain 1 Focus when you attack and 1 Focus when you are attacked. Some Mastery results and cards generate extra Focus. Special moves cost 4–7 Focus.','Weapon crits are weapon-specific. Daggers use white dice and cannot perform power attacks.']},
