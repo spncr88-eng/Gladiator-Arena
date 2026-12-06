@@ -20,20 +20,22 @@ function must(
 }
 
 describe('deployment zones', () => {
-  it('gives each team two flat-top edge rows in front of their gate', () => {
+  it('gives each team two q-edge columns in front of the 3D gates', () => {
     const a = deploymentHexes('A')
     const b = deploymentHexes('B')
     expect(a.length).toBeGreaterThan(0)
     expect(b.length).toBeGreaterThan(0)
     expect(
-      a.every((h) => h.r <= Math.min(...a.map((x) => x.r)) + (DEPLOYMENT_ZONE.depth - 1)),
+      a.every((h) => h.q <= Math.min(...a.map((x) => x.q)) + (DEPLOYMENT_ZONE.depth - 1)),
     ).toBe(true)
     expect(
-      b.every((h) => h.r >= Math.max(...b.map((x) => x.r)) - (DEPLOYMENT_ZONE.depth - 1)),
+      b.every((h) => h.q >= Math.max(...b.map((x) => x.q)) - (DEPLOYMENT_ZONE.depth - 1)),
     ).toBe(true)
     expect(a.some((h) => b.some((x) => x.q === h.q && x.r === h.r))).toBe(false)
-    expect(isDeploymentHex('A', { q: 0, r: -4 })).toBe(true)
-    expect(isDeploymentHex('B', { q: 0, r: 4 })).toBe(true)
+    // Gates are on ±X → axial q edges (not the r / left-right sides).
+    expect(isDeploymentHex('A', { q: -4, r: 0 })).toBe(true)
+    expect(isDeploymentHex('B', { q: 4, r: 0 })).toBe(true)
+    expect(isDeploymentHex('A', { q: 0, r: -4 })).toBe(false)
     expect(isDeploymentHex('A', { q: 0, r: 0 })).toBe(false)
   })
 })

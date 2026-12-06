@@ -8,20 +8,23 @@ import {
 import { hexEquals, hexesInRadius, inArena } from './hex'
 import type { GameState, GladiatorId } from './types'
 
-/** Flat-top rows: Team A deploys on the far (min-r) edge; Team B on the near (max-r) edge. */
+/**
+ * Gate-edge columns on the axial q-axis (world ±X, where the 3D gates sit).
+ * Team A → west / min-q; Team B → east / max-q.
+ */
 export function deploymentHexes(
   team: TeamId,
   radius = ARENA_CONFIG.radius,
   depth = DEPLOYMENT_ZONE.depth,
 ): HexCoord[] {
   const all = hexesInRadius(radius)
-  const rs = all.map((h) => h.r)
-  const edgeR = team === 'A' ? Math.min(...rs) : Math.max(...rs)
-  const rowOk =
+  const qs = all.map((h) => h.q)
+  const edgeQ = team === 'A' ? Math.min(...qs) : Math.max(...qs)
+  const colOk =
     team === 'A'
-      ? (r: number) => r <= edgeR + (depth - 1)
-      : (r: number) => r >= edgeR - (depth - 1)
-  return all.filter((h) => rowOk(h.r))
+      ? (q: number) => q <= edgeQ + (depth - 1)
+      : (q: number) => q >= edgeQ - (depth - 1)
+  return all.filter((h) => colOk(h.q))
 }
 
 export function isDeploymentHex(

@@ -22,8 +22,8 @@ export function DeploymentPanel({ state, onIntent }: Props) {
       <h2>Deployment</h2>
       <p>Place your Gladiator.</p>
       <p className="muted tiny">
-        Highlighted hexes in front of each gate are the only legal drops. Confirm ready to lock your
-        side — colors clear when both sides lock.
+        Highlighted hexes on the straight edges in front of each gate are the only legal drops.
+        Confirm ready to lock your side — colors clear when both sides lock.
       </p>
       {teams.map((team) => {
         const locked = isTeamDeploymentConfirmed(state, team)

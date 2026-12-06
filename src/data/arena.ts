@@ -2,13 +2,16 @@
 export type HexCoord = { q: number; r: number }
 
 /**
- * Pre-combat deployment: the two flat-top rows in front of each gate.
- * Team A = far / negative-r edge (red). Team B = near / positive-r edge (blue).
- * Depth 2 matches Spencer's "2 straight edges in front of the gate" sketch.
+ * Pre-combat deployment: the two hex columns in front of each 3D gate.
+ * Gates sit on world ±X, which is the axial q-axis (not r).
+ * Team A = west / min-q gate. Team B = east / max-q gate.
+ * Depth 2 = Spencer's "2 straight edges in front of the gate".
  */
 export const DEPLOYMENT_ZONE = {
-  /** How many edge rows count as deployable. */
+  /** How many edge columns count as deployable. */
   depth: 2,
+  /** Axis through the gates (flat-top axial). */
+  axis: 'q' as const,
   /** Highlight tint while a team is still placing. */
   colors: {
     A: '#c4392b',
