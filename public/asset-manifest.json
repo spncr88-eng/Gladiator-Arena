@@ -35,7 +35,7 @@
     {
       "id": "max-stamina",
       "title": "Max Stamina",
-      "path": "approved/training/max-stamina-conditioning-v3.png"
+      "path": "approved/training/max-stamina-conditioning-v4.png"
     }
   ],
   "pendingTraining": [
@@ -1508,6 +1508,11 @@
       "path": "approved/training/max-stamina-conditioning-v3.png",
       "sha256": "003bc71ce29d7cb201d98f0d5489f83b741869c1b5765f0baba81f9f6833f42b",
       "bytes": 2958856
+    },
+    {
+      "path": "approved/training/max-stamina-conditioning-v4.png",
+      "sha256": "fac6c428ba158414789a2423b1637ba8b0795bdbf120d5e8752dc22e0fcad08f",
+      "bytes": 2860991
     }
   ]
 }
