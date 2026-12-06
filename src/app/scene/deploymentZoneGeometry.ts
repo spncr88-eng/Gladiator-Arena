@@ -4,11 +4,15 @@ import { hexToWorld } from './hexMath'
 
 export type Xz = { x: number; z: number }
 
-/** Flat-top corners matching beveledHexGeometry (i=0 east, CCW). */
+/**
+ * Flat-top corners matching beveledHexGeometry (i=0 east, CCW).
+ * Perimeter outlines must use scale=1 so adjacent hexes share exact vertices;
+ * inset scales break welding and shatter the boundary into tiny loops.
+ */
 export function flatTopCorners(
   hex: HexCoord,
   size: number,
-  scale = 0.992,
+  scale = 1,
 ): Xz[] {
   const [cx, , cz] = hexToWorld(hex, size)
   return Array.from({ length: 6 }, (_, i) => {
@@ -18,18 +22,17 @@ export function flatTopCorners(
 }
 
 /**
- * Boundary edges of a hex set. Edge i (corner i → i+1) faces neighbor dirs[(i+1)%6]
- * for the flat-top corner convention above.
+ * Boundary edges of a hex set.
+ * Edge i (corner i → i+1) faces neighbor dirs[(i+1)%6] for this corner convention.
  */
 export function perimeterEdges(
   hexes: readonly HexCoord[],
   size: number,
-  scale = 0.992,
 ): { a: Xz; b: Xz }[] {
   const set = new Set(hexes.map(hexKey))
   const edges: { a: Xz; b: Xz }[] = []
   for (const hex of hexes) {
-    const corners = flatTopCorners(hex, size, scale)
+    const corners = flatTopCorners(hex, size, 1)
     const neighbors = hexNeighbors(hex)
     for (let i = 0; i < 6; i++) {
       const neighbor = neighbors[(i + 1) % 6]!
@@ -40,17 +43,16 @@ export function perimeterEdges(
   return edges
 }
 
-function pointKey(p: Xz, eps = 1e-6): string {
+function pointKey(p: Xz, eps = 1e-9): string {
   return `${Math.round(p.x / eps) * eps},${Math.round(p.z / eps) * eps}`
 }
 
-/** Stitch unordered perimeter edges into closed loops (XZ). */
+/** Stitch unordered perimeter edges into closed loops (XZ). Requires scale=1 corners. */
 export function perimeterLoops(
   hexes: readonly HexCoord[],
   size: number,
-  scale = 0.992,
 ): Xz[][] {
-  const edges = perimeterEdges(hexes, size, scale)
+  const edges = perimeterEdges(hexes, size)
   if (!edges.length) return []
 
   type Link = { to: Xz; used: boolean }
@@ -99,7 +101,20 @@ export function perimeterLoops(
   return loops
 }
 
-/** Thin ribbon quads along each perimeter edge (Y-up). */
+/** Closed polyline points for drei Line: [...loop, first]. */
+export function outlinePolylines(
+  hexes: readonly HexCoord[],
+  size: number,
+  y: number,
+): [number, number, number][][] {
+  return perimeterLoops(hexes, size).map((loop) => {
+    const pts = loop.map((p) => [p.x, y, p.z] as [number, number, number])
+    if (pts.length) pts.push(pts[0]!)
+    return pts
+  })
+}
+
+/** Thin ribbon quads along each perimeter edge (Y-up). Prefer outlinePolylines + Line for clean strokes. */
 export function buildPerimeterRibbonGeometry(
   loops: Xz[][],
   y: number,
