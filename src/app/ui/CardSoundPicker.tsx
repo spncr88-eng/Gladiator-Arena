@@ -20,7 +20,8 @@ export function CardSoundPicker() {
   return <details style={{position:'relative'}}>
     <summary style={{cursor:'pointer',color:'#d9bd80'}}>Card sound</summary>
     <div className="panel" style={{position:'absolute',right:0,top:28,width:270,zIndex:20,background:'#211e18'}}>
-      <label>Compare card sounds
+      <p style={{fontSize:12}}>F flip: Single card flip<br/>Set down: Card stack set down<br/>Right-click equip: Card slide / pick up</p>
+      <label>Preview clips
         <select aria-label="Card sound" value={choice.selected} style={{display:'block',width:'100%',margin:'10px 0'}} onChange={event => change(event.target.value,choice.volume)}>
           {CARD_SOUNDS.map((sound,i) => <option key={sound.id} value={sound.id}>{i + 1}. {sound.label}</option>)}
           <option value="off">Off</option>
@@ -30,7 +31,7 @@ export function CardSoundPicker() {
       <label style={{display:'block',marginTop:12}}>Clip volume · {Math.round(choice.volume * 100)}%
         <input aria-label="Card clip volume" type="range" min="0" max="1" step="0.05" value={choice.volume} onChange={event => change(choice.selected,Number(event.target.value))}/>
       </label>
-      <p style={{fontSize:12}}>Choose a sound, then move and drop a card, equip it, or flip it. Your choice is remembered.</p>
+      <p style={{fontSize:12}}>The preview selector does not change the action sounds above. Volume applies to all card sounds; Off mutes them.</p>
       {lastPlayed && <p role="status" style={{fontSize:12}}>Last played: {lastPlayed}</p>}
       {error && <p role="alert">Audio could not start. Try Preview sound again.</p>}
     </div>

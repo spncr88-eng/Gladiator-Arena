@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { TABLE } from './TableSurface'
 import { pieceOutline } from './pieceOutline'
 import { dropSurfaceY } from './dropSurface'
-import { prepareCardSound, playSelectedCardSound } from '../dice/cardSound'
+import { prepareCardSound, playCardActionSound } from '../dice/cardSound'
 import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 
 type CardInfo = {key:string;component:string;player:Player;slot:string}
@@ -48,7 +48,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
         face.rotation.z = flip.from + flip.direction * Math.PI
         face.position.set(0,0,0)
         flips.current.delete(face)
-        if (drag.current?.piece.root !== flip.piece.root) playSelectedCardSound()
+        if (drag.current?.piece.root !== flip.piece.root) playCardActionSound('flip')
       }
     }
   })
@@ -118,7 +118,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
         }
       }
       if(!cancel&&d.moved){
-        if(d.members.some(m=>m.piece.card||m.piece.flippable))playSelectedCardSound()
+        if(d.members.some(m=>m.piece.card||m.piece.flippable))playCardActionSound('drop')
         if(d.members.some(m=>!m.piece.card&&!m.piece.flippable))sound.current()
       }
       if(!cancel&&!d.moved&&d.clearOnClick)choose([])
@@ -140,7 +140,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
       enabled, localPlayer, move, release, equipment, choose,
       hover(piece:Piece|null){hovered.current=piece},
       register(piece:Piece){const id=piece.card?.key??piece.root.uuid;registered.current.set(id,piece);if(piece.card)equipment.register({...piece.card});return()=>{registered.current.delete(id);if(piece.card)equipment.remove(id)}},
-      equip(piece:Piece){if(!enabled||!piece.card)return;const slots=compatibleSlots(piece.card.component);const current=equipment.snapshot().find(c=>c.key===piece.card!.key);const preferred=current?.player===localPlayer&&current.slot?current.slot:slots.includes(piece.card.slot)?piece.card.slot:slots[0];if(preferred){prepareTabletopAudio();equipTo(piece,preferred);playSelectedCardSound()}},
+      equip(piece:Piece){if(!enabled||!piece.card)return;const slots=compatibleSlots(piece.card.component);const current=equipment.snapshot().find(c=>c.key===piece.card!.key);const preferred=current?.player===localPlayer&&current.slot?current.slot:slots.includes(piece.card.slot)?piece.card.slot:slots[0];if(preferred){prepareTabletopAudio();equipTo(piece,preferred);playCardActionSound('equip')}},
       start(e: ThreeEvent<PointerEvent>, piece: Piece) {
         if (!enabled || e.button!==0 || drag.current) return
         const orbit = controls as unknown as {enabled:boolean} | null

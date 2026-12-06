@@ -78,11 +78,15 @@ export function prepareCardSound() {
     for(const clip of CARD_SOUNDS)void load(clip.id,ac).catch(()=>{})
   } catch { /* Sound must not interrupt dragging. */ }
 }
-export function playSelectedCardSound(): boolean {
+export const CARD_ACTION_SOUNDS = { flip: '4', drop: '2', equip: '3' } as const
+export function playCardActionSound(action: keyof typeof CARD_ACTION_SOUNDS): boolean {
+  return playSelectedCardSound(CARD_ACTION_SOUNDS[action])
+}
+export function playSelectedCardSound(clipId = selected): boolean {
   if (selected === 'off') return true
   try {
     const ac = context ??= new AudioContext({latencyHint:'interactive'})
-    const id=selected, level=volume, ticket=++request
+    const id=clipId, level=volume, ticket=++request
     const play = (buffer: AudioBuffer) => {
       if(ticket!==request)return
       source?.stop()
