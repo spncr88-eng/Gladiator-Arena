@@ -99,11 +99,24 @@ export function skipOpeningDraft(search=typeof location==='undefined'?'':locatio
   const params=new URLSearchParams(search)
   return params.get('setup')==='multiplayer'||params.get('skipDraft')==='1'
 }
-export async function createRoom(){
+/** Board table URL for playtests — keeps room/deployment flags, forces setup=multiplayer. */
+export function boardPlaytestUrl(search=typeof location==='undefined'?'':location.search, extras: Record<string,string>={}){
+  const params=new URLSearchParams(search)
+  params.set('setup','multiplayer')
+  params.delete('skipDraft')
+  for(const [key,value] of Object.entries(extras)){
+    if(value)params.set(key,value)
+    else params.delete(key)
+  }
+  const query=params.toString()
+  return query?`/?${query}`:'/?setup=multiplayer'
+}
+export async function createRoom(options?:{skipDraft?:boolean}){
   const {data}=await request('',{})
   sessionStorage.setItem(`arena-room-${data.id}`,data.token)
   // Keep ?setup=draft as the normal host path; multiplayer/skipDraft jump straight to the board.
-  location.href=skipOpeningDraft()?`/?setup=multiplayer&room=${data.id}`:`/?setup=draft&room=${data.id}`
+  const skip=options?.skipDraft===true||skipOpeningDraft()
+  location.href=skip?`/?setup=multiplayer&room=${data.id}`:`/?setup=draft&room=${data.id}`
 }
 export function startRoom(){
   if(!roomId)return()=>{}

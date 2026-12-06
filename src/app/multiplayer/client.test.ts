@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest'
-import { __test, readShared, skipOpeningDraft } from './client'
+import { __test, boardPlaytestUrl, readShared, skipOpeningDraft } from './client'
 
 test('skipOpeningDraft matches setup=multiplayer and skipDraft=1', () => {
   expect(skipOpeningDraft('')).toBe(false)
@@ -7,6 +7,14 @@ test('skipOpeningDraft matches setup=multiplayer and skipDraft=1', () => {
   expect(skipOpeningDraft('?setup=multiplayer')).toBe(true)
   expect(skipOpeningDraft('?skipDraft=1')).toBe(true)
   expect(skipOpeningDraft('?setup=multiplayer&room=abc')).toBe(true)
+})
+
+test('boardPlaytestUrl forces multiplayer board and can start deployment', () => {
+  expect(boardPlaytestUrl('?setup=draft&room=abc')).toBe('/?setup=multiplayer&room=abc')
+  expect(boardPlaytestUrl('?setup=draft&room=abc', { deployment: '1' })).toBe(
+    '/?setup=multiplayer&room=abc&deployment=1',
+  )
+  expect(boardPlaytestUrl('?skipDraft=1')).toBe('/?setup=multiplayer')
 })
 
 afterEach(() => __test.reset())
