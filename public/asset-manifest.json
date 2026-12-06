@@ -1,0 +1,1473 @@
+{
+  "baseline": "2a7fd49",
+  "approvedArmorRelease": "8d3f896",
+  "approvedTraining": [
+    {
+      "id": "sword",
+      "title": "Sword Mastery",
+      "path": "approved/training/sword-mastery-training-v8.png"
+    },
+    {
+      "id": "axe",
+      "title": "Axe Mastery",
+      "path": "approved/training/axe-mastery-training-v7.png"
+    },
+    {
+      "id": "dagger",
+      "title": "Dagger Mastery",
+      "path": "approved/training/dagger-ludus-option-2.png"
+    },
+    {
+      "id": "blunt",
+      "title": "Blunt Mastery",
+      "path": "approved/training/blunt-ludus-option-5.png"
+    },
+    {
+      "id": "focus",
+      "title": "Focus",
+      "path": "approved/training/focus-training-v2.png"
+    }
+  ],
+  "pendingTraining": [
+    "Spear Mastery",
+    "Endurance"
+  ],
+  "note": "Inventory includes preserved alternatives. Current selections are defined by componentCatalog.ts, heroAssets.ts and tanWoodDice.ts; historical files are not automatically approved.",
+  "files": [
+    {
+      "path": "approved/training/axe-mastery-training-v7.png",
+      "sha256": "29d60ea9f7d0b387ca400b883dfda21858fd784261902390594cf20e3558f215",
+      "bytes": 2863995
+    },
+    {
+      "path": "approved/training/blunt-ludus-option-5.png",
+      "sha256": "9516341d25911a141b86ff2f7facba725fd026cfba702b2ed70fabd2510993ba",
+      "bytes": 2889798
+    },
+    {
+      "path": "approved/training/dagger-ludus-option-2.png",
+      "sha256": "22af1a34256790439933bd09df7dd38be548de7ac34fc07070479da04446a3c0",
+      "bytes": 2869861
+    },
+    {
+      "path": "approved/training/focus-training-v2.png",
+      "sha256": "b37efacb04181ff2101694245660ca126559822939c468861eefcadbeaa49afd",
+      "bytes": 2738425
+    },
+    {
+      "path": "approved/training/sword-mastery-training-v8.png",
+      "sha256": "6e3f78e4247c39aae8c72597dae1dfbc1c7c83a08ca1fc3ffa9f9d4abb5128dd",
+      "bytes": 2836501
+    },
+    {
+      "path": "audio/arena-theme.mp3",
+      "sha256": "038136b746360a7c3fd58daea068566f0eac94456512e633e9d81503c4df2af5",
+      "bytes": 7473154
+    },
+    {
+      "path": "draft-review/axe-mastery-training-v1.png",
+      "sha256": "3163efdd2fc9b2fbc99f4ce8cb9768580e6d31e6f0f4ce0ed50e4d217967bef3",
+      "bytes": 2681510
+    },
+    {
+      "path": "draft-review/axe-mastery-training-v2.png",
+      "sha256": "666867228d2db60611ffb5b3d7e1a20c63269a21c2d02d58c9742c08af7f105b",
+      "bytes": 2567911
+    },
+    {
+      "path": "draft-review/axe-mastery-training-v3.png",
+      "sha256": "2e32d92ba44b62c283c3f5c9adddabcbccd75d56ad1e1c48019da11879deceef",
+      "bytes": 2726261
+    },
+    {
+      "path": "draft-review/axe-mastery-training-v4.png",
+      "sha256": "6bad41fb9c3f1eac6637cfc76532e490c96889c3eab79d0e121822b1c394c2da",
+      "bytes": 2595112
+    },
+    {
+      "path": "draft-review/axe-mastery-training-v5.png",
+      "sha256": "525d2c2e8119d2f1be27d65550452f0b15361f8b7fc1857887eb8d862dc0701d",
+      "bytes": 2929312
+    },
+    {
+      "path": "draft-review/axe-mastery-training-v6.png",
+      "sha256": "e6fee78f57248815a4b13efba0100b128aff03054d1e41f734e860e3e2a7634b",
+      "bytes": 2927357
+    },
+    {
+      "path": "draft-review/axe-mastery-training-v7.png",
+      "sha256": "29d60ea9f7d0b387ca400b883dfda21858fd784261902390594cf20e3558f215",
+      "bytes": 2863995
+    },
+    {
+      "path": "draft-review/axe-swing-option-1.png",
+      "sha256": "2d316d956e00b098f1d8e1522168e4a58bff7b67284e1a5a0f4a1edbb61a3a47",
+      "bytes": 2827626
+    },
+    {
+      "path": "draft-review/axe-swing-option-2.png",
+      "sha256": "c4f439d41d2ba2977277cd11a2295d6568da454fb5c6dc5de2f68611864f0050",
+      "bytes": 2790755
+    },
+    {
+      "path": "draft-review/axe-swing-option-3.png",
+      "sha256": "0b42796bb54d678d55ebe44e6617514d4a8852972fce2cbdc62798aa210bd241",
+      "bytes": 2834008
+    },
+    {
+      "path": "draft-review/axe-swing-option-4.png",
+      "sha256": "c503a891b0e830b415c880321575a248fbfe0adad41277b0496b67f8c90ef840",
+      "bytes": 2858193
+    },
+    {
+      "path": "draft-review/axe-swing-option-5.png",
+      "sha256": "7c083f6a00cade1b640b834ff2221dd2a11aab7e736dff065acea06bac185631",
+      "bytes": 2777151
+    },
+    {
+      "path": "draft-review/axe-swing-option-6.png",
+      "sha256": "3a63957408d389dd41a357ae02ca90f0787bbedfe6ed70270d18851781021f27",
+      "bytes": 2812269
+    },
+    {
+      "path": "draft-review/blunt-ludus-option-1.png",
+      "sha256": "e14f12d3d6f68b7456b6a02702d1eb23bbc4c18a509648cf8acc6ee25fb40f9c",
+      "bytes": 2789397
+    },
+    {
+      "path": "draft-review/blunt-ludus-option-2.png",
+      "sha256": "de2244cc1e5449b9f517cf0197a721f9944e51576b41f4f8b57cb96ddf97df03",
+      "bytes": 2929316
+    },
+    {
+      "path": "draft-review/blunt-ludus-option-3.png",
+      "sha256": "8384d295db2f47f8aa99c080a9237c7693c018cd0d7bad2c8479f593a82ba7f1",
+      "bytes": 2853249
+    },
+    {
+      "path": "draft-review/blunt-ludus-option-4.png",
+      "sha256": "5cc36dab64c448d4328f7e3182d478e2d125cbacaea3d4ad574b0a27db79395c",
+      "bytes": 2772085
+    },
+    {
+      "path": "draft-review/blunt-ludus-option-5.png",
+      "sha256": "9516341d25911a141b86ff2f7facba725fd026cfba702b2ed70fabd2510993ba",
+      "bytes": 2889798
+    },
+    {
+      "path": "draft-review/blunt-mastery-training-v1.png",
+      "sha256": "e863f9d768a3da7574101cf8bc897ad13b4204d170500918d8afaa6ef8de15ac",
+      "bytes": 2701688
+    },
+    {
+      "path": "draft-review/blunt-mastery-training-v2.png",
+      "sha256": "7d9e736409d50a4272d53b9d2f72998340bdce7652880174906c74e2a3fc42c0",
+      "bytes": 2768512
+    },
+    {
+      "path": "draft-review/blunt-mastery-training-v3.png",
+      "sha256": "194bce1b9b1894662bbd5c906a04b2705bce7389523464fc40b5f41f381c8e77",
+      "bytes": 2851724
+    },
+    {
+      "path": "draft-review/blunt-options-preview.jpg",
+      "sha256": "6778732ac9fe0e89a3545b25ece988a347e3b3cacbea427ece2167d3d009941a",
+      "bytes": 280841
+    },
+    {
+      "path": "draft-review/dagger-ludus-option-1.png",
+      "sha256": "cca6f39a2b56a599ed46a1f5f024129a938c2b002c194b1db4f287a3ae377784",
+      "bytes": 2803517
+    },
+    {
+      "path": "draft-review/dagger-ludus-option-2.png",
+      "sha256": "22af1a34256790439933bd09df7dd38be548de7ac34fc07070479da04446a3c0",
+      "bytes": 2869861
+    },
+    {
+      "path": "draft-review/dagger-ludus-option-3.png",
+      "sha256": "e7e884f14911479af7d3d239724987f95962748fe01daa82f98b23d3110d8b55",
+      "bytes": 2741277
+    },
+    {
+      "path": "draft-review/dagger-ludus-option-4.png",
+      "sha256": "b1698106bedc871c9d052cf1ba3a684041a4e49bab93dcb7467fac2ecbff4eb6",
+      "bytes": 2836625
+    },
+    {
+      "path": "draft-review/dagger-ludus-option-5.png",
+      "sha256": "a39faa1a9e5b68e3a64dc64568e5fc4c91ecfdaccecbabd8172b43c6f33b7336",
+      "bytes": 2798630
+    },
+    {
+      "path": "draft-review/dagger-mastery-training-v1.png",
+      "sha256": "54ad382f9610ebfbb47bc0dc0a82a0ca8121b1fd2c73091f7e522e9ccb1bbf71",
+      "bytes": 2666164
+    },
+    {
+      "path": "draft-review/dagger-mastery-training-v2.png",
+      "sha256": "a8422dd1653cf01ff23f8422a2d29bc3253b5b509ceeede208be4877eeea4879",
+      "bytes": 2814883
+    },
+    {
+      "path": "draft-review/dagger-mastery-training-v3.png",
+      "sha256": "bc9211116bb972490761725a4a71ae131f3acb494c6242b589cd79acb827a8c2",
+      "bytes": 2753947
+    },
+    {
+      "path": "draft-review/dagger-options-preview.jpg",
+      "sha256": "09de0ea63cc06bea9b39cdb0be5062d1da1408b4dd10c45a8acc8560325ed081",
+      "bytes": 282995
+    },
+    {
+      "path": "draft-review/endurance-training-v1.png",
+      "sha256": "07b2b5974df757470555fc6871e32425349fb00db9f77669fd6b40cb9c371060",
+      "bytes": 2883585
+    },
+    {
+      "path": "draft-review/endurance-training-v2.png",
+      "sha256": "dd62d558195ec0050e98d1f1ea8c8c58c1ed19ff8eae482b54a6f49c0c11f7ee",
+      "bytes": 2729776
+    },
+    {
+      "path": "draft-review/focus-training-v1.png",
+      "sha256": "a43e38c6e862faf860785943e784464dda20f26b78343bf17e85fcf8e66c15a2",
+      "bytes": 2800838
+    },
+    {
+      "path": "draft-review/focus-training-v2.png",
+      "sha256": "b37efacb04181ff2101694245660ca126559822939c468861eefcadbeaa49afd",
+      "bytes": 2738425
+    },
+    {
+      "path": "draft-review/spear-mastery-training-v1.png",
+      "sha256": "c3cf73e890ad4d65438a4228bff2e81d9e600b29c7801f7b99f01131c519839f",
+      "bytes": 2671833
+    },
+    {
+      "path": "draft-review/spear-mastery-training-v2.png",
+      "sha256": "b6cabee2de445c7ee10c927fa3062ac12b58abc3eb4dc197c9131d29ac3623c9",
+      "bytes": 2822825
+    },
+    {
+      "path": "draft-review/sword-card-spear-skill-preview-v7.png",
+      "sha256": "b2aeae0bc3e947bb3250aa6407b59ba50ad98ce1e507a11b0b8de651fd874822",
+      "bytes": 2586729
+    },
+    {
+      "path": "draft-review/sword-mastery-training-v2.png",
+      "sha256": "0f66e6db00145da5a8a1638ef447c1b037587345ccb14c8178291fdc99eb5c58",
+      "bytes": 2719612
+    },
+    {
+      "path": "draft-review/sword-mastery-training-v3.png",
+      "sha256": "996507ffb89d0eca8b626ff936442575978cd00d53bd4442c1d3d2878097dd37",
+      "bytes": 2881042
+    },
+    {
+      "path": "draft-review/sword-mastery-training-v4.png",
+      "sha256": "fa0a06ec05beb5d60f56f0fc83aa64ffded6940dccb8d2acc540142ac87d7dd1",
+      "bytes": 2656616
+    },
+    {
+      "path": "draft-review/sword-mastery-training-v5.png",
+      "sha256": "cdcdd1f83cf9dc570b47d91df77b02171fc5e7900aa0a8452021239e952577bb",
+      "bytes": 2579666
+    },
+    {
+      "path": "draft-review/sword-mastery-training-v6.png",
+      "sha256": "0668e2c8a2b9e13b3726500d2d06518e2e61c2cbc3150f2016faff764bdb693f",
+      "bytes": 2663011
+    },
+    {
+      "path": "draft-review/sword-mastery-training-v8.png",
+      "sha256": "6e3f78e4247c39aae8c72597dae1dfbc1c7c83a08ca1fc3ffa9f9d4abb5128dd",
+      "bytes": 2836501
+    },
+    {
+      "path": "draft-review/sword-mastery-v1.png",
+      "sha256": "108cd747be42b248fdfda4bad113774e82ba8f3a9cb9d11f955580537f29238f",
+      "bytes": 2902611
+    },
+    {
+      "path": "favicon.svg",
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+      "bytes": 9522
+    },
+    {
+      "path": "icons.svg",
+      "sha256": "7ca2d67c9c3aebf50cdc8709ee8aacf8cdb8cc7ea6325ea94939caef5da1c53d",
+      "bytes": 5055
+    },
+    {
+      "path": "models/arena/complete-perimeter/perimeter.glb",
+      "sha256": "4c0e2efc5f4c07bf4ce5d1e433a74199873d5df3e07aa1db34595fbac1484696",
+      "bytes": 57782848
+    },
+    {
+      "path": "models/arena/complete-perimeter/review/after.jpg",
+      "sha256": "8ef27e94ff73dfe6e3eb35a49d4266e6c471d9880551a019de4781ccda83414f",
+      "bytes": 78306
+    },
+    {
+      "path": "models/arena/complete-perimeter/review/before.jpg",
+      "sha256": "4a5e35ef03845ff4a764d40aef6bddea386a5c616efd3c600360ed5aa8661c46",
+      "bytes": 76590
+    },
+    {
+      "path": "models/arena/complete-perimeter/review/gate-east.jpg",
+      "sha256": "4fee62e81d2209d017c732b4e7f72cf138b8319a05863a8cab0ebd0be0ce4cc2",
+      "bytes": 105422
+    },
+    {
+      "path": "models/arena/complete-perimeter/review/gate-west.jpg",
+      "sha256": "813579b4b0e6acab82264f48f2be796686f8789135320399b093edef0b0436a2",
+      "bytes": 110925
+    },
+    {
+      "path": "models/arena/complete-perimeter/review/overview.jpg",
+      "sha256": "c9890f8f6ec6506aa7256f948a8eca44d0e4448bdd78abb23ad6780463babdc5",
+      "bytes": 77311
+    },
+    {
+      "path": "models/arena/complete-perimeter/review/pattern-detail.jpg",
+      "sha256": "b126c7ed3c1a08c295bf08e29465009d7ba676002fb5d678704c886617d6c6e7",
+      "bytes": 105525
+    },
+    {
+      "path": "models/arena/complete-perimeter/review/pattern-side-one.jpg",
+      "sha256": "cdcc208deaf763fe019a865e9e6ccf3360c72a91d0384e2bcc30c9876f8e01fa",
+      "bytes": 79553
+    },
+    {
+      "path": "models/arena/complete-perimeter/review/pattern-side-two.jpg",
+      "sha256": "4dd48e2e3d175d84d77fdb3f2dfa063dea40b99ccc62c6e2f30705403d17253c",
+      "bytes": 85950
+    },
+    {
+      "path": "models/arena/complete-perimeter/review/wall-detail.jpg",
+      "sha256": "3395332fb43c4077143f57cc465e3f6da8377bd5f3f5b6c91abc70b19917e59e",
+      "bytes": 112417
+    },
+    {
+      "path": "models/arena/first-arena/foundations-after.jpg",
+      "sha256": "f5b5dfe53fb5fb95d2c9559d542c14085c4c701f793a44a869e5836b57260117",
+      "bytes": 100463
+    },
+    {
+      "path": "models/arena/first-arena/foundations-before.jpg",
+      "sha256": "ebe2f0fad0cd133793a0ea21843ebca924de34759133164454596d3ed014414c",
+      "bytes": 100342
+    },
+    {
+      "path": "models/arena/first-arena/foundations-front.jpg",
+      "sha256": "016b4750c6a45fa4193ca2928d72644f2ab23a4228703930c37f797be3aed926",
+      "bytes": 99498
+    },
+    {
+      "path": "models/arena/first-arena/review/game-after.jpg",
+      "sha256": "0e27d40916c225b8eeefece416525fc9a446d54130a3d728b030a2c8cc59fbae",
+      "bytes": 89067
+    },
+    {
+      "path": "models/arena/first-arena/review/game-before.jpg",
+      "sha256": "2fa06c49da71ea8addad06cdd5db288aa383640428fa4663d96d2858ac040bc3",
+      "bytes": 95597
+    },
+    {
+      "path": "models/arena/first-arena/review/game-joint.jpg",
+      "sha256": "229ca1178f2a47870887040cedf0d285612a64359e23f8d70dd45f6457c193ab",
+      "bytes": 168814
+    },
+    {
+      "path": "models/arena/first-arena/three-bay.glb",
+      "sha256": "054357502cc23392bef69f2e6072fffac00b5f3944b4dc89ef5faa31b11332d7",
+      "bytes": 45956924
+    },
+    {
+      "path": "models/arena/modular-wall/three-section-circle.glb",
+      "sha256": "b2faa7d06a98668ba4043bf2650adc6c52e2578dc5c83b6837256367535ad9a5",
+      "bytes": 27231652
+    },
+    {
+      "path": "models/arena/original/CURSOR_PROMPT.txt",
+      "sha256": "d8900a5ea5eba16d040feb4a29aff096e602909cfc5bef7a1cbf8ee32d141d85",
+      "bytes": 1527
+    },
+    {
+      "path": "models/arena/original/previews/board_preview.jpg",
+      "sha256": "60abb18135ba9dfd731a8c5e9a81399d772870dfd2edca894a484b77ab153d10",
+      "bytes": 747946
+    },
+    {
+      "path": "models/arena/original/previews/texture_preview.jpg",
+      "sha256": "80751070feb4d80ab3edd043ab7fda737e3e17130960243b789fac1142d116cf",
+      "bytes": 434530
+    },
+    {
+      "path": "models/arena/original/references/original_arena.png",
+      "sha256": "c4813ec177dfb29312244537f2c97493fa097a57061bfb7c94048d8ad0a8c5c6",
+      "bytes": 3938965
+    },
+    {
+      "path": "models/arena/original/references/source_selection.jpg",
+      "sha256": "234b8bde6dff1c47c12ff91388cb68c278a8a580639bf5adf884399a194b603f",
+      "bytes": 892835
+    },
+    {
+      "path": "models/arena/original/stone_edge_color.png",
+      "sha256": "c3eeeebce0b291ad70b71fa258214c36b642fc4fea2de9832e7053d2f0c82940",
+      "bytes": 391461
+    },
+    {
+      "path": "models/arena/original/stone_edge_quiet.png",
+      "sha256": "04c1f62f771dedd5c0cf920e008ae9217a957dfbb1396c48fe5859338d0393f4",
+      "bytes": 225395
+    },
+    {
+      "path": "models/arena/original/STONE_EDGE_SOURCE.txt",
+      "sha256": "d6cec1f2e407e1f9acf991f2e12b8ace8fc0cf82f295df3ce4f996ec66b32136",
+      "bytes": 355
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_01_weathered_crack_color.png",
+      "sha256": "bc31ee8dd94ee19af1e53ead5a68df48200a3950fc5f814417f5459fd588dbad",
+      "bytes": 208141
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_02_warm_ochre_color.png",
+      "sha256": "1cb7f3574fe5d0df59828e72e351f4cb5f39d80f6a4be2b2af94536ef1643fc1",
+      "bytes": 211589
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_03_worn_scuffs_color.png",
+      "sha256": "309c14d2fbf4ebda41f432fe9612eb40ecf69c406ddd6327896dc6239f4492df",
+      "bytes": 226888
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_04_dusty_sandstone_color.png",
+      "sha256": "2beda1417ce71ca45d66dadb7c7f9535672b057184db47d752516eabb454045d",
+      "bytes": 213803
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_05_golden_wear_color.png",
+      "sha256": "c1dc198b9e0a157cbe13981c010c6f5add83753a2fc4414b47693783b8ada717",
+      "bytes": 224950
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_06_fine_sword_scuffs_color.png",
+      "sha256": "bc3614256c4b1998a917320c829aa27386471aef25a7ac315ea5e57dedf9971e",
+      "bytes": 213590
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_07_weathered_tan_color.png",
+      "sha256": "dec331d280a3a75a46585fe0454a99a1c838c1430a597f13900fa4a823c6c137",
+      "bytes": 210387
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_08_dark_sandstone_color.png",
+      "sha256": "fb011cdc88362b5d8591cdcbd618d579511e52602b91ad5cf0975dbea2f6829d",
+      "bytes": 219092
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_09_branching_cracks_color.png",
+      "sha256": "f664538fd3f57df0e5808b4b50487388f254a5e6d2ae52fdd9db87399c8ed2bd",
+      "bytes": 230878
+    },
+    {
+      "path": "models/arena/original/stone_top/stone_10_fine_fracture_color.png",
+      "sha256": "31040316acefac9d7a63abefe76f7ad206de435303b14ccd6e6ac52c0bf9749c",
+      "bytes": 223851
+    },
+    {
+      "path": "models/arena/perimeter/circular-perimeter.glb",
+      "sha256": "0ebeb737c1b10439bdefa992dc11b62412d4ffd9395ca0e953cb5f1e340181a4",
+      "bytes": 3342280
+    },
+    {
+      "path": "models/arena/perimeter/materials/bronze_basecolor.png",
+      "sha256": "136fb56149f09bf11a76de67d524998c1093c8a27202815c1337cfd6abae6d4b",
+      "bytes": 193344
+    },
+    {
+      "path": "models/arena/perimeter/materials/bronze_normal.png",
+      "sha256": "a5e0118daee32ad180182b06f3f856c8d31cc2ad49c0563bbcfbc982afdeb643",
+      "bytes": 519844
+    },
+    {
+      "path": "models/arena/perimeter/materials/bronze_roughness.png",
+      "sha256": "68d28a200726e58af8348623a29a5d19e949db0902792ea7789d924c2b3e62f9",
+      "bytes": 96674
+    },
+    {
+      "path": "models/arena/perimeter/materials/red_plaster_basecolor.png",
+      "sha256": "e81c13bf11bdd3945e3ee4fd3823ce10ccde3ef714cf56ab4d901b72e875e944",
+      "bytes": 159986
+    },
+    {
+      "path": "models/arena/perimeter/materials/red_plaster_normal.png",
+      "sha256": "e0d0c2e165f4635449b50152ff7df169e0b72803beb21e5c82a83d3e1269c4a7",
+      "bytes": 519842
+    },
+    {
+      "path": "models/arena/perimeter/materials/red_plaster_roughness.png",
+      "sha256": "1856fa3ec1a7fa0d93f22decfc4d3e51396f52573c22f647b1dcd6654be34293",
+      "bytes": 96875
+    },
+    {
+      "path": "models/arena/perimeter/roman-wall-details.glb",
+      "sha256": "b4d0fb3f088a8d563854af35b528135c44024f497d7c5ce9d619ffc7063203b0",
+      "bytes": 8363272
+    },
+    {
+      "path": "models/arena/stone-response/stone_01_weathered_crack_normal.png",
+      "sha256": "6a7c1d33dbedc08239a403131ed2cfd1d8647c4e8834b3cd474a11edf6f6187a",
+      "bytes": 319302
+    },
+    {
+      "path": "models/arena/stone-response/stone_01_weathered_crack_roughness.png",
+      "sha256": "39982d1afe6c31d2754895bc14d5cea75083cc5da16bdfaa74ec561c5d616d29",
+      "bytes": 122784
+    },
+    {
+      "path": "models/arena/stone-response/stone_02_warm_ochre_normal.png",
+      "sha256": "1128e06f4f715777f9e358c27785b4a2658b5438340d190b4c88b2c8eafdd036",
+      "bytes": 321052
+    },
+    {
+      "path": "models/arena/stone-response/stone_02_warm_ochre_roughness.png",
+      "sha256": "9ca703da7f0b2172ae260861540405a438c4a80a0f3368ba7b01c7f5e63f0777",
+      "bytes": 120813
+    },
+    {
+      "path": "models/arena/stone-response/stone_03_worn_scuffs_normal.png",
+      "sha256": "d0585dbbaa3a923fbe26d3a094b746476932bc414d7be8708ceafbf0fe285a92",
+      "bytes": 335979
+    },
+    {
+      "path": "models/arena/stone-response/stone_03_worn_scuffs_roughness.png",
+      "sha256": "1f1fc42b88237f523520866a59cfd6ca83a75162bbfd4f9a5c26b82238efd9ae",
+      "bytes": 124253
+    },
+    {
+      "path": "models/arena/stone-response/stone_04_dusty_sandstone_normal.png",
+      "sha256": "a81e3c5bf591c5562d4602301f3e9346d0867483c51ea0235a24324f511d54fb",
+      "bytes": 327047
+    },
+    {
+      "path": "models/arena/stone-response/stone_04_dusty_sandstone_roughness.png",
+      "sha256": "b792e9bef0fb48cd9620c4eeefad24c3a0da71046a0aea253dbe0544c38539a2",
+      "bytes": 121825
+    },
+    {
+      "path": "models/arena/stone-response/stone_05_golden_wear_normal.png",
+      "sha256": "8721383fdceeef960b1d5915c210652915a5a7036ba44497acd55d1f2ba5ce40",
+      "bytes": 333141
+    },
+    {
+      "path": "models/arena/stone-response/stone_05_golden_wear_roughness.png",
+      "sha256": "f7118058e0d301e25ea5cbf8a0d6ea68ae274c33eee7a8f6749ba484e2241069",
+      "bytes": 122183
+    },
+    {
+      "path": "models/arena/stone-response/stone_06_fine_sword_scuffs_normal.png",
+      "sha256": "75cd39466248a3a41144ab59eaacee6b3a6ad8efb5ad6adae2fb38d158c5eeb9",
+      "bytes": 319559
+    },
+    {
+      "path": "models/arena/stone-response/stone_06_fine_sword_scuffs_roughness.png",
+      "sha256": "814058bf855128c79dea4b670e4b670bf6709660f3b5e844124cd49fafcfacdf",
+      "bytes": 121230
+    },
+    {
+      "path": "models/arena/stone-response/stone_07_weathered_tan_normal.png",
+      "sha256": "4aae3cd364ef85fb1200d539c77f8b18fc6824acc1b08cc43cf2ec1d21a9f9f5",
+      "bytes": 317352
+    },
+    {
+      "path": "models/arena/stone-response/stone_07_weathered_tan_roughness.png",
+      "sha256": "21496669c5e7aa3ad03d6f9d1d3dc0b5283a12f9ada1bb622eca9fd7724e679d",
+      "bytes": 121098
+    },
+    {
+      "path": "models/arena/stone-response/stone_08_dark_sandstone_normal.png",
+      "sha256": "8c4abbec049d78a75ba8cfe36d11fa1ab51bd5293d59ece9553bf81b0e086ed5",
+      "bytes": 326713
+    },
+    {
+      "path": "models/arena/stone-response/stone_08_dark_sandstone_roughness.png",
+      "sha256": "aef482e42b20d66cac4863f72db48321026c9aea8a4a0f5941468daea734afbc",
+      "bytes": 120959
+    },
+    {
+      "path": "models/arena/stone-response/stone_09_branching_cracks_normal.png",
+      "sha256": "13fe39b2b7db449b7d08f654b30c54db6d3c3f45e84e68f98e5214f300b52b62",
+      "bytes": 330259
+    },
+    {
+      "path": "models/arena/stone-response/stone_09_branching_cracks_roughness.png",
+      "sha256": "e7831c0f54ac0a60b7f7bc9a2f0ca736eb45360598b50744d73467fd421c2de4",
+      "bytes": 119522
+    },
+    {
+      "path": "models/arena/stone-response/stone_10_fine_fracture_normal.png",
+      "sha256": "cb83c3f248dde17e7c51e308e7ea716ae21b298bcc84f8e5fa1b4471d8f1a436",
+      "bytes": 328148
+    },
+    {
+      "path": "models/arena/stone-response/stone_10_fine_fracture_roughness.png",
+      "sha256": "14f75f262d613e2e48e3db44f282feb742c7ab394ee2578fd7e1ffacee28ccea",
+      "bytes": 122982
+    },
+    {
+      "path": "models/arena/terrain/sandy-gravel-arm.jpg",
+      "sha256": "c10a20b5736bf1785f12f1c6744d80450b98bf0ea8cb7128acb78df39688838f",
+      "bytes": 820610
+    },
+    {
+      "path": "models/arena/terrain/sandy-gravel-diffuse.jpg",
+      "sha256": "c9d143db07db9a6be2eba285fae961d868520422ee5fa4d38d55da24f9968d51",
+      "bytes": 947222
+    },
+    {
+      "path": "models/arena/terrain/sandy-gravel-height.jpg",
+      "sha256": "f19c1b719734e5f2ddb4c4398d1c7986e53b4832d4c7174c65a57833c9456d1c",
+      "bytes": 472813
+    },
+    {
+      "path": "models/arena/terrain/sandy-gravel-nor_gl.jpg",
+      "sha256": "36db1d118fb74885991ada4a3028f4fe346c65a8e3c75edea123c08856068e41",
+      "bytes": 1185078
+    },
+    {
+      "path": "models/arena/terrain/terrain-border.glb",
+      "sha256": "ced29eef34defe4407c9596e745ac6a7abf570edb2c1ef30b1d50f12d0a3c924",
+      "bytes": 1838804
+    },
+    {
+      "path": "models/arena/tile-edges/sandstone-edge-color.png",
+      "sha256": "3eb40a1033c7e3780b12b8ffdf19861e5aaeb0a315a4bef73c0d8067fdab60a9",
+      "bytes": 793132
+    },
+    {
+      "path": "models/arena/tile-edges/sandstone-edge-normal.png",
+      "sha256": "5322089e5cfe82690877079c4715f8b40a49a72240dad4b02cdd918f1879b026",
+      "bytes": 1918721
+    },
+    {
+      "path": "models/arena/tile-edges/sandstone-edge-roughness.png",
+      "sha256": "4f4376dfd2c23ddda549bb14a881d8a1acccd1c84f820d3f24000765ac0d605b",
+      "bytes": 865307
+    },
+    {
+      "path": "models/arena/wall-benchmark/references/bronze-relief-tripo-reference.png",
+      "sha256": "5140fce8dfa87135552b2db978baf0842ceedc7fd772d5c441799cab592c33b8",
+      "bytes": 2538983
+    },
+    {
+      "path": "models/arena/wall-benchmark/references/wall-section-tripo-reference.png",
+      "sha256": "6b849ce038fb2868526bea72171d720fcd350aa06558c1111ee062733f79cae7",
+      "bytes": 2881488
+    },
+    {
+      "path": "models/gladiators/axe/hero.glb",
+      "sha256": "474daad43b850f8a905e400047f7c32cf731028b0c9f1ec0482fe6e52a456737",
+      "bytes": 3322108
+    },
+    {
+      "path": "models/gladiators/brutus/hero.glb",
+      "sha256": "9c893c6e03f71d2b3e97edcd5bf77c30faa7d19843704f7e5c5d4b7b66eb9e9f",
+      "bytes": 3450732
+    },
+    {
+      "path": "models/gladiators/brutus/preview.png",
+      "sha256": "09e58242c0fac3203e42ab59f30667c8ffc311d676257bc11eb4d00ca17ee305",
+      "bytes": 288727
+    },
+    {
+      "path": "models/gladiators/cassius/hero.glb",
+      "sha256": "1e653dcfa1b4aa279b3c0f962836a301ba88852073735e03b7720796ea63330b",
+      "bytes": 3008004
+    },
+    {
+      "path": "models/gladiators/cassius/preview.png",
+      "sha256": "45889e7723cb2d39efc2b9185f1ef2d117936dae1dff82b60faeeee76b8b1b84",
+      "bytes": 282434
+    },
+    {
+      "path": "models/gladiators/decimus/hero.glb",
+      "sha256": "9fef3f233c966fe73ded2746c83cd22d21985097e1f3090a116196e0469d84d3",
+      "bytes": 2945648
+    },
+    {
+      "path": "models/gladiators/decimus/preview.png",
+      "sha256": "01b8b3fc781f7374a414bdd97afe17a0bcca6ee041c5fb33f92d174926c1727e",
+      "bytes": 285222
+    },
+    {
+      "path": "models/gladiators/felix/hero.glb",
+      "sha256": "ba1d8bbc340a0da11a5aa106c9bd27a1c0d46a427483392154b104f11728ad9b",
+      "bytes": 3526380
+    },
+    {
+      "path": "models/gladiators/felix/preview.png",
+      "sha256": "984ff5be0f64c1447bf075944e5f345afa863907b63cb3b40f6999bfb883bf49",
+      "bytes": 201788
+    },
+    {
+      "path": "models/gladiators/livia/hero.glb",
+      "sha256": "5d2daf3b055d5d33cb42203654012bc26965d9f1b78843ff4cf66342df26a58e",
+      "bytes": 3248884
+    },
+    {
+      "path": "models/gladiators/livia/preview.png",
+      "sha256": "57504fda11e3fd3baa95068ed0777a4034f820b0a5e2b26fe1dcabe80fa15f5b",
+      "bytes": 220812
+    },
+    {
+      "path": "models/gladiators/sword-shield/hero.glb",
+      "sha256": "d76259c0937030adbe8e5609845728c6b452d7c2d0197269ddc2ba8a7bef8ac8",
+      "bytes": 3393264
+    },
+    {
+      "path": "models/gladiators/talon/hero.glb",
+      "sha256": "c01c3a4087f7ec0c64687cb9e01c6244091d8807360092664735b1cbd5974c96",
+      "bytes": 3522236
+    },
+    {
+      "path": "models/gladiators/talon/preview.png",
+      "sha256": "32b341b1b53f7f7447afd0093361ca90688a78bc6958e29b65bd107d07178ba4",
+      "bytes": 247608
+    },
+    {
+      "path": "models/gladiators/titus/hero.glb",
+      "sha256": "ef1547cf905cb198c55d776f5e15b37b3eba79c097f4367478fb8e1fe1ca1734",
+      "bytes": 3078712
+    },
+    {
+      "path": "models/gladiators/titus/preview.png",
+      "sha256": "c49f2b3b30872c1c6398408f76cf0f8888227038908f7ab6ecced07aab142ea3",
+      "bytes": 272706
+    },
+    {
+      "path": "models/props/character-mat/character-sheet.png",
+      "sha256": "9ba21af0524f0904e23fdcaa800d25cb36b3c2f92a14317156ffd667091b7c22",
+      "bytes": 2797337
+    },
+    {
+      "path": "models/props/character-mat/review/four-seats/after-original-camera.jpg",
+      "sha256": "f1203cf091019baf1b34202c749b9dbb98c3d8eb870eada49d699e09229cdf3b",
+      "bytes": 91088
+    },
+    {
+      "path": "models/props/character-mat/review/four-seats/before.jpg",
+      "sha256": "2b256d61e89ed1cd8adb7fb34a4fa73e8c5755d76cd37bd221063883037cd4f9",
+      "bytes": 84585
+    },
+    {
+      "path": "models/props/character-mat/review/four-seats/blue.jpg",
+      "sha256": "236421a3c797e439043c22ac24ac4db1e3804a7b741c1c764def7aedbe5e558f",
+      "bytes": 119723
+    },
+    {
+      "path": "models/props/character-mat/review/four-seats/default-view.jpg",
+      "sha256": "e489077f76b1e90f1f6ab9c07829e9836bb805070decdd8e0789d7f3c030f842",
+      "bytes": 65403
+    },
+    {
+      "path": "models/props/character-mat/review/four-seats/green.jpg",
+      "sha256": "c775755ddf698795e0cd0fe36fe296ab3112c52084709bb3b93c0382138d08e4",
+      "bytes": 117978
+    },
+    {
+      "path": "models/props/character-mat/review/four-seats/red.jpg",
+      "sha256": "4cb74d36e6d7cc841477a06f415b3a058d37e7cabb603179748ec91e2c94d7b2",
+      "bytes": 116640
+    },
+    {
+      "path": "models/props/character-mat/review/four-seats/table-overview.jpg",
+      "sha256": "ee9bbe3fab0c36d7cc2bf107d6b5ae610b7bba3075c7af08375aeb9e9de75a0d",
+      "bytes": 74857
+    },
+    {
+      "path": "models/props/character-mat/review/four-seats/yellow.jpg",
+      "sha256": "572e954ecce009257707f3489c993d5de14ed70e15f0a961702e99ec3b38c2d4",
+      "bytes": 117784
+    },
+    {
+      "path": "models/props/character-mat/review/player-a.jpg",
+      "sha256": "7f71dd4d1f09b7a60904d0728749b4610a6b7bce351260b8246e00171168f3b6",
+      "bytes": 116648
+    },
+    {
+      "path": "models/props/character-mat/review/player-b.jpg",
+      "sha256": "8cafb30151d30b8d689505905b819d4b165c0082cbbf344e226bd2ec308ca8fb",
+      "bytes": 118173
+    },
+    {
+      "path": "models/props/character-mat/review/resource-cubes/parked-cubes.jpg",
+      "sha256": "aca3766ed888d9d63291ed6f6967ef9fd23f94ab8074303e8659c0bfd8fabb86",
+      "bytes": 118322
+    },
+    {
+      "path": "models/props/character-mat/review/resource-cubes/red-sheet.jpg",
+      "sha256": "cc937c303c4cb0b8e965877305d1714da5c90723e2315806eec5fe612179d930",
+      "bytes": 116538
+    },
+    {
+      "path": "models/props/character-mat/review/stone-board/before-yellow.jpg",
+      "sha256": "ce2c721e7b61cac1967ee9c6bcc57c23c10ef9659eaac55fd7b72140807e0e3e",
+      "bytes": 117402
+    },
+    {
+      "path": "models/props/character-mat/review/stone-board/blue.jpg",
+      "sha256": "914b128e5904ddeac0f46d1133eff692822caeceeef12bc709d678075d9309d6",
+      "bytes": 122588
+    },
+    {
+      "path": "models/props/character-mat/review/stone-board/cube-placement-check.jpg",
+      "sha256": "3f49ca5e919e6f7b589d5d87a986a6d2d9aba247ca857bf4e818a7d0bc4adc30",
+      "bytes": 119484
+    },
+    {
+      "path": "models/props/character-mat/review/stone-board/green.jpg",
+      "sha256": "98ebb186515e73b0258e87a46c75525e75914ee3acab8fe373407491e855f3a7",
+      "bytes": 120348
+    },
+    {
+      "path": "models/props/character-mat/review/stone-board/red.jpg",
+      "sha256": "1a68ed02117b6a4e96c452c36e660d6a36ffb8a269be3c1727a50a26a7093253",
+      "bytes": 118975
+    },
+    {
+      "path": "models/props/character-mat/review/stone-board/table.jpg",
+      "sha256": "7485ba38be108eaca1e68423c33a2811c2948cb9b4036a6fcbd921d3fb74ec19",
+      "bytes": 75197
+    },
+    {
+      "path": "models/props/character-mat/review/stone-board/yellow.jpg",
+      "sha256": "63753b74e60e373504527adc087d09a4c1f15d2e842809aea939541891cba1cb",
+      "bytes": 119091
+    },
+    {
+      "path": "models/props/character-mat/review/table-overview.jpg",
+      "sha256": "d895db06f315005246c6df900168368b2b54ebf92ee73dccffb0018d747d4cda",
+      "bytes": 84449
+    },
+    {
+      "path": "models/props/character-mat/review/yellow-gold/after.jpg",
+      "sha256": "1a0790221fd07714967f076fd3a1d6f57e1db05246f37e408df7dc5883dc17de",
+      "bytes": 43790
+    },
+    {
+      "path": "models/props/character-mat/review/yellow-gold/before.jpg",
+      "sha256": "a8e43e227c14c7b54464810c73a2e99181ee7c8228a5068937109889a3a66a7f",
+      "bytes": 43939
+    },
+    {
+      "path": "models/props/character-mat/review/yellow-gold/matching-backgrounds.jpg",
+      "sha256": "755fa4faed4fc4f1484b959e57abb1b7255d4247d1c90ce5b6a0b09f9e90b232",
+      "bytes": 48549
+    },
+    {
+      "path": "models/props/character-mat/stone-player-board-prompt.txt",
+      "sha256": "356c666b25f1126126a3cbb61eb796c2436ac9dcad4545d9fbd5b5a55165c05a",
+      "bytes": 1518
+    },
+    {
+      "path": "models/props/character-mat/stone-player-board.png",
+      "sha256": "06c29addbdff8e430c682560cfcffc19df37da039a32657bd40f32da1e706479",
+      "bytes": 3131399
+    },
+    {
+      "path": "models/props/player-board-lab/battle-axe-card.png",
+      "sha256": "194b12f246375ae66c224fad44297bf218981bb8e73401a99b77cbf16a0243e6",
+      "bytes": 1357840
+    },
+    {
+      "path": "models/props/player-board-lab/gladiator-concept.png",
+      "sha256": "9c7519fcf7910c2c9c25a97105509df2eb9a4ede4bd17c19b56280bc042c2b35",
+      "bytes": 2290536
+    },
+    {
+      "path": "models/props/player-board-lab/gladius-card.png",
+      "sha256": "9da2288a1619edd890eaf032a30443ef2f1a2547ec7c13d49ee5b1074912d466",
+      "bytes": 781155
+    },
+    {
+      "path": "models/props/player-board-lab/hero/approved-concept.png",
+      "sha256": "2697dc3b156bb5366f1c33200585265cab010abe94f3b9891ff0dbb729945df1",
+      "bytes": 2979205
+    },
+    {
+      "path": "models/props/player-board-lab/hero/card-back-crest.png",
+      "sha256": "c185c2c5145367c2c2a342a8b8c5581a69cd39a379e79e6bb1521c8b10233977",
+      "bytes": 3288246
+    },
+    {
+      "path": "models/props/player-board-lab/hero/cards/weapons-01.png",
+      "sha256": "ff39a723a81655a214eacc67b6493438e795f3e8d8444ddce1e782fcdb8b649c",
+      "bytes": 3041838
+    },
+    {
+      "path": "models/props/player-board-lab/hero/cards/weapons-02.png",
+      "sha256": "03c00b7a11d5183813ba320795b08d0a6137247bb634963a6d2cba874e3bb948",
+      "bytes": 2827670
+    },
+    {
+      "path": "models/props/player-board-lab/hero/cards/weapons-03.png",
+      "sha256": "de51dbc58656e31ed53e3c6d6dab49309c0e67b10126b6500aa4ee41ebb7a934",
+      "bytes": 2893480
+    },
+    {
+      "path": "models/props/player-board-lab/hero/cards/weapons-04.png",
+      "sha256": "955e5296e327142ead3c6f3d29df370e5d6c29c6ad3c6e4f5cb62b93ab94c561",
+      "bytes": 2777397
+    },
+    {
+      "path": "models/props/player-board-lab/hero/compact-classic-deck.png",
+      "sha256": "6ed6eef8bf3cd3fa618e3c8ba552898e67da94e87a8e2f363f058468144dbbf4",
+      "bytes": 2852465
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/armor-approved.png",
+      "sha256": "0b702bffb4af43b522e5cf23ae6c7af964643462390066d814f9af4ece036904",
+      "bytes": 2717307
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/armor-bronze-shield-matched.png",
+      "sha256": "1daf0baa252973bc859b21ebb50e518d76b06bf6788da309ac6eb2fcb6e61335",
+      "bytes": 2705371
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/armor-cuirass-matched.png",
+      "sha256": "f1b5b90f4bea0d4bb81f216f33a319515783bc450fcbf1172777314204b3a9bf",
+      "bytes": 2445826
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/armor-greaves-matched.png",
+      "sha256": "2fd1ecf82db26536ae362ec230cedb8c466b06e741754f2187a854bae3684484",
+      "bytes": 2496887
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/armor-helmet-matched.png",
+      "sha256": "6eed9beb611e42950eabbfc89478a69ac5597f8525c0eb40a4a6babc2cc8bdf8",
+      "bytes": 2467353
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/armor-leather-cap-matched.png",
+      "sha256": "a9ffac7657d5e301c881e288c7d46278094963610d540f451453870c89541f15",
+      "bytes": 2607257
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/armor-shield-matched.png",
+      "sha256": "9c57ef0572f40833f0818f9adb6202b99214d522e535837494c327b47a140ec2",
+      "bytes": 2262305
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/dice.png",
+      "sha256": "0ece8fc78e86be978a18baad52f20a8ddcbf30d02f3e9a315714ac09789d25f7",
+      "bytes": 3474601
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/equipment.png",
+      "sha256": "fa5f3e21654fc8cb8cc110ad97464f1fb904810ac527aaa7ba794f5f6ab2f19c",
+      "bytes": 3493132
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-brutus-compact.png",
+      "sha256": "9184a3ca54fe07d809ae34463a86813359c3f3b6b8bbb29a1cdd85390e5138ad",
+      "bytes": 2702365
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-brutus-selected.png",
+      "sha256": "8a5fa6466a0db69721d6743cb88deb0f4bd5576459d8c15eb80da001774d4eaf",
+      "bytes": 3068140
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-cassius-compact.png",
+      "sha256": "21028c6cb36cad935a8383290a658241bde7e840e0cade9f9fc84d3da4cc96e3",
+      "bytes": 2547654
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-cassius-selected.png",
+      "sha256": "89c10f27cd878d4b29b7c8dd2666cac3cea8495cbbba58ff89ccff0d5f5371f3",
+      "bytes": 2931501
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-decimus-compact.png",
+      "sha256": "af33c3321d56398f51de5b1870d22eae5ac4a4cdac3e3401a150e8d260844f27",
+      "bytes": 2659001
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-decimus-selected.png",
+      "sha256": "34aaebb70af04eaa11808adbac09d98c97e396a19c97fe83d3489f76058dd00d",
+      "bytes": 3077505
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-felix-compact.png",
+      "sha256": "c5218a962f037e650445e9784cda6843ff70f56465cdf801799526c42acae17c",
+      "bytes": 2578859
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-felix-selected.png",
+      "sha256": "e9fabfd9d62e95b6d35d7927c00935a2b2ec58e3a618fa6bdec60d89f688aced",
+      "bytes": 2941583
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-livia-compact.png",
+      "sha256": "a17c2d54c3bee351c380cbeaec2a2b0e20bdcf6fd183845a549b7e8302b085ca",
+      "bytes": 2743869
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-livia-selected.png",
+      "sha256": "7e6f321c4bd6440748089a5d21c10a3375fb42a58ed95d419dfae4e2bc67dd25",
+      "bytes": 2499374
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-talon-compact.png",
+      "sha256": "9d7b1d8095201ecf261aad6222e7feee6a17e58679514bff1b5374008d89ab8d",
+      "bytes": 2681019
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-talon-selected.png",
+      "sha256": "d2973fd2a7f8923982bed3625018e2753fb84ebb57289e15c35da161e52845af",
+      "bytes": 3005935
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-titus-compact.png",
+      "sha256": "073f0b6d3b1a47aebbd538f74dced94cfeae102e0d23bbe47c7c2f0796470a4c",
+      "bytes": 2666694
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-titus-selected.png",
+      "sha256": "55888ef4782bbd4e08fd04f7c768169e9975551e71a525060d243a0884aedddd",
+      "bytes": 2990985
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-varro-compact.png",
+      "sha256": "0e95f58764ad8f9c07c0bf6c15af5047074ccfdefe1be1b3ece766751c578a9c",
+      "bytes": 2804193
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-varro-rounded.png",
+      "sha256": "61cd12f50d279ecce6d0fd85fc2f7b4f952f1d4242f6dee7eb701eb371b07253",
+      "bytes": 2838209
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiator-varro-selected.png",
+      "sha256": "dde229cc6d8bedafcecea4d12f8c48de886e83cb4c760f28f511892d4dec7d37",
+      "bytes": 3270482
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiators-trading.png",
+      "sha256": "0dfd98a6c97655e2f182ccaf9e857dcb4a512a8157e270ee36ffed1ebb68db13",
+      "bytes": 2228859
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/gladiators.png",
+      "sha256": "2e193c1c583bb89b060203d43994f43bc77d9ed135601dbcdfa3fad400e9702f",
+      "bytes": 3431527
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/reaction-block-portrait.png",
+      "sha256": "1efa345e75d65e15561166183e9aef015450f2144101f78deb1440cb4a7c84b2",
+      "bytes": 2378987
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/reaction-brace-portrait.png",
+      "sha256": "a03ac1888bb89c99794c257d503660fafe8298836c3efd40fd422b0aecae7e73",
+      "bytes": 2333070
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/reaction-counterblow-portrait.png",
+      "sha256": "710dbfa07e5d60c11aadbd2e9d8691e4831a231cdeadf0768b13b5ba5e57586a",
+      "bytes": 2319105
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/reaction-dodge-1-portrait.png",
+      "sha256": "5d31afc66189c0bb7e26fa29eda3fc759c00ab59ec1d843caacb0c342225c57b",
+      "bytes": 2529395
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/reaction-dodge-2-portrait.png",
+      "sha256": "6a06c626346704e296babda04cadd50807f6bfa8f81f7f4a6e091e0565aa061d",
+      "bytes": 2352301
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/reaction-heavy-block-portrait.png",
+      "sha256": "190a22f5b8e90f4ec93a505ebc5cb3db213ff08b5f83621100398ba0f9a19248",
+      "bytes": 2360801
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/reactions.png",
+      "sha256": "4ec46c8e231b3cf3bef625e20aeb9267cba385256a18c6c74a0a8cf85a469a43",
+      "bytes": 3695405
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/rules.png",
+      "sha256": "93cdfb40e9d716e57f0825061dda10331aebb7a6918b38c938da1ef72114db53",
+      "bytes": 3622219
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/tactics.png",
+      "sha256": "1a1698aa0fe72b5c07ccf7246eb5cdc1fab387dd78389a3511b71b563185ebb4",
+      "bytes": 3305017
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-axe-approved.png",
+      "sha256": "60c81562d61b8de89c164bdb5fd1e6bb40273cc56dcb4234b73691aefcb2042c",
+      "bytes": 2152908
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-axe-matched.png",
+      "sha256": "6c560a905ba513ae9a86990866379bfd641f8ddeb341b8279965783c4db93251",
+      "bytes": 2095560
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-dagger-approved.png",
+      "sha256": "66c0470b80dda90e74ccef0c8ac828cb60833bac3ca8828a4a56b00b166d4bfd",
+      "bytes": 2205423
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-dagger-matched.png",
+      "sha256": "67c57e9f00e90b049a13f6bebb048530db4b312d1ec8fd09bc05d9ea4e526e45",
+      "bytes": 2113262
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-gladius-approved.png",
+      "sha256": "298070bf99290bf013942af7f6b2ee3c6ae81ec907fd674332d8920c4ee050ae",
+      "bytes": 2202307
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-gladius-matched.png",
+      "sha256": "63a985240cd6d5ae3f6cae216c50da55170bf04c72ff29f3c0b8c7fbda002860",
+      "bytes": 2104318
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-greatsword-approved.png",
+      "sha256": "22beaedb9dcb4878e9eb821eb36a80e7b70b5adf5aed6b258f2a9deeb955ad70",
+      "bytes": 2108224
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-greatsword-matched.png",
+      "sha256": "22d440fd42c7ecdb8f894e164b5cf77b07908cc0f65ba472d236f0a93033c456",
+      "bytes": 2063398
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-mace-approved.png",
+      "sha256": "09d419d215f387026a152065c6adc7f602a911d9fe0dd43d863b4e4a244606e7",
+      "bytes": 2183260
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-mace-matched.png",
+      "sha256": "1ef66af68bd211e38fe1152aa8b5990e91b2c7ac793e24c2b813630c396773a7",
+      "bytes": 2083569
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-spear-approved.png",
+      "sha256": "17137ee4626fdef4263250508456202016be81c57da7c906cdb71f335be75d12",
+      "bytes": 2093364
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-spear-matched.png",
+      "sha256": "4c6a4b815efe06bdda89b1212b45e57ea35df969f24c6e3a5ad7db7ae130891f",
+      "bytes": 2041688
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-trident-approved.png",
+      "sha256": "e0f566689581e1577fddcdb6926f712ec2b5e84a440632cc4cf559fb5aef0de2",
+      "bytes": 2130752
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-trident-matched.png",
+      "sha256": "6a83cdba14a32eb482341a0a6cda625a15a42a7113af4cf6f8a0cbc142e40d49",
+      "bytes": 2109176
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-war-hammer-approved.png",
+      "sha256": "0f7d6cc01366747db52ec9c1b0465177f92305801665c77152474489451c4c20",
+      "bytes": 2242838
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapon-war-hammer-matched.png",
+      "sha256": "ca26995d8ebc355feb39c151da4d90fc0784041bc46f9d51d3653a135fc2f224",
+      "bytes": 2191698
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapons-compact.png",
+      "sha256": "3f622f6636aa79273c241f3b0f438bb5d6580b0500027e566f8fc32d6ec88842",
+      "bytes": 2654690
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapons-selected.png",
+      "sha256": "76f7c96a195bb01a2c8e7d7e11cc57f45b7a7f6825bd5509da4ab0cc18188f58",
+      "bytes": 2593720
+    },
+    {
+      "path": "models/props/player-board-lab/hero/components/weapons.png",
+      "sha256": "21238897ebda950319b56908867d9d65372b7282fb32563a4db0b281ef8f1de0",
+      "bytes": 3295883
+    },
+    {
+      "path": "models/props/player-board-lab/hero/functional-study.png",
+      "sha256": "720ab2abbad557913183a2de3feb887e0b35461738fd8821a28b5be0f58ebaa3",
+      "bytes": 3086450
+    },
+    {
+      "path": "models/props/player-board-lab/hero/limestone-deck.png",
+      "sha256": "8d59be7e1a8da4c84d9c87682f287cf257c416f5b9f6e6b7f0de5181cb3b860f",
+      "bytes": 3078158
+    },
+    {
+      "path": "models/props/player-board-lab/hero/ornate-approved.png",
+      "sha256": "f9086e4266f34b7755443f44ebd60bfc8dea68c4ef05456f2ca02db465d7dcf1",
+      "bytes": 2697872
+    },
+    {
+      "path": "models/props/player-board-lab/hero/ornate-deck-prompt.txt",
+      "sha256": "ed5e80cd8939018f1c579b3dd395c43cf993090f87b9d1f68fbc2d95cfadba3b",
+      "bytes": 1280
+    },
+    {
+      "path": "models/props/player-board-lab/hero/ornate-empty-deck.png",
+      "sha256": "1ab6a246991601b705d1a67750e90c6b17bfe035c430552615fb08aae7fbf8c1",
+      "bytes": 2806201
+    },
+    {
+      "path": "models/props/player-board-lab/hero/ornate-sand-deck.png",
+      "sha256": "f996b57939a3a3072aec5a258d2b74e10447651732a0532702435f54bdebbe6b",
+      "bytes": 3083003
+    },
+    {
+      "path": "models/props/player-board-lab/hero/ornate-sand-dunes.png",
+      "sha256": "791e2c8503f8c0a33aa1e6d44bb9b5e782e80fd5ff08b9db939f2d825169ced2",
+      "bytes": 2806959
+    },
+    {
+      "path": "models/props/player-board-lab/hero/ornate-sand-ridges.png",
+      "sha256": "498d3c1ccddc7c4e91253a71ead2771c32a06bb1d030440755d58f711f7df32d",
+      "bytes": 2999291
+    },
+    {
+      "path": "models/props/player-board-lab/hero/ornate-sand-ripples.png",
+      "sha256": "693ec615b306abbeda2a3b190a866cfb7c9e3a2af8a05d1d85003adfae118dc7",
+      "bytes": 2928428
+    },
+    {
+      "path": "models/props/player-board-lab/hero/prompts.txt",
+      "sha256": "fac32a9621e44f3a051b7adb4a8cc233c4044bcd2fb70b187fe3d8f76a073eb3",
+      "bytes": 4795
+    },
+    {
+      "path": "models/props/player-board-lab/hero/review/blue-developed.jpg",
+      "sha256": "2eff2169df7ca38d5792230f4d8af5a8f84e923a24b8ce59dc1b7297dcc8b4a4",
+      "bytes": 219740
+    },
+    {
+      "path": "models/props/player-board-lab/hero/review/gameplay-view.jpg",
+      "sha256": "819715b3080f73fbb2366f7d63f65b668697e3ede208d71d50326f4bbf7c02ca",
+      "bytes": 210736
+    },
+    {
+      "path": "models/props/player-board-lab/hero/review/green-empty-recesses.jpg",
+      "sha256": "15b6b1d3e36514110c800b925207d3700585d082e66a21bc408a2d7a366ccd16",
+      "bytes": 180963
+    },
+    {
+      "path": "models/props/player-board-lab/hero/review/top-down-full-capacity.jpg",
+      "sha256": "be55431d5a329cf6e4a39ca93ad02a940e37bfd3e666c1fb7a27323481813919",
+      "bytes": 197967
+    },
+    {
+      "path": "models/props/player-board-lab/hero/review/weapon-inspection.jpg",
+      "sha256": "2dad91fa33dc053f01ee0202efd22c1a572e531df32b781c80199578b8c564ec",
+      "bytes": 177011
+    },
+    {
+      "path": "models/props/player-board-lab/hero/review/yellow-starting.jpg",
+      "sha256": "d749bad446997fc8208aa3296173455799b6699aa454ef8acc38d04a98ee7997",
+      "bytes": 209620
+    },
+    {
+      "path": "models/props/player-board-lab/hero/sand-variants.txt",
+      "sha256": "a4b8ed2ecaebb63c6ccffe4d00873d94230f3ce04ea43798b9b79ff428ec6139",
+      "bytes": 2946
+    },
+    {
+      "path": "models/props/player-board-lab/review/card-inspection.jpg",
+      "sha256": "c92be6d6fb649ebac0f50ed2a0ade7d3bf630b25663561b9661a03c5d4251af4",
+      "bytes": 166232
+    },
+    {
+      "path": "models/props/player-board-lab/review/duelist.jpg",
+      "sha256": "070a47d3fc673b4a33b860b8d6aad4131a7e36287a02c82b1a776d5d58ea2011",
+      "bytes": 206716
+    },
+    {
+      "path": "models/props/player-board-lab/review/imperial.jpg",
+      "sha256": "d1106bba86b1439327fcc1838303ba2ebf2210308db4f240e5ce49871832c97f",
+      "bytes": 226824
+    },
+    {
+      "path": "models/props/player-board-lab/review/triptych.jpg",
+      "sha256": "78a2e67bb24471a62524d6eef9f03a76b426c1985fd61289b595f3a36964658e",
+      "bytes": 221126
+    },
+    {
+      "path": "rulebook/Gladiator-Arena-Rulebook.pdf",
+      "sha256": "c49ab167917195971abf83598d8ec2fc84d67c47a37a2e9528d704a2b68d5753",
+      "bytes": 41596416
+    },
+    {
+      "path": "rulebook/pictures/page-01.png",
+      "sha256": "f215b2cf8a02e8f0c4839b213f7db22088163dfd58918ba87f9436f5360a1d9e",
+      "bytes": 4586062
+    },
+    {
+      "path": "rulebook/pictures/page-02.png",
+      "sha256": "366786644380f92436ca0bc2f86a350db3532a8888ed6b53371963bdbb0c862a",
+      "bytes": 3765029
+    },
+    {
+      "path": "rulebook/pictures/page-03.png",
+      "sha256": "ef379611eda3c642657e24350c8522e4b0dbb7ac8cf246a75c8d2a03972a8f27",
+      "bytes": 3431797
+    },
+    {
+      "path": "rulebook/pictures/page-04.png",
+      "sha256": "c83e9661d45e76dc8fad4d611743d2b32cd6633fe2af5476908be91808485708",
+      "bytes": 2720848
+    },
+    {
+      "path": "rulebook/pictures/page-05.png",
+      "sha256": "130b2f7c4602d1bb2f19ee7899c2c543ae1ca6d002eba5c199f3a23fb38360d3",
+      "bytes": 3665469
+    },
+    {
+      "path": "rulebook/pictures/page-06.png",
+      "sha256": "affd09029d121d6f22e68b932b031cf1c5a5909f23fa70d312832134d6d0a315",
+      "bytes": 3646437
+    },
+    {
+      "path": "rulebook/pictures/page-07.png",
+      "sha256": "2c3c6461607469f88d95f7d1fdf09a35fb7ba8712779155ddcf138fc97cf6c52",
+      "bytes": 3392508
+    },
+    {
+      "path": "rulebook/pictures/page-08.png",
+      "sha256": "a6728fa60b51a8fdfc40a29574ff26cf334c86d3ddb2378a77b2e817e3b65b0b",
+      "bytes": 3336153
+    },
+    {
+      "path": "rulebook/pictures/page-09.png",
+      "sha256": "158db68c1cfa30ee788d7eaf9e16a5d25ddc7c9dfcc05cc8f96c82edc0931ead",
+      "bytes": 4008395
+    },
+    {
+      "path": "rulebook/pictures/page-10.png",
+      "sha256": "b7d4a563949af31feb41d4ecb62d0fce88babc4cf3c2c4dc8c918c06ccd4b4bc",
+      "bytes": 4008704
+    },
+    {
+      "path": "rulebook/pictures/page-11.png",
+      "sha256": "2e686029525daa28c381b8c24768312a07e6ee1de6eea474dcbd5061db63640d",
+      "bytes": 3864390
+    },
+    {
+      "path": "rulebook/pictures/page-12.png",
+      "sha256": "e02abcc5045f8de26203380593d7eb54070ba3d1c5f810e97c60c305ac300e6c",
+      "bytes": 3904697
+    },
+    {
+      "path": "rulebook/pictures/page-13.png",
+      "sha256": "bd996439a18ffdff0b7f77468d727a375efd32f6337adb615b3cf0fe27338808",
+      "bytes": 3213937
+    },
+    {
+      "path": "rulebook/pictures/page-14.png",
+      "sha256": "d8b2fa6ab496f874dbf19965dad517cd193e1f7ed903e59dd0f7d9a551009cae",
+      "bytes": 2578621
+    },
+    {
+      "path": "rulebook/pictures/page-15.png",
+      "sha256": "23c803d2ec94f26e4b6467db3d5ee28fbb792b05a8ae30b8a45decc0061ac513",
+      "bytes": 3351265
+    },
+    {
+      "path": "rulebook/pictures/page-16.png",
+      "sha256": "0a545388b2b29ab9986e23cedf227c5f1c3eb9dde20e507abf90b39a35ce2115",
+      "bytes": 3381773
+    },
+    {
+      "path": "rulebook/READ-ME.txt",
+      "sha256": "113abbdf7a1c626112bd16425c657fb5ae9b6d66f431b2bfcab928b2f993cc32",
+      "bytes": 2229
+    },
+    {
+      "path": "rulebook/Refresh-Pictures.ps1",
+      "sha256": "a3cabe2eeda5bf63248c9bdb114c7a9cbce4d6e811a1be65ca373f6f81ab2779",
+      "bytes": 1887
+    },
+    {
+      "path": "rulebook/source/apply_theme.py",
+      "sha256": "5b767626a61799196031405cb41ed3fb1f958dd7ceaaf0588f2afc6aa9a08f16",
+      "bytes": 954
+    },
+    {
+      "path": "rulebook/source/arena-theme-prompts.txt",
+      "sha256": "68ba4ae75e0ab8a895a63d6ae49e64c90612cfcc9dcd4b9f28f62393de17282d",
+      "bytes": 3946
+    },
+    {
+      "path": "rulebook/source/arena-theme.css",
+      "sha256": "d2c7fc712b317c64bd1bab3e4ac0cd164327fa37ebe3f56e46411a0366fe10e8",
+      "bytes": 6575
+    },
+    {
+      "path": "rulebook/source/exported-text.txt",
+      "sha256": "df8117296e885579b714e09ec20d1682e59c8b1549cca29844b632b2471adba0",
+      "bytes": 20552
+    },
+    {
+      "path": "rulebook/source/export_rulebook.cjs",
+      "sha256": "d77efa1fcf518c4523f4fd11cc6c8c5464f9f3a9521404096afcd410dde7dba4",
+      "bytes": 4263
+    },
+    {
+      "path": "rulebook/source/finish_export.py",
+      "sha256": "d6f96118490d8874c310e16e9455c1f6104d2727274d16222beafea0ea240e55",
+      "bytes": 6632
+    },
+    {
+      "path": "rulebook/source/theme-prompt.txt",
+      "sha256": "af47bfd46c1c2356bf072c642ac6a82a239db4cbf0d73a6d31cfc1e857832d9a",
+      "bytes": 2935
+    },
+    {
+      "path": "rulebook/source/update_edition_02.cjs",
+      "sha256": "0f35b7ebc6370dd093d96fccb01f76f966cfb67dc8496e6ca54742144600de6c",
+      "bytes": 7605
+    },
+    {
+      "path": "rulebook/source/verify_edition_02.py",
+      "sha256": "8edab88434cb45c5cb4de0852b03a3dfaba552c9b857399a6769e379181d2a1f",
+      "bytes": 2032
+    },
+    {
+      "path": "rulebook/source/weapon-card-theme.css",
+      "sha256": "eb7392d9a58bf0907aecf9712edda7b1e6292719010a6bad4cc1bc6927d38c55",
+      "bytes": 4829
+    },
+    {
+      "path": "symbols/poise.svg",
+      "sha256": "8829833798f0f338dfe18a8fbdc01f2f8c581186822eb33f709dc76a30951939",
+      "bytes": 1007
+    },
+    {
+      "path": "symbols/precision.svg",
+      "sha256": "b52616827bc2c82694e51fa8e9906fd3c7e41e6d978d9a5738e09bfcef78f76a",
+      "bytes": 1254
+    }
+  ]
+}

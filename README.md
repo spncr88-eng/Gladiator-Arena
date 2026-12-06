@@ -1,3 +1,5 @@
+> Current destination: **[Master Design Lab](http://127.0.0.1:5200/master-design-lab.html)**. See [MASTER-DESIGN-LAB.md](MASTER-DESIGN-LAB.md) for startup and current selections. Earlier setup notes below are historical.
+
 # Gladiator Arena
 
 Browser digital tabletop prototype: 3D hex arena, pure TypeScript rules engine, React + React Three Fiber presentation.

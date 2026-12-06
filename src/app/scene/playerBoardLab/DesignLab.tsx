@@ -7,7 +7,8 @@ import { HERO, shownCount } from './heroLayout'
 import { BY_ID, GLADIATORS } from './componentCatalog'
 import { ComponentLibrary, ComponentText } from './ComponentLibrary'
 
-const STORAGE = 'gladiator-player-board-lab-v1'
+const STORAGE = 'gladiator-master-design-lab-v1'
+const experiments = new URLSearchParams(window.location.search).has('experiments')
 const ids = Object.keys(PRESETS) as LayoutId[]
 const ignoreComparisonUpdate = () => {}
 function initial() {
@@ -74,13 +75,13 @@ export function DesignLab() {
     setSaveMessage('Design exported. Your browser copy is also saved.')
   }
   return <div className={`lab-app ${focused || compareSand ? 'board-focused' : ''}`}>
-    <header className="lab-header"><div><span className="eyebrow">Gladiator Arena · Visual workshop</span><h1>Player Board Design Lab</h1></div>
-      <div className="header-actions">{hero && <button className="primary" onClick={()=>setLibraryOpen(true)}>Component library</button>}<span className="status-pill">{hero ? 'Approved hero design' : 'Earlier layout study'}</span><button onClick={() => setFocused(!focused)}>{focused ? 'Show controls' : 'Focus board'}</button><a href="/">Open game ↗</a></div></header>
+    <header className="lab-header"><div><span className="eyebrow">Gladiator Arena · Shared collection</span><h1>Master Design Lab</h1></div>
+      <div className="header-actions">{hero && <button className="primary" onClick={()=>setLibraryOpen(true)}>Component library</button>}<span className="status-pill">{hero ? 'Approved hero design' : 'Earlier layout study'}</span><button onClick={() => setFocused(!focused)}>{focused ? 'Show controls' : 'Focus board'}</button><a href="/master-design-lab.html">Collection home</a><a href="/experiments.html">Experiments &amp; archive</a></div></header>
     {!hero && <nav className="layout-tabs" aria-label="Board layouts">{ids.map((id, index) => <button key={id} aria-pressed={layout === id} className={layout === id ? 'active' : ''} onClick={() => { setLayout(id); setInspect(null) }}>
       <span className="layout-number">0{index + 1}</span><span><strong>{PRESETS[id].name}</strong><small>{PRESETS[id].subtitle}</small></span>
     </button>)}</nav>}
-    {hero && <div className="surface-comparison-toolbar"><button aria-pressed={compareSand} onClick={() => setCompareSand(!compareSand)}>{compareSand ? 'Return to selected sand' : 'Compare with parchment'}</button><span>{compareSand ? 'Left: previous parchment · Right: selected sand' : 'Wind ripples saved as default'}</span></div>}
-    {hero && <div className="surface-comparison-toolbar"><label>Sand artwork <select aria-label="Sand artwork" value={sandPreview} onChange={e => setSandPreview(e.target.value as typeof sandPreview)}><option value="sand">Original sand — preserved</option><option value="dunes">1 · Gentle dunes</option><option value="ripples">2 · Wind ripples — saved</option><option value="ridges">3 · Sandy ridges</option></select></label><span>Wind ripples is the saved default; original sand is preserved.</span></div>}
+    {hero && experiments && <div className="surface-comparison-toolbar"><button aria-pressed={compareSand} onClick={() => setCompareSand(!compareSand)}>{compareSand ? 'Return to selected sand' : 'Compare with parchment'}</button><span>{compareSand ? 'Left: previous parchment · Right: selected sand' : 'Wind ripples saved as default'}</span></div>}
+    {hero && experiments && <div className="surface-comparison-toolbar"><label>Sand artwork <select aria-label="Sand artwork" value={sandPreview} onChange={e => setSandPreview(e.target.value as typeof sandPreview)}><option value="sand">Original sand — preserved</option><option value="dunes">1 · Gentle dunes</option><option value="ripples">2 · Wind ripples — saved</option><option value="ridges">3 · Sandy ridges</option></select></label><span>Wind ripples is the saved default; original sand is preserved.</span></div>}
     <main className="lab-workspace">
       <section className="viewport" aria-label={`${PRESETS[layout].name} 3D player board`}>
         <SceneBoundary>{compareSand && hero ? <div className="surface-comparison">
@@ -110,7 +111,7 @@ export function DesignLab() {
           <details><summary>Camera target</summary>{slider('targetX', 'Camera target left / right', ' u')}{slider('targetZ', 'Camera target forward / back', ' u')}</details></section>
         <section><h3>Inspect cards</h3><div className="inspect-list">{cards.filter(card=>!card.id.startsWith('component:')).map(card => <button key={card.id} onClick={() => setInspect(card.id)}>{card.title}<span>↗</span></button>)}</div>
           <p className="hint">Click any card to enlarge its artwork and read its rules. The component library contains the complete supplied set.</p></section>
-        <footer className="control-footer"><button className="primary" onClick={exportDesign}>Export this design</button><button onClick={reset}>Reset this layout</button><p>{saveMessage}</p><details><summary>Earlier layout studies</summary><select aria-label="Design study" value={layout} onChange={event => { setLayout(event.target.value as LayoutId); setInspect(null) }}>{ids.map(id => <option key={id} value={id}>{PRESETS[id].name}</option>)}</select></details></footer>
+        <footer className="control-footer"><button className="primary" onClick={exportDesign}>Export this design</button><button onClick={reset}>Reset this layout</button><p>{saveMessage}</p>{experiments && <details><summary>Earlier layout studies</summary><select aria-label="Design study" value={layout} onChange={event => { setLayout(event.target.value as LayoutId); setInspect(null) }}>{ids.map(id => <option key={id} value={id}>{PRESETS[id].name}</option>)}</select></details>}</footer>
       </aside>
     </main>
     <ComponentLibrary open={libraryOpen} onClose={()=>setLibraryOpen(false)} cards={cards} onPlace={update}/>

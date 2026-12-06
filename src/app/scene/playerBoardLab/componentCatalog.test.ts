@@ -7,11 +7,16 @@ describe('December 4 component reference', () => {
   it('contains the entire supplied set, with unique IDs and bounded artwork crops', () => {
     expect(new Set(CATALOG.map(c=>c.id)).size).toBe(CATALOG.length)
     expect(CATALOG.reduce<Record<string,number>>((counts,c)=>({...counts,[c.category]:(counts[c.category]??0)+1}),{}))
-      .toEqual({Gladiators:8,Weapons:8,Armor:6,Reactions:6,Tactics:7,Tokens:4,Dice:16,Resources:2,Rules:4})
+      .toEqual({Gladiators:8,Weapons:8,Armor:6,Reactions:6,Tactics:7,Tokens:4,Dice:16,Resources:2,Rules:4,Training:5})
     const sizes = Object.fromEntries(SHEETS.map(sheet => {
       const png = readFileSync(new URL(`../../../../public${COMPONENT_ROOT}${sheet}.png`, import.meta.url))
       return [sheet, [png.readUInt32BE(16), png.readUInt32BE(20)]]
     }))
+    for (const c of CATALOG) if(c.imageUrl) {
+      const png=readFileSync(new URL('../../../../public'+c.imageUrl,import.meta.url))
+      expect(png.readUInt32BE(16)).toBeGreaterThan(0)
+      expect(png.readUInt32BE(20)).toBeGreaterThan(0)
+    }
     for (const c of CATALOG) if(c.rect) {
       const [x,y,w,h]=c.rect
       const [sheetWidth,sheetHeight]=sizes[c.sheet!]

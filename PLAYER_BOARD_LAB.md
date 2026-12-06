@@ -1,3 +1,5 @@
+> Current destination: **[Master Design Lab](http://127.0.0.1:5200/master-design-lab.html)**. See [MASTER-DESIGN-LAB.md](MASTER-DESIGN-LAB.md) for startup and current selections. Earlier setup notes below are historical.
+
 # Player Board Design Lab
 
 A separate, populated 3D design study. It does **not** replace the current player boards or connect to match state. Approval and a separate integration change are required before any layout becomes a gameplay board.

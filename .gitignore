@@ -56,3 +56,5 @@ coverage/
 *.tmp
 *.bak
 *.orig
+
+master-server*.log

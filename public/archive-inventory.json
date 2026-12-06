@@ -1,0 +1,85 @@
+{
+  "note": "Existing workspaces preserved in place. Use the master URL for current approved assets.",
+  "worktrees": [
+    [
+      "worktree C:/Users/spncr/Projects/Gladiator-Arena",
+      "HEAD 57e0daa49fb8ccc32eef4fecfd54b76a7d117370",
+      "branch refs/heads/assets/miniatures"
+    ],
+    [
+      "worktree C:/Users/spncr/Documents/Codex/2026-11-30/files-pasted-by-the-user-gladiator/game",
+      "HEAD 1795ab0a71a618dd29361f81f5facdfffda991e4",
+      "branch refs/heads/codex/arena-visuals"
+    ],
+    [
+      "worktree C:/Users/spncr/Documents/Codex/2026-11-30/files-pasted-by-the-user-gladiator/player-board-lab",
+      "HEAD f8254b8807658ac0fa05761670c6920504f5a54f",
+      "branch refs/heads/codex/player-board-design-lab"
+    ],
+    [
+      "worktree C:/Users/spncr/Documents/Codex/2026-11-30/files-pasted-by-the-user-gladiator/work/coordination/approved-integration",
+      "HEAD 00e09bef92af25579a949cf6ed7ca4d43b7f1994",
+      "branch refs/heads/codex/approved-integration"
+    ],
+    [
+      "worktree C:/Users/spncr/Documents/Codex/2026-11-30/files-pasted-by-the-user-gladiator/work/coordination/integration",
+      "HEAD 76269f9f68820d2f703d83eb2db2f8119cf27b54",
+      "detached"
+    ],
+    [
+      "worktree C:/Users/spncr/Documents/Codex/2026-11-30/files-pasted-by-the-user-gladiator/work/coordination/sync-dec02",
+      "HEAD 9e9aba76a3a2c1204b6a1db27a51640a3c1fbf3f",
+      "branch refs/heads/codex/sync-dec02"
+    ],
+    [
+      "worktree C:/Users/spncr/Documents/Codex/2026-12-04/are/work/carved-wood",
+      "HEAD 95635dddf7581ea75e6c17ba26c3962d06107ca7",
+      "branch refs/heads/codex/carved-wood-refinement"
+    ],
+    [
+      "worktree C:/Users/spncr/Documents/Codex/2026-12-04/are/work/metal-dice",
+      "HEAD 26bf529b1421eab5f1d2f14dee1b1b4ff2bf1a84",
+      "branch refs/heads/codex/metal-reference-dice"
+    ],
+    [
+      "worktree C:/Users/spncr/Documents/Codex/2026-12-04/are/work/tactics-card-library",
+      "HEAD 2056bdb18810ead44d34e10e87ec6b0740667ba1",
+      "branch refs/heads/codex/tactics-card-library"
+    ],
+    [
+      "worktree C:/Users/spncr/Documents/Codex/2026-12-04/are/work/wood-reference",
+      "HEAD 775ba13a5c97902d88d4134274f3224e50bec763",
+      "branch refs/heads/codex/wood-reference-surface"
+    ],
+    [
+      "worktree C:/Users/spncr/OneDrive/Documents/ChatGPT/Gladiator Arena/Master-Design-Lab",
+      "HEAD 2a7fd496a926b7a70f3fbfdea3bc96036cc2f409",
+      "branch refs/heads/codex/master-design-lab"
+    ],
+    [
+      "worktree C:/Users/spncr/OneDrive/Documents/ChatGPT/Gladiator Arena/work/approved-dice-release",
+      "HEAD 8d3f8965643ce5683b7d2262cf32492361f623ed",
+      "detached"
+    ],
+    [
+      "worktree C:/Users/spncr/OneDrive/Documents/ChatGPT/Gladiator Arena/work/gladiator-models",
+      "HEAD b4b64b46356ead8461aa642ab161ad126dfd7ca4",
+      "branch refs/heads/codex/gladiator-roster-models"
+    ],
+    [
+      "worktree C:/Users/spncr/OneDrive/Documents/ChatGPT/Gladiator Arena/work/play-modes",
+      "HEAD 57c36fa99ee494ea4cc8d3f4299060a062982316",
+      "branch refs/heads/codex/play-modes"
+    ],
+    [
+      "worktree C:/Users/spncr/OneDrive/Documents/ChatGPT/Gladiator Arena/work/playtest-release",
+      "HEAD ca1336ca8bb6b7451f4d78bb63ffa4e3e3812d90",
+      "branch refs/heads/codex/playtest-release-dec05"
+    ],
+    [
+      "worktree C:/Users/spncr/OneDrive/Documents/ChatGPT/Gladiator Arena/work/selected-cards",
+      "HEAD 2a7fd496a926b7a70f3fbfdea3bc96036cc2f409",
+      "branch refs/heads/codex/selected-gladiator-cards"
+    ]
+  ]
+}

@@ -9,8 +9,8 @@ const WEAPON_SHEETS = ["weapon-gladius-matched","weapon-mace-matched","weapon-da
 const WEAPON_SIZES = [[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470]] as const
 const REACTION_SHEETS = ['reaction-dodge-1-portrait', 'reaction-dodge-2-portrait', 'reaction-block-portrait', 'reaction-heavy-block-portrait', 'reaction-brace-portrait', 'reaction-counterblow-portrait'] as const
 export const SHEETS = [...WEAPON_SHEETS, ...REACTION_SHEETS, 'reactions', 'dice', ...GLADIATOR_SHEETS, ...ARMOR_SHEETS, 'rules', 'tactics'] as const
-export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules'
-export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string }
+export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules' | 'Training'
+export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string; imageUrl?: string }
 const weaponRows = [
   ['gladius','Gladius','Main Hand: 3 black dice. Offhand: 1 black die.','Pierce — Ignore one successful enemy Defense Die.'],
   ['mace','Mace','Main Hand: 1 black and 2 red dice. Offhand: 1 red die.','Concuss — The target loses 1 Stamina.'],
@@ -54,6 +54,12 @@ export const DICE: ComponentSpec[] = [
 ].map(d => ({ ...d, category:'Dice',text:d.text ?? [] }))
 const WEAPON_VALUES = [3,3,2,5,5,5,4,4] as const
 export const CATALOG: ComponentSpec[] = [
+{"id":"training-sword","title":"Sword Mastery","category":"Training","text":["Approved training card artwork.","Add 1 Sword Mastery die to your character."],"imageUrl":"/approved/training/sword-mastery-training-v8.png"},
+{"id":"training-axe","title":"Axe Mastery","category":"Training","text":["Approved training card artwork.","Add 1 Axe Mastery die to your character."],"imageUrl":"/approved/training/axe-mastery-training-v7.png"},
+{"id":"training-dagger","title":"Dagger Mastery","category":"Training","text":["Approved training card artwork.","Add 1 Dagger Mastery die to your character."],"imageUrl":"/approved/training/dagger-ludus-option-2.png"},
+{"id":"training-blunt","title":"Blunt Mastery","category":"Training","text":["Approved training card artwork.","Add 1 Blunt Mastery die to your character."],"imageUrl":"/approved/training/blunt-ludus-option-5.png"},
+{"id":"training-focus","title":"Focus","category":"Training","text":["Approved training card artwork.","Add 1 Focus die to your character."],"imageUrl":"/approved/training/focus-training-v2.png"},
+
   ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
   ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text:[...text, `Value: ${WEAPON_VALUES[i]}`],sheet:WEAPON_SHEETS[i],rect:[0,0,...WEAPON_SIZES[i]]})),
   ...ARMOR,
