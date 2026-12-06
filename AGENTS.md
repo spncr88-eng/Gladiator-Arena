@@ -18,18 +18,23 @@ Spencer designated one Master Design Lab on December 5, 2026. This is the curren
 
 The current playable game is also in Master-Design-Lab on codex/master-design-lab, at http://127.0.0.1:5200/?cam=table. It includes the play-modes controls and sounds together with Master character sheets, resources and approved art. Make future approved gameplay changes here; work/play-modes and ports 5188/5190 are historical previews, not the current game. Preserve their files and local changes. Do not direct players to them as current.
 
+## Multi-agent playtest tip (December 6, 2026)
+
+Concurrent specialty Project chats (Cards / Gameplay / Arena / Multiplayer) integrate through **`playtest/live`** — not a second repo or website. Fetch that tip before new work; open PRs into it; only green merges reach the public playtest host. Path overlay, auto-merge, deploy, and rollback: [`docs/multi-agent-workflow.md`](docs/multi-agent-workflow.md) and [`docs/ci-gates.md`](docs/ci-gates.md). Deploy helpers: `tools/playtest/`. Live URL pin lives in Project Context `docs/playtest-link.md`.
+
 ---
 
 # Gladiator Arena — Agent Guide (Cursor + Codex)
 
-This repository is developed by **two parallel agents** under a permanent division of responsibility. Follow this file so gameplay and visual work reinforce the same product without colliding.
+This repository is developed by **two parallel agents** under a permanent division of responsibility, plus **four Project specialty lanes** that PR into the shared playtest tip. Follow this file so gameplay and visual work reinforce the same product without colliding.
 
 | Agent | Role | Default branch | Default worktree |
 |-------|------|----------------|------------------|
-| **Cursor** | Gameplay development lead | `cursor/combat-d8-overhaul-a424` | repo root |
+| **Cursor** | Gameplay development lead | `cursor/combat-d8-overhaul-a424` (historical tip) | repo root |
 | **Codex** | Visual development lead | `codex/arena-visuals` | separate Git worktree |
+| **Project lanes** | Cards / Gameplay / Arena / Multiplayer | topic branches → **`playtest/live`** | cloud checkouts / worktrees |
 
-**Shared integration branch:** `cursor/combat-d8-overhaul-a424` (until Spencer promotes a newer shared tip / `main`).  
+**Shared playtest integration branch:** `playtest/live` (December 6 live tip; supersedes `cursor/combat-d8-overhaul-a424` for public playtest merges).  
 **Stable visual baseline (do not rewrite):** tag `baseline/codex-arena-v1` → commit `81a7271`.
 
 ---
@@ -227,7 +232,9 @@ These are incremental refactors to agree in separate PRs, not authorization for 
 
 | Branch | Owner | Purpose |
 |--------|--------|---------|
-| `cursor/combat-d8-overhaul-a424` | Cursor (+ integrations) | Shared game tip / Cursor default |
+| `playtest/live` | All lanes (integrator) | **Public playtest tip** — only branch the deploy host tracks |
+| `codex/master-design-lab` | Master Design Lab / visual collection | Local Master on :5200; promote from playtest when Spencer releases |
+| `cursor/combat-d8-overhaul-a424` | Cursor (historical) | Older shared gameplay tip — do not use as live base |
 | `codex/arena-visuals` | Codex | Visual development tip |
 | `assets/miniatures` | Local asset helpers / Codex-aligned model drops | Optimized runtime models when needed |
 | `main` | Published baseline when Spencer promotes | Currently behind game tip visually |
@@ -259,14 +266,14 @@ npm install && npm test && npm run build && npm run dev
 ### Integration
 
 1. Agent lands work on their default/topic branch and pushes to GitHub.
-2. Open PR → `cursor/combat-d8-overhaul-a424` (or future shared tip).
+2. Open PR → **`playtest/live`** (public playtest). Master Design Lab / Cursor historical tips are separate promotion steps.
 3. Review checklist:
    - Diff stays in owned paths (or explicitly negotiated files called out).
-   - `npm test` / production build still pass.
+   - `npm test` / lint / production build still pass (GitHub Actions `validate` when enabled).
    - No accidental gameplay hex/math changes in visual PRs (and vice versa).
    - Approved stone tops not deleted/regenerated; lighting changes include screenshots vs `references/original_arena.png`.
-4. Integrate published branches with a normal merge commit or fast-forward. **Do not squash away or rebase** the other agent's published history. Rebase is reserved for unpublished local commits; a rejected push requires fetching and reconciling, never force-pushing.
-5. After integration, fetch and merge the updated shared branch into the other agent's published tip before continuing. Check the actual branch/worktree rather than assuming the primary checkout is on the gameplay branch.
+4. On green CI, enable auto-merge for routine lane PRs (see `docs/ci-gates.md`). Integrate with a normal merge commit or squash as configured; **do not force-push** `playtest/live`. Rebase is reserved for unpublished local commits.
+5. After integration, every lane fetches `origin/playtest/live` before new work. The deploy host runs `tools/playtest/pull-live.sh` so live updates without waiting on other unfinished lanes.
 
 ### Conflict policy
 
@@ -295,12 +302,15 @@ npm install && npm test && npm run build && npm run dev
 
 | Item | Value |
 |------|--------|
-| Shared / Cursor tip | `cursor/combat-d8-overhaul-a424` (fetch before work) |
-| Codex tip | `codex/arena-visuals` (merge shared tip after integrations) |
+| Playtest tip | `playtest/live` (fetch before work; deploy host tracks this) |
+| Master Design Lab tip | `codex/master-design-lab` (local :5200 collection) |
+| Historical Cursor tip | `cursor/combat-d8-overhaul-a424` |
+| Codex tip | `codex/arena-visuals` (merge playtest tip after integrations) |
 | Visual baseline tag | `baseline/codex-arena-v1` → `81a7271` |
 | `origin/main` | Behind game tip visually until promoted |
 | Cursor Cloud GitHub | Verified R/W; GitHub is SoT |
 | Handoff context | `DEVELOPMENT_HANDOFF.md` |
 | Asset sync details | `docs/asset-sync-workflow.md` |
+| Multi-agent playbook | `docs/multi-agent-workflow.md` + Project Context copy |
 
 When in doubt: **preserve gameplay**, **preserve approved art**, **narrow diffs**, **screenshot before expand**, **push and verify**.
