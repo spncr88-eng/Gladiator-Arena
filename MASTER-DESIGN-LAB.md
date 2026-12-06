@@ -46,3 +46,5 @@ The main game includes a numbered 16 mm face-to-face reference on player A’s b
 
 ## Board row loading and movable dice box
 In Board game mode, click Attack, Power, Mastery, Gladiator Dice or Defense on a player board to load that exact visible inventory into the roll box. Rows combine for the same player; reclicking refreshes without duplication; switching players starts their pool. Clear box empties it. Drag the wooden box rim to carry the box and its contained dice; Roll or R on the selected box uses the approved catalog faces and reports results. The tray grows to fit the selected pool without shrinking the dice. Tokens stay on the boards. Automated experimental combat retains its separate legacy station.
+
+Roll-box controls are physical raised buttons on its wooden edges: Roll, Clear, Results, die-type cycling and Add Die. Dropping checks the full footprint and adds base thickness so the box rests above table or arena tiles, including partial overlap. Results are shown only when requested.

@@ -15,3 +15,14 @@ it('carries local-space dice with the box before, during and after a roll',()=>{
  }
  expect(die.position.x).toBe(0);expect(die.position.z).toBe(0);shape.geometry.dispose()
 })
+
+import { diceBoxRestPosition,BOX_SCALE } from './diceBoxPlacement'
+import { TABLE } from './TableSurface'
+it('rests its underside above the table and raised tiles, including partial overlap',()=>{
+ const scene=new THREE.Scene(),tile=new THREE.Mesh(new THREE.BoxGeometry(2,.3,2));tile.position.set(0,.15,0);scene.add(tile)
+ const flat=diceBoxRestPosition(scene,new THREE.Vector3(8,0,8),2.15,1.7)
+ expect(flat.y-.12*BOX_SCALE).toBeCloseTo(TABLE.topY+.008)
+ for(const x of [0,2.5]){const raised=diceBoxRestPosition(scene,new THREE.Vector3(x,0,0),2.15,1.7);expect(raised.y-.12*BOX_SCALE).toBeCloseTo(.308)}
+ const movedBox=new THREE.Mesh(new THREE.BoxGeometry(4,2,4));movedBox.userData.tabletopPiece=true;scene.add(movedBox)
+ expect(diceBoxRestPosition(scene,new THREE.Vector3(),2.15,1.7).y-.12*BOX_SCALE).toBeCloseTo(.308)
+})
