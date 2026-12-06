@@ -1,4 +1,5 @@
 import { createRoomHandler } from './tools/multiplayer/rooms.ts'
+import { createVersionHandler } from './tools/playtest/version.ts'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
@@ -17,14 +18,15 @@ export default defineConfig({
           }
           next()
         })
+        server.middlewares.use(createVersionHandler())
         server.middlewares.use(createRoomHandler())
       },
     },
   ],
-  // Cloudflare quick tunnels present a *.trycloudflare.com Host header.
+  // Quick tunnels use *.trycloudflare.com; named tunnels may use a custom host Spencer configures.
   // HMR must use wss:443 so the browser talks to the tunnel, not localhost:5173.
   server: {
-    allowedHosts: ['.trycloudflare.com'],
+    allowedHosts: true,
     hmr: { protocol: 'wss', clientPort: 443 },
   },
   build: { rolldownOptions: { input: { game: 'index.html', lab: 'player-board-lab.html', miniatures: 'miniatures.html' } } },

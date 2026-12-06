@@ -59,9 +59,11 @@ coverage/
 
 master-server*.log
 
-# Playtest deploy host runtime (tools/playtest/serve-live.sh)
+# Playtest deploy host runtime (tools/playtest/serve-live.sh / watch-live.sh)
 playtest-tunnel-url.txt
 playtest-vite.pid
 playtest-tunnel.pid
+playtest-watch.pid
 playtest-vite.log
 playtest-tunnel.log
+playtest-watch.log
