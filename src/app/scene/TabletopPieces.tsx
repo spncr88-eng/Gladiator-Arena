@@ -1,3 +1,4 @@
+import { createHeldCardPreview, type CardPeekArt } from './heldCardPreview'
 import { formationDelta, insideSelection, startDieToss, advanceDieToss, type DieToss } from './tabletopSelection'
 import { CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import { EquipmentTable, compatibleSlots, type Player } from './tabletopEquipment'
@@ -12,7 +13,7 @@ import { prepareCardSound, playCardActionSound } from '../dice/cardSound'
 import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 
 type CardInfo = {key:string;component:string;player:Player;slot:string}
-type Piece = { marquee?:boolean; onRoll?:()=>void; onDrop?:(world:THREE.Vector3,group:boolean,player:Player)=>THREE.Vector3|null; card?:CardInfo; dieTrack?:string; root: THREE.Group; face: THREE.Group; flippable: boolean; flipWidth?: number }
+type Piece = { preview?:CardPeekArt; marquee?:boolean; onRoll?:()=>void; onDrop?:(world:THREE.Vector3,group:boolean,player:Player)=>THREE.Vector3|null; card?:CardInfo; dieTrack?:string; root: THREE.Group; face: THREE.Group; flippable: boolean; flipWidth?: number }
 type Drag = { clearOnClick?:boolean; members:{piece:Piece;start:THREE.Vector3;world:THREE.Vector3}[]; piece: Piece; pointer: number; x: number; y: number; start: THREE.Vector3; world: THREE.Vector3; anchor: THREE.Vector3; plane: THREE.Plane; moved: boolean; controls: { enabled: boolean } | null; enabled: boolean }
 const Context = createContext<null | { enabled: boolean; localPlayer:Player; equipment:EquipmentTable; hover:(piece:Piece|null)=>void; equip:(piece:Piece)=>void; register:(piece:Piece)=>()=>void; start: (event: ThreeEvent<PointerEvent>, piece: Piece) => void; forget: (root: THREE.Group) => void }>(null)
 export function useTabletopPieces() { return useContext(Context) }
@@ -32,10 +33,15 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
   const tosses=useRef(new Map<THREE.Mesh,DieToss>())
   const marquee=useRef<{pointer:number;x:number;y:number;lastX:number;lastY:number;moved:boolean;enabled:boolean}|null>(null)
   const boxElement=useRef<HTMLDivElement|null>(null)
+  const altHeld=useRef(false),peek=useRef<ReturnType<typeof createHeldCardPreview>|null>(null)
+  useEffect(()=>{peek.current=createHeldCardPreview();return()=>{peek.current?.dispose();peek.current=null}},[])
   const hovered=useRef<Piece|null>(null)
   const selected = useRef<Piece | null>(null), drag = useRef<Drag | null>(null)
   const flips = useRef(new Map<THREE.Group, {piece: Piece; from: number; direction: number; elapsed: number}>())
   useFrame((_, delta) => {
+    const previewPiece=hovered.current
+    if(altHeld.current&&previewPiece?.preview)peek.current?.show(previewPiece.preview,Math.cos(previewPiece.face.rotation.z)<0)
+    else peek.current?.hide()
     for(const [mesh,toss] of tosses.current){if(advanceDieToss(toss,delta)){tosses.current.delete(mesh);sound.current()}}
     for (const [face, flip] of flips.current) {
       flip.elapsed = Math.min(0.46, flip.elapsed + delta)
@@ -187,10 +193,12 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
       if(canvas.hasPointerCapture(m.pointer))canvas.releasePointerCapture(m.pointer)
     }
     const up=(e:PointerEvent)=>{if(marquee.current?.pointer===e.pointerId){boxMove(e);endBox()}else if(drag.current?.pointer===e.pointerId){api.move(e);api.release(false)}}
-    const cancel=()=>{api.release(true);endBox(true)}
+    const cancel=()=>{altHeld.current=false;peek.current?.hide();api.release(true);endBox(true)}
     const lost=(e:PointerEvent)=>{if(drag.current?.pointer===e.pointerId||marquee.current?.pointer===e.pointerId)cancel()}
     const deselect=()=>{selected.current=null;api.choose([])}
+    const keyUp=(e:KeyboardEvent)=>{if(e.key==='Alt'||!e.altKey){altHeld.current=false;peek.current?.hide()}}
     const key=(e:KeyboardEvent)=>{
+      if(e.key==='Alt'&&!e.ctrlKey&&!e.metaKey&&!(e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]'))){e.preventDefault();altHeld.current=true;return}
       if(e.ctrlKey || e.metaKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]')))return
       if(e.key==='Escape'){cancel();deselect()}
       if(enabled&&e.key.toLowerCase()==='r'&&!e.repeat){
@@ -209,17 +217,17 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
     window.addEventListener('pointerdown',down)
     window.addEventListener('pointermove',boxMove)
     window.addEventListener('pointermove',api.move);window.addEventListener('pointerup',up)
-    window.addEventListener('pointercancel',lost);window.addEventListener('blur',cancel);window.addEventListener('keydown',key)
+    window.addEventListener('pointercancel',lost);window.addEventListener('blur',cancel);window.addEventListener('keydown',key);window.addEventListener('keyup',keyUp)
     gl.domElement.addEventListener('lostpointercapture',lost)
-    return()=>{cancel();api.choose([]);overlay.remove();window.removeEventListener('pointerdown',down);window.removeEventListener('pointermove',boxMove);window.removeEventListener('pointermove',api.move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',lost);window.removeEventListener('blur',cancel);window.removeEventListener('keydown',key);gl.domElement.removeEventListener('lostpointercapture',lost)}
+    return()=>{cancel();api.choose([]);overlay.remove();window.removeEventListener('pointerdown',down);window.removeEventListener('pointermove',boxMove);window.removeEventListener('pointermove',api.move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',lost);window.removeEventListener('blur',cancel);window.removeEventListener('keydown',key);window.removeEventListener('keyup',keyUp);gl.domElement.removeEventListener('lostpointercapture',lost)}
   },[api,enabled,gl,camera,controls])
   return <Context.Provider value={api}>{children}</Context.Provider>
 }
 
-export function TabletopPiece({ position, flippable=false, flipWidth, card, dieTrack, onDrop, onRoll, dragHandleOnly=false, children, onInspect }: { position: [number,number,number]; flippable?: boolean; flipWidth?: number; card?:CardInfo; dieTrack?:string; onDrop?:Piece['onDrop']; onRoll?:()=>void; dragHandleOnly?:boolean; children: ReactNode; onInspect?:()=>void }) {
+export function TabletopPiece({ preview, position, flippable=false, flipWidth, card, dieTrack, onDrop, onRoll, dragHandleOnly=false, children, onInspect }: { preview?:CardPeekArt; position: [number,number,number]; flippable?: boolean; flipWidth?: number; card?:CardInfo; dieTrack?:string; onDrop?:Piece['onDrop']; onRoll?:()=>void; dragHandleOnly?:boolean; children: ReactNode; onInspect?:()=>void }) {
   const api=useTabletopPieces(),root=useRef<THREE.Group>(null),face=useRef<THREE.Group>(null)
   const rollRef=useRef(onRoll);rollRef.current=onRoll
-  const piece=()=>root.current&&face.current?{root:root.current,face:face.current,flippable,flipWidth,card,dieTrack,onDrop,marquee:!dragHandleOnly,onRoll:onRoll?()=>rollRef.current?.():undefined}:null
+  const piece=()=>root.current&&face.current?{preview,root:root.current,face:face.current,flippable,flipWidth,card,dieTrack,onDrop,marquee:!dragHandleOnly,onRoll:onRoll?()=>rollRef.current?.():undefined}:null
   const latest=useRef(api);latest.current=api
   useEffect(()=>{const p=piece();return p?latest.current?.register(p):undefined},[api?.equipment,card?.key,card?.component,dieTrack,onDrop,onRoll])
   useEffect(()=>{const object=root.current;return()=>{if(object)api?.forget(object)}},[api])

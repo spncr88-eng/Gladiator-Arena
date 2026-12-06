@@ -51,7 +51,7 @@ function Card({ slot, asset, onInspect, inspectionId = slot.id, player, cardSlot
 }) {
   const width = slot.width, depth = slot.depth
   const h = Math.min(depth, width / asset.aspect), w = h * asset.aspect
-  return <TabletopPiece position={[slot.x, HERO.cardFloorY, slot.z]} flippable flipWidth={w} card={player?{key:`${player}:${cardSlot}`,component:String(inspectionId).replace("component:",""),player,slot:cardSlot}:undefined} onInspect={() => onInspect(inspectionId)}>
+  return <TabletopPiece preview={{front:asset.map,back:asset.backMap,title:asset.title}} position={[slot.x, HERO.cardFloorY, slot.z]} flippable flipWidth={w} card={player?{key:`${player}:${cardSlot}`,component:String(inspectionId).replace("component:",""),player,slot:cardSlot}:undefined} onInspect={() => onInspect(inspectionId)}>
     {asset.backMap && <mesh position={[0, -0.001, 0]} rotation={[Math.PI / 2, 0, Math.PI]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.backMap} transparent alphaTest={0.1} roughness={0.8} /></mesh>}
     <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent alphaTest={0.1} roughness={0.80} metalness={0} />

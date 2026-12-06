@@ -135,3 +135,27 @@ it('lets a piece claim the press before empty-space selection, regardless of can
   expect(playCardActionSound).toHaveBeenCalledTimes(1)
  } finally {canvas.removeEventListener('pointerdown',pieceDown)}
 })
+it('shows only the hovered card while Alt is held, switches cards, and clears on release or blur',()=>{
+ const drawImage=vi.fn(),context=vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue({drawImage} as unknown as CanvasRenderingContext2D)
+ try {
+  const {root,face}=setup(),front=new THREE.CanvasTexture(document.createElement('canvas')),back=new THREE.CanvasTexture(document.createElement('canvas'))
+  const piece={root,face,flippable:true,preview:{front,back,title:'Gladius'}}
+  api!.hover(piece)
+  fireEvent.keyDown(window,{key:'Alt',altKey:true});frame(null,.016)
+  const overlay=document.querySelector<HTMLElement>('[aria-label="Gladius close-up"]')!
+  expect(overlay.style.display).toBe('flex');expect(overlay.style.pointerEvents).toBe('none')
+  frame(null,.016);expect(drawImage).toHaveBeenCalledTimes(1)
+  api!.hover({...piece,preview:{front:back,title:'Dagger'}});frame(null,.016)
+  expect(overlay.getAttribute('aria-label')).toBe('Dagger close-up')
+  api!.hover(null);frame(null,.016);expect(overlay.style.display).toBe('none')
+  api!.hover(piece);face.rotation.z=Math.PI;frame(null,.016)
+  expect(overlay.getAttribute('aria-label')).toBe('Card back close-up')
+  fireEvent.keyUp(window,{key:'Alt'});expect(overlay.style.display).toBe('none')
+  fireEvent.keyDown(window,{key:'Alt',altKey:true});frame(null,.016)
+  fireEvent.blur(window);expect(overlay.style.display).toBe('none')
+  frame(null,.016);expect(overlay.style.display).toBe('none')
+  const input=document.createElement('input');document.body.append(input)
+  fireEvent.keyDown(input,{key:'Alt',altKey:true});frame(null,.016)
+  expect(overlay.style.display).toBe('none');input.remove()
+ } finally {context.mockRestore()}
+})
