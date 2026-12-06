@@ -127,7 +127,7 @@ export function SelectionPanel({
             </span>
           </div>
           <p className="muted tiny">
-            {manualFacing ? 'Q / E: turn 60°. Shift + wheel: fine rotation.' : 'Auto-faces nearest enemy; buttons add a playtest offset.'}
+            {manualFacing ? 'Hover a miniature · Q / E: turn 60° · Shift + wheel: fine turn (no click).' : 'Auto-faces nearest enemy; buttons add a playtest offset.'}
           </p>
         </>
       )}
