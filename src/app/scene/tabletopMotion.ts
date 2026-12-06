@@ -4,26 +4,29 @@ import { worldToHex } from './hexMath'
 
 export type TablePoint = { x: number; z: number }
 export type TablePositions = Record<string, TablePoint>
-export const BASE_DIAMETER = 1.1
+export const BASE_DIAMETER = 0.8
 // Resting bases accept only a small fraction of an incoming push.
 export const RESTING_PUSH_SHARE = 0.05
 const copy = (positions: TablePositions): TablePositions => Object.fromEntries(Object.entries(positions).map(([id, p]) => [id, { ...p }]))
-const inside = (p: TablePoint) => Number.isFinite(p.x) && Number.isFinite(p.z) && Array.from({ length: 8 }, (_, i) => i * Math.PI / 4).every(angle => inArena(worldToHex(p.x + Math.cos(angle) * BASE_DIAMETER / 2, p.z + Math.sin(angle) * BASE_DIAMETER / 2, ARENA_CONFIG.hexSize)))
+const inside = (p: TablePoint, radius: number) => Number.isFinite(p.x) && Number.isFinite(p.z) && Array.from({ length: 8 }, (_, i) => i * Math.PI / 4).every(angle => inArena(worldToHex(p.x + Math.cos(angle) * radius, p.z + Math.sin(angle) * radius, ARENA_CONFIG.hexSize)))
 
 /** Small, deterministic disc solver. Substeps prevent fast pointer moves tunnelling through bases. */
 export class TabletopMotion {
   positions: TablePositions
   private lastTarget: { id: string; point: TablePoint } | null = null
   private snapshot: TablePositions | null = null
-  constructor(positions: TablePositions) { this.positions = copy(positions) }
+  private radii: Record<string, number>
+  constructor(positions: TablePositions, radii: Record<string, number> = {}) { this.positions = copy(positions); this.radii = { ...radii } }
+  radius(id: string) { return this.radii[id] ?? BASE_DIAMETER / 2 }
   begin() { this.lastTarget = null; this.snapshot = copy(this.positions) }
   cancel() { if (this.snapshot) this.positions = this.snapshot; this.snapshot = null; this.lastTarget = null }
   finish() { this.lastTarget = null; this.snapshot = null; return copy(this.positions) }
   move(id: string, target: TablePoint) {
     const start = this.positions[id]
-    if (!start || !inside(target)) return
+    if (!start || !inside(target, this.radius(id))) return
+    if (this.lastTarget?.id === id && this.lastTarget.point.x === target.x && this.lastTarget.point.z === target.z) return
     const distance = Math.hypot(target.x - start.x, target.z - start.z)
-    const steps = Math.max(1, Math.ceil(distance / (BASE_DIAMETER / 5)))
+    const steps = Math.max(1, Math.ceil(distance / (this.radius(id) * 0.4)))
     if (steps > 200) return
     // Limit pushing by new pointer travel, so a held cursor or repeated drop cannot cause creep.
     const previousTarget = this.lastTarget?.id === id ? this.lastTarget.point : start
@@ -40,11 +43,12 @@ export class TabletopMotion {
         let touching = false
         for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
           const aid = ids[a], bid = ids[b], ap = next[aid], bp = next[bid]
+          const separation = this.radius(aid) + this.radius(bid)
           const dx = bp.x - ap.x, dz = bp.z - ap.z, d = Math.hypot(dx, dz)
-          if (d >= BASE_DIAMETER - 0.00001) continue
+          if (d >= separation - 0.00001) continue
           touching = true
           const nx = d > 0.00001 ? dx / d : 1, nz = d > 0.00001 ? dz / d : 0
-          const overlap = BASE_DIAMETER - d + 0.00001
+          const overlap = separation - d + 0.00001
           let weightA = 0.5
           if (aid === id || bid === id) {
             resisted = true
@@ -57,7 +61,7 @@ export class TabletopMotion {
         }
         if (!touching) break
       }
-      const valid = ids.every(a => inside(next[a])) && ids.every((a, i) => ids.slice(i + 1).every(b => Math.hypot(next[a].x - next[b].x, next[a].z - next[b].z) >= BASE_DIAMETER - 0.0001))
+      const valid = ids.every(a => inside(next[a], this.radius(a))) && ids.every((a, i) => ids.slice(i + 1).every(b => Math.hypot(next[a].x - next[b].x, next[a].z - next[b].z) >= this.radius(a) + this.radius(b) - 0.0001))
       if (!valid) break // Block against the edge; never leave overlapping bases.
       this.positions = next
     }

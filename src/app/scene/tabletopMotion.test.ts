@@ -8,6 +8,22 @@ const separated = (motion: TabletopMotion) => {
   }
 }
 describe('tabletop base collisions', () => {
+  it('allows different-sized visible bases to meet without an oversized gap', () => {
+    const motion = new TabletopMotion({ a: { x: -2, z: 0 }, b: { x: 0, z: 0 } }, { a: 0.4, b: 0.33 })
+    motion.move('a', { x: -0.73, z: 0 })
+    expect(motion.positions.a.x).toBeCloseTo(-0.73)
+    expect(motion.positions.b.x).toBe(0)
+    motion.move('a', { x: 0, z: 0 })
+    expect(motion.positions.b.x - motion.positions.a.x).toBeCloseTo(0.73, 4)
+  })
+  it('does not reposition either base when an angled contact target is repeated on release', () => {
+    const motion = new TabletopMotion({ a: { x: -2, z: 0 }, b: { x: 0, z: 0 } })
+    motion.begin()
+    motion.move('a', { x: -0.2, z: 0.2 })
+    const preview = structuredClone(motion.positions)
+    motion.move('a', { x: -0.2, z: 0.2 })
+    expect(motion.finish()).toEqual(preview)
+  })
   it('strongly resists a fast drag without tunnelling through the resting base', () => {
     const motion = new TabletopMotion({ a: { x: -3, z: 0 }, b: { x: 0, z: 0 } })
     motion.move('a', { x: 2, z: 0 })
@@ -33,9 +49,9 @@ describe('tabletop base collisions', () => {
     separated(motion)
   })
   it('preserves separation in a cluster of touching bases', () => {
-    const motion = new TabletopMotion({ a: { x: -2, z: 0 }, b: { x: 0, z: 0 }, c: { x: 1.1, z: 0 } })
+    const motion = new TabletopMotion({ a: { x: -2, z: 0 }, b: { x: 0, z: 0 }, c: { x: BASE_DIAMETER, z: 0 } })
     motion.move('a', { x: 0, z: 0 })
-    expect(motion.positions.c.x).toBeLessThan(1.2)
+    expect(motion.positions.c.x).toBeLessThan(BASE_DIAMETER + 0.1)
     separated(motion)
   })
   it('blocks an edge push instead of overlapping or pushing a piece outside', () => {

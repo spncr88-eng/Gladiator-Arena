@@ -9,6 +9,7 @@ import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
 import { TabletopMotion, type TablePositions } from './tabletopMotion'
 import { GladiatorMesh } from './GladiatorMesh'
+import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius } from './gladiatorModels'
 import type { ArenaMiniatures } from './ArenaMiniaturePicker'
 import type { CardPreview } from './playerBoardLab/LabScene'
 import { hexToWorld } from './hexMath'
@@ -60,7 +61,10 @@ export function ArenaScene({
   const motion = useMemo(() => new TabletopMotion(Object.fromEntries(state.gladiators.map(g => {
     const [x, , z] = hexToWorld(g.position, ARENA_CONFIG.hexSize)
     return [g.id, automated ? { x, z } : g.tabletopPosition ?? { x, z }]
-  }))), [state.gladiators, automated])
+  })), Object.fromEntries(state.gladiators.map(g => {
+    const miniature = miniatures?.[g.team]
+    return [g.id, miniatureBaseRadius(miniature ? GLADIATOR_MODELS[miniature] : gladiatorModelUrl(g))]
+  }))), [state.gladiators, automated, miniatures])
   const faceById = useMemo(() => {
     const map = new Map<string, [number, number] | null>()
     for (const g of state.gladiators) {
