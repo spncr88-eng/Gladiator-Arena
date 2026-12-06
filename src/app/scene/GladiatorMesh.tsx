@@ -136,6 +136,8 @@ export function GladiatorMesh({
   const group = useRef<THREE.Group>(null)
   const shadow = useRef<THREE.Group>(null)
   const { camera, gl, controls } = useThree()
+  const playDropRef = useRef(playMiniatureSetDownSound)
+  playDropRef.current = playMiniatureSetDownSound
   const drag = useRef<MiniatureDrag | null>(null)
   const lowerHeld = useRef(false)
   const pointer = useRef({ x: 0, y: 0, dirty: false })
@@ -217,7 +219,7 @@ export function GladiatorMesh({
       poseRef.current()
       releaseControls()
       if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
-      if (wasRaised) playMiniatureSetDownSound()
+      if (wasRaised) playDropRef.current()
     }
     const lower = (value: boolean) => {
       lowerHeld.current = value
@@ -227,7 +229,7 @@ export function GladiatorMesh({
       session.setLowered(value, rayRef.current(pointer.current.x, pointer.current.y), pointer.current)
       pointer.current.dirty = false
       poseRef.current()
-      if (touchesDown) playMiniatureSetDownSound()
+      if (touchesDown) playDropRef.current()
     }
     const down = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { cancel(); return }

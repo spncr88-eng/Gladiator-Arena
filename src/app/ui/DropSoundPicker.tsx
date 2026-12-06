@@ -4,11 +4,14 @@ import { playMiniatureSetDownSound } from '../dice/diceSound'
 
 export function DropSoundPicker() {
   const [choice, setChoice] = useState(getDropSound)
+  const [lastPlayed, setLastPlayed] = useState('')
   const [error, setError] = useState(false)
   useEffect(() => {
     const failed = () => setError(true)
+    const played = (event: Event) => setLastPlayed(String((event as CustomEvent).detail))
+    window.addEventListener('drop-sound-played', played)
     window.addEventListener('drop-sound-error', failed)
-    return () => window.removeEventListener('drop-sound-error', failed)
+    return () => { window.removeEventListener('drop-sound-error', failed); window.removeEventListener('drop-sound-played', played) }
   }, [])
   const change = (selected: string, volume: number) => {
     setError(false); setDropSound(selected, volume); setChoice({selected,volume})
@@ -28,6 +31,7 @@ export function DropSoundPicker() {
         <input aria-label="Drop clip volume" type="range" min="0" max="1" step="0.05" value={choice.volume} onChange={event => change(choice.selected,Number(event.target.value))}/>
       </label>
       <p style={{fontSize:12}}>Choose a sound, then pick up and drop a miniature. Your choice is remembered.</p>
+      {lastPlayed && <p role="status" style={{fontSize:12}}>Last played: {lastPlayed}</p>}
       {error && <p role="alert">Audio could not start. Try Preview sound again.</p>}
     </div>
   </details>

@@ -45,7 +45,14 @@ let selected = 'cinder', volume = 0.7
 try { const saved = JSON.parse(localStorage.getItem(key) ?? '{}'); if ([...DROP_SOUNDS.map(s => s.id), 'original', 'off'].includes(saved.selected)) selected = saved.selected; if (typeof saved.volume === 'number') volume = Math.max(0, Math.min(1, saved.volume)) } catch { /* Defaults */ }
 let audio: HTMLAudioElement | null = null
 let loaded = ''
-export const getDropSound = () => ({ selected, volume })
+export function getDropSound() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? '{}')
+    if ([...DROP_SOUNDS.map(s => s.id), 'original', 'off'].includes(saved.selected)) selected = saved.selected
+    if (typeof saved.volume === 'number') volume = Math.max(0, Math.min(1, saved.volume))
+  } catch { /* Keep session settings. */ }
+  return { selected, volume }
+}
 export function setDropSound(id: string, level: number) {
   audio?.pause()
   selected = id; volume = Math.max(0, Math.min(1, level))
@@ -53,6 +60,7 @@ export function setDropSound(id: string, level: number) {
   prepareDropSound()
 }
 export function prepareDropSound() {
+  getDropSound()
   const clip = DROP_SOUNDS.find(s => s.id === selected)
   if (!clip || loaded === selected) return
   audio?.pause()
@@ -62,12 +70,14 @@ export function prepareDropSound() {
   audio.load()
 }
 export function playSelectedDropSound(): boolean {
+  getDropSound()
   if (selected === 'original') return false
   if (selected === 'off') return true
   prepareDropSound()
   if (audio) {
     audio.pause(); audio.currentTime = 0; audio.volume = volume
-    void audio.play().catch(() => window.dispatchEvent(new Event('drop-sound-error')))
+    const label = DROP_SOUNDS.find(s => s.id === selected)?.label
+    void audio.play().then(() => window.dispatchEvent(new CustomEvent('drop-sound-played', { detail: label }))).catch(() => window.dispatchEvent(new Event('drop-sound-error')))
   }
   return true
 }
