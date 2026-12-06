@@ -54,14 +54,14 @@ export const DICE: ComponentSpec[] = [
 ].map(d => ({ ...d, category:'Dice',text:d.text ?? [] }))
 const WEAPON_VALUES = [3,3,2,5,5,5,4,4] as const
 export const CATALOG: ComponentSpec[] = [
-{"id":"training-spear","title":"Spear Mastery","category":"Training","text":["Add 1 Spear Mastery die; covers spear and trident."],"imageUrl":"/approved/training/spear-mastery-training-v2.png"},
+{"id":"training-spear","title":"Spear Mastery","category":"Training","text":["Add 1 Spear Mastery die; covers spear and trident."],"imageUrl":"/approved/training/spear-mastery-upright-v1.png"},
 {"id":"training-endurance","title":"Endurance","category":"Conditioning","text":["Add 1 Endurance die to your character."],"imageUrl":"/approved/training/endurance-conditioning-v3.png"},
 {"id":"gold-1","title":"1 Gold","category":"Gold","text":["Gain 1 gold."],"imageUrl":"/approved/training/gold-1-v1.png"},
 {"id":"gold-2","title":"2 Gold","category":"Gold","text":["Gain 2 gold."],"imageUrl":"/approved/training/gold-2-v1.png"},
-{"id":"training-sword","title":"Sword Mastery","category":"Training","text":["Approved card artwork.","Add 1 Sword Mastery die to your character."],"imageUrl":"/approved/training/sword-mastery-training-v8.png"},
+{"id":"training-sword","title":"Sword Mastery","category":"Training","text":["Approved card artwork.","Add 1 Sword Mastery die to your character."],"imageUrl":"/approved/training/sword-mastery-upright-v1.png"},
 {"id":"training-axe","title":"Axe Mastery","category":"Training","text":["Approved card artwork.","Add 1 Axe Mastery die to your character."],"imageUrl":"/approved/training/axe-mastery-training-v7.png"},
-{"id":"training-dagger","title":"Dagger Mastery","category":"Training","text":["Approved card artwork.","Add 1 Dagger Mastery die to your character."],"imageUrl":"/approved/training/dagger-ludus-option-2.png"},
-{"id":"training-blunt","title":"Blunt Mastery","category":"Training","text":["Approved card artwork.","Add 1 Blunt Mastery die to your character."],"imageUrl":"/approved/training/blunt-ludus-option-5.png"},
+{"id":"training-dagger","title":"Dagger Mastery","category":"Training","text":["Approved card artwork.","Add 1 Dagger Mastery die to your character."],"imageUrl":"/approved/training/dagger-mastery-upright-v1.png"},
+{"id":"training-blunt","title":"Blunt Mastery","category":"Training","text":["Approved card artwork.","Add 1 Blunt Mastery die to your character."],"imageUrl":"/approved/training/blunt-mastery-upright-v1.png"},
 {"id":"training-max-stamina","staminaBonus":2,"title":"Max Stamina","category":"Conditioning","text":["Conditioning card.","Increase your maximum Stamina by 2."],"imageUrl":"/approved/training/max-stamina-conditioning-v5.png"},
 {"id":"training-strength","title":"Strength","category":"Conditioning","text":["Approved card artwork.","Add 1 Power die to your character."],"imageUrl":"/approved/training/strength-conditioning-v2.png"},
 {"id":"training-focus","title":"Focus","category":"Conditioning","text":["Approved card artwork.","Add 1 Focus die to your character."],"imageUrl":"/approved/training/focus-conditioning-v3.png"},

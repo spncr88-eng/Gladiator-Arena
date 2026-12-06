@@ -5,7 +5,7 @@
     {
       "id": "sword",
       "title": "Sword Mastery",
-      "path": "approved/training/sword-mastery-training-v8.png"
+      "path": "approved/training/sword-mastery-upright-v1.png"
     },
     {
       "id": "axe",
@@ -15,12 +15,12 @@
     {
       "id": "dagger",
       "title": "Dagger Mastery",
-      "path": "approved/training/dagger-ludus-option-2.png"
+      "path": "approved/training/dagger-mastery-upright-v1.png"
     },
     {
       "id": "blunt",
       "title": "Blunt Mastery",
-      "path": "approved/training/blunt-ludus-option-5.png"
+      "path": "approved/training/blunt-mastery-upright-v1.png"
     },
     {
       "id": "focus",
@@ -45,7 +45,7 @@
     {
       "id": "spear",
       "title": "Spear Mastery",
-      "path": "approved/training/spear-mastery-training-v2.png"
+      "path": "approved/training/spear-mastery-upright-v1.png"
     },
     {
       "id": "endurance",
@@ -1640,6 +1640,26 @@
       "path": "approved/training/gold-1-v1.png",
       "sha256": "89d8c4528869048a202c68790845638ab7e1e3ec9a60b0feab23461834b74844",
       "bytes": 2444002
+    },
+    {
+      "path": "approved/training/sword-mastery-upright-v1.png",
+      "sha256": "f2ebe3d996adf0941b4fc4721bd791ffd1f69110ace8c4f63c14cd0d57e1bc96",
+      "bytes": 2701432
+    },
+    {
+      "path": "approved/training/dagger-mastery-upright-v1.png",
+      "sha256": "59bb2f12f44c1808e73a335aedd4050baaa461cfc3cb99b1422446e3df21e5a6",
+      "bytes": 2744348
+    },
+    {
+      "path": "approved/training/blunt-mastery-upright-v1.png",
+      "sha256": "4c5c99e92fc4f94999c5eeea893af19b0f8bae908bdfe5619ae3979eb6202b95",
+      "bytes": 2754997
+    },
+    {
+      "path": "approved/training/spear-mastery-upright-v1.png",
+      "sha256": "1a562faae5e566de1e9dc5f85833d50bf885ae6e8fc0e9aa4a340db3f61880d0",
+      "bytes": 2704695
     }
   ],
   "approvedMiniatureDropSound": {
