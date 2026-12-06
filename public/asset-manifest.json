@@ -25,12 +25,12 @@
     {
       "id": "focus",
       "title": "Focus",
-      "path": "approved/training/focus-training-v2.png"
+      "path": "approved/training/focus-conditioning-v3.png"
     },
     {
       "id": "strength",
       "title": "Strength",
-      "path": "approved/training/strength-training-v1.png"
+      "path": "approved/training/strength-conditioning-v2.png"
     }
   ],
   "pendingTraining": [
@@ -1478,6 +1478,26 @@
       "path": "symbols/precision.svg",
       "sha256": "b52616827bc2c82694e51fa8e9906fd3c7e41e6d978d9a5738e09bfcef78f76a",
       "bytes": 1254
+    },
+    {
+      "path": "draft-review/endurance-conditioning-v3.png",
+      "sha256": "dff35bfec5f6956edf7057ca34fcf480aac7bc8ccbabf7393d741e1356900019",
+      "bytes": 2673288
+    },
+    {
+      "path": "approved/training/focus-conditioning-v3.png",
+      "sha256": "e4d55764b3ed88d45f5bf4d8da76ee5152f06b4e5de6bb3f9711603dff4cfba3",
+      "bytes": 2665415
+    },
+    {
+      "path": "approved/training/strength-conditioning-v2.png",
+      "sha256": "19c612b90eca871d987320aad171b7cf2b4d19a530f5b84f60c5a16d6dcebb84",
+      "bytes": 2683031
+    },
+    {
+      "path": "experiments/training/max-stamina-conditioning-v2.png",
+      "sha256": "ecdb307fe1a57d268f14cd1e5d2d499a9f4562c7c8ecd2005c3719e36e447f7f",
+      "bytes": 3048671
     }
   ]
 }
