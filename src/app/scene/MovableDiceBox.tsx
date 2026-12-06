@@ -8,15 +8,16 @@ import { boxLayout } from './boardDiceInventory'
 import { TabletopPiece } from './TabletopPieces'
 import { TRAY_D8_TIP_WORLD } from './diceDimensions'
 import { TABLE } from './TableSurface'
-import { startDieToss, advanceDieToss, type DieToss } from './tabletopSelection'
+import { advanceDieToss, type DieToss } from './tabletopSelection'
 import { playTossSound, playClackSound, prepareTabletopAudio } from '../dice/diceSound'
+import { startBoxDieToss } from './boxDieToss'
 import { diceBoxRestPosition, dropBoxDie, BOX_SCALE as SCALE } from './diceBoxPlacement'
 const START:[number,number,number]=[7.8,TABLE.topY+.12*SCALE+.008,8]
 function BoxDie({id,x,z,nonce,onResult,halfW,halfD}:{id:string;x:number;z:number;nonce:number;onResult:()=>void;halfW:number;halfD:number}) {
  const scene=useThree(s=>s.scene),carrier=useRef<THREE.Object3D|null>(null)
  const root=useRef<THREE.Group>(null),last=useRef(nonce),toss=useRef<DieToss|null>(null)
  const finish=()=>{if(toss.current){advanceDieToss(toss.current,toss.current.duration);toss.current=null;onResult()}}
- const rollDie=()=>{if(!root.current)return;finish();let mesh:THREE.Mesh|undefined;root.current.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.rollNormals)mesh=o});if(mesh){toss.current=startDieToss(mesh);if(toss.current){toss.current.travel.set(0,0,0);toss.current.height=.55}}}
+ const rollDie=()=>{if(!root.current)return;finish();let mesh:THREE.Mesh|undefined;root.current.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.rollNormals)mesh=o});if(mesh){toss.current=startBoxDieToss(mesh,root.current.parent!.parent!,carrier.current!,halfW,halfD)}}
  useEffect(()=>{const piece=root.current!.parent!.parent!;carrier.current=piece.parent;return()=>{if(piece.parent!==carrier.current)piece.removeFromParent()}},[])
  const drop=useCallback((world:THREE.Vector3)=>{
   return dropBoxDie(scene,carrier.current!,root.current!.parent!.parent!,world,halfW,halfD)

@@ -36,3 +36,18 @@ it('detaches dice without changing size and carries them again after returning t
  put(box.localToWorld(new THREE.Vector3(.5,.5,0)));expect(die.parent).toBe(box);expect(die.position.y).toBeCloseTo(.015);expect(die.getWorldScale(new THREE.Vector3()).x).toBeCloseTo(BOX_SCALE)
  const before=die.getWorldPosition(new THREE.Vector3());box.position.x+=2;scene.updateMatrixWorld(true);expect(die.getWorldPosition(new THREE.Vector3()).x-before.x).toBeCloseTo(2)
 })
+
+import { startBoxDieToss } from './boxDieToss'
+it('tosses dice sideways and keeps repeated rolls inside the tray',()=>{
+ const box=new THREE.Group(),piece=new THREE.Group(),shape=createBeveledOctahedron(.42,.032),die=new THREE.Mesh(shape.geometry)
+ box.add(piece);piece.add(die);die.userData.rollNormals=shape.faceNormals;piece.position.set(1.65,.015,1.2);die.scale.setScalar(.44)
+ die.quaternion.setFromUnitVectors(shape.faceNormals[0],new THREE.Vector3(0,1,0));die.position.y=.42*.44/Math.sqrt(3)
+ let seed=12;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+ for(let i=0;i<100;i++){
+  box.updateMatrixWorld(true);const toss=startBoxDieToss(die,piece,box,2.15,1.7,random)!
+  expect(toss.travel.length()).toBeGreaterThan(.001)
+  for(let frame=0;frame<90;frame++){advanceDieToss(toss,1/60);expect(Math.abs(piece.position.x)).toBeLessThan(1.73);expect(Math.abs(piece.position.z)).toBeLessThan(1.28)}
+  expect(piece.position.y).toBeCloseTo(.015)
+ }
+ shape.geometry.dispose()
+})
