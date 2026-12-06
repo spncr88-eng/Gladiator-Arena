@@ -8,17 +8,34 @@ const separated = (motion: TabletopMotion) => {
   }
 }
 describe('tabletop base collisions', () => {
-  it('pushes the other miniature and never tunnels through it on a fast drag', () => {
+  it('strongly resists a fast drag without tunnelling through the resting base', () => {
     const motion = new TabletopMotion({ a: { x: -3, z: 0 }, b: { x: 0, z: 0 } })
     motion.move('a', { x: 2, z: 0 })
-    expect(motion.positions.b.x).toBeGreaterThan(2)
-    expect(motion.positions.a.x).toBeCloseTo(2)
+    expect(motion.positions.b.x).toBeGreaterThan(0)
+    expect(motion.positions.b.x).toBeLessThan(0.2)
+    expect(motion.positions.a.x).toBeLessThan(0)
     separated(motion)
   })
-  it('handles exact-center drops and propagates a push through multiple bases', () => {
-    const motion = new TabletopMotion({ a: { x: -2, z: 0 }, b: { x: 0, z: 0 }, c: { x: 1.2, z: 0 } })
+  it('does not creep when the cursor stays still or the same drop target is submitted again', () => {
+    const motion = new TabletopMotion({ a: { x: -2, z: 0 }, b: { x: 0, z: 0 } })
+    motion.begin()
     motion.move('a', { x: 0, z: 0 })
-    expect(motion.positions.c.x).toBeGreaterThan(1.2)
+    const restingX = motion.positions.b.x
+    for (let i = 0; i < 30; i++) motion.move('a', { x: 0, z: 0 })
+    expect(motion.positions.b.x).toBeCloseTo(restingX, 8)
+    separated(motion)
+  })
+  it('resists repeated small pointer moves as well as one fast move', () => {
+    const motion = new TabletopMotion({ a: { x: -3, z: 0 }, b: { x: 0, z: 0 } })
+    motion.begin()
+    for (let x = -2.9; x <= 2; x += 0.1) motion.move('a', { x, z: 0 })
+    expect(motion.positions.b.x).toBeLessThan(0.2)
+    separated(motion)
+  })
+  it('preserves separation in a cluster of touching bases', () => {
+    const motion = new TabletopMotion({ a: { x: -2, z: 0 }, b: { x: 0, z: 0 }, c: { x: 1.1, z: 0 } })
+    motion.move('a', { x: 0, z: 0 })
+    expect(motion.positions.c.x).toBeLessThan(1.2)
     separated(motion)
   })
   it('blocks an edge push instead of overlapping or pushing a piece outside', () => {
