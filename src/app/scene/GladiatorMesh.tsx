@@ -8,7 +8,7 @@ import type { GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
 import { hexToWorld } from './hexMath'
 import { MiniatureDrag } from './miniatureDrag'
-import { playMiniatureSetDownSound } from '../dice/diceSound'
+import { playMiniatureSetDownSound, prepareTabletopAudio } from '../dice/diceSound'
 import type { TabletopMotion, TablePositions } from './tabletopMotion'
 import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
 
@@ -260,6 +260,7 @@ export function GladiatorMesh({
     if (gladiator.defeated || event.button !== 0 || drag.current) return
     event.stopPropagation()
     if (!allowDrag || !motionRef.current) { onSelect(gladiator.id); return }
+    prepareTabletopAudio()
     pointerId.current = event.pointerId
     pointer.current = { x: event.clientX, y: event.clientY, dirty: false }
     drag.current = new MiniatureDrag(motionRef.current, gladiator.id, event.point, pointerRay(event.clientX, event.clientY), pointer.current, lowerHeld.current)
