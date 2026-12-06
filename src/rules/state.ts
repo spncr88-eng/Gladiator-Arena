@@ -40,6 +40,7 @@ export function createInitialState(): GameState {
     gladiators,
     selectedId: null,
     phase: 'table',
+    deploymentConfirmed: [],
     round: 1,
     initiativeRolls: null,
     initiativeWinner: null,
@@ -58,6 +59,26 @@ export function createInitialState(): GameState {
       {
         id: 0,
         text: 'Tabletop mode — drag miniatures onto any empty hex. Use the dice box to roll.',
+      },
+    ],
+    nextLogId: 1,
+  }
+}
+
+/** Start a fresh pre-combat deployment (test control / match start). */
+export function createDeploymentState(
+  playtest?: GameState['playtest'],
+): GameState {
+  const base = createInitialState()
+  return {
+    ...base,
+    phase: 'deployment',
+    deploymentConfirmed: [],
+    playtest: playtest ? { ...playtest } : base.playtest,
+    log: [
+      {
+        id: 0,
+        text: 'Deployment — place your gladiator on a highlighted hex in front of your gate, then confirm ready.',
       },
     ],
     nextLogId: 1,

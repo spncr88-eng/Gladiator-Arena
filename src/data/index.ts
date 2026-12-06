@@ -1,6 +1,11 @@
 export { GLADIATOR_DEFS, TEAM_COLORS, type GladiatorDef, type TeamId } from './gladiators'
 export { STAMINA_CONFIG, type StaminaConfig } from './stamina'
-export { ARENA_CONFIG, type ArenaConfig, type HexCoord } from './arena'
+export {
+  ARENA_CONFIG,
+  DEPLOYMENT_ZONE,
+  type ArenaConfig,
+  type HexCoord,
+} from './arena'
 export {
   RED_DISTRIBUTIONS,
   RED_DISTRIBUTION_C,
