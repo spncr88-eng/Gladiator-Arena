@@ -12,6 +12,8 @@ export function CharacterSheet({ settings, onChange }: { settings: Settings; onC
       {TRAINING_CHOICES.map(c => <label className="training-choice" key={c.id}><input type="checkbox" checked={settings.training.includes(c.id)} onChange={e => onChange({training: e.target.checked ? [...settings.training, c.id] : settings.training.filter(id => id !== c.id)})}/><span>{c.title}<small>{c.text[c.text.length - 1]}</small></span></label>)}
     </details>
     <label className="slider"><span>Available stamina <output>{stamina.current}</output></span><input aria-label="Available stamina" type="range" min={0} max={stamina.max} step={1} value={stamina.current} onChange={e => onChange({staminaSpent: stamina.max - Number(e.target.value)})}/></label>
+    <label className="slider"><span>Available Focus <output>{settings.focusAvailable}</output></span><input aria-label="Available Focus" type="range" min={0} max={10} step={1} value={settings.focusAvailable} onChange={e => onChange({focusAvailable: Number(e.target.value)})}/></label>
+    <p className="hint">{sheet.character.text[1]}. This is the special-move cost. Starting Focus is undecided; set the agreed amount here. Focus Conditioning grants a die, not stored Focus.</p>
     <button onClick={() => onChange({staminaSpent: 0})}>Restore stamina</button>
     <p className="hint">The yellow MAX outline stays at space {stamina.max}, even when stamina is spent.</p>
   </section>

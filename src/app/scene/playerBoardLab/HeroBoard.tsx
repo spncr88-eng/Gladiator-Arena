@@ -144,8 +144,8 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
           id={track.id === 'power' && strength && i === Math.min(9, shownCount(track, s.progression)) ? 'conditioning-strength' : track.id === 'gladiator' ? (focusTraining && i === Math.min(9, shownCount(track, s.progression)) ? 'concentration' : s.blueDie) : POOLS[track.id][i % POOLS[track.id].length]} />)
         : cubePositions(track).map((p, i) => <group key={i}>
           <OrnateWell {...p} map={materials.cubeWell} width={0.43} depth={0.39} />
-          {resourceCubes && track.kind === 'stamina' && i === sheet.stamina.max - 1 && <StaminaMaximum {...p} />}
-          {resourceCubes && s.populated && i < (track.kind === 'stamina' ? sheet.stamina.current : shownCount(track, s.progression)) && <Cube {...p} kind={track.kind === 'stamina' ? 'stamina' : 'focus'} />}
+          {track.kind === 'stamina' && i === sheet.stamina.max - 1 && <StaminaMaximum {...p} />}
+          {resourceCubes && s.populated && i < (track.kind === 'stamina' ? sheet.stamina.current : s.focusAvailable) && <Cube {...p} kind={track.kind === 'stamina' ? 'stamina' : 'focus'} />}
         </group>)}
     </group>)}
     <OrnateReactionsLabel source={approved} rect={layout.reactions} />

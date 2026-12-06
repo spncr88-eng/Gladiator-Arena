@@ -19,7 +19,10 @@ import {
 } from './TableDiceStation'
 
 
+import type { TableSheets } from './tableCharacterSheets'
+
 type Props = {
+  sheets?: TableSheets
   state: GameState
   miniatures?: ArenaMiniatures
   onBoardCards?: (cards: CardPreview[]) => void
@@ -38,6 +41,7 @@ type Props = {
 export function ArenaScene({
   state,
   miniatures,
+  sheets,
   onBoardCards,
   onInspectCard,
   onSelect,
@@ -138,7 +142,7 @@ export function ArenaScene({
       )}
 
       <TableSurface />
-      <Suspense fallback={null}><CharacterMats miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
+      <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
 
       <Suspense fallback={null}>
 

@@ -29,3 +29,6 @@ Master board settings use a separate browser storage key; old browser settings r
 ## Conditioning and character stamina
 
 Focus, Strength and Max Stamina are in Conditioning. Focus dice and Strength-granted Power dice use orange; weapon Power dice retain their red finish. Stamina cubes and the rendered gladiator-card stamina badges are yellow. The MAX outline matches the cubes. The character sheet totals explicit character, equipment and training capacity bonuses. Current roster capacity is 4; Max Stamina adds 2. Cost reductions and recovery do not increase maximum stamina. Spending stamina removes cubes but leaves the outlined MAX space at capacity. Character-sheet selections are saved with the lab settings; these controls do not mutate live match state.
+
+## Main-table resource integration
+Open the main game at http://127.0.0.1:5200/ (also linked from the master home). Table character sheets now drive each board’s stamina cubes, yellow MAX marker, and available Focus. Each player’s loadout is saved separately from the Design Lab preview. Base stamina is 4; Max Stamina adds 2. Starting Focus remains undecided: the manual counter defaults to zero and is editable; special-move costs are not starting grants. Resource counters are manual tabletop bookkeeping; legacy combat automation remains separate.

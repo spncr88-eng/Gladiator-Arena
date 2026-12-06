@@ -16,9 +16,10 @@ export const RESOURCE_SLOTS = (Object.keys(CHARACTER_MAT_PLACEMENTS) as MatPlaye
   })),
 )
 
-/** Manual props only: no match stamina/focus values or team assignment. */
-export function initialResourceCubes(): ResourceCube[] {
-  return RESOURCE_SLOTS.map(slot => ({
+export type ResourceCounts = Record<MatPlayer, Record<ResourceKind, number>>
+/** Instantiate only the resources available on each character sheet. */
+export function initialResourceCubes(counts: ResourceCounts): ResourceCube[] {
+  return RESOURCE_SLOTS.filter(slot => Number(slot.id.split('-').at(-1)) < counts[slot.player][slot.kind]).map(slot => ({
     id: slot.id, kind: slot.kind,
     position: { x: slot.x, z: slot.z, surfaceY: slot.surfaceY, yaw: slot.yaw, slot: slot.id },
   }))

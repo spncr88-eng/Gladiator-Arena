@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { cubeSurface, initialResourceCubes, resourceCubeDrop, RESOURCE_CUBE, type ResourceCube, type CubePosition } from './resourceCubeLayout'
+import { cubeSurface, initialResourceCubes, resourceCubeDrop, RESOURCE_CUBE, type ResourceCube, type CubePosition, type ResourceCounts } from './resourceCubeLayout'
 
 type OrbitLike = { enabled: boolean }
 // Imperative browser/Three adapters; these are not React-owned immutable state.
@@ -15,10 +15,18 @@ type Gesture = {
 }
 
 /** Physical square cubes; bevels soften only edges, never the XYZ proportions. */
-export function ResourceCubes() {
-  const [cubes, setCubes] = useState(initialResourceCubes)
+export function ResourceCubes({ counts }: { counts: ResourceCounts }) {
+  const signature = JSON.stringify(counts)
+  const [inventory, setInventory] = useState(() => ({signature, cubes: initialResourceCubes(counts)}))
+  const cubes = inventory.cubes
+  const setCubes = (next: ResourceCube[]) => setInventory(previous => ({...previous, cubes: next}))
   const [preview, setPreview] = useState<{ id: string; position: CubePosition } | null>(null)
   const cubesRef = useRef(cubes)
+  if (inventory.signature !== signature) {
+    const next = initialResourceCubes(counts).map(cube => cubes.find(old => old.id === cube.id) ?? cube)
+    cubesRef.current = next
+    setInventory({ signature, cubes: next })
+  }
   const gesture = useRef<Gesture | null>(null)
   const { camera, gl, controls } = useThree()
   const ray = useMemo(() => new THREE.Raycaster(), [])
@@ -53,7 +61,8 @@ export function ResourceCubes() {
       const active = gesture.current
       if (!active || event.pointerId !== active.pointer) return
       const point = project(event.clientX, event.clientY, active.plane)
-      const cube = cubesRef.current.find(item => item.id === active.id)!
+      const cube = cubesRef.current.find(item => item.id === active.id)
+      if (!cube) { release(); return }
       if (active.moved && point) {
         const position = resourceCubeDrop(cube, point.x + active.offsetX, point.z + active.offsetZ, cubesRef.current)
         if (position) {

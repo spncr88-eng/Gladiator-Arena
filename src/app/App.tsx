@@ -26,6 +26,12 @@ import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
 import { DiceFacePreview } from './ui/DiceFacePreview'
 
+import { tableSheets, selectedTableSheets, type TableSheets } from './scene/tableCharacterSheets'
+import { CharacterSheet } from './scene/playerBoardLab/CharacterSheetPanel'
+import { sanitizeSettings, type Settings } from './scene/playerBoardLab/layout'
+import { characterSheet } from './scene/playerBoardLab/characterSheet'
+import { CATALOG } from './scene/playerBoardLab/componentCatalog'
+
 function LoadingStatus() {
   const { active, progress, item, errors } = useProgress()
   return active || errors.length ? <p role="status" style={{position:'absolute',left:16,bottom:16,zIndex:2,background:'#211e18',padding:12,color:'#ead5a7'}}>Loading tabletop {Math.round(progress)}% · {item.split('/').pop()}{errors.length ? ` · ${errors.join(', ')}` : ''}</p> : null
@@ -42,6 +48,16 @@ export default function App() {
   const chooseMiniatures = (value: ArenaMiniatures) => {
     setMiniatures(value)
     try { localStorage.setItem('arena-miniatures-v1', JSON.stringify(value)) } catch { /* session selection still works */ }
+  }
+  const [sheets, setSheets] = useState<TableSheets>(() => {
+    try { return tableSheets(JSON.parse(localStorage.getItem('arena-character-sheets-v1') ?? '{}')) } catch { return tableSheets() }
+  })
+  const [sheetPlayer, setSheetPlayer] = useState<keyof TableSheets>('A')
+  const liveSheets = selectedTableSheets(sheets, miniatures)
+  const changeSheet = (patch: Partial<Settings>) => {
+    const next = { ...sheets, [sheetPlayer]: sanitizeSettings('hero', { ...liveSheets[sheetPlayer], ...patch }) }
+    setSheets(next)
+    try { localStorage.setItem('arena-character-sheets-v1', JSON.stringify(next)) } catch { /* keep session */ }
   }
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useState<GameState>(() => createInitialState())
@@ -119,7 +135,11 @@ export default function App() {
     })
   }, [])
 
-  const selected = getSelectedGladiator(state)
+  const tableState = { ...state, gladiators: state.gladiators.map(g => {
+    const sheet = characterSheet(liveSheets[g.team])
+    return { ...g, name: sheet.character.title, stamina: sheet.stamina.current, staminaMax: sheet.stamina.max }
+  }) }
+  const selected = getSelectedGladiator(tableState)
 
   return (
     <div className="app-shell">
@@ -154,7 +174,7 @@ export default function App() {
       <div className="main-row">
         <div className="scene-wrap">
           <LoadingStatus/>
-          <ArenaScene miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
+          <ArenaScene sheets={liveSheets} miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
             state={state}
             onSelect={onSelect}
             onClearSelection={onClearSelection}
@@ -167,6 +187,12 @@ export default function App() {
 
         <div className="side-col">
           <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
+          <section className="panel">
+            <h2>Table character sheets</h2>
+            <label>Player <select aria-label="Character sheet player" value={sheetPlayer} onChange={e => setSheetPlayer(e.target.value as keyof TableSheets)}>{Object.keys(sheets).map(p => <option key={p}>{p}</option>)}</select></label>
+            {(['weapon', 'offhand'] as const).map(slot => <label key={slot} style={{display:'block',margin:'8px 0'}}>{slot === 'weapon' ? 'Main hand' : 'Offhand'} <select aria-label={slot === 'weapon' ? 'Main hand' : 'Offhand'} value={liveSheets[sheetPlayer][slot]} onChange={e => changeSheet({[slot]: e.target.value})}>{CATALOG.filter(c => c.category === 'Weapons' || (slot === 'offhand' && c.id === 'shield')).map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>)}
+            <CharacterSheet settings={liveSheets[sheetPlayer]} onChange={changeSheet}/>
+          </section>
           <PowerDiceBox
             playtest={state.playtest}
             onRedCount={onRedCount}
@@ -218,7 +244,7 @@ export default function App() {
             }}
           />
           <RosterPanel
-            gladiators={state.gladiators}
+            gladiators={tableState.gladiators}
             selectedId={state.selectedId}
             onSelect={onSelect}
           />

@@ -1,3 +1,13 @@
 
 .header-actions a { color: #d9b66c; margin-right: 12px; font-size: 12px; }
 .panel select { background: #28251f; color: #eadbc0; border: 1px solid #65563c; padding: 6px; border-radius: 4px; }
+
+/* Resource controls share the tabletop character-sheet data. */
+.character-sheet .stamina-total { color: #edc340; }
+.character-sheet .stamina-breakdown { display:grid; grid-template-columns:1fr auto; gap:4px; }
+.character-sheet .stamina-breakdown dd { margin:0; }
+.character-sheet .training-choice { display:flex; align-items:flex-start; gap:8px; margin:10px 0; }
+.character-sheet .training-choice small { display:block; color:#b9ad94; }
+.character-sheet .slider { display:block; margin:14px 0; }
+.character-sheet .slider input { display:block; width:100%; }
+.character-sheet .hint { font-size:12px; color:#b9ad94; line-height:1.5; }
