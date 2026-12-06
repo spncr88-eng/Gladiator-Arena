@@ -1,0 +1,13 @@
+.tactics-hand{position:fixed;z-index:20;bottom:12px;left:0;right:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px;color:#f6dfb3;text-shadow:0 2px 4px #000;font-size:12px}
+.tactics-hand-heading{display:flex;align-items:center;gap:16px}
+.tactics-hand-heading button{pointer-events:auto;background:#211b15e8;color:#f6dfb3}
+.tactics-hand-hint{background:#211b15d9;padding:4px 10px;border-radius:4px}
+.tactics-hand-row{display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.tactics-hand-card{width:min(12vw,18vh,180px);padding:0;margin:0;border:0;background:transparent;pointer-events:auto;box-shadow:0 8px 22px #000b;transition:transform .14s ease}
+.tactics-hand-card img{width:100%;display:block;user-select:none}
+.tactics-hand-card:hover,.tactics-hand-card:focus-visible{transform:translateY(-18px);outline:2px solid #d5ad66}
+.tactics-hand-peek{position:fixed;inset:0;z-index:20000;pointer-events:none;background:#0008;display:flex;align-items:center;justify-content:center}
+.tactics-hand-peek img{height:88vh;max-width:85vw;object-fit:contain}
+@media(prefers-reduced-motion:reduce){.tactics-hand-card{transition:none}}
+
+.tactics-overlay-root{position:fixed!important;inset:0;transform:none!important;pointer-events:none}
