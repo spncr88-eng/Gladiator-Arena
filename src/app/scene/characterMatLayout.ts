@@ -1,3 +1,4 @@
+import { PLAYER_COLORS } from './tabletopEquipment'
 import { TABLE } from './TableSurface'
 import { createHeroLayout, cubePositions, diePositions, reactionSlots, HERO } from './playerBoardLab/heroLayout'
 export const ARENA_BOARD_SCALE = 0.42
@@ -10,10 +11,10 @@ export const CHARACTER_MAT = {
   surfaceY: TABLE.topY + HERO.trayFloorY * ARENA_BOARD_SCALE,
 } as const
 export const CHARACTER_MAT_PLACEMENTS = {
-  A: { x: -10.8, z: -0.8, yaw: -Math.PI / 2, accent: 'red' },
-  B: { x: 10.8, z: -0.8, yaw: Math.PI / 2, accent: 'blue' },
-  C: { x: 0, z: -10.8, yaw: Math.PI, accent: 'yellow' },
-  D: { x: 0, z: 10.8, yaw: 0, accent: 'green' },
+  A: { x: -10.8, z: -0.8, yaw: -Math.PI / 2, accent: PLAYER_COLORS.A },
+  B: { x: 10.8, z: -0.8, yaw: Math.PI / 2, accent: PLAYER_COLORS.B },
+  C: { x: 0, z: -10.8, yaw: Math.PI, accent: PLAYER_COLORS.C },
+  D: { x: 0, z: 10.8, yaw: 0, accent: PLAYER_COLORS.D },
 } as const
 
 export type MatPlayer = keyof typeof CHARACTER_MAT_PLACEMENTS

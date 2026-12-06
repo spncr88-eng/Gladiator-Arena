@@ -1,4 +1,4 @@
-import { LOCAL_PLAYER } from './tabletopEquipment'
+import { useTabletopPieces } from './TabletopPieces'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -18,6 +18,7 @@ type Gesture = {
 
 /** Physical square cubes; bevels soften only edges, never the XYZ proportions. */
 export function ResourceCubes() {
+  const localPlayer=useTabletopPieces()?.localPlayer ?? 'D'
   const [cubes, setCubes] = useState(initialResourceCubes)
   const [preview, setPreview] = useState<{ id: string; position: CubePosition } | null>(null)
   const cubesRef = useRef(cubes)
@@ -59,7 +60,7 @@ export function ResourceCubes() {
       const point = project(event.clientX, event.clientY, active.plane)
       const cube = cubesRef.current.find(item => item.id === active.id)!
       if (active.moved && point) {
-        const position = resourceCubeDrop(cube, point.x + active.offsetX, point.z + active.offsetZ, cubesRef.current, LOCAL_PLAYER)
+        const position = resourceCubeDrop(cube, point.x + active.offsetX, point.z + active.offsetZ, cubesRef.current, localPlayer)
         if (position) {
           const next = cubesRef.current.map(item => item.id === cube.id ? { ...item, position } : item)
           cubesRef.current = next
@@ -88,7 +89,7 @@ export function ResourceCubes() {
       gl.domElement.removeEventListener('lostpointercapture', cancelPointer)
       release()
     }
-  }, [gl, project, release])
+  }, [gl, project, release, localPlayer])
 
   const start = (event: ThreeEvent<PointerEvent>, cube: ResourceCube) => {
     if (event.button !== 0 || gesture.current || event.isPrimary === false) return

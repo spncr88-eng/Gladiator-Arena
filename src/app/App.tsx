@@ -1,3 +1,4 @@
+import { PLAYER_COLORS, playerForColor, type PlayerColor } from './scene/tabletopEquipment'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 import { applyPlayIntent, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
@@ -47,6 +48,8 @@ export default function App() {
     try { localStorage.setItem('arena-miniatures-v1', JSON.stringify(value)) } catch { /* session selection still works */ }
   }
   const [toolsOpen, setToolsOpen] = useState(false)
+  const [playerColor,setPlayerColor]=useState<PlayerColor>(()=>{try{return PLAYER_COLORS[playerForColor(localStorage.getItem('arena-player-color-v1')??'green')]}catch{return 'green'}})
+  const chooseColor=(color:PlayerColor)=>{setPlayerColor(color);try{localStorage.setItem('arena-player-color-v1',color)}catch{/* Keep session selection. */}}
   const [mode, setMode] = useState<PlayMode>('board')
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useState<GameState>(() => createInitialState())
@@ -150,9 +153,14 @@ export default function App() {
       <header className="top-bar">
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
-          {mode === 'board' ? 'Board game · Playing as Green' : 'Automated · Experimental rules'}
+          {mode === 'board' ? `Board game · Playing as ${playerColor[0].toUpperCase()+playerColor.slice(1)}` : 'Automated · Experimental rules'}
         </p>
         <div className="header-actions">
+          <label style={{display:'flex',alignItems:'center',gap:6}}>Your color
+            <select aria-label="Your color" value={playerColor} onChange={e=>chooseColor(e.target.value as PlayerColor)}>
+              {Object.values(PLAYER_COLORS).map(color=><option key={color} value={color}>{color[0].toUpperCase()+color.slice(1)}</option>)}
+            </select>
+          </label>
           <div className="play-mode-switch" role="group" aria-label="Play style">
             {(['board', 'automated'] as const).map(value => <button key={value} aria-pressed={mode === value} onClick={() => {
               if (value === 'automated') setState(resumeAutomation)
@@ -185,7 +193,7 @@ export default function App() {
       <div className="main-row">
         <div className="scene-wrap">
           <LoadingStatus/>
-          <ArenaScene miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
+          <ArenaScene localPlayer={playerForColor(playerColor)} miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
             state={state}
             automated={mode === 'automated'}
             onSelect={onSelect}
@@ -205,8 +213,8 @@ export default function App() {
             <details className="tool-section"><summary>Controls</summary><div className="panel">
               <p>Left click: select · Left drag: move pieces</p>
               <p>F: flip hovered / selected card · Double-click: inspect</p>
-              <p>Testing as Green · Right-click card: equip to green board</p>
-              <p>Drop near a matching green slot to snap into place</p>
+              <p>Right-click card: equip to your selected color</p>
+              <p>Drop near a matching slot on your selected board to snap into place</p>
               <p>Hold Z while dragging: lower to the board</p>
               <p>Q / E: turn 60° · Shift + wheel: turn 5°</p>
               <p>Right drag: orbit · Middle drag / WASD: pan</p>

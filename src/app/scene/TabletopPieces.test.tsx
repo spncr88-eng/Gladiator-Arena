@@ -75,3 +75,23 @@ it('equips a card from a rotated parent into the green world slot',()=>{
   expect(new THREE.Vector3(0,0,1).applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion())).z).toBeCloseTo(1)
   unregister()
 })
+
+it('switches equipment targets across all four colors without resetting existing assignments',()=>{
+  const view=render(<TabletopPieces enabled localPlayer="A"><Probe/></TabletopPieces>)
+  const parent=new THREE.Group(),root=new THREE.Group(),face=new THREE.Group();parent.add(root);root.add(face);parent.updateMatrixWorld(true)
+  const piece={root,face,flippable:true,card:{key:'switching-sword',component:'gladius',player:'A' as const,slot:'weapon'}}
+  const unregister=api!.register(piece)
+  for(const player of ['A','B','C','D'] as const){
+    const before=api!.equipment.snapshot()
+    view.rerender(<TabletopPieces enabled localPlayer={player}><Probe/></TabletopPieces>)
+    expect(api!.equipment.snapshot()).toBe(before)
+    api!.equip(piece)
+    expect(api!.equipment.snapshot().find(c=>c.key==='switching-sword')?.player).toBe(player)
+    const world=root.getWorldPosition(new THREE.Vector3())
+    if(player==='A')expect(world.x).toBeLessThan(-10)
+    if(player==='B')expect(world.x).toBeGreaterThan(10)
+    if(player==='C')expect(world.z).toBeLessThan(-10)
+    if(player==='D')expect(world.z).toBeGreaterThan(10)
+  }
+  unregister()
+})

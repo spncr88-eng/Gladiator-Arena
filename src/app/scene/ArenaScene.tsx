@@ -1,3 +1,4 @@
+import type { Player } from './tabletopEquipment'
 import { TabletopPieces } from './TabletopPieces'
 import { Suspense, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
@@ -24,6 +25,7 @@ import {
 
 
 type Props = {
+  localPlayer?:Player
   onFineRotate: (angle: number) => void
   onCancel: () => void
   automated?: boolean
@@ -48,6 +50,7 @@ export function ArenaScene({
   onFineRotate,
   onCancel,
   automated = false,
+  localPlayer = 'D',
   miniatures,
   onBoardCards,
   onInspectCard,
@@ -156,7 +159,7 @@ export function ArenaScene({
         />
       )}
 
-      <TabletopPieces enabled={!automated}>
+      <TabletopPieces enabled={!automated} localPlayer={localPlayer}>
       <TableSurface />
       <Suspense fallback={null}><CharacterMats miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
 

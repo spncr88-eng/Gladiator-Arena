@@ -1,5 +1,7 @@
 export type Player = 'A'|'B'|'C'|'D'
-export const LOCAL_PLAYER: Player = 'D' // Green, until player identity is connected.
+export const PLAYER_COLORS = { A:'red', B:'blue', C:'yellow', D:'green' } as const
+export type PlayerColor = typeof PLAYER_COLORS[Player]
+export function playerForColor(color: string): Player { return (Object.keys(PLAYER_COLORS) as Player[]).find(p=>PLAYER_COLORS[p]===color) ?? 'D' }
 export type CardPlacement = {key:string;component:string;player:Player|null;slot:string|null}
 export const WEAPON_DICE: Record<string,{main:string[];off?:string[]}> = {
   gladius:{main:['black','black','black'],off:['black']},

@@ -1,5 +1,5 @@
 import { CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
-import { EquipmentTable, LOCAL_PLAYER, compatibleSlots, type Player } from './tabletopEquipment'
+import { EquipmentTable, compatibleSlots, type Player } from './tabletopEquipment'
 import { boardSlot } from './tabletopSlots'
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
@@ -10,7 +10,7 @@ import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSou
 type CardInfo = {key:string;component:string;player:Player;slot:string}
 type Piece = { card?:CardInfo; dieTrack?:string; root: THREE.Group; face: THREE.Group; flippable: boolean; flipWidth?: number }
 type Drag = { piece: Piece; pointer: number; x: number; y: number; start: THREE.Vector3; world: THREE.Vector3; anchor: THREE.Vector3; plane: THREE.Plane; moved: boolean; controls: { enabled: boolean } | null; enabled: boolean }
-const Context = createContext<null | { enabled: boolean; equipment:EquipmentTable; hover:(piece:Piece|null)=>void; equip:(piece:Piece)=>void; register:(piece:Piece)=>()=>void; start: (event: ThreeEvent<PointerEvent>, piece: Piece) => void; forget: (root: THREE.Group) => void }>(null)
+const Context = createContext<null | { enabled: boolean; localPlayer:Player; equipment:EquipmentTable; hover:(piece:Piece|null)=>void; equip:(piece:Piece)=>void; register:(piece:Piece)=>()=>void; start: (event: ThreeEvent<PointerEvent>, piece: Piece) => void; forget: (root: THREE.Group) => void }>(null)
 export function useTabletopPieces() { return useContext(Context) }
 
 const emptyCards:ReturnType<EquipmentTable['snapshot']>=[]
@@ -19,7 +19,7 @@ const emptySubscribe=()=>()=>{}
 export function useEquipmentCards(){const api=useTabletopPieces();return useSyncExternalStore(api?.equipment.subscribe??emptySubscribe,api?.equipment.snapshot??emptySnapshot)}
 
 /** One pointer/keyboard controller for all loose pieces. Dragging updates Three directly. */
-export function TabletopPieces({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabled: boolean; localPlayer?:Player; children: ReactNode }) {
   const { camera, gl, controls, scene } = useThree()
   const equipment=useMemo(()=>new EquipmentTable(),[])
   const registered=useRef(new Map<string,Piece>())
@@ -61,26 +61,27 @@ export function TabletopPieces({ enabled, children }: { enabled: boolean; childr
     }
     const equipTo=(piece:Piece,slot:string)=>{
       if(!piece.card)return
-      const target=boardSlot(LOCAL_PLAYER,slot)
+      const target=boardSlot(localPlayer,slot)
       if(!target)return
-      const displaced=equipment.equip(piece.card.key,LOCAL_PLAYER,slot)
+      const displaced=equipment.equip(piece.card.key,localPlayer,slot)
       displaced.forEach((key)=>{const other=registered.current.get(key);if(other){
         // Leave replaced cards face-up in a visible staging area beside green's board.
-        const positions=Array.from({length:16},(_,i)=>new THREE.Vector3(-3.7-(i%4)*.95,TABLE.topY+.008,CHARACTER_MAT_PLACEMENTS[LOCAL_PLAYER].z + (CHARACTER_MAT_PLACEMENTS[LOCAL_PLAYER].z>0?1:-1)*(.9-Math.floor(i/4)*1.15)))
-        const spot=positions.find(p=>![...registered.current.values()].some(c=>c.card&&c.root!==other.root&&c.root.getWorldPosition(new THREE.Vector3()).distanceTo(p)<.85))??positions[15]
+        const mat=CHARACTER_MAT_PLACEMENTS[localPlayer],c=Math.cos(mat.yaw),s=Math.sin(mat.yaw)
+        const positions=Array.from({length:16},(_,i)=>{const x=-3.7-(i%4)*.95,z=.9-Math.floor(i/4)*1.15;return new THREE.Vector3(mat.x+c*x+s*z,TABLE.topY+.008,mat.z-s*x+c*z)}).filter(p=>Math.abs(p.x)<12.5&&Math.abs(p.z)<12.5)
+        const spot=positions.find(p=>![...registered.current.values()].some(c=>c.card&&c.root!==other.root&&c.root.getWorldPosition(new THREE.Vector3()).distanceTo(p)<.85))??positions[0]
         place(other,spot)
       }})
       align(piece,target)
     }
     const snap=(piece:Piece,world:THREE.Vector3)=>{
       if(piece.card){
-        const candidates=compatibleSlots(piece.card.component).map(id=>boardSlot(LOCAL_PLAYER,id)!).filter(Boolean)
+        const candidates=compatibleSlots(piece.card.component).map(id=>boardSlot(localPlayer,id)!).filter(Boolean)
           .sort((a,b)=>Math.hypot(world.x-a.x,world.z-a.z)-Math.hypot(world.x-b.x,world.z-b.z))
         const target=candidates[0]
         if(target&&Math.hypot(world.x-target.x,world.z-target.z)<=target.radius){equipTo(piece,target.id);return true}
         equipment.equip(piece.card.key,null,null)
       }else if(piece.dieTrack){
-        const targets=Array.from({length:10},(_,i)=>boardSlot(LOCAL_PLAYER,`die:${piece.dieTrack}:${i}`)!).filter(Boolean)
+        const targets=Array.from({length:10},(_,i)=>boardSlot(localPlayer,`die:${piece.dieTrack}:${i}`)!).filter(Boolean)
         const target=targets.filter(t=>Math.hypot(world.x-t.x,world.z-t.z)<=t.radius).find(t=>![...registered.current.values()].some(other=>other.root!==piece.root&&other.dieTrack&&other.root.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(t.x,t.y,t.z))<.06))
         if(target){align(piece,target);return true}
       }
@@ -121,10 +122,10 @@ export function TabletopPieces({ enabled, children }: { enabled: boolean; childr
         THREE.MathUtils.clamp(d.world.z+p.z-d.anchor.z,-TABLE.depth/2+0.5,TABLE.depth/2-0.5)))
     }
     return {
-      enabled, move, release, equipment,
+      enabled, localPlayer, move, release, equipment,
       hover(piece:Piece|null){hovered.current=piece},
       register(piece:Piece){const id=piece.card?.key??piece.root.uuid;registered.current.set(id,piece);if(piece.card)equipment.register({...piece.card});return()=>{registered.current.delete(id);if(piece.card)equipment.remove(id)}},
-      equip(piece:Piece){if(!enabled||!piece.card)return;const slots=compatibleSlots(piece.card.component);const current=equipment.snapshot().find(c=>c.key===piece.card!.key);const preferred=current?.player===LOCAL_PLAYER&&current.slot?current.slot:slots.includes(piece.card.slot)?piece.card.slot:slots[0];if(preferred){prepareTabletopAudio();equipTo(piece,preferred);sound.current()}},
+      equip(piece:Piece){if(!enabled||!piece.card)return;const slots=compatibleSlots(piece.card.component);const current=equipment.snapshot().find(c=>c.key===piece.card!.key);const preferred=current?.player===localPlayer&&current.slot?current.slot:slots.includes(piece.card.slot)?piece.card.slot:slots[0];if(preferred){prepareTabletopAudio();equipTo(piece,preferred);sound.current()}},
       start(e: ThreeEvent<PointerEvent>, piece: Piece) {
         if (!enabled || e.button!==0 || drag.current) return
         const orbit = controls as {enabled:boolean} | null
@@ -140,7 +141,7 @@ export function TabletopPieces({ enabled, children }: { enabled: boolean; childr
       },
       forget(root: THREE.Group) { for (const [face, flip] of flips.current) if(flip.piece.root===root){face.rotation.z=flip.from+flip.direction*Math.PI;face.position.set(0,0,0);flips.current.delete(face)}; if(drag.current?.piece.root===root) release(true); if(selected.current?.root===root)selected.current=null; if(hovered.current?.root===root)hovered.current=null },
     }
-  }, [enabled,camera,gl,controls,scene,equipment])
+  }, [enabled,localPlayer,camera,gl,controls,scene,equipment])
   useEffect(() => {
     const up=(e:PointerEvent)=>{if(drag.current?.pointer===e.pointerId){api.move(e);api.release(false)}}
     const cancel=()=>api.release(true)
