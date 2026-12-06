@@ -29,9 +29,11 @@ function atlasCard(source: HTMLImageElement, rect: readonly number[], title: str
   return { map, url: canvas.toDataURL(), title, sample, aspect: canvas.width / canvas.height }
 }
 
-/** Approved component artwork, including the compact portrait reaction set. */
+/** Approved component artwork, including the compact portrait reaction set.
+ * Missing sheet images are skipped so callers can load a priority subset first.
+ */
 export function createComponentAssets(sheets: Record<string, HTMLImageElement>): Record<string, HeroCardAsset> {
-  return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect).map(c => {
+  return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect && sheets[c.sheet]).map(c => {
     const asset = c.category === 'Weapons' ? weaponCard(sheets[c.sheet!], c) : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined, ['Gladiators', 'Armor', 'Reactions', 'Tactics'].includes(c.category), c.category === 'Armor' ? [1070, 1470] : undefined)
     if (c.category === 'Gladiators') {
       const canvas = asset.map.image as HTMLCanvasElement
@@ -40,10 +42,13 @@ export function createComponentAssets(sheets: Record<string, HTMLImageElement>):
       asset.url = canvas.toDataURL()
     }
     if (c.category === 'Armor') {
-      const canvas = asset.map.image as HTMLCanvasElement
-      applyEquipmentLaurels(canvas, sheets['weapon-gladius-matched'], c.title)
-      asset.map.needsUpdate = true
-      asset.url = canvas.toDataURL()
+      const laurelSource = sheets['weapon-gladius-matched']
+      if (laurelSource) {
+        const canvas = asset.map.image as HTMLCanvasElement
+        applyEquipmentLaurels(canvas, laurelSource, c.title)
+        asset.map.needsUpdate = true
+        asset.url = canvas.toDataURL()
+      }
     }
     return [c.id, asset]
   }))

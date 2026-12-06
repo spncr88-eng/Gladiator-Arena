@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
@@ -290,7 +290,10 @@ export function GladiatorMesh({
         if (!drag.current) document.body.style.cursor = 'auto'
       }}>
       <group rotation={[0, yaw, 0]}>
-        <GladiatorModel url={modelUrl} opacity={opacity} />
+        {/* Per-miniature Suspense: one slow hero.glb must not blank the whole arena. */}
+        <Suspense fallback={<GladiatorPlaceholder opacity={opacity} />}>
+          <GladiatorModel url={modelUrl} opacity={opacity} />
+        </Suspense>
       </group>
       {!gladiator.defeated && <>
         <group ref={shadow}>
@@ -298,6 +301,22 @@ export function GladiatorMesh({
             far={0.5} resolution={512} frames={1} color="#100a06" />
         </group>
       </>}
+    </group>
+  )
+}
+
+/** Stand-in base while a hero.glb streams in — keeps the hex readable and draggable. */
+function GladiatorPlaceholder({ opacity }: { opacity: number }) {
+  return (
+    <group>
+      <mesh position={[0, 0.04, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.28, 0.32, 0.08, 20]} />
+        <meshStandardMaterial color="#6b5a48" transparent={opacity < 1} opacity={opacity} roughness={0.9} metalness={0.05} />
+      </mesh>
+      <mesh position={[0, 0.28, 0]} castShadow>
+        <capsuleGeometry args={[0.14, 0.28, 6, 12]} />
+        <meshStandardMaterial color="#8a7864" transparent={opacity < 1} opacity={opacity} roughness={0.85} />
+      </mesh>
     </group>
   )
 }

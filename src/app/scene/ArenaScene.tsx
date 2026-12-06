@@ -23,6 +23,7 @@ import { DiceSizeReference } from './D8SizeComparison'
 import { CharacterMats } from './CharacterMats'
 import { CombatTurnCards } from './CombatTurnCards'
 import { TacticsTableCards } from './TacticsTableCards'
+import { DeferredMount } from './DeferredMount'
 import {
   TableDiceStation,
   type DiceStationState,
@@ -174,35 +175,41 @@ export function ArenaScene({
 
       <DiceBoxProvider enabled={!automated}><TabletopPieces enabled={!automated} localPlayer={localPlayer}>
       <TableSurface />
-      <DiceSizeReference/>
-      <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
-      <Suspense fallback={null}><CombatTurnCards/></Suspense>
-      {!automated&&<Suspense fallback={null}><TacticsTableCards localPlayer={localPlayer}/></Suspense>}
-
+      {/* Critical path: floor tiles first so the table is interactive while walls/boards stream in. */}
       <Suspense fallback={null}>
-
         <HexBoard legalHexes={automated && state.activeGladiatorId ? legalMoves(state, state.activeGladiatorId) : []}
           onHexClick={hex => { if (automated && state.activeGladiatorId) onPlace(state.activeGladiatorId, hex) }} unlit={stoneUnlit} />
-        <ArenaPerimeter unlit={stoneUnlit} />
-        <ArenaTerrain unlit={stoneUnlit} />
-        {state.gladiators.map((g) => (
-          <GladiatorMesh
-            key={g.id}
-            gladiator={g}
-            miniature={miniatures?.[g.team]}
-            selected={state.selectedId === g.id}
-            onSelect={onSelect}
-            onHover={onHoverGladiator}
-            motion={automated ? undefined : motion}
-            onPlace={onFreePlace}
-            worldPosition={automated ? undefined : g.tabletopPosition}
-            allowDrag={!automated}
-            faceWorld={automated ? faceById.get(g.id) ?? null : null}
-            yawOffset={yawOffsets[g.id] ?? 0}
-          />
-        ))}
-        {automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}
       </Suspense>
+      <Suspense fallback={null}><ArenaTerrain unlit={stoneUnlit} /></Suspense>
+      {/* ~58MB perimeter — own boundary so it cannot block hexes or miniatures. */}
+      <Suspense fallback={null}><ArenaPerimeter unlit={stoneUnlit} /></Suspense>
+      {state.gladiators.map((g) => (
+        <GladiatorMesh
+          key={g.id}
+          gladiator={g}
+          miniature={miniatures?.[g.team]}
+          selected={state.selectedId === g.id}
+          onSelect={onSelect}
+          onHover={onHoverGladiator}
+          motion={automated ? undefined : motion}
+          onPlace={onFreePlace}
+          worldPosition={automated ? undefined : g.tabletopPosition}
+          allowDrag={!automated}
+          faceWorld={automated ? faceById.get(g.id) ?? null : null}
+          yawOffset={yawOffsets[g.id] ?? 0}
+        />
+      ))}
+
+      {/* Secondary: player boards pull ~80MB of card-sheet PNGs; defer past first paint. */}
+      <DeferredMount delayMs={50}>
+        <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
+      </DeferredMount>
+      <DeferredMount delayMs={120}>
+        <Suspense fallback={null}><CombatTurnCards/></Suspense>
+        {!automated && <Suspense fallback={null}><TacticsTableCards localPlayer={localPlayer}/></Suspense>}
+        <Suspense fallback={null}>{automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}</Suspense>
+        <DiceSizeReference/>
+      </DeferredMount>
 
       <TabletopControls onFineRotate={onFineRotate} onCancel={onCancel}/>
       <OrbitControls
