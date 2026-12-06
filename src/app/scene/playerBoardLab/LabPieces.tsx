@@ -60,7 +60,7 @@ export function SampleCube({ x, z, kind }: { x: number; z: number; kind: 'stamin
   const scale = 1.65
   return <RoundedBox args={[RESOURCE_CUBE.edge * scale, RESOURCE_CUBE.edge * scale, RESOURCE_CUBE.edge * scale]} radius={RESOURCE_CUBE.bevel * scale} smoothness={2}
     position={[x, SURFACE + 0.07 + RESOURCE_CUBE.edge * scale / 2, z]} castShadow receiveShadow>
-    <meshPhysicalMaterial color={kind === 'stamina' ? '#ffb600' : '#790fc0'} roughness={0.3} metalness={0.05} clearcoat={0.3} clearcoatRoughness={0.25} />
+    <meshPhysicalMaterial color={kind === 'stamina' ? '#e87524' : '#790fc0'} roughness={0.3} metalness={0.05} clearcoat={0.3} clearcoatRoughness={0.25} />
   </RoundedBox>
 }
 export function SampleDie({ color, x, z, index }: { color: DieColor; x: number; z: number; index: number }) {

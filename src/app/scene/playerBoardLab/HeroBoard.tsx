@@ -1,3 +1,5 @@
+import { characterSheet, CONDITIONING_ORANGE } from './characterSheet'
+import { engravingTexture } from './heroAssets'
 import { attachCardBacks, CARD_BACK_URL } from './cardBacks'
 import { useEffect, useMemo } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
@@ -59,10 +61,27 @@ function Card({ slot, asset, onInspect, inspectionId = slot.id }: {
   </group>
 }
 
+function StaminaMaximum({ x, z }: { x: number; z: number }) {
+  const outline = useMemo(() => {
+    const shape = new THREE.Shape()
+    shape.moveTo(-.21, -.19); shape.lineTo(.21, -.19); shape.lineTo(.21, .19); shape.lineTo(-.21, .19); shape.closePath()
+    const hole = new THREE.Path()
+    hole.moveTo(-.18, -.16); hole.lineTo(-.18, .16); hole.lineTo(.18, .16); hole.lineTo(.18, -.16); hole.closePath()
+    shape.holes.push(hole)
+    return new THREE.ShapeGeometry(shape)
+  }, [])
+  const label = useMemo(() => engravingTexture('MAX'), [])
+  useEffect(() => () => { outline.dispose(); label.dispose() }, [outline, label])
+  return <group name="Current_stamina_maximum" position={[x, HERO.trayFloorY + .006, z]}>
+    <mesh geometry={outline} rotation={[-Math.PI / 2, 0, 0]}><meshStandardMaterial color={CONDITIONING_ORANGE} emissive={CONDITIONING_ORANGE} emissiveIntensity={.35} roughness={.5}/></mesh>
+    <mesh position={[0, .002, .13]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[.25, .09]}/><meshBasicMaterial map={label} transparent depthWrite={false}/></mesh>
+  </group>
+}
+
 function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' }) {
   return <RoundedBox args={[HERO.cubeEdge, HERO.cubeEdge, HERO.cubeEdge]} radius={0.006} smoothness={2}
     position={[x, HERO.trayFloorY + HERO.cubeEdge / 2 + 0.001, z]} castShadow receiveShadow>
-    <meshPhysicalMaterial color={kind === 'stamina' ? '#c99a18' : '#694285'} roughness={0.78} metalness={0}
+    <meshPhysicalMaterial color={kind === 'stamina' ? CONDITIONING_ORANGE : '#694285'} roughness={0.78} metalness={0}
       clearcoat={0} ior={1.45} specularIntensity={0.18} envMapIntensity={0.12} />
   </RoundedBox>
 }
@@ -70,6 +89,9 @@ function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' 
 export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples', resourceCubes = true }: {
   resourceCubes?: boolean; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; surface?: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'
 }) {
+  const sheet = characterSheet(s)
+  const strength = s.training.includes('training-strength')
+  const focusTraining = s.training.includes('training-focus')
   const back = useTexture(CARD_BACK_URL)
   const sand = useTexture(HERO_ASSET + (surface === 'parchment' || surface === 'sand' ? 'ornate-sand-deck.png' : 'ornate-sand-' + surface + '.png'))
   const approved = useTexture(HERO_ASSET + 'ornate-approved.png').image as HTMLImageElement
@@ -118,11 +140,12 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
       <OrnatePocket source={approved} id={track.id === 'gladiator' ? 'gladiator-dice' : track.id} theme={s.theme} rect={track} wells />
       {track.kind === 'dice' && diePositions(track).map((p, i) => <OrnateWell key={`well-${i}`} {...p} map={materials.dieWell} width={0.39} depth={0.48} />)}
       {track.kind === 'dice'
-        ? s.populated && diePositions(track).slice(0, shownCount(track, s.progression)).map((p, i) => <ComponentDie key={i} {...p} index={i} diameter={HERO.diceDiameter} floor={HERO.trayFloorY}
-          id={track.id === 'gladiator' ? s.blueDie : POOLS[track.id][i % POOLS[track.id].length]} />)
+        ? s.populated && diePositions(track).slice(0, shownCount(track, s.progression) + ((track.id === 'power' && strength) || (track.id === 'gladiator' && focusTraining) ? 1 : 0)).map((p, i) => <ComponentDie key={i} {...p} index={i} diameter={HERO.diceDiameter} floor={HERO.trayFloorY}
+          id={track.id === 'power' && strength && i === Math.min(9, shownCount(track, s.progression)) ? 'conditioning-strength' : track.id === 'gladiator' ? (focusTraining && i === Math.min(9, shownCount(track, s.progression)) ? 'concentration' : s.blueDie) : POOLS[track.id][i % POOLS[track.id].length]} />)
         : cubePositions(track).map((p, i) => <group key={i}>
           <OrnateWell {...p} map={materials.cubeWell} width={0.43} depth={0.39} />
-          {resourceCubes && s.populated && i < shownCount(track, s.progression) && <Cube {...p} kind={track.kind === 'stamina' ? 'stamina' : 'focus'} />}
+          {resourceCubes && track.kind === 'stamina' && i === sheet.stamina.max - 1 && <StaminaMaximum {...p} />}
+          {resourceCubes && s.populated && i < (track.kind === 'stamina' ? sheet.stamina.current : shownCount(track, s.progression)) && <Cube {...p} kind={track.kind === 'stamina' ? 'stamina' : 'focus'} />}
         </group>)}
     </group>)}
     <OrnateReactionsLabel source={approved} rect={layout.reactions} />

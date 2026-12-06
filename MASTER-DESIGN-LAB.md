@@ -25,3 +25,7 @@ All original worktrees, generated variants, untracked files and source models re
 Run npm run dev:master here. Use npm test and npm run build after code integration. Refresh asset-manifest.json hashes after an approved asset change. Commit narrowly on codex/master-design-lab and push to the same branch; never force-push. Do not auto-promote the review page's local checkbox selections.
 
 Master board settings use a separate browser storage key; old browser settings remain untouched. Use the same 127.0.0.1:5200 address for a consistent browser origin.
+
+## Conditioning and character stamina
+
+Focus, Strength and Max Stamina are in Conditioning. Focus dice and Strength-granted Power dice use orange; weapon Power dice retain their red finish. Stamina cubes are orange. The character sheet totals explicit character, equipment and training capacity bonuses. Current roster capacity is 4; Max Stamina adds 2. Cost reductions and recovery do not increase maximum stamina. Spending stamina removes cubes but leaves the outlined MAX space at capacity. Character-sheet selections are saved with the lab settings; these controls do not mutate live match state.

@@ -58,7 +58,7 @@ export const CATALOG: ComponentSpec[] = [
 {"id":"training-axe","title":"Axe Mastery","category":"Training","text":["Approved card artwork.","Add 1 Axe Mastery die to your character."],"imageUrl":"/approved/training/axe-mastery-training-v7.png"},
 {"id":"training-dagger","title":"Dagger Mastery","category":"Training","text":["Approved card artwork.","Add 1 Dagger Mastery die to your character."],"imageUrl":"/approved/training/dagger-ludus-option-2.png"},
 {"id":"training-blunt","title":"Blunt Mastery","category":"Training","text":["Approved card artwork.","Add 1 Blunt Mastery die to your character."],"imageUrl":"/approved/training/blunt-ludus-option-5.png"},
-{"id":"training-max-stamina","staminaBonus":2,"title":"Max Stamina","category":"Conditioning","text":["Conditioning card.","Increase your maximum Stamina by 2."],"imageUrl":"/approved/training/max-stamina-conditioning-v5.png"},
+{"id":"training-max-stamina","staminaBonus":2,"title":"Max Stamina","category":"Conditioning","text":["Conditioning card.","Increase your maximum Stamina by 2."],"imageUrl":"/approved/training/max-stamina-conditioning-v4.png"},
 {"id":"training-strength","title":"Strength","category":"Conditioning","text":["Approved card artwork.","Add 1 Power die to your character."],"imageUrl":"/approved/training/strength-conditioning-v2.png"},
 {"id":"training-focus","title":"Focus","category":"Conditioning","text":["Approved card artwork.","Add 1 Focus die to your character."],"imageUrl":"/approved/training/focus-conditioning-v3.png"},
 

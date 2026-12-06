@@ -1,3 +1,4 @@
+import { TRAINING_CHOICES, characterSheet } from './characterSheet'
 import type { MatAccent } from '../characterMatMaterial'
 import { createHeroLayout, HERO } from './heroLayout'
 
@@ -16,13 +17,14 @@ export const EQUIPMENT = ['helmet', 'shield', 'cuirass', 'weapon', 'greaves'] as
 export type Settings = {
   width: number; depth: number; cardWidth: number; cardRatio: number; spacing: number
   elevation: number; azimuth: number; distance: number; targetX: number; targetZ: number
+  training: string[]; staminaSpent: number;
   gladiator: string; reactionSet: 'defensive' | 'advanced'; blueDie: 'endurance' | 'concentration' | 'adrenaline' | 'brawling';
   theme: MatAccent; populated: boolean; weapon: WeaponId; offhand: WeaponId | 'shield'; progression: Progression
 }
 export function defaults(id: LayoutId): Settings {
   return { width: PRESETS[id].width, depth: PRESETS[id].depth, cardWidth: 1.2, cardRatio: 1.5,
     spacing: 0.18, elevation: id === 'hero' ? 58 : 64, azimuth: 0, distance: id === 'imperial' ? 18 : 20,
-    targetX: 0, targetZ: 0, gladiator: 'varro', reactionSet: 'defensive', blueDie: 'endurance', theme: 'red', populated: true, weapon: 'gladius', offhand: 'dagger', progression: 'starting',
+    targetX: 0, targetZ: 0, training: [], staminaSpent: 0, gladiator: 'varro', reactionSet: 'defensive', blueDie: 'endurance', theme: 'red', populated: true, weapon: 'gladius', offhand: 'dagger', progression: 'starting',
     ...(id === 'hero' ? { cardRatio: HERO.equipmentMm.height / HERO.equipmentMm.width } : {}) }
 }
 export const LIMITS = {
@@ -47,6 +49,9 @@ export function sanitizeSettings(id: LayoutId, input: unknown): Settings {
   if (['varro','felix','decimus','titus','cassius','livia','brutus','talon'].includes(String(data.gladiator))) settings.gladiator = String(data.gladiator)
   if (data.reactionSet === 'advanced') settings.reactionSet = 'advanced'
   if (['endurance','concentration','adrenaline','brawling'].includes(String(data.blueDie))) settings.blueDie = data.blueDie as Settings['blueDie']
+  const training = data.training
+  if (Array.isArray(training)) settings.training = TRAINING_CHOICES.filter(c => training.includes(c.id)).map(c => c.id)
+  if (typeof data.staminaSpent === 'number' && Number.isFinite(data.staminaSpent)) settings.staminaSpent = Math.max(0, Math.min(characterSheet(settings).stamina.max, Math.floor(data.staminaSpent)))
   if (id === 'hero') {
     settings.width = PRESETS.hero.width; settings.depth = PRESETS.hero.depth
     settings.cardWidth = 1.2; settings.cardRatio = HERO.equipmentMm.height / HERO.equipmentMm.width; settings.spacing = 0.18
