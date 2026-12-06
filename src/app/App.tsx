@@ -68,7 +68,7 @@ export default function App() {
   }, [mode])
 
   const onSelect = useCallback(
-    (id: string) => setState(s => ({ ...s, selectedId: id })),
+    (id: string) => setState(s => s.selectedId === id ? s : { ...s, selectedId: id }),
     [],
   )
   const onClearSelection = useCallback(
