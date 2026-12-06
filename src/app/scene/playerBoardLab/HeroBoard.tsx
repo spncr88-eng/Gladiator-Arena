@@ -16,6 +16,7 @@ import { OrnatePocket, OrnateWell, OrnateReactionsLabel, OrnateCrest, ornateCrop
 import { ornateMaterial } from './ornateMaterial'
 import type { CardPreview } from './LabScene'
 import { CATALOG, COMPONENT_ROOT, SHEETS } from './componentCatalog'
+import { AttackToken } from './AttackToken'
 import { ComponentDie } from './ComponentPieces'
 
 // One texture set shared by the four arena boards and library in this page.
@@ -146,7 +147,7 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
         ? s.populated && (player && ['attack','power','defense'].includes(track.id)
           ? [...suppliedDice.filter(d=>d.track===track.id), ...(track.id==='power'&&strength?[{key:'training-strength',color:'conditioning-strength',track:'power'}]:[])].slice(0,10)
           : diePositions(track).slice(0,shownCount(track,s.progression)+((track.id==='gladiator'&&focusTraining)||(track.id==='power'&&strength)?1:0)).map((_,i)=>({key:track.id+':'+i,color:track.id==='power'&&strength&&i===Math.min(9,shownCount(track,s.progression))?'conditioning-strength':track.id==='gladiator'?(focusTraining&&i===Math.min(9,shownCount(track,s.progression))?'concentration':s.blueDie):POOLS[track.id][i%POOLS[track.id].length]}))
-        ).map((die,i)=>{const p=diePositions(track)[i];return <TabletopPiece key={die.key} dieTrack={track.id} position={[p.x,HERO.trayFloorY,p.z]}><ComponentDie index={i} diameter={HERO.diceDiameter} id={die.color}/></TabletopPiece>})
+        ).map((die,i)=>{const p=diePositions(track)[i];return <TabletopPiece key={die.key} dieTrack={track.id} position={[p.x,HERO.trayFloorY,p.z]}>{['attack','power'].includes(track.id) && ['white','black','red','conditioning-strength'].includes(die.color) ? <AttackToken id={die.color}/> : <ComponentDie index={i} diameter={HERO.diceDiameter} id={die.color}/>}</TabletopPiece>})
         : cubePositions(track).map((p, i) => <group key={i}>
           <OrnateWell {...p} map={materials.cubeWell} width={0.43} depth={0.39} />
           {track.kind === 'stamina' && i === sheet.stamina.max - 1 && <StaminaMaximum {...p} />}
