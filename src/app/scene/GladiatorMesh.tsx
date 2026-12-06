@@ -17,6 +17,8 @@ type Props = {
   gladiator: GladiatorState
   selected: boolean
   onSelect: (id: string) => void
+  /** Hover target for Q/E and Shift+wheel rotate — no click/select required. */
+  onHover?: (id: string | null) => void
   motion?: TabletopMotion
   worldPosition?: { x: number; z: number }
   /** Exact tabletop drop, without hex snapping. */
@@ -130,7 +132,7 @@ type OrbitLike = { enabled: boolean }
 const typing = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || !!target.closest('input, textarea, select, [role="textbox"], [role="dialog"]'))
 
 export function GladiatorMesh({
-  gladiator, allowDrag = true, selected, onSelect, onPlace,
+  gladiator, allowDrag = true, selected, onSelect, onHover, onPlace,
   worldPosition, motion, faceWorld, yawOffset, miniature,
 }: Props) {
   const group = useRef<THREE.Group>(null)
@@ -277,8 +279,16 @@ export function GladiatorMesh({
 
   return (
     <group ref={group} userData={{tabletopPiece:true}} onPointerDown={handlePointerDown}
-      onPointerOver={() => { if (!gladiator.defeated && !drag.current) document.body.style.cursor = allowDrag ? 'grab' : 'pointer' }}
-      onPointerOut={() => { if (!drag.current) document.body.style.cursor = 'auto' }}>
+      onPointerEnter={(event) => {
+        event.stopPropagation()
+        if (gladiator.defeated) return
+        onHover?.(gladiator.id)
+        if (!drag.current) document.body.style.cursor = allowDrag ? 'grab' : 'pointer'
+      }}
+      onPointerLeave={() => {
+        onHover?.(null)
+        if (!drag.current) document.body.style.cursor = 'auto'
+      }}>
       <group rotation={[0, yaw, 0]}>
         <GladiatorModel url={modelUrl} opacity={opacity} />
       </group>

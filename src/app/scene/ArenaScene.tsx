@@ -42,6 +42,8 @@ type Props = {
   onBoardCards?: (cards: CardPreview[]) => void
   onInspectCard?: (id: string) => void
   onSelect: (id: string) => void
+  /** Hovered miniature id for rotate shortcuts (no click required). */
+  onHoverGladiator?: (id: string | null) => void
   onClearSelection: () => void
   onPlace: (id: string, hex: HexCoord) => void
   onFreePlace: (id: string, position: { x: number; z: number }, resolved?: TablePositions) => void
@@ -64,6 +66,7 @@ export function ArenaScene({
   onBoardCards,
   onInspectCard,
   onSelect,
+  onHoverGladiator,
   onClearSelection,
   onPlace,
   onFreePlace,
@@ -189,6 +192,7 @@ export function ArenaScene({
             miniature={miniatures?.[g.team]}
             selected={state.selectedId === g.id}
             onSelect={onSelect}
+            onHover={onHoverGladiator}
             motion={automated ? undefined : motion}
             onPlace={onFreePlace}
             worldPosition={automated ? undefined : g.tabletopPosition}

@@ -73,6 +73,9 @@ export default function App() {
   const [state, setState] = useSharedState<GameState>('game',() => createInitialState())
   /** Board-mode selection stays local so grabbing a miniature does not POST the full game cell. */
   const [boardSelectedId, setBoardSelectedId] = useState<string | null>(null)
+  /** Pointer-over miniature for Q/E and Shift+wheel rotate (hover wins; no click). */
+  const hoveredGladiatorId = useRef<string | null>(null)
+  const onHoverGladiator = useCallback((id: string | null) => { hoveredGladiatorId.current = id }, [])
   /** Playtest miniature yaw offsets (radians) by gladiator id. */
   const [yawOffsets, setYawOffsets] = useSharedState<Record<string, number>>('yaw',{})
   const [diceStation, setDiceStation] = useState<DiceStationState | null>(null)
@@ -147,24 +150,27 @@ export default function App() {
 
   useEffect(() => {
     const rotate = (event: KeyboardEvent) => {
-      if (mode !== 'board' || !boardSelectedId || inspectCard || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      if (mode !== 'board' || inspectCard || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return
       const direction = event.key.toLowerCase() === 'q' ? -1 : event.key.toLowerCase() === 'e' ? 1 : 0
       if (!direction) return
+      const id = hoveredGladiatorId.current
+      if (!id) return
       event.preventDefault()
-      const id = boardSelectedId
+      // Match SelectionPanel ↺/↻ step (60°).
       setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + direction * Math.PI / 3 }))
     }
     window.addEventListener('keydown', rotate)
     return () => window.removeEventListener('keydown', rotate)
-  }, [mode, boardSelectedId, inspectCard])
+  }, [mode, inspectCard])
 
   const fineRotate = useCallback((angle: number) => {
-    if (mode !== 'board' || !boardSelectedId || inspectCard) return
-    const id = boardSelectedId
+    if (mode !== 'board' || inspectCard) return
+    const id = hoveredGladiatorId.current
+    if (!id) return
     setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + angle }))
-  }, [mode, boardSelectedId, inspectCard])
+  }, [mode, inspectCard])
   const cancelAction = useCallback(() => { setInspectCard(null); onClearSelection() }, [onClearSelection])
 
   const tableState = { ...viewState, gladiators: viewState.gladiators.map(g => {
@@ -223,6 +229,7 @@ export default function App() {
             state={viewState}
             automated={mode === 'automated'}
             onSelect={onSelect}
+            onHoverGladiator={onHoverGladiator}
             onClearSelection={onClearSelection}
             onPlace={onPlace}
             onFreePlace={onFreePlace}
@@ -243,7 +250,7 @@ export default function App() {
               <p>Right-click card: equip to your selected color</p>
               <p>Drop near a matching slot on your selected board to snap into place</p>
               <p>Hold Z while dragging: lower to the board</p>
-              <p>Q / E: turn 60° · Shift + wheel: turn 5°</p>
+              <p>Hover miniature · Q / E: turn 60° · Shift + wheel: turn 5° (no click)</p>
               <p>Right drag: orbit · Middle drag / WASD: pan</p>
               <p>Wheel: zoom · Space: reset view · Escape: cancel</p>
             </div></details>
