@@ -1,3 +1,4 @@
+import { applyStaminaBadgeColor } from './staminaBadge'
 import * as THREE from 'three'
 import { applyCardSilhouette } from './cardSilhouette'
 import { applyEquipmentLaurels } from './equipmentLaurels'
@@ -32,6 +33,12 @@ function atlasCard(source: HTMLImageElement, rect: readonly number[], title: str
 export function createComponentAssets(sheets: Record<string, HTMLImageElement>): Record<string, HeroCardAsset> {
   return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect).map(c => {
     const asset = c.category === 'Weapons' ? weaponCard(sheets[c.sheet!], c) : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined, ['Gladiators', 'Armor', 'Reactions', 'Tactics'].includes(c.category), c.category === 'Armor' ? [1070, 1470] : undefined)
+    if (c.category === 'Gladiators') {
+      const canvas = asset.map.image as HTMLCanvasElement
+      applyStaminaBadgeColor(canvas, c.id, c.rect![2], c.rect![3])
+      asset.map.needsUpdate = true
+      asset.url = canvas.toDataURL()
+    }
     if (c.category === 'Armor') {
       const canvas = asset.map.image as HTMLCanvasElement
       applyEquipmentLaurels(canvas, sheets['weapon-gladius-matched'], c.title)

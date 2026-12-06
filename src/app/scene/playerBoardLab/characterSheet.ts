@@ -1,7 +1,7 @@
 import { BY_ID, CATALOG, type ComponentSpec } from './componentCatalog'
 import type { Settings } from './layout'
 
-export const CONDITIONING_ORANGE = '#e87524'
+export const STAMINA_YELLOW = '#c99a18'
 export const TRAINING_CHOICES = CATALOG.filter(c => c.category === 'Training' || c.category === 'Conditioning')
 
 /** Capacity bonuses are explicit data. Recovery and reduced action costs are not capacity. */

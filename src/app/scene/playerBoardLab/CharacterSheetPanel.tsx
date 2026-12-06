@@ -13,6 +13,6 @@ export function CharacterSheet({ settings, onChange }: { settings: Settings; onC
     </details>
     <label className="slider"><span>Available stamina <output>{stamina.current}</output></span><input aria-label="Available stamina" type="range" min={0} max={stamina.max} step={1} value={stamina.current} onChange={e => onChange({staminaSpent: stamina.max - Number(e.target.value)})}/></label>
     <button onClick={() => onChange({staminaSpent: 0})}>Restore stamina</button>
-    <p className="hint">The orange MAX outline stays at space {stamina.max}, even when stamina is spent.</p>
+    <p className="hint">The yellow MAX outline stays at space {stamina.max}, even when stamina is spent.</p>
   </section>
 }

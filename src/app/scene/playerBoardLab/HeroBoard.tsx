@@ -1,4 +1,4 @@
-import { characterSheet, CONDITIONING_ORANGE } from './characterSheet'
+import { characterSheet, STAMINA_YELLOW } from './characterSheet'
 import { engravingTexture } from './heroAssets'
 import { attachCardBacks, CARD_BACK_URL } from './cardBacks'
 import { useEffect, useMemo } from 'react'
@@ -73,7 +73,7 @@ function StaminaMaximum({ x, z }: { x: number; z: number }) {
   const label = useMemo(() => engravingTexture('MAX'), [])
   useEffect(() => () => { outline.dispose(); label.dispose() }, [outline, label])
   return <group name="Current_stamina_maximum" position={[x, HERO.trayFloorY + .006, z]}>
-    <mesh geometry={outline} rotation={[-Math.PI / 2, 0, 0]}><meshStandardMaterial color={CONDITIONING_ORANGE} emissive={CONDITIONING_ORANGE} emissiveIntensity={.35} roughness={.5}/></mesh>
+    <mesh geometry={outline} rotation={[-Math.PI / 2, 0, 0]}><meshStandardMaterial color={STAMINA_YELLOW} emissive={STAMINA_YELLOW} emissiveIntensity={.35} roughness={.5}/></mesh>
     <mesh position={[0, .002, .13]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[.25, .09]}/><meshBasicMaterial map={label} transparent depthWrite={false}/></mesh>
   </group>
 }
@@ -81,7 +81,7 @@ function StaminaMaximum({ x, z }: { x: number; z: number }) {
 function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' }) {
   return <RoundedBox args={[HERO.cubeEdge, HERO.cubeEdge, HERO.cubeEdge]} radius={0.006} smoothness={2}
     position={[x, HERO.trayFloorY + HERO.cubeEdge / 2 + 0.001, z]} castShadow receiveShadow>
-    <meshPhysicalMaterial color={kind === 'stamina' ? CONDITIONING_ORANGE : '#694285'} roughness={0.78} metalness={0}
+    <meshPhysicalMaterial color={kind === 'stamina' ? STAMINA_YELLOW : '#694285'} roughness={0.78} metalness={0}
       clearcoat={0} ior={1.45} specularIntensity={0.18} envMapIntensity={0.12} />
   </RoundedBox>
 }
