@@ -1,0 +1,2 @@
+Built-in image_gen. Asset: gold-1-v1.png. Reference: gold-2-v1.png.
+Create the matching 1 Gold version of this exact GOLD card. Change two overlapping coins to ONE single centered Roman gold coin with identical helmet/laurel embossing. Change "+2" to "+1". Change "Gain 2 gold." to "Gain 1 gold." Keep GOLD title, exact border, parchment, colors, typography sizes and positions, bottom medallion, rounded corners and transparency. No other changes. One complete card.

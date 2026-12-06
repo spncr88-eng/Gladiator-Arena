@@ -36,6 +36,11 @@
       "id": "max-stamina",
       "title": "Max Stamina",
       "path": "approved/training/max-stamina-conditioning-v5.png"
+    },
+    {
+      "id": "gold-2",
+      "title": "2 Gold",
+      "path": "approved/training/gold-2-v1.png"
     }
   ],
   "pendingTraining": [
@@ -1603,6 +1608,11 @@
       "path": "symbols/precision.svg",
       "sha256": "b52616827bc2c82694e51fa8e9906fd3c7e41e6d978d9a5738e09bfcef78f76a",
       "bytes": 1254
+    },
+    {
+      "path": "approved/training/gold-2-v1.png",
+      "sha256": "88fe0af9e88083aa0f8f8d469e1dd0ed5d5810abe29174cc29a1e5dbdc4f637e",
+      "bytes": 2717890
     }
   ],
   "approvedMiniatureDropSound": {
