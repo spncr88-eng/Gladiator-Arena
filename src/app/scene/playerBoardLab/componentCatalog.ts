@@ -58,6 +58,7 @@ export const CATALOG: ComponentSpec[] = [
 {"id":"training-axe","title":"Axe Mastery","category":"Training","text":["Approved training card artwork.","Add 1 Axe Mastery die to your character."],"imageUrl":"/approved/training/axe-mastery-training-v7.png"},
 {"id":"training-dagger","title":"Dagger Mastery","category":"Training","text":["Approved training card artwork.","Add 1 Dagger Mastery die to your character."],"imageUrl":"/approved/training/dagger-ludus-option-2.png"},
 {"id":"training-blunt","title":"Blunt Mastery","category":"Training","text":["Approved training card artwork.","Add 1 Blunt Mastery die to your character."],"imageUrl":"/approved/training/blunt-ludus-option-5.png"},
+{"id":"training-strength","title":"Strength","category":"Training","text":["Approved training card artwork.","Add 1 Power die to your character."],"imageUrl":"/approved/training/strength-training-v1.png"},
 {"id":"training-focus","title":"Focus","category":"Training","text":["Approved training card artwork.","Add 1 Focus die to your character."],"imageUrl":"/approved/training/focus-training-v2.png"},
 
   ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),

@@ -26,6 +26,11 @@
       "id": "focus",
       "title": "Focus",
       "path": "approved/training/focus-training-v2.png"
+    },
+    {
+      "id": "strength",
+      "title": "Strength",
+      "path": "approved/training/strength-training-v1.png"
     }
   ],
   "pendingTraining": [
@@ -53,6 +58,11 @@
       "path": "approved/training/focus-training-v2.png",
       "sha256": "b37efacb04181ff2101694245660ca126559822939c468861eefcadbeaa49afd",
       "bytes": 2738425
+    },
+    {
+      "path": "approved/training/strength-training-v1.png",
+      "sha256": "dbcfe3d84ac551545540ef417b54a890e50b7973fb8a376d33e4fe773a326725",
+      "bytes": 2785329
     },
     {
       "path": "approved/training/sword-mastery-training-v8.png",
