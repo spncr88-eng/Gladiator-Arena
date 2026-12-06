@@ -38,7 +38,7 @@ export function cubeSurface(x: number, z: number): { surfaceY: number; yaw: numb
 }
 
 /** Invalid or occupied targets return null, so the caller retains the last placement. */
-export function resourceCubeDrop(cube: ResourceCube, x: number, z: number, cubes: readonly ResourceCube[]): CubePosition | null {
+export function resourceCubeDrop(cube: ResourceCube, x: number, z: number, cubes: readonly ResourceCube[], player?: MatPlayer): CubePosition | null {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return null
   const half = RESOURCE_CUBE.edge / 2
   if (Math.abs(x) > TABLE.width / 2 - half - 0.025 || Math.abs(z) > TABLE.depth / 2 - half - 0.025) return null
@@ -48,10 +48,11 @@ export function resourceCubeDrop(cube: ResourceCube, x: number, z: number, cubes
   if (Math.abs(x - trayX) < TRAY.halfW * DICE_STATION_FRAME.scale + half + 0.12 &&
       Math.abs(z - trayZ) < TRAY.halfD * DICE_STATION_FRAME.scale + half + 0.12) return null
 
-  const nearest = RESOURCE_SLOTS.reduce((best, slot) =>
+  const available = player ? RESOURCE_SLOTS.filter(slot=>slot.player===player&&slot.kind===cube.kind&&!cubes.some(other=>other.id!==cube.id&&other.position.slot===slot.id)) : RESOURCE_SLOTS
+  const nearest = (available.length ? available : RESOURCE_SLOTS).reduce((best, slot) =>
     Math.hypot(x - slot.x, z - slot.z) < Math.hypot(x - best.x, z - best.z) ? slot : best)
   let result: CubePosition
-  if (Math.hypot(x - nearest.x, z - nearest.z) <= RESOURCE_CUBE.snapRadius) {
+  if (Math.hypot(x - nearest.x, z - nearest.z) <= (player ? 0.19 : RESOURCE_CUBE.snapRadius) && (!player || available.length > 0)) {
     if (nearest.kind !== cube.kind) return null
     result = { x: nearest.x, z: nearest.z, surfaceY: nearest.surfaceY, yaw: nearest.yaw, slot: nearest.id }
   } else {

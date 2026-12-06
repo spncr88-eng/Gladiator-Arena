@@ -1,5 +1,9 @@
-import { useCallback, useRef, useState } from 'react'
+import { PLAYER_COLORS, playerForColor, type PlayerColor } from './scene/tabletopEquipment'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
+import { applyPlayIntent, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
+import type { TablePositions } from './scene/tabletopMotion'
+import { placeMiniature } from './scene/freePlacement'
 import { useProgress } from '@react-three/drei'
 import type { GoldDistributionId, HexCoord, RedDistributionId } from '../data'
 import {
@@ -24,7 +28,8 @@ import { DiceTray } from './ui/DiceTray'
 import { PlaytestPanel } from './ui/PlaytestPanel'
 import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
-import { DiceFacePreview } from './ui/DiceFacePreview'
+import { DropSoundPicker } from './ui/DropSoundPicker'
+import { CardSoundPicker } from './ui/CardSoundPicker'
 
 import { tableSheets, selectedTableSheets, type TableSheets } from './scene/tableCharacterSheets'
 import { CharacterSheet } from './scene/playerBoardLab/CharacterSheetPanel'
@@ -53,12 +58,16 @@ export default function App() {
     try { return tableSheets(JSON.parse(localStorage.getItem('arena-character-sheets-v1') ?? '{}')) } catch { return tableSheets() }
   })
   const [sheetPlayer, setSheetPlayer] = useState<keyof TableSheets>('A')
-  const liveSheets = selectedTableSheets(sheets, miniatures)
+  const liveSheets = useMemo(() => selectedTableSheets(sheets, miniatures), [sheets, miniatures])
   const changeSheet = (patch: Partial<Settings>) => {
     const next = { ...sheets, [sheetPlayer]: sanitizeSettings('hero', { ...liveSheets[sheetPlayer], ...patch }) }
     setSheets(next)
     try { localStorage.setItem('arena-character-sheets-v1', JSON.stringify(next)) } catch { /* keep session */ }
   }
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const [playerColor,setPlayerColor]=useState<PlayerColor>(()=>{try{return PLAYER_COLORS[playerForColor(localStorage.getItem('arena-player-color-v1')??'green')]}catch{return 'green'}})
+  const chooseColor=(color:PlayerColor)=>{setPlayerColor(color);try{localStorage.setItem('arena-player-color-v1',color)}catch{/* Keep session selection. */}}
+  const [mode, setMode] = useState<PlayMode>('board')
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useState<GameState>(() => createInitialState())
   /** Playtest miniature yaw offsets (radians) by gladiator id. */
@@ -74,14 +83,14 @@ export default function App() {
 
   const dispatch = useCallback((intent: Parameters<typeof applyIntent>[1]) => {
     setState((s) => {
-      const result = applyIntent(s, intent, rngRef.current)
-      return result.ok ? result.state : s
+      const result = applyPlayIntent(s, mode, intent, rngRef.current)
+      return result.ok ? (intent.type === 'move' ? { ...result.state, gladiators: result.state.gladiators.map(g => g.id === intent.gladiatorId ? { ...g, tabletopPosition: undefined } : g) } : result.state) : s
     })
-  }, [])
+  }, [mode])
 
   const onSelect = useCallback(
-    (id: string) => dispatch({ type: 'select', id }),
-    [dispatch],
+    (id: string) => setState(s => s.selectedId === id ? s : { ...s, selectedId: id }),
+    [],
   )
   const onClearSelection = useCallback(
     () => dispatch({ type: 'select', id: null }),
@@ -125,41 +134,73 @@ export default function App() {
   )
 
   const onPlace = useCallback((id: string, hex: HexCoord) => {
-    setState((s) => {
-      const result = applyIntent(
-        s,
-        { type: 'place', gladiatorId: id, to: hex },
-        rngRef.current,
-      )
-      return result.ok ? result.state : s
-    })
-  }, [])
+    dispatch({ type: mode === 'board' ? 'place' : 'move', gladiatorId: id, to: hex })
+  }, [dispatch, mode])
+
+  const onFreePlace = useCallback((id: string, position: { x: number; z: number }, resolved?: TablePositions) => {
+    if (mode === 'board') setState(s => placeMiniature(s, id, position, resolved))
+  }, [mode])
+
+  useEffect(() => {
+    const rotate = (event: KeyboardEvent) => {
+      if (mode !== 'board' || !state.selectedId || inspectCard || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return
+      const direction = event.key.toLowerCase() === 'q' ? -1 : event.key.toLowerCase() === 'e' ? 1 : 0
+      if (!direction) return
+      event.preventDefault()
+      const id = state.selectedId
+      setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + direction * Math.PI / 3 }))
+    }
+    window.addEventListener('keydown', rotate)
+    return () => window.removeEventListener('keydown', rotate)
+  }, [mode, state.selectedId, inspectCard])
+
+  const fineRotate = useCallback((angle: number) => {
+    if (mode !== 'board' || !state.selectedId || inspectCard) return
+    const id = state.selectedId
+    setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + angle }))
+  }, [mode, state.selectedId, inspectCard])
+  const cancelAction = useCallback(() => { setInspectCard(null); onClearSelection() }, [onClearSelection])
 
   const tableState = { ...state, gladiators: state.gladiators.map(g => {
     const sheet = characterSheet(liveSheets[g.team])
     return { ...g, name: sheet.character.title, stamina: sheet.stamina.current, staminaMax: sheet.stamina.max }
   }) }
-  const selected = getSelectedGladiator(tableState)
+  const selected = getSelectedGladiator(mode === 'board' ? tableState : state)
 
   return (
     <div className="app-shell">
       <header className="top-bar">
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
-          Free tabletop placement · Seven D8 types · Red Option{' '}
-          {state.playtest.redDistribution}
+          {mode === 'board' ? `Board game · Playing as ${playerColor[0].toUpperCase()+playerColor.slice(1)}` : 'Automated · Experimental rules'}
         </p>
         <div className="header-actions">
+          <label style={{display:'flex',alignItems:'center',gap:6}}>Your color
+            <select aria-label="Your color" value={playerColor} onChange={e=>chooseColor(e.target.value as PlayerColor)}>
+              {Object.values(PLAYER_COLORS).map(color=><option key={color} value={color}>{color[0].toUpperCase()+color.slice(1)}</option>)}
+            </select>
+          </label>
+          <div className="play-mode-switch" role="group" aria-label="Play style">
+            {(['board', 'automated'] as const).map(value => <button key={value} aria-pressed={mode === value} onClick={() => {
+              if (value === 'automated') setState(resumeAutomation)
+              setMode(value)
+            }}>{value === 'board' ? 'Board game' : 'Automated (experimental)'}</button>)}
+          </div>
           <a href="/player-board-lab.html?layout=hero" target="_blank" rel="noreferrer">Design lab &amp; all components</a>
           <a href="/rulebook/START-HERE.html" target="_blank" rel="noreferrer">Rulebook</a>
+          <button className="reset-link" aria-expanded={toolsOpen} aria-controls="table-tools" onClick={() => setToolsOpen(open => !open)}>Table tools</button>
           <BackgroundMusic />
+          <DropSoundPicker />
+          <CardSoundPicker />
           <button
             type="button"
             className="reset-link"
             onClick={() => {
               const playtest = state.playtest
               rngRef.current = createMatchRng(Date.now() % 1_000_000)
-              setState({ ...createInitialState(), playtest: { ...playtest } })
+              setState({ ...createInitialState(), phase: mode === 'automated' ? 'initiative' : 'table', playtest: { ...playtest } })
             }}
           >
             Reset table
@@ -174,25 +215,54 @@ export default function App() {
       <div className="main-row">
         <div className="scene-wrap">
           <LoadingStatus/>
-          <ArenaScene sheets={liveSheets} miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
+          <ArenaScene sheets={liveSheets} localPlayer={playerForColor(playerColor)} miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
             state={state}
+            automated={mode === 'automated'}
             onSelect={onSelect}
             onClearSelection={onClearSelection}
             onPlace={onPlace}
+            onFreePlace={onFreePlace}
+            onFineRotate={fineRotate}
+            onCancel={cancelAction}
             yawOffsets={yawOffsets}
             stoneUnlit={stoneUnlit}
             diceStation={diceStation}
           />
         </div>
 
-        <div className="side-col">
-          <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
+        <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected}>
+          <div id="table-tools" hidden={!toolsOpen}>
+            <details className="tool-section"><summary>Controls</summary><div className="panel">
+              <p>Left click: select · Left drag: move pieces</p>
+              <p>Drag empty space: box select · Drag selection: move group · R: roll selected dice</p>
+              <p>F: flip hovered / selected card · Double-click: inspect</p>
+              <p>Right-click card: equip to your selected color</p>
+              <p>Drop near a matching slot on your selected board to snap into place</p>
+              <p>Hold Z while dragging: lower to the board</p>
+              <p>Q / E: turn 60° · Shift + wheel: turn 5°</p>
+              <p>Right drag: orbit · Middle drag / WASD: pan</p>
+              <p>Wheel: zoom · Space: reset view · Escape: cancel</p>
+            </div></details>
+            <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
           <section className="panel">
             <h2>Table character sheets</h2>
             <label>Player <select aria-label="Character sheet player" value={sheetPlayer} onChange={e => setSheetPlayer(e.target.value as keyof TableSheets)}>{Object.keys(sheets).map(p => <option key={p}>{p}</option>)}</select></label>
             {(['weapon', 'offhand'] as const).map(slot => <label key={slot} style={{display:'block',margin:'8px 0'}}>{slot === 'weapon' ? 'Main hand' : 'Offhand'} <select aria-label={slot === 'weapon' ? 'Main hand' : 'Offhand'} value={liveSheets[sheetPlayer][slot]} onChange={e => changeSheet({[slot]: e.target.value})}>{CATALOG.filter(c => c.category === 'Weapons' || (slot === 'offhand' && c.id === 'shield')).map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>)}
             <CharacterSheet settings={liveSheets[sheetPlayer]} onChange={changeSheet}/>
           </section>
+            <RosterPanel gladiators={state.gladiators} selectedId={state.selectedId} onSelect={onSelect}/>
+          </div>
+          {mode === 'automated' && <TurnPanel state={state} mode={mode} onIntent={dispatch} />}
+          {mode === 'board' && selected && <aside className="panel">
+            <h2>Manual adjustments · {selected.name}</h2>
+            {(['health', 'stamina'] as const).map(resource => <label className="stat-row" key={resource}>
+              {resource === 'health' ? 'Health' : 'Stamina'}
+              <input aria-label={'Manual ' + resource} type="number" min={0} max={resource === 'health' ? selected.healthMax : selected.staminaMax}
+                value={selected[resource]} onChange={event => { const value = event.target.valueAsNumber; if(resource==='stamina'){const next={...sheets,[selected.team]:sanitizeSettings('hero',{...liveSheets[selected.team],staminaSpent:Math.max(0,selected.staminaMax-value)})};setSheets(next);try{localStorage.setItem('arena-character-sheets-v1',JSON.stringify(next))}catch{}}else setState(s => adjustManualResource(s, mode, selected.id, resource, value)) }} />
+            </label>)}
+          </aside>}
+          <div hidden={!toolsOpen}>
+          <details className="tool-section"><summary>Dice rolls & abilities</summary>
           <PowerDiceBox
             playtest={state.playtest}
             onRedCount={onRedCount}
@@ -205,7 +275,8 @@ export default function App() {
             onGoldDistribution={onGoldDistribution}
             onStationChange={onDiceStationChange}
           />
-          <DiceFacePreview />
+          </details>
+          <details className="tool-section"><summary>Advanced dice settings</summary>
           <PlaytestPanel
             playtest={state.playtest}
             onDistribution={(d: RedDistributionId) =>
@@ -220,11 +291,17 @@ export default function App() {
             onSilverCount={onSilverCount}
             onGoldCount={onGoldCount}
           />
-          <DiceTray event={state.diceEvent} />
-          <TurnPanel state={state} />
-          <CombatPanel combat={state.lastCombat} />
+          </details>
+          <details className="tool-section"><summary>Match history</summary>
+            {state.diceEvent && <DiceTray event={state.diceEvent} />}
+            {state.lastCombat && <CombatPanel combat={state.lastCombat} />}
+            <CombatLog entries={state.log} />
+          </details>
+          </div>
+          {selected && <><button className="reset-link" onClick={onClearSelection}>Close fighter controls ×</button>
           <SelectionPanel
             selected={selected}
+            manualFacing={mode === 'board'}
             redDiceCount={state.playtest.redDiceCount}
             blueDiceCount={state.playtest.blueDiceCount}
             onRotate={(delta) => {
@@ -243,12 +320,7 @@ export default function App() {
               })
             }}
           />
-          <RosterPanel
-            gladiators={tableState.gladiators}
-            selectedId={state.selectedId}
-            onSelect={onSelect}
-          />
-          <CombatLog entries={state.log} />
+          </>}
         </div>
       </div>
     </div>

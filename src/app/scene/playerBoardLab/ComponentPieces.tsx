@@ -111,7 +111,7 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, stu
   },[spec,id,d6,woodVariant,armorIcon])
   useEffect(()=>()=>{const textures=new Set<THREE.Texture>();mats.forEach(m=>{for(const t of [m.map,m.bumpMap,m.roughnessMap])if(t)textures.add(t);m.dispose()});textures.forEach(t=>t.dispose())},[mats])
   useEffect(()=>()=>shape.geometry.dispose(),[shape])
-  return <mesh name={`${id}_${d6?'D6':'D8'}`} geometry={shape.geometry} material={mats} quaternion={pose.q} scale={scale} position={[x,pose.y,z]} castShadow receiveShadow />
+  return <mesh userData={{rollNormals:d6?[new THREE.Vector3(1,0,0),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,-1)]:shape.faceNormals}} name={`${id}_${d6?'D6':'D8'}`} geometry={shape.geometry} material={mats} quaternion={pose.q} scale={scale} position={[x,pose.y,z]} castShadow receiveShadow />
 }
 
 function PhysicalCard({url,backUrl,flipped=false}: {url:string;backUrl?:string;flipped?:boolean}) {

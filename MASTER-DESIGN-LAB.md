@@ -32,3 +32,11 @@ Focus, Strength and Max Stamina are in Conditioning. Focus dice and Strength-gra
 
 ## Main-table resource integration
 Open the main game at http://127.0.0.1:5200/ (also linked from the master home). Table character sheets now drive each board’s stamina cubes, yellow MAX marker, and available Focus. Each player’s loadout is saved separately from the Design Lab preview. Base stamina is 4; Max Stamina adds 2. Starting Focus remains undecided: the manual counter defaults to zero and is editable; special-move costs are not starting grants. Resource counters are manual tabletop bookkeeping; legacy combat automation remains separate.
+
+## Unified game integration — December 5
+
+Merged play-modes through bbd1015 into the Master baseline 45bf2aa. The current game is http://127.0.0.1:5200/?cam=table. Retains free miniature placement, collision/resistance, Q/E rotation, Z lowering, drag selection and group dice rolls, movable cards and cubes, F flips, active-player equipping/snapping, equipment dice, group-only golden outlines, and optimized drop/sound paths. F uses Single card flip; drops use Card stack set down; right-click equips use Card slide / pick up.
+
+Retains all eleven approved draft-card artworks, upright Mastery glyphs, orange Conditioning dice, yellow stamina badges/cubes/MAX markers, and independent character sheets. Resource count changes preserve existing loose-piece positions. The latest rulebook PDF and editable edition match the project Rulebook files. Training/Gold artwork being approved does not imply a completed automated draft or economy; those mechanics remain separate. The requested five additional Oath-style music tracks were not generated because that chat exhausted its credits; no missing files are represented as integrated.
+
+Reviewed the recent project chats for cards, Master assets/resources, reactions/boards, armor, miniature models, rulebooks, layout styles, asset release review, and music. Old worktrees and their uncommitted files remain preserved. Use the Master for future approved gameplay and design work.

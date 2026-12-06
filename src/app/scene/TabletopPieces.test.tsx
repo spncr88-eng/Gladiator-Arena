@@ -1,0 +1,137 @@
+/** @vitest-environment jsdom */
+import { afterEach, expect, it, vi } from 'vitest'
+import { cleanup, render, fireEvent } from '@testing-library/react'
+import * as THREE from 'three'
+import { TabletopPieces, useTabletopPieces } from './TabletopPieces'
+import type { ThreeEvent } from '@react-three/fiber'
+import { playMiniatureSetDownSound } from '../dice/diceSound'
+import { playCardActionSound } from '../dice/cardSound'
+vi.mock('../dice/cardSound',()=>({prepareCardSound:vi.fn(),playCardActionSound:vi.fn()}))
+let frame: (_: unknown, delta: number) => void
+vi.mock('@react-three/fiber',()=>({useThree:()=>view,useFrame:(fn:typeof frame)=>{frame=fn}}))
+vi.mock('../dice/diceSound',()=>({prepareTabletopAudio:vi.fn(),playMiniatureSetDownSound:vi.fn()}))
+const canvas=document.createElement('canvas')
+canvas.getBoundingClientRect=()=>({left:0,top:0,width:800,height:600,right:800,bottom:600,x:0,y:0,toJSON(){}})
+canvas.setPointerCapture=vi.fn();canvas.hasPointerCapture=()=>false
+const camera=new THREE.PerspectiveCamera(40,800/600,.1,100)
+camera.position.set(0,10,10);camera.lookAt(0,0,0);camera.updateMatrixWorld()
+const view={camera,gl:{domElement:canvas},controls:{enabled:true},scene:new THREE.Scene()}
+let api:ReturnType<typeof useTabletopPieces>
+function Probe(){api=useTabletopPieces();return null}
+function setup(enabled=true){
+  document.body.append(canvas)
+  render(<TabletopPieces enabled={enabled}><Probe/></TabletopPieces>)
+  const parent=new THREE.Group();parent.scale.setScalar(.42);parent.rotation.y=Math.PI/2;parent.position.set(3,0,2)
+  const root=new THREE.Group(),face=new THREE.Group();root.add(face);parent.add(root);root.position.set(1,.2,1);parent.updateMatrixWorld(true)
+  const start=(x=400,y=300)=>api!.start({button:0,pointerId:1,clientX:x,clientY:y,stopPropagation:vi.fn()} as unknown as ThreeEvent<PointerEvent>,{root,face,flippable:true})
+  return {root,face,start}
+}
+function pointer(type:string,x:number,y:number){const e=new MouseEvent(type,{clientX:x,clientY:y});Object.defineProperty(e,'pointerId',{value:1});window.dispatchEvent(e)}
+afterEach(()=>{cleanup();canvas.remove();vi.clearAllMocks();view.controls.enabled=true})
+it('flips only the selected card once per press and ignores typing and modifier shortcuts',()=>{
+  const {face,start}=setup();start();pointer('pointerup',400,300)
+  fireEvent.keyDown(window,{key:'f'});expect(face.rotation.z).toBe(0)
+  frame(null,.23);expect(face.rotation.z).toBeCloseTo(Math.PI/2);expect(face.position.y).toBeGreaterThan(.6);expect(face.position.x).toBeLessThan(0)
+  frame(null,.23);expect(face.rotation.z).toBe(Math.PI);expect(face.position.y).toBe(0);expect(playCardActionSound).toHaveBeenLastCalledWith('flip')
+  fireEvent.keyDown(window,{key:'f',repeat:true});expect(face.rotation.z).toBe(Math.PI)
+  fireEvent.keyDown(window,{key:'f',ctrlKey:true});expect(face.rotation.z).toBe(Math.PI)
+  const input=document.createElement('input');document.body.append(input);fireEvent.keyDown(input,{key:'f'});input.remove();expect(face.rotation.z).toBe(Math.PI)
+  fireEvent.keyDown(window,{key:'f'});frame(null,.23)
+  expect(face.rotation.z).toBeCloseTo(Math.PI/2);expect(face.position.x).toBeGreaterThan(0);expect(face.position.y).toBeGreaterThan(.6)
+  frame(null,.23);expect(face.rotation.z).toBe(0);expect(face.position.length()).toBe(0)
+})
+it('keeps a click stationary and cancels a drag under rotated, scaled board parents',()=>{
+  const {root,start}=setup(),initial=root.position.clone();start();pointer('pointerup',400,300)
+  expect(root.position.equals(initial)).toBe(true);expect(playMiniatureSetDownSound).not.toHaveBeenCalled()
+  start();pointer('pointermove',450,325);expect(root.position.equals(initial)).toBe(false);expect(view.controls.enabled).toBe(false)
+  fireEvent.keyDown(window,{key:'Escape'});expect(root.position.equals(initial)).toBe(true);expect(view.controls.enabled).toBe(true)
+  expect(playMiniatureSetDownSound).not.toHaveBeenCalled()
+})
+it('drops at the release coordinates on the table and sounds once',()=>{
+  const {root,start}=setup();start();pointer('pointerup',460,320)
+  expect(root.getWorldPosition(new THREE.Vector3()).y).toBeCloseTo(-.012)
+  expect(view.controls.enabled).toBe(true);expect(playCardActionSound).toHaveBeenCalledTimes(1)
+  expect(playMiniatureSetDownSound).not.toHaveBeenCalled();expect(playCardActionSound).toHaveBeenLastCalledWith('drop')
+  pointer('pointerup',460,320);expect(playCardActionSound).toHaveBeenCalledTimes(1)
+})
+it('does not grab or flip pieces in automated mode',()=>{
+  const {root,face,start}=setup(false),initial=root.position.clone();start();pointer('pointerup',460,320);fireEvent.keyDown(window,{key:'f'})
+  expect(root.position.equals(initial)).toBe(true);expect(face.rotation.z).toBe(0);expect(playMiniatureSetDownSound).not.toHaveBeenCalled()
+})
+
+it('flips a hovered card without first selecting it',()=>{
+  const {root,face}=setup()
+  api!.hover({root,face,flippable:true})
+  fireEvent.keyDown(window,{key:'f'});frame(null,.46)
+  expect(face.rotation.z).toBe(Math.PI)
+  api!.hover(null);fireEvent.keyDown(window,{key:'f'});frame(null,.46)
+  expect(face.rotation.z).toBe(Math.PI)
+})
+it('equips a card from a rotated parent into the green world slot',()=>{
+  const {root,face}=setup()
+  const piece={root,face,flippable:true,card:{key:'remote-gladius',component:'gladius',player:'A' as const,slot:'weapon'}}
+  const unregister=api!.register(piece)
+  api!.equip(piece)
+  expect(playCardActionSound).toHaveBeenLastCalledWith('equip')
+  const assigned=api!.equipment.snapshot().find(c=>c.key==='remote-gladius')!
+  expect(assigned.player).toBe('D');expect(assigned.slot).toBe('weapon')
+  const world=root.getWorldPosition(new THREE.Vector3())
+  expect(world.x).toBeCloseTo(.58*.42);expect(world.z).toBeCloseTo(10.8+.35*.42)
+  expect(new THREE.Vector3(0,0,1).applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion())).z).toBeCloseTo(1)
+  unregister()
+})
+
+it('switches equipment targets across all four colors without resetting existing assignments',()=>{
+  const view=render(<TabletopPieces enabled localPlayer="A"><Probe/></TabletopPieces>)
+  const parent=new THREE.Group(),root=new THREE.Group(),face=new THREE.Group();parent.add(root);root.add(face);parent.updateMatrixWorld(true)
+  const piece={root,face,flippable:true,card:{key:'switching-sword',component:'gladius',player:'A' as const,slot:'weapon'}}
+  const unregister=api!.register(piece)
+  for(const player of ['A','B','C','D'] as const){
+    const before=api!.equipment.snapshot()
+    view.rerender(<TabletopPieces enabled localPlayer={player}><Probe/></TabletopPieces>)
+    expect(api!.equipment.snapshot()).toBe(before)
+    api!.equip(piece)
+    expect(api!.equipment.snapshot().find(c=>c.key==='switching-sword')?.player).toBe(player)
+    const world=root.getWorldPosition(new THREE.Vector3())
+    if(player==='A')expect(world.x).toBeLessThan(-10)
+    if(player==='B')expect(world.x).toBeGreaterThan(10)
+    if(player==='C')expect(world.z).toBeLessThan(-10)
+    if(player==='D')expect(world.z).toBeGreaterThan(10)
+  }
+  unregister()
+})
+
+it('box-selects pieces and moves their formation together, with Escape restoring every piece',()=>{
+ setup()
+ const roots=[new THREE.Group(),new THREE.Group()]
+ const items=roots.map((root,i)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2));root.add(mesh);root.position.set(i*.7,0,0);view.scene.add(root);return {root,face:root,flippable:false}})
+ const unregister=items.map(p=>api!.register(p))
+ function down(x:number,y:number){const e=new MouseEvent('pointerdown',{bubbles:true,button:0,clientX:x,clientY:y});Object.defineProperty(e,'pointerId',{value:1});canvas.dispatchEvent(e)}
+ down(350,250);pointer('pointermove',470,350);pointer('pointerup',470,350)
+ const initial=roots.map(r=>r.position.clone())
+ api!.start({button:0,pointerId:1,clientX:400,clientY:300,stopPropagation:vi.fn()} as unknown as ThreeEvent<PointerEvent>,items[0])
+ pointer('pointermove',450,320)
+ expect(roots[0].position.x).not.toBe(initial[0].x)
+ expect(roots[1].position.x-roots[0].position.x).toBeCloseTo(.7)
+ expect(roots[1].position.z-roots[0].position.z).toBeCloseTo(0)
+ fireEvent.keyDown(window,{key:'Escape'})
+ roots.forEach((r,i)=>expect(r.position.toArray()).toEqual(initial[i].toArray()))
+ unregister.forEach(f=>f());roots.forEach(r=>view.scene.remove(r))
+})
+
+it('lets a piece claim the press before empty-space selection, regardless of canvas listener order',()=>{
+ const {root,start}=setup(),initial=root.position.clone()
+ // R3F can attach its canvas listener after the provider's effect.
+ const pieceDown=()=>start()
+ canvas.addEventListener('pointerdown',pieceDown)
+ try {
+  const e=new MouseEvent('pointerdown',{bubbles:true,button:0,clientX:400,clientY:300})
+  Object.defineProperty(e,'pointerId',{value:1});canvas.dispatchEvent(e)
+  pointer('pointermove',450,325)
+  expect(root.position.equals(initial)).toBe(false)
+  expect(document.body.querySelector<HTMLElement>('div[style*="9999"]')?.style.display).toBe('none')
+  pointer('pointerup',450,325)
+  expect(view.controls.enabled).toBe(true)
+  expect(playCardActionSound).toHaveBeenCalledTimes(1)
+ } finally {canvas.removeEventListener('pointerdown',pieceDown)}
+})

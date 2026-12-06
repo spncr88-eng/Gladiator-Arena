@@ -1660,6 +1660,76 @@
       "path": "approved/training/spear-mastery-upright-v1.png",
       "sha256": "1a562faae5e566de1e9dc5f85833d50bf885ae6e8fc0e9aa4a340db3f61880d0",
       "bytes": 2704695
+    },
+    {
+      "path": "audio/card-comparison/card-shuffle-07-SBA-300020573.mp3",
+      "sha256": "d9df20d0219bf6be0b1370caf709ef25d35672cc71c6d1ceea7965d47ab73977",
+      "bytes": 25200
+    },
+    {
+      "path": "audio/card-comparison/card-stack-set-down-poker-table-SBA-300156334.mp3",
+      "sha256": "4104959f4e7cfa546a219add2a467bdb28f55b945a48f29ce48bb5751044ce17",
+      "bytes": 11677
+    },
+    {
+      "path": "audio/card-comparison/credit-card-slide-pick-up-table-SBA-300120428.mp3",
+      "sha256": "07e35b127079d62a2716fc98a52f3a4e9ea1f5b9a4a81b327071e5d3177ab03e",
+      "bytes": 9587
+    },
+    {
+      "path": "audio/card-comparison/playing-card-single-flip-over-SBA-300131503.mp3",
+      "sha256": "ef7e6f055815c5ea55954ff602c47d131c358a85163f51c02f008df5e7e28cb6",
+      "bytes": 14777
+    },
+    {
+      "path": "audio/card-comparison/playing-cards-flip-off-top-card-SBA-300149345.mp3",
+      "sha256": "aaa30b1c867d8356c27b44022e3186b5584c433bb770d11593684e50abcc2080",
+      "bytes": 41945
+    },
+    {
+      "path": "audio/card-comparison/poker-card-flip-over-set-down-single-SBA-300120222.mp3",
+      "sha256": "9b47ee5577c81291d02c6db24c638e8212d93f9ada6bff9d86efb8a6f4ee3ed3",
+      "bytes": 22092
+    },
+    {
+      "path": "audio/drop-comparison/brush.mp3",
+      "sha256": "7f88fcacca1c9a1631f0698526f3d8f75b9f09320aa8e215cba51d24092f77a6",
+      "bytes": 13767
+    },
+    {
+      "path": "audio/drop-comparison/cinder.mp3",
+      "sha256": "f07da5397c127557e00d86e84c944db92b3e438fd23c82195d6da8e35aeec5c8",
+      "bytes": 14777
+    },
+    {
+      "path": "audio/drop-comparison/key.mp3",
+      "sha256": "32929ef75060420496a87de978eb1a1c5a8a8361d8f7b880e7af771f336b4129",
+      "bytes": 286137
+    },
+    {
+      "path": "audio/drop-comparison/pin.mp3",
+      "sha256": "2394332db7c3333d604fa8969df681ea1e93dc8adc6ac8e81aa78ef37dd23daa",
+      "bytes": 8552
+    },
+    {
+      "path": "audio/drop-comparison/plastic.mp3",
+      "sha256": "d782dee89995479889b28e0bb14443db455cfaca38aad33b1efe8bc4bb8b0eb7",
+      "bytes": 5394
+    },
+    {
+      "path": "audio/drop-comparison/wood2.mp3",
+      "sha256": "71ce6e25b732fbce3138eb68cac88e222aff36ddb3c012344a00374e9fa5e06f",
+      "bytes": 1153026
+    },
+    {
+      "path": "audio/drop-comparison/wood3.mp3",
+      "sha256": "e69988e58b4443cea62a1f1d7fdd7e84c433c0f608ba5f74744fa9732c41aaa5",
+      "bytes": 1151981
+    },
+    {
+      "path": "audio/drop-comparison/wood4.mp3",
+      "sha256": "b397e782bbcb16caec252a99e8ef37b4cb6a4c0a6881bc32eed0ac415f732e9e",
+      "bytes": 1151981
     }
   ],
   "approvedMiniatureDropSound": {
@@ -1672,5 +1742,11 @@
   "trainingRelease": {
     "approved": "2026-12-05",
     "count": 11
+  },
+  "cardActionSounds": {
+    "flip": "audio/card-comparison/playing-card-single-flip-over-SBA-300131503.mp3",
+    "drop": "audio/card-comparison/card-stack-set-down-poker-table-SBA-300156334.mp3",
+    "equip": "audio/card-comparison/credit-card-slide-pick-up-table-SBA-300120428.mp3",
+    "volumeDefault": 0.1
   }
 }

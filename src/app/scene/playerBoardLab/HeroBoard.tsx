@@ -1,5 +1,7 @@
 import { characterSheet, STAMINA_YELLOW } from './characterSheet'
 import { engravingTexture } from './heroAssets'
+import { equipmentDice, type Player } from '../tabletopEquipment'
+import { TabletopPiece, useEquipmentCards } from '../TabletopPieces'
 import { attachCardBacks, CARD_BACK_URL } from './cardBacks'
 import { useEffect, useMemo } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
@@ -46,19 +48,17 @@ export function HeroEnvironment() {
   return null
 }
 
-function Card({ slot, asset, onInspect, inspectionId = slot.id }: {
-  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']
+function Card({ slot, asset, onInspect, inspectionId = slot.id, player, cardSlot = slot.id }: {
+  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']; player?:Player; cardSlot?:string
 }) {
   const width = slot.width, depth = slot.depth
   const h = Math.min(depth, width / asset.aspect), w = h * asset.aspect
-  return <group name={`Card_${slot.label || asset.title}`} onClick={event => { event.stopPropagation(); if (event.delta < 4) onInspect(inspectionId) }}
-    onPointerOver={event => { event.stopPropagation(); document.body.style.cursor = 'zoom-in' }}
-    onPointerOut={() => { document.body.style.cursor = '' }}>
-    {asset.backMap && <mesh position={[slot.x, HERO.cardFloorY, slot.z]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.backMap} transparent alphaTest={0.1} roughness={0.8} /></mesh>}
-    <mesh position={[slot.x, HERO.cardFloorY + 0.001, slot.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+  return <TabletopPiece position={[slot.x, HERO.cardFloorY, slot.z]} flippable flipWidth={w} card={player?{key:`${player}:${cardSlot}`,component:String(inspectionId).replace("component:",""),player,slot:cardSlot}:undefined} onInspect={() => onInspect(inspectionId)}>
+    {asset.backMap && <mesh position={[0, -0.001, 0]} rotation={[Math.PI / 2, 0, Math.PI]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.backMap} transparent alphaTest={0.1} roughness={0.8} /></mesh>}
+    <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent alphaTest={0.1} roughness={0.80} metalness={0} />
     </mesh>
-  </group>
+  </TabletopPiece>
 }
 
 function StaminaMaximum({ x, z }: { x: number; z: number }) {
@@ -86,12 +86,15 @@ function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' 
   </RoundedBox>
 }
 
-export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples', resourceCubes = true }: {
+export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples', resourceCubes = true, player }: {
+  player?:Player;
   resourceCubes?: boolean; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; surface?: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'
 }) {
   const sheet = characterSheet(s)
   const strength = s.training.includes('training-strength')
   const focusTraining = s.training.includes('training-focus')
+  const equipped=useEquipmentCards()
+  const suppliedDice=player?equipmentDice(equipped,player):[]
   const back = useTexture(CARD_BACK_URL)
   const sand = useTexture(HERO_ASSET + (surface === 'parchment' || surface === 'sand' ? 'ornate-sand-deck.png' : 'ornate-sand-' + surface + '.png'))
   const approved = useTexture(HERO_ASSET + 'ornate-approved.png').image as HTMLImageElement
@@ -134,14 +137,16 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
     <OrnateCrest source={deck.image as HTMLImageElement} width={width} depth={depth} />
     {layout.cards.map(slot => <group key={slot.id}>
       <OrnatePocket source={approved} id={slot.id} theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
-      {s.populated && <Card slot={slot} asset={shown[slot.id]} inspectionId={'component:' + shownIds[slot.id]} onInspect={onInspect} />}
+      {s.populated && <Card player={player} slot={slot} asset={shown[slot.id]} inspectionId={'component:' + shownIds[slot.id]} onInspect={onInspect} />}
     </group>)}
     {layout.tracks.map(track => <group key={track.id}>
       <OrnatePocket source={approved} id={track.id === 'gladiator' ? 'gladiator-dice' : track.id} theme={s.theme} rect={track} wells />
       {track.kind === 'dice' && diePositions(track).map((p, i) => <OrnateWell key={`well-${i}`} {...p} map={materials.dieWell} width={0.39} depth={0.48} />)}
       {track.kind === 'dice'
-        ? s.populated && diePositions(track).slice(0, shownCount(track, s.progression) + ((track.id === 'power' && strength) || (track.id === 'gladiator' && focusTraining) ? 1 : 0)).map((p, i) => <ComponentDie key={i} {...p} index={i} diameter={HERO.diceDiameter} floor={HERO.trayFloorY}
-          id={track.id === 'power' && strength && i === Math.min(9, shownCount(track, s.progression)) ? 'conditioning-strength' : track.id === 'gladiator' ? (focusTraining && i === Math.min(9, shownCount(track, s.progression)) ? 'concentration' : s.blueDie) : POOLS[track.id][i % POOLS[track.id].length]} />)
+        ? s.populated && (player && ['attack','power','defense'].includes(track.id)
+          ? [...suppliedDice.filter(d=>d.track===track.id), ...(track.id==='power'&&strength?[{key:'training-strength',color:'conditioning-strength',track:'power'}]:[])].slice(0,10)
+          : diePositions(track).slice(0,shownCount(track,s.progression)+((track.id==='gladiator'&&focusTraining)||(track.id==='power'&&strength)?1:0)).map((_,i)=>({key:track.id+':'+i,color:track.id==='power'&&strength&&i===Math.min(9,shownCount(track,s.progression))?'conditioning-strength':track.id==='gladiator'?(focusTraining&&i===Math.min(9,shownCount(track,s.progression))?'concentration':s.blueDie):POOLS[track.id][i%POOLS[track.id].length]}))
+        ).map((die,i)=>{const p=diePositions(track)[i];return <TabletopPiece key={die.key} dieTrack={track.id} position={[p.x,HERO.trayFloorY,p.z]}><ComponentDie index={i} diameter={HERO.diceDiameter} id={die.color}/></TabletopPiece>})
         : cubePositions(track).map((p, i) => <group key={i}>
           <OrnateWell {...p} map={materials.cubeWell} width={0.43} depth={0.39} />
           {track.kind === 'stamina' && i === sheet.stamina.max - 1 && <StaminaMaximum {...p} />}
@@ -151,7 +156,7 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
     <OrnateReactionsLabel source={approved} rect={layout.reactions} />
     {reactionSlots(layout.reactions).map((slot, i) => <group key={i}>
       <OrnatePocket source={approved} id="reaction" theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
-      {s.populated && (i < 2 || s.progression === 'full') && <Card slot={slot} asset={cards[reactionIds[i]]}
+      {s.populated && (i < 2 || s.progression === 'full') && <Card player={player} cardSlot={`reaction-${i}`} slot={slot} asset={cards[reactionIds[i]]}
         inspectionId={'component:'+reactionIds[i]} onInspect={onInspect} />}
     </group>)}
   </group>

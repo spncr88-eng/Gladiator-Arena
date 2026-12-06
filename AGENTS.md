@@ -14,6 +14,10 @@ Spencer designated one Master Design Lab on December 5, 2026. This is the curren
 - The master is the visual collection, not a claim that every component is integrated into gameplay. Follow the existing ownership guide for gameplay changes.
 - These destination instructions supersede older preview addresses and source-of-truth paths in child guides, historical docs, and earlier chat messages.
 
+## Unified playable game (December 5 integration)
+
+The current playable game is also in Master-Design-Lab on codex/master-design-lab, at http://127.0.0.1:5200/?cam=table. It includes the play-modes controls and sounds together with Master character sheets, resources and approved art. Make future approved gameplay changes here; work/play-modes and ports 5188/5190 are historical previews, not the current game. Preserve their files and local changes. Do not direct players to them as current.
+
 ---
 
 # Gladiator Arena — Agent Guide (Cursor + Codex)

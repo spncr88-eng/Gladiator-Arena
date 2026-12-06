@@ -21,6 +21,8 @@ export type GladiatorState = {
   name: string
   team: TeamId
   accent: string
+  /** Exact tabletop position; automated movement still uses axial hexes. */
+  tabletopPosition?: { x: number; z: number }
   position: HexCoord
   red: number
   black: number

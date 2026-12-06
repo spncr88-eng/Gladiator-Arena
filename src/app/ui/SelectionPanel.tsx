@@ -2,6 +2,7 @@ import { TEAM_COLORS, WEAPON_DEFS } from '../../data'
 import type { GladiatorState } from '../../rules'
 
 type Props = {
+  manualFacing?: boolean
   selected: GladiatorState | null
   redDiceCount: number
   blueDiceCount: number
@@ -10,10 +11,11 @@ type Props = {
   onResetRotation?: () => void
 }
 
-const ROTATE_STEP = Math.PI / 12 // 15°
+const ROTATE_STEP = Math.PI / 3 // 60°
 
 export function SelectionPanel({
   selected,
+  manualFacing = false,
   redDiceCount,
   blueDiceCount,
   onRotate,
@@ -24,7 +26,7 @@ export function SelectionPanel({
       <aside className="panel">
         <h2>Selection</h2>
         <p className="muted">
-          Drag a miniature on the board, or pick one from the roster.
+          Select a miniature on the board, or pick one from the roster.
         </p>
       </aside>
     )
@@ -104,14 +106,14 @@ export function SelectionPanel({
                 className="chip"
                 onClick={() => onRotate(-ROTATE_STEP)}
               >
-                ↺ 15°
+                ↺ 60° (Q)
               </button>
               <button
                 type="button"
                 className="chip"
                 onClick={() => onRotate(ROTATE_STEP)}
               >
-                ↻ 15°
+                ↻ 60° (E)
               </button>
               {onResetRotation && (
                 <button
@@ -119,13 +121,13 @@ export function SelectionPanel({
                   className="chip"
                   onClick={onResetRotation}
                 >
-                  Face rival
+                  {manualFacing ? 'Reset facing' : 'Face rival'}
                 </button>
               )}
             </span>
           </div>
           <p className="muted tiny">
-            Auto-faces nearest enemy; buttons add a playtest offset.
+            {manualFacing ? 'Q / E: turn 60°. Shift + wheel: fine rotation.' : 'Auto-faces nearest enemy; buttons add a playtest offset.'}
           </p>
         </>
       )}

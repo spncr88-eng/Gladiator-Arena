@@ -1,16 +1,21 @@
+import type { Player } from './tabletopEquipment'
+import { TabletopPieces } from './TabletopPieces'
 import { Suspense, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
-import type { GameState } from '../../rules'
+import { legalMoves, type GameState } from '../../rules'
 import { HexBoard } from './HexBoard'
 import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
+import { TabletopMotion, type TablePositions } from './tabletopMotion'
 import { GladiatorMesh } from './GladiatorMesh'
+import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius } from './gladiatorModels'
 import type { ArenaMiniatures } from './ArenaMiniaturePicker'
 import type { CardPreview } from './playerBoardLab/LabScene'
 import { hexToWorld } from './hexMath'
+import { TabletopControls } from './TabletopControls'
 import { TableSurface } from './TableSurface'
 import { CharacterMats } from './CharacterMats'
 import {
@@ -23,6 +28,10 @@ import type { TableSheets } from './tableCharacterSheets'
 
 type Props = {
   sheets?: TableSheets
+  localPlayer?:Player
+  onFineRotate: (angle: number) => void
+  onCancel: () => void
+  automated?: boolean
   state: GameState
   miniatures?: ArenaMiniatures
   onBoardCards?: (cards: CardPreview[]) => void
@@ -30,6 +39,7 @@ type Props = {
   onSelect: (id: string) => void
   onClearSelection: () => void
   onPlace: (id: string, hex: HexCoord) => void
+  onFreePlace: (id: string, position: { x: number; z: number }, resolved?: TablePositions) => void
   /** Playtest yaw offsets (radians) keyed by gladiator id. */
   yawOffsets: Record<string, number>
   /** Stone-top diagnostic: base-color only (no lighting on tiles). */
@@ -40,6 +50,10 @@ type Props = {
 
 export function ArenaScene({
   state,
+  onFineRotate,
+  onCancel,
+  automated = false,
+  localPlayer = 'D',
   miniatures,
   sheets,
   onBoardCards,
@@ -47,10 +61,18 @@ export function ArenaScene({
   onSelect,
   onClearSelection,
   onPlace,
+  onFreePlace,
   yawOffsets,
   stoneUnlit = false,
   diceStation = null,
 }: Props) {
+  const motion = useMemo(() => new TabletopMotion(Object.fromEntries(state.gladiators.map(g => {
+    const [x, , z] = hexToWorld(g.position, ARENA_CONFIG.hexSize)
+    return [g.id, automated ? { x, z } : g.tabletopPosition ?? { x, z }]
+  })), Object.fromEntries(state.gladiators.map(g => {
+    const miniature = miniatures?.[g.team]
+    return [g.id, miniatureBaseRadius(miniature ? GLADIATOR_MODELS[miniature] : gladiatorModelUrl(g))]
+  }))), [state.gladiators, automated, miniatures])
   const faceById = useMemo(() => {
     const map = new Map<string, [number, number] | null>()
     for (const g of state.gladiators) {
@@ -141,13 +163,14 @@ export function ArenaScene({
         />
       )}
 
+      <TabletopPieces enabled={!automated} localPlayer={localPlayer}>
       <TableSurface />
       <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
 
       <Suspense fallback={null}>
 
-        {/* Freeform drag places pieces; no legal-move hex highlights. */}
-        <HexBoard legalHexes={[]} onHexClick={() => {}} unlit={stoneUnlit} />
+        <HexBoard legalHexes={automated && state.activeGladiatorId ? legalMoves(state, state.activeGladiatorId) : []}
+          onHexClick={hex => { if (automated && state.activeGladiatorId) onPlace(state.activeGladiatorId, hex) }} unlit={stoneUnlit} />
         <ArenaPerimeter unlit={stoneUnlit} />
         <ArenaTerrain unlit={stoneUnlit} />
         {state.gladiators.map((g) => (
@@ -157,23 +180,26 @@ export function ArenaScene({
             miniature={miniatures?.[g.team]}
             selected={state.selectedId === g.id}
             onSelect={onSelect}
-            onPlace={onPlace}
-            faceWorld={faceById.get(g.id) ?? null}
+            motion={automated ? undefined : motion}
+            onPlace={onFreePlace}
+            worldPosition={automated ? undefined : g.tabletopPosition}
+            allowDrag={!automated}
+            faceWorld={automated ? faceById.get(g.id) ?? null : null}
             yawOffset={yawOffsets[g.id] ?? 0}
           />
         ))}
         {diceStation && <TableDiceStation station={diceStation} />}
       </Suspense>
 
+      <TabletopControls onFineRotate={onFineRotate} onCancel={onCancel}/>
       <OrbitControls
         makeDefault
         enablePan
-        // Middle-mouse drag slides the view across the board (no tilt/turn).
-        // Keep left-drag rotate and scroll zoom as they are.
+        // Left button belongs to pieces; camera orbit uses the right button.
         mouseButtons={{
-          LEFT: THREE.MOUSE.ROTATE,
+          LEFT: undefined,
           MIDDLE: THREE.MOUSE.PAN,
-          RIGHT: THREE.MOUSE.PAN,
+          RIGHT: THREE.MOUSE.ROTATE,
         }}
         // Pan in the ground plane (Y-up), not screen-space tilt.
         screenSpacePanning={false}
@@ -184,6 +210,7 @@ export function ArenaScene({
         maxDistance={50}
         target={tableView ? [0, 0, 0] : sheetEnd ? [0, 0, 10.8 * sheetEnd] : sheetSide ? [10.8 * sheetSide, 0, -0.8] : gateSide ? [8.1 * gateSide, 1, 0] : wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
       />
+      </TabletopPieces>
     </Canvas>
   )
 }
