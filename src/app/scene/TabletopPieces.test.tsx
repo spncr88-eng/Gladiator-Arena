@@ -17,6 +17,7 @@ const view={camera,gl:{domElement:canvas},controls:{enabled:true},scene:new THRE
 let api:ReturnType<typeof useTabletopPieces>
 function Probe(){api=useTabletopPieces();return null}
 function setup(enabled=true){
+  document.body.append(canvas)
   render(<TabletopPieces enabled={enabled}><Probe/></TabletopPieces>)
   const parent=new THREE.Group();parent.scale.setScalar(.42);parent.rotation.y=Math.PI/2;parent.position.set(3,0,2)
   const root=new THREE.Group(),face=new THREE.Group();root.add(face);parent.add(root);root.position.set(1,.2,1);parent.updateMatrixWorld(true)
@@ -24,7 +25,7 @@ function setup(enabled=true){
   return {root,face,start}
 }
 function pointer(type:string,x:number,y:number){const e=new MouseEvent(type,{clientX:x,clientY:y});Object.defineProperty(e,'pointerId',{value:1});window.dispatchEvent(e)}
-afterEach(()=>{cleanup();vi.clearAllMocks();view.controls.enabled=true})
+afterEach(()=>{cleanup();canvas.remove();vi.clearAllMocks();view.controls.enabled=true})
 it('flips only the selected card once per press and ignores typing and modifier shortcuts',()=>{
   const {face,start}=setup();start();pointer('pointerup',400,300)
   fireEvent.keyDown(window,{key:'f'});expect(face.rotation.z).toBe(0)
@@ -101,7 +102,7 @@ it('box-selects pieces and moves their formation together, with Escape restoring
  const roots=[new THREE.Group(),new THREE.Group()]
  const items=roots.map((root,i)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2));root.add(mesh);root.position.set(i*.7,0,0);view.scene.add(root);return {root,face:root,flippable:false}})
  const unregister=items.map(p=>api!.register(p))
- function down(x:number,y:number){const e=new MouseEvent('pointerdown',{button:0,clientX:x,clientY:y});Object.defineProperty(e,'pointerId',{value:1});canvas.dispatchEvent(e)}
+ function down(x:number,y:number){const e=new MouseEvent('pointerdown',{bubbles:true,button:0,clientX:x,clientY:y});Object.defineProperty(e,'pointerId',{value:1});canvas.dispatchEvent(e)}
  down(350,250);pointer('pointermove',470,350);pointer('pointerup',470,350)
  const initial=roots.map(r=>r.position.clone())
  api!.start({button:0,pointerId:1,clientX:400,clientY:300,stopPropagation:vi.fn()} as unknown as ThreeEvent<PointerEvent>,items[0])
@@ -112,4 +113,21 @@ it('box-selects pieces and moves their formation together, with Escape restoring
  fireEvent.keyDown(window,{key:'Escape'})
  roots.forEach((r,i)=>expect(r.position.toArray()).toEqual(initial[i].toArray()))
  unregister.forEach(f=>f());roots.forEach(r=>view.scene.remove(r))
+})
+
+it('lets a piece claim the press before empty-space selection, regardless of canvas listener order',()=>{
+ const {root,start}=setup(),initial=root.position.clone()
+ // R3F can attach its canvas listener after the provider's effect.
+ const pieceDown=()=>start()
+ canvas.addEventListener('pointerdown',pieceDown)
+ try {
+  const e=new MouseEvent('pointerdown',{bubbles:true,button:0,clientX:400,clientY:300})
+  Object.defineProperty(e,'pointerId',{value:1});canvas.dispatchEvent(e)
+  pointer('pointermove',450,325)
+  expect(root.position.equals(initial)).toBe(false)
+  expect(document.body.querySelector<HTMLElement>('div[style*="9999"]')?.style.display).toBe('none')
+  pointer('pointerup',450,325)
+  expect(view.controls.enabled).toBe(true)
+  expect(playMiniatureSetDownSound).toHaveBeenCalledTimes(1)
+ } finally {canvas.removeEventListener('pointerdown',pieceDown)}
 })

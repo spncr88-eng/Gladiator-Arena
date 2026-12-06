@@ -261,6 +261,7 @@ export function GladiatorMesh({
   const handlePointerDown = (event: ThreeEvent<PointerEvent>) => {
     if (gladiator.defeated || event.button !== 0 || drag.current) return
     event.stopPropagation()
+    event.nativeEvent.preventDefault()
     if (!allowDrag || !motionRef.current) { onSelect(gladiator.id); return }
     prepareTabletopAudio()
     pointerId.current = event.pointerId

@@ -163,7 +163,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
     const canvas=gl.domElement
     const overlay=document.createElement('div');Object.assign(overlay.style,{position:'fixed',pointerEvents:'none',border:'1px solid #80d8ff',background:'#80d8ff22',zIndex:'9999',display:'none'});document.body.append(overlay);boxElement.current=overlay
     const down=(e:PointerEvent)=>{
-      if(!enabled||e.button!==0||drag.current||(controls as unknown as {enabled:boolean}|null)?.enabled===false)return
+      if(e.target!==canvas||e.defaultPrevented||!enabled||e.button!==0||drag.current||(controls as unknown as {enabled:boolean}|null)?.enabled===false)return
       if(groupSelection.current.size>1){const first=[...groupSelection.current.values()][0];api.start(e as unknown as ThreeEvent<PointerEvent>,first);const started=drag.current as Drag|null;if(started)started.clearOnClick=true;return}
       selected.current=null
       const orbit=controls as unknown as {enabled:boolean}|null
@@ -201,12 +201,13 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children }: { enabl
         if(!flips.current.has(piece.face)) flips.current.set(piece.face,{piece,from:piece.face.rotation.z,direction:Math.cos(piece.face.rotation.z)<0?-1:1,elapsed:0})
       }
     }
-    canvas.addEventListener('pointerdown',down)
+    // Bubble after the canvas's R3F handlers, so pieces claim the press first.
+    window.addEventListener('pointerdown',down)
     window.addEventListener('pointermove',boxMove)
     window.addEventListener('pointermove',api.move);window.addEventListener('pointerup',up)
     window.addEventListener('pointercancel',lost);window.addEventListener('blur',cancel);window.addEventListener('keydown',key)
     gl.domElement.addEventListener('lostpointercapture',lost)
-    return()=>{cancel();api.choose([]);overlay.remove();canvas.removeEventListener('pointerdown',down);window.removeEventListener('pointermove',boxMove);window.removeEventListener('pointermove',api.move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',lost);window.removeEventListener('blur',cancel);window.removeEventListener('keydown',key);gl.domElement.removeEventListener('lostpointercapture',lost)}
+    return()=>{cancel();api.choose([]);overlay.remove();window.removeEventListener('pointerdown',down);window.removeEventListener('pointermove',boxMove);window.removeEventListener('pointermove',api.move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',lost);window.removeEventListener('blur',cancel);window.removeEventListener('keydown',key);gl.domElement.removeEventListener('lostpointercapture',lost)}
   },[api,enabled,gl,camera,controls])
   return <Context.Provider value={api}>{children}</Context.Provider>
 }
