@@ -289,7 +289,7 @@ export function CombatDie({
   })
 
   if (restPose) return <TabletopPiece position={restPose.position}>
-    <mesh geometry={geometry} material={materials} quaternion={restPose.q} position={[0,-restPose.bottom,0]} castShadow receiveShadow />
+    <mesh userData={{rollNormals:faceNormals}} geometry={geometry} material={materials} quaternion={restPose.q} position={[0,-restPose.bottom,0]} castShadow receiveShadow />
   </TabletopPiece>
 
   return (

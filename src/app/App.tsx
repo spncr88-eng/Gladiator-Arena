@@ -212,6 +212,7 @@ export default function App() {
           <div id="table-tools" hidden={!toolsOpen}>
             <details className="tool-section"><summary>Controls</summary><div className="panel">
               <p>Left click: select · Left drag: move pieces</p>
+              <p>Drag empty space: box select · Drag selection: move group · R: roll selected dice</p>
               <p>F: flip hovered / selected card · Double-click: inspect</p>
               <p>Right-click card: equip to your selected color</p>
               <p>Drop near a matching slot on your selected board to snap into place</p>

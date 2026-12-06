@@ -95,3 +95,21 @@ it('switches equipment targets across all four colors without resetting existing
   }
   unregister()
 })
+
+it('box-selects pieces and moves their formation together, with Escape restoring every piece',()=>{
+ setup()
+ const roots=[new THREE.Group(),new THREE.Group()]
+ const items=roots.map((root,i)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2));root.add(mesh);root.position.set(i*.7,0,0);view.scene.add(root);return {root,face:root,flippable:false}})
+ const unregister=items.map(p=>api!.register(p))
+ function down(x:number,y:number){const e=new MouseEvent('pointerdown',{button:0,clientX:x,clientY:y});Object.defineProperty(e,'pointerId',{value:1});canvas.dispatchEvent(e)}
+ down(350,250);pointer('pointermove',470,350);pointer('pointerup',470,350)
+ const initial=roots.map(r=>r.position.clone())
+ api!.start({button:0,pointerId:1,clientX:400,clientY:300,stopPropagation:vi.fn()} as unknown as ThreeEvent<PointerEvent>,items[0])
+ pointer('pointermove',450,320)
+ expect(roots[0].position.x).not.toBe(initial[0].x)
+ expect(roots[1].position.x-roots[0].position.x).toBeCloseTo(.7)
+ expect(roots[1].position.z-roots[0].position.z).toBeCloseTo(0)
+ fireEvent.keyDown(window,{key:'Escape'})
+ roots.forEach((r,i)=>expect(r.position.toArray()).toEqual(initial[i].toArray()))
+ unregister.forEach(f=>f());roots.forEach(r=>view.scene.remove(r))
+})
