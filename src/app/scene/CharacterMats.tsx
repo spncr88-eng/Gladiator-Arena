@@ -13,21 +13,25 @@ import type { CardPreview } from './playerBoardLab/LabScene'
 const ignoreCards = () => {}
 // Keep board meshes, materials and dice out of miniature selection/drag updates.
 // The board props change only for actual miniature/card configuration changes.
+//
+// Important: do NOT wrap each mat in Suspense with fallback={null}. Sheet-atlas
+// suspend used to bubble and unmount already-visible limestone boards (flash).
 export const CharacterMats = memo(function CharacterMats({ miniatures, sheets = tableSheets(), onCards = ignoreCards, onInspect = ignoreCards }: {
   sheets?: TableSheets; miniatures?: ArenaMiniatures; onCards?: (cards: CardPreview[]) => void; onInspect?: (id: string) => void
 }) {
   const selected = selectedTableSheets(sheets, miniatures)
   const counts = tableResourceCounts(selected)
   return <group name="CharacterMats">
-    {Object.entries(CHARACTER_MAT_PLACEMENTS).map(([player, placement]) => {
-      return <Suspense key={player} fallback={null}>
-        <group name={`CharacterMat_${player}`} position={[placement.x, TABLE.topY, placement.z]} rotation={[0, placement.yaw, 0]} scale={ARENA_BOARD_SCALE}>
-          {player === 'A' && <NumberedReferenceD8 diameter={STANDARD_D8_TIP_WORLD / ARENA_BOARD_SCALE} x={-2.5} z={-2.8} floor={.31}/>}
+    {Object.entries(CHARACTER_MAT_PLACEMENTS).map(([player, placement]) => (
+      <group key={player} name={`CharacterMat_${player}`} position={[placement.x, TABLE.topY, placement.z]} rotation={[0, placement.yaw, 0]} scale={ARENA_BOARD_SCALE}>
+        {player === 'A' && <NumberedReferenceD8 diameter={STANDARD_D8_TIP_WORLD / ARENA_BOARD_SCALE} x={-2.5} z={-2.8} floor={.31}/>}
+        {/* Per-board Suspense: only this mat waits on its shell textures; siblings stay up. */}
+        <Suspense fallback={null}>
           <HeroBoard player={player as Player} settings={selected[player as keyof TableSheets]} resourceCubes={false}
             onCards={player === 'A' ? onCards : ignoreCards} onInspect={onInspect}/>
-        </group>
-      </Suspense>
-    })}
-    <Suspense fallback={null}><ResourceCubes counts={counts}/></Suspense>
+        </Suspense>
+      </group>
+    ))}
+    <ResourceCubes counts={counts}/>
   </group>
 })

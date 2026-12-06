@@ -204,8 +204,9 @@ export function ArenaScene({
           yawOffset={yawOffsets[g.id] ?? 0}
         />
       ))}
-      {/* Own Suspense so board sheets cannot blank the hex/minis; no stagger timers. */}
-      <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
+      {/* No Suspense here — CharacterMats isolates per-board shell Suspense so one
+          mat cannot blank the others, and card sheets never remount limestone boards. */}
+      <CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/>
       <Suspense fallback={null}><CombatTurnCards/></Suspense>
       {!automated && <Suspense fallback={null}><TacticsTableCards localPlayer={localPlayer}/></Suspense>}
       <Suspense fallback={null}>{automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}</Suspense>

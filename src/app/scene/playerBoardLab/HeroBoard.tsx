@@ -5,7 +5,7 @@ import { engravingTexture } from './heroAssets'
 import { equipmentDice, type Player } from '../tabletopEquipment'
 import { TabletopPiece, useEquipmentCards } from '../TabletopPieces'
 import { attachCardBacks, CARD_BACK_URL } from './cardBacks'
-import { Suspense, startTransition, useEffect, useMemo, useState } from 'react'
+import { startTransition, useEffect, useMemo, useState } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -143,9 +143,26 @@ function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' 
   </RoundedBox>
 }
 
+/** Shared sheet Image decode — no Suspense, so limestone boards never remount. */
+let sheetImagesPromise: Promise<Record<string, HTMLImageElement>> | null = null
+function loadSheetImages() {
+  if (!sheetImagesPromise) {
+    sheetImagesPromise = Promise.all(
+      SHEETS.map(name => new Promise<HTMLImageElement>((resolve, reject) => {
+        const img = new Image()
+        img.decoding = 'async'
+        img.onload = () => resolve(img)
+        img.onerror = () => reject(new Error(`Failed to load ${name}`))
+        img.src = COMPONENT_ROOT + name + '.png'
+      })),
+    ).then(images => Object.fromEntries(SHEETS.map((name, i) => [name, images[i]!])))
+  }
+  return sheetImagesPromise
+}
+
 /**
- * Loads sheet PNGs then builds only the cards on this board, chunked across frames.
- * Full catalog + inspect data URLs fill in after the board is already interactive.
+ * Loads sheet PNGs without Suspense, then builds only on-board cards.
+ * The parent limestone shell stays mounted the whole time — no appear/disappear flash.
  */
 function HeroBoardCards({
   settings: s,
@@ -164,7 +181,6 @@ function HeroBoardCards({
   onCards: (cards: CardPreview[]) => void
   layout: ReturnType<typeof createHeroLayout>
 }) {
-  const textures = useTexture(SHEETS.map(name => COMPONENT_ROOT + name + '.png'))
   const [cards, setCards] = useState<Record<string, HeroCardAsset> | null>(null)
   const neededIds = useMemo(
     () => new Set(boardCardIds(s)),
@@ -174,9 +190,11 @@ function HeroBoardCards({
   useEffect(() => {
     let cancelled = false
     const backImage = back.image as HTMLImageElement
-    const sheets = Object.fromEntries(SHEETS.map((name, i) => [name, textures[i]!.image as HTMLImageElement]))
 
     const run = async () => {
+      const sheets = await loadSheetImages()
+      if (cancelled) return
+
       let cache = boardCardCache.get(backImage)
       if (!cache) {
         cache = {}
@@ -195,7 +213,6 @@ function HeroBoardCards({
 
       const boardCards = Object.fromEntries([...neededIds].map(id => [id, cache![id]!]).filter(([, c]) => c))
       startTransition(() => { if (!cancelled) setCards(boardCards) })
-      // Slot previews without PNG encoding — keeps the board mount off the main-thread cliff.
       onCards(previewFromCards(boardCards, s, { encodeUrls: false, includeCatalog: false }))
 
       // Phase 2: one shared catalog fill + sparse URL encoding across frames.
@@ -223,7 +240,7 @@ function HeroBoardCards({
 
     void run()
     return () => { cancelled = true }
-  }, [textures, back, neededIds, s, onCards])
+  }, [back, neededIds, s, onCards])
 
   if (!cards) return null
 
@@ -283,7 +300,11 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
       maps: [color, edge, dieWell, cubeWell],
     }
   }, [deck, sand, surface, stoneEdge, approved, s.theme])
-  useEffect(() => () => { materials.top.dispose(); materials.side.dispose(); materials.maps.forEach(m => m.dispose()) }, [materials])
+  // Dispose only when this board unmounts or materials truly replace — avoid mid-frame flash.
+  useEffect(() => {
+    const current = materials
+    return () => { current.top.dispose(); current.side.dispose(); current.maps.forEach(m => m.dispose()) }
+  }, [materials])
   useEffect(() => () => geometry.dispose(), [geometry])
 
   return <group name="Approved_Ornate_Player_Board">
@@ -314,9 +335,7 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
     {reactionSlots(layout.reactions).map((slot, i) => <group key={i}>
       <OrnatePocket source={approved} id="reaction" theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
     </group>)}
-    {/* Sheets + atlas work run after the limestone board is already on screen. */}
-    <Suspense fallback={null}>
-      <HeroBoardCards settings={s} back={back} player={player} loadout={loadout} onInspect={onInspect} onCards={onCards} layout={layout} />
-    </Suspense>
+    {/* Async sheet load — no Suspense — so this limestone shell never unmounts. */}
+    <HeroBoardCards settings={s} back={back} player={player} loadout={loadout} onInspect={onInspect} onCards={onCards} layout={layout} />
   </group>
 }
