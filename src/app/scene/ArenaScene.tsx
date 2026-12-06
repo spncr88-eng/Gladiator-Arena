@@ -175,14 +175,16 @@ export function ArenaScene({
 
       <DiceBoxProvider enabled={!automated}><TabletopPieces enabled={!automated} localPlayer={localPlayer}>
       <TableSurface />
-      {/* Critical path: floor tiles first so the table is interactive while walls/boards stream in. */}
+      {/*
+        Critical path starts immediately: hex floor + miniatures (per-model Suspense
+        inside GladiatorMesh). Do NOT timer-defer mats/dice — that made TTI feel worse
+        by adding empty wait and stacking bandwidth fights after artificial delays.
+      */}
       <Suspense fallback={null}>
         <HexBoard legalHexes={automated && state.activeGladiatorId ? legalMoves(state, state.activeGladiatorId) : []}
           onHexClick={hex => { if (automated && state.activeGladiatorId) onPlace(state.activeGladiatorId, hex) }} unlit={stoneUnlit} />
       </Suspense>
       <Suspense fallback={null}><ArenaTerrain unlit={stoneUnlit} /></Suspense>
-      {/* ~58MB perimeter — own boundary so it cannot block hexes or miniatures. */}
-      <Suspense fallback={null}><ArenaPerimeter unlit={stoneUnlit} /></Suspense>
       {state.gladiators.map((g) => (
         <GladiatorMesh
           key={g.id}
@@ -199,16 +201,18 @@ export function ArenaScene({
           yawOffset={yawOffsets[g.id] ?? 0}
         />
       ))}
-
-      {/* Secondary: player boards pull ~80MB of card-sheet PNGs; defer past first paint. */}
-      <DeferredMount delayMs={50}>
-        <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
-      </DeferredMount>
-      <DeferredMount delayMs={120}>
-        <Suspense fallback={null}><CombatTurnCards/></Suspense>
-        {!automated && <Suspense fallback={null}><TacticsTableCards localPlayer={localPlayer}/></Suspense>}
-        <Suspense fallback={null}>{automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}</Suspense>
-        <DiceSizeReference/>
+      {/* Own Suspense so board sheets cannot blank the hex/minis; no stagger timers. */}
+      <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
+      <Suspense fallback={null}><CombatTurnCards/></Suspense>
+      {!automated && <Suspense fallback={null}><TacticsTableCards localPlayer={localPlayer}/></Suspense>}
+      <Suspense fallback={null}>{automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}</Suspense>
+      <DiceSizeReference/>
+      {/*
+        ~56MB perimeter: wait two frames so hex/mini/board requests claim the first
+        network slots, then stream walls without blocking the critical Suspense trees.
+      */}
+      <DeferredMount delayMs={0}>
+        <Suspense fallback={null}><ArenaPerimeter unlit={stoneUnlit} /></Suspense>
       </DeferredMount>
 
       <TabletopControls onFineRotate={onFineRotate} onCancel={onCancel}/>
