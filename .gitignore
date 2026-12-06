@@ -58,3 +58,10 @@ coverage/
 *.orig
 
 master-server*.log
+
+# Playtest deploy host runtime (tools/playtest/serve-live.sh)
+playtest-tunnel-url.txt
+playtest-vite.pid
+playtest-tunnel.pid
+playtest-vite.log
+playtest-tunnel.log
