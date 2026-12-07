@@ -81,15 +81,13 @@ const STYLE: Record<HexVisualState, HexStyle> = {
   },
 }
 
-/** Outer zone silhouette — thick enough to read; rich hue with a light lift. */
+/** Outer zone silhouette — thick enough to read; rich hue, not washed-out bright. */
 const ZONE_OUTLINE = {
   coreWidth: 2.8,
   coreOpacity: 0.92,
   /** Extra saturation / slightly lower lightness vs fill color. */
   saturate: 1.2,
   darken: 0.88,
-  /** Small lift toward white after saturate — just a touch of brightness. */
-  brighten: 0.1,
   glow: [
     { width: 4.6, opacity: 0.22 },
     { width: 7.2, opacity: 0.1 },
@@ -105,7 +103,6 @@ function perimeterTeamColor(color: string): string {
     Math.min(1, hsl.s * ZONE_OUTLINE.saturate),
     Math.max(0.08, hsl.l * ZONE_OUTLINE.darken),
   )
-  c.lerp(new THREE.Color('#ffffff'), ZONE_OUTLINE.brighten)
   return `#${c.getHexString()}`
 }
 
