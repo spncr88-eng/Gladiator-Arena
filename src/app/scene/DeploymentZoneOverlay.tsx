@@ -81,21 +81,21 @@ const STYLE: Record<HexVisualState, HexStyle> = {
   },
 }
 
-/** Thin zone silhouette (idle-hex energy from the reference). */
+/** Outer zone silhouette — thick/bright enough to read on stone. */
 const ZONE_OUTLINE = {
-  coreWidth: 1.55,
-  coreOpacity: 0.72,
-  /** Multiply team color toward black for a slightly deeper perimeter. */
-  darken: 0.72,
+  coreWidth: 2.8,
+  coreOpacity: 0.95,
+  /** Slight lift toward white so team blue/red pops on brown stone. */
+  brighten: 0.22,
   glow: [
-    { width: 3.2, opacity: 0.14 },
-    { width: 5.5, opacity: 0.06 },
+    { width: 5.0, opacity: 0.28 },
+    { width: 8.0, opacity: 0.12 },
   ] as { width: number; opacity: number }[],
 }
 
-function darkenTeamColor(color: string, factor: number): string {
+function brightenTeamColor(color: string, amount: number): string {
   const c = new THREE.Color(color)
-  c.multiplyScalar(factor)
+  c.lerp(new THREE.Color('#ffffff'), amount)
   return `#${c.getHexString()}`
 }
 
@@ -296,7 +296,7 @@ function ZoneHex({
 
 function ZonePerimeter({ hexes, color }: { hexes: HexCoord[]; color: string }) {
   const borderColor = useMemo(
-    () => darkenTeamColor(color, ZONE_OUTLINE.darken),
+    () => brightenTeamColor(color, ZONE_OUTLINE.brighten),
     [color],
   )
   const polylines = useMemo(
