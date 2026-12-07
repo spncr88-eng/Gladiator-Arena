@@ -22,48 +22,50 @@ export type DeploymentZoneSpec = {
 
 type HexVisualState = 'idle' | 'hover' | 'occupied'
 
-/** Subtle team wash — same across states so stone stays readable in the center. */
-const ZONE_TINT = 0.1
-
-type EdgeStyle = {
-  /** Bright core border on the hex rim. */
-  coreWidth: number
-  coreOpacity: number
-  /** Soft halo just outside the rim. */
-  outerGlowWidth: number
-  outerGlowOpacity: number
-  /** Soft band fading from rim toward center (outer→inner scale). */
-  inwardOuter: number
-  inwardInner: number
-  inwardPeak: number
+/**
+ * Border-first highlight. Fill stays faint so stone reads through;
+ * intensity lives on the crisp rim + a soft duplicated outer stroke.
+ */
+type HexStyle = {
+  fill: number
+  outlineWidth: number
+  outlineOpacity: number
+  /** Soft after-glow around the rim; 0 = none. */
+  glowWidth: number
+  glowOpacity: number
 }
 
-const EDGE: Record<Exclude<HexVisualState, 'idle'>, EdgeStyle> = {
+const STYLE: Record<HexVisualState, HexStyle> = {
+  // Idle hexes blend into the zone; the zone perimeter carries the thin boundary.
+  idle: {
+    fill: 0.06,
+    outlineWidth: 0,
+    outlineOpacity: 0,
+    glowWidth: 0,
+    glowOpacity: 0,
+  },
   hover: {
-    coreWidth: 2.4,
-    coreOpacity: 0.92,
-    outerGlowWidth: 5.2,
-    outerGlowOpacity: 0.2,
-    inwardOuter: 0.995,
-    inwardInner: 0.78,
-    inwardPeak: 0.16,
+    fill: 0.08,
+    outlineWidth: 2.35,
+    outlineOpacity: 0.95,
+    glowWidth: 5.2,
+    glowOpacity: 0.22,
   },
   occupied: {
-    coreWidth: 3.1,
-    coreOpacity: 1,
-    outerGlowWidth: 6.4,
-    outerGlowOpacity: 0.3,
-    inwardOuter: 0.995,
-    inwardInner: 0.72,
-    inwardPeak: 0.26,
+    fill: 0.11,
+    outlineWidth: 2.9,
+    outlineOpacity: 1,
+    glowWidth: 6.4,
+    glowOpacity: 0.3,
   },
 }
 
+/** Soft illuminated outer perimeter of the whole zone. */
 const ZONE_OUTLINE = {
-  coreWidth: 2.1,
-  coreOpacity: 0.78,
-  glowWidth: 4.6,
-  glowOpacity: 0.18,
+  coreWidth: 2.0,
+  coreOpacity: 0.72,
+  glowWidth: 4.4,
+  glowOpacity: 0.16,
 }
 
 function hexFillGeometry(hex: HexCoord, y: number, scale: number): THREE.BufferGeometry {
@@ -75,42 +77,6 @@ function hexFillGeometry(hex: HexCoord, y: number, scale: number): THREE.BufferG
   for (let i = 0; i < 6; i++) indices.push(0, i + 1, (i + 1) % 6 + 1)
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geo.setIndex(indices)
-  return geo
-}
-
-/**
- * Annular band lit at the rim and fading to black toward the center.
- * Used with AdditiveBlending so the stone mid-hex stays untouched.
- */
-function hexInwardGlowGeometry(
-  hex: HexCoord,
-  y: number,
-  outerScale: number,
-  innerScale: number,
-  peak: number,
-): THREE.BufferGeometry {
-  const outer = flatTopCorners(hex, ARENA_CONFIG.hexSize, outerScale)
-  const inner = flatTopCorners(hex, ARENA_CONFIG.hexSize, innerScale)
-  const positions: number[] = []
-  const colors: number[] = []
-  for (let i = 0; i < 6; i++) {
-    const o = outer[i]!
-    const n = inner[i]!
-    positions.push(o.x, y, o.z, n.x, y, n.z)
-    colors.push(peak, peak, peak, 0, 0, 0)
-  }
-  const indices: number[] = []
-  for (let i = 0; i < 6; i++) {
-    const o0 = i * 2
-    const i0 = o0 + 1
-    const o1 = ((i + 1) % 6) * 2
-    const i1 = o1 + 1
-    indices.push(o0, i0, o1, i0, i1, o1)
-  }
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   geo.setIndex(indices)
   return geo
 }
@@ -139,6 +105,7 @@ function ZoneHex({
   interactive: boolean
   onHexClick?: (hex: HexCoord) => void
 }) {
+  const style = STYLE[visual]
   const fillGeo = useMemo(
     () => hexFillGeometry(hex, ZONE_Y + 0.008, 0.985),
     [hex],
@@ -147,21 +114,10 @@ function ZoneHex({
     () => hexOutlinePoints(hex, ZONE_Y + 0.017, 1),
     [hex],
   )
-  const outerGlow = useMemo(
-    () => hexOutlinePoints(hex, ZONE_Y + 0.014, 1.02),
+  const glow = useMemo(
+    () => hexOutlinePoints(hex, ZONE_Y + 0.014, 1.018),
     [hex],
   )
-  const edge = visual === 'idle' ? null : EDGE[visual]
-  const inwardGeo = useMemo(() => {
-    if (!edge) return null
-    return hexInwardGlowGeometry(
-      hex,
-      ZONE_Y + 0.01,
-      edge.inwardOuter,
-      edge.inwardInner,
-      edge.inwardPeak,
-    )
-  }, [hex, edge])
 
   const handle = (e: ThreeEvent<MouseEvent>) => {
     if (!interactive || !onHexClick) return
@@ -171,6 +127,7 @@ function ZoneHex({
 
   return (
     <group>
+      {/* 1. Faint interior tint — stone must stay readable */}
       <mesh
         geometry={fillGeo}
         onClick={handle}
@@ -186,48 +143,37 @@ function ZoneHex({
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={ZONE_TINT}
+          opacity={style.fill}
           depthWrite={false}
           toneMapped={false}
           side={THREE.DoubleSide}
         />
       </mesh>
 
-      {edge && inwardGeo && (
-        <mesh geometry={inwardGeo}>
-          <meshBasicMaterial
-            color={color}
-            transparent
-            depthWrite={false}
-            toneMapped={false}
-            side={THREE.DoubleSide}
-            vertexColors
-            blending={THREE.AdditiveBlending}
-          />
-        </mesh>
+      {/* 2. Soft outer glow = duplicated boundary stroke (not an interior wash) */}
+      {style.glowWidth > 0 && (
+        <Line
+          points={glow}
+          color={color}
+          lineWidth={style.glowWidth}
+          transparent
+          opacity={style.glowOpacity}
+          depthWrite={false}
+          toneMapped={false}
+        />
       )}
 
-      {edge && (
-        <>
-          <Line
-            points={outerGlow}
-            color={color}
-            lineWidth={edge.outerGlowWidth}
-            transparent
-            opacity={edge.outerGlowOpacity}
-            depthWrite={false}
-            toneMapped={false}
-          />
-          <Line
-            points={rim}
-            color={color}
-            lineWidth={edge.coreWidth}
-            transparent
-            opacity={edge.coreOpacity}
-            depthWrite={false}
-            toneMapped={false}
-          />
-        </>
+      {/* 3. Crisp hex border — brightest layer (hover / placed only) */}
+      {style.outlineWidth > 0 && (
+        <Line
+          points={rim}
+          color={color}
+          lineWidth={style.outlineWidth}
+          transparent
+          opacity={style.outlineOpacity}
+          depthWrite={false}
+          toneMapped={false}
+        />
       )}
     </group>
   )
@@ -235,7 +181,7 @@ function ZoneHex({
 
 function ZonePerimeter({ hexes, color }: { hexes: HexCoord[]; color: string }) {
   const polylines = useMemo(
-    () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + 0.018),
+    () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + 0.019),
     [hexes],
   )
   const softPolylines = useMemo(
@@ -339,8 +285,8 @@ type Props = {
 }
 
 /**
- * Unified outer perimeter + edge-lit hover/occupied states.
- * Stone texture stays intact toward hex centers; intensity lives on the rim glow.
+ * Unified zone perimeter + per-hex border-lit idle/hover/occupied states.
+ * Look: normal stone + illuminated border — never a bright interior wash.
  */
 export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
   const zoneKeySet = useMemo(() => {
