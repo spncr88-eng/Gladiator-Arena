@@ -15,7 +15,8 @@ export const DEPLOYMENT_ZONE = {
   /** Highlight tint while a team is still placing. */
   colors: {
     A: '#c4392b',
-    B: '#2b5fc4',
+    /** Clearer blue for zone tint + perimeter (less washed). */
+    B: '#1f56d8',
   },
 } as const
 
