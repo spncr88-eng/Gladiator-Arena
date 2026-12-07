@@ -29,7 +29,7 @@ Concise SoT for every agent (Cursor, Codex, local or cloud). Full text: [`docs/S
 1. **Gladiator Arena first** — do not delay the game for hypothetical multi-game features.
 2. **Toolkit vs game** — studio **shells** (Asset / UI / Card as built) stay game-independent (edit, preview, import, configure, export). Gladiator supplies templates, schemas, rules wiring, artwork, and collection styling under collection id `gladiator-arena`.
 3. **Collections, not hardcoding** — shells register games as collections so a future title can be added without rewriting studio architecture. No empty “for later” systems; no premature monorepo split.
-4. **Local-first publish (portable)** — specialty worktrees publish into one playable checkout via `tools/local/publish-to-play*` (`--playable` / `--from`). No mandatory GitHub PR for routine local iteration; GitHub remains backup / history / release. Cloud `playtest/live` + Live Host stay available as fallback.
+4. **Local-first publish (portable)** — specialty worktrees publish via `tools/local/publish-to-play*` into playable only after a **temp integration worktree** passes test/lint/build; then playable fast-forwards. No mandatory GitHub PR for routine local iteration; GitHub remains backup / history / release. Cloud `playtest/live` + Live Host stay available as fallback. Never reset `local/play` with unpublished work.
 5. **One Project per game** — isolate knowledge, rules, and assets per title; shared assets only when explicitly reusable and license-noted.
 6. **No unrequested AI monitoring** — ordinary scripts (Vite, soft-pull) may run continuously; agents work when Spencer asks.
 
