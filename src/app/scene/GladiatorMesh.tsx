@@ -238,31 +238,35 @@ export function GladiatorMesh({
       if (!session || event.button !== 0 || event.pointerId !== pointerId.current) return
       const wasRaised = session.height > 0
       const releasePointer = { x: event.clientX, y: event.clientY }
-      // Know the landing hex at release — light occupied NOW, before settle/finish/onPlace.
-      session.update(rayRef.current(event.clientX, event.clientY), releasePointer)
-      const live = session.motion.positions[session.id]
-      const releaseKey = live
-        ? hexKey(worldToHex(live.x, live.z, ARENA_CONFIG.hexSize))
-        : getDeploymentDragHover()?.hoverKey ?? null
+      // Same instant knowledge as hover: the hex under the held piece.
+      // Paint occupied NOW, then land on the next frame so finish/onPlace can't block that paint.
+      const releaseKey = getDeploymentDragHover()?.hoverKey ?? (() => {
+        const live = session.motion.positions[session.id]
+        return live ? hexKey(worldToHex(live.x, live.z, ARENA_CONFIG.hexSize)) : null
+      })()
       flushSync(() => {
         commitDeploymentDrop(releaseKey)
       })
-      const positions = session.finish(rayRef.current(event.clientX, event.clientY), releasePointer)
       drag.current = null
       pointer.current.dirty = false
-      const dropped = positions?.[session.id]
-      const finalKey = dropped
-        ? hexKey(worldToHex(dropped.x, dropped.z, ARENA_CONFIG.hexSize))
-        : null
-      if (finalKey !== getPendingOccupiedKey()) {
-        flushSync(() => {
-          commitDeploymentDrop(finalKey)
-        })
-      }
-      poseRef.current()
       releaseControls()
-      if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
-      if (wasRaised) playDropRef.current()
+
+      requestAnimationFrame(() => {
+        const positions = session.finish(
+          rayRef.current(releasePointer.x, releasePointer.y),
+          releasePointer,
+        )
+        const dropped = positions?.[session.id]
+        const finalKey = dropped
+          ? hexKey(worldToHex(dropped.x, dropped.z, ARENA_CONFIG.hexSize))
+          : null
+        if (finalKey !== getPendingOccupiedKey()) {
+          commitDeploymentDrop(finalKey)
+        }
+        poseRef.current()
+        if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
+        if (wasRaised) playDropRef.current()
+      })
     }
     const lower = (value: boolean) => {
       lowerHeld.current = value

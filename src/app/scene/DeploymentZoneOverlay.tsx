@@ -45,6 +45,7 @@ type HexStyle = {
   bleed: { inner: number; peak: number } | null
 }
 
+/** Same layer count for hover→occupied so release is a prop tweak, not a remount hitch. */
 const STYLE: Record<HexVisualState, HexStyle> = {
   idle: {
     fill: 0.04,
@@ -61,6 +62,7 @@ const STYLE: Record<HexVisualState, HexStyle> = {
       { scale: 1.008, width: 3.6, opacity: 0.38 },
       { scale: 1.02, width: 5.8, opacity: 0.18 },
       { scale: 1.036, width: 8.5, opacity: 0.07 },
+      { scale: 1.05, width: 11, opacity: 0.03 },
     ],
     bleed: { inner: 0.9, peak: 0.12 },
   },
