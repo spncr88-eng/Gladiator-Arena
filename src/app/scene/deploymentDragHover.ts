@@ -1,6 +1,7 @@
 /**
  * Shared drag→hex highlight for deployment.
- * Only a gladiator being dragged updates this; bare mouse travel does not.
+ * Only a gladiator being dragged updates hover; bare mouse travel does not.
+ * On drop, a sticky occupied key bridges the React state lag so the rim snaps on immediately.
  */
 
 export type DeploymentDragHover = {
@@ -12,7 +13,9 @@ export type DeploymentDragHover = {
 
 type Listener = () => void
 
-let state: DeploymentDragHover | null = null
+let drag: DeploymentDragHover | null = null
+/** Stays lit as occupied until React occupiedKeys catches up. */
+let pendingOccupiedKey: string | null = null
 const listeners = new Set<Listener>()
 
 function emit() {
@@ -20,25 +23,46 @@ function emit() {
 }
 
 export function beginDeploymentDrag(sourceKey: string | null) {
-  state = { hoverKey: sourceKey, sourceKey }
+  pendingOccupiedKey = null
+  drag = { hoverKey: sourceKey, sourceKey }
   emit()
 }
 
 export function updateDeploymentDragHover(hoverKey: string | null) {
-  if (!state) return
-  if (state.hoverKey === hoverKey) return
-  state = { ...state, hoverKey }
+  if (!drag) return
+  if (drag.hoverKey === hoverKey) return
+  drag = { ...drag, hoverKey }
+  emit()
+}
+
+/** Drop handoff: clear drag hover and keep this hex occupied until state updates. */
+export function commitDeploymentDrop(occupiedKey: string | null) {
+  drag = null
+  pendingOccupiedKey = occupiedKey
   emit()
 }
 
 export function clearDeploymentDragHover() {
-  if (!state) return
-  state = null
+  if (!drag && !pendingOccupiedKey) return
+  drag = null
+  pendingOccupiedKey = null
+  emit()
+}
+
+/** Once React occupiedKeys includes the sticky hex, drop the bridge. */
+export function clearPendingOccupiedIfMatched(occupiedKeys: ReadonlySet<string>) {
+  if (!pendingOccupiedKey) return
+  if (!occupiedKeys.has(pendingOccupiedKey)) return
+  pendingOccupiedKey = null
   emit()
 }
 
 export function getDeploymentDragHover(): DeploymentDragHover | null {
-  return state
+  return drag
+}
+
+export function getPendingOccupiedKey(): string | null {
+  return pendingOccupiedKey
 }
 
 export function subscribeDeploymentDragHover(listener: Listener): () => void {

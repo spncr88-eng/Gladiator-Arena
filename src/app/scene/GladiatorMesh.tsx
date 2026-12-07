@@ -11,6 +11,7 @@ import { MiniatureDrag } from './miniatureDrag'
 import {
   beginDeploymentDrag,
   clearDeploymentDragHover,
+  commitDeploymentDrop,
   updateDeploymentDragHover,
 } from './deploymentDragHover'
 import { playMiniatureSetDownSound, prepareTabletopAudio } from '../dice/diceSound'
@@ -236,7 +237,13 @@ export function GladiatorMesh({
       const positions = session.finish(rayRef.current(event.clientX, event.clientY), { x: event.clientX, y: event.clientY })
       drag.current = null
       pointer.current.dirty = false
-      clearDeploymentDragHover()
+      const dropped = positions?.[session.id]
+      // Sticky occupied bridge — don't clear to idle while React position state catches up.
+      commitDeploymentDrop(
+        dropped
+          ? hexKey(worldToHex(dropped.x, dropped.z, ARENA_CONFIG.hexSize))
+          : null,
+      )
       poseRef.current()
       releaseControls()
       if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
