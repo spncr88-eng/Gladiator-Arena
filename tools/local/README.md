@@ -1,33 +1,20 @@
 # Local publish helpers (portable)
 
-Game-agnostic integration into one playable Git checkout. No GitHub operations.
-
-| Script | Platform |
+| Script | Role |
 | --- | --- |
-| `publish-to-play.sh` | bash (macOS/Linux/cloud) |
-| `publish-to-play.ps1` | Windows PowerShell |
+| `publish-to-play.sh` / `.ps1` | Combined-validate then FF playable (no GitHub) |
+| `setup-local-play.ps1` | Windows: create/reuse `local/play` + lane worktrees safely |
 
-## Usage
+## Publish flow
 
-```bash
-./tools/local/publish-to-play.sh --playable <playable-root> --from <lane-worktree>
-```
+Temp integration worktree → merge lane → test+lint+build → FF playable.
 
-```powershell
-pwsh -File tools/local/publish-to-play.ps1 -Playable <playable-root> -From <lane-worktree>
-```
+Playable stays untouched on conflict or validation failure. Stale locks: dead PID auto-cleared; `-ForceStaleLock` / `--force-stale-lock` if needed.
 
-Flags: `--skip-test` / `-SkipTest`, `--skip-lint` / `-SkipLint` (avoid unless Spencer allows).
+Default playable branch: `local/play` (`-ExpectBranch` / `--expect-branch`).
 
-## Requirements
+## Efficiency
 
-- `--from` must be a Git worktree/branch with a clean index after you commit (uncommitted changes are refused).
-- `--playable` must be clean and on the intended playable branch (e.g. `local/play`).
-- Same repository (shared `.git`).
-
-## Pilot sketch
-
-1. Playable worktree on `local/play` at known-good tip.
-2. Two lane worktrees; each commits a distinct harmless file under `tools/local/pilot/`.
-3. Publish each; confirm both files exist in playable.
-4. Remove worktrees and delete pilot branches — keep GitHub history intact.
+- Validation runs **once** on the combined tree (not again on the lane alone).
+- Reuses playable/lane `node_modules` via symlink (Unix) or junction (Windows) when present.
+- `npm ci` only if neither side has `node_modules`.
