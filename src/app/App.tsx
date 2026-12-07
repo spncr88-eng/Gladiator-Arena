@@ -29,6 +29,7 @@ import { CombatPanel } from './ui/CombatPanel'
 import { DiceTray } from './ui/DiceTray'
 import { PlaytestPanel } from './ui/PlaytestPanel'
 import { DeploymentPanel } from './ui/DeploymentPanel'
+import { DeployConfirmChrome } from './ui/gameChrome/DeployConfirmChrome'
 import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
 import { DropSoundPicker } from './ui/DropSoundPicker'
@@ -269,6 +270,13 @@ export default function App() {
             stoneUnlit={stoneUnlit}
             diceStation={diceStation}
           />
+          {state.phase === 'deployment' && (
+            <DeployConfirmChrome
+              state={viewState}
+              onIntent={dispatch}
+              onState={setState}
+            />
+          )}
         </div>
 
         <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected && state.phase !== 'deployment'}>
