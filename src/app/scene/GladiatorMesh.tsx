@@ -8,10 +8,13 @@ import { hexKey, type GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
 import { hexToWorld, worldToHex } from './hexMath'
 import { MiniatureDrag } from './miniatureDrag'
+import { flushSync } from 'react-dom'
 import {
   beginDeploymentDrag,
   clearDeploymentDragHover,
   commitDeploymentDrop,
+  getDeploymentDragHover,
+  getPendingOccupiedKey,
   updateDeploymentDragHover,
 } from './deploymentDragHover'
 import { playMiniatureSetDownSound, prepareTabletopAudio } from '../dice/diceSound'
@@ -234,16 +237,28 @@ export function GladiatorMesh({
       const session = drag.current
       if (!session || event.button !== 0 || event.pointerId !== pointerId.current) return
       const wasRaised = session.height > 0
-      const positions = session.finish(rayRef.current(event.clientX, event.clientY), { x: event.clientX, y: event.clientY })
+      const releasePointer = { x: event.clientX, y: event.clientY }
+      // Know the landing hex at release — light occupied NOW, before settle/finish/onPlace.
+      session.update(rayRef.current(event.clientX, event.clientY), releasePointer)
+      const live = session.motion.positions[session.id]
+      const releaseKey = live
+        ? hexKey(worldToHex(live.x, live.z, ARENA_CONFIG.hexSize))
+        : getDeploymentDragHover()?.hoverKey ?? null
+      flushSync(() => {
+        commitDeploymentDrop(releaseKey)
+      })
+      const positions = session.finish(rayRef.current(event.clientX, event.clientY), releasePointer)
       drag.current = null
       pointer.current.dirty = false
       const dropped = positions?.[session.id]
-      // Sticky occupied bridge — don't clear to idle while React position state catches up.
-      commitDeploymentDrop(
-        dropped
-          ? hexKey(worldToHex(dropped.x, dropped.z, ARENA_CONFIG.hexSize))
-          : null,
-      )
+      const finalKey = dropped
+        ? hexKey(worldToHex(dropped.x, dropped.z, ARENA_CONFIG.hexSize))
+        : null
+      if (finalKey !== getPendingOccupiedKey()) {
+        flushSync(() => {
+          commitDeploymentDrop(finalKey)
+        })
+      }
       poseRef.current()
       releaseControls()
       if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
