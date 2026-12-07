@@ -181,12 +181,12 @@ export function applyIntent(
       if (allDeploymentsConfirmed(next)) {
         next = {
           ...next,
-          phase: 'table',
+          phase: 'chooseTactic',
           selectedId: null,
         }
         next = appendLog(
           next,
-          'Deployment complete — gate zones clear. Match is ready.',
+          'Deployment complete — choose your initiation tactic.',
         )
       }
       return { ok: true, state: next }

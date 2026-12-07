@@ -213,13 +213,32 @@ export default function App() {
           <label style={{display:'flex',alignItems:'center',gap:6}}>Gameplay test
             <select
               aria-label="Gameplay test"
-              value={state.phase === 'deployment' ? 'deployment' : 'table'}
+              value={
+                state.phase === 'deployment'
+                  ? 'deployment'
+                  : state.phase === 'chooseTactic'
+                    ? 'chooseTactic'
+                    : 'table'
+              }
               onChange={(e) => {
                 const playtest = state.playtest
                 rngRef.current = createMatchRng(Date.now() % 1_000_000)
                 setBoardSelectedId(null)
                 if (e.target.value === 'deployment') {
                   setState(createDeploymentState(playtest))
+                } else if (e.target.value === 'chooseTactic') {
+                  setState({
+                    ...createDeploymentState(playtest),
+                    phase: 'chooseTactic',
+                    deploymentConfirmed: ['A', 'B'],
+                    log: [
+                      {
+                        id: 0,
+                        text: 'Choose tactic — pick an initiation card and lock it face down in front of your gladiator.',
+                      },
+                    ],
+                    nextLogId: 1,
+                  })
                 } else {
                   setState({ ...createInitialState(), playtest: { ...playtest } })
                 }
@@ -227,6 +246,7 @@ export default function App() {
             >
               <option value="table">Normal table</option>
               <option value="deployment">Deployment</option>
+              <option value="chooseTactic">Choose tactic</option>
             </select>
           </label>
           <a href="/player-board-lab.html?layout=hero" target="_blank" rel="noreferrer">Design lab &amp; all components</a>
@@ -269,6 +289,23 @@ export default function App() {
             yawOffsets={yawOffsets}
             stoneUnlit={stoneUnlit}
             diceStation={diceStation}
+            onTacticLocked={() => {
+              setState((s) => {
+                if (s.phase !== 'chooseTactic') return s
+                return {
+                  ...s,
+                  phase: 'table',
+                  log: [
+                    ...s.log,
+                    {
+                      id: s.nextLogId,
+                      text: 'Initiation tactic locked — match is ready on the table.',
+                    },
+                  ],
+                  nextLogId: s.nextLogId + 1,
+                }
+              })
+            }}
           />
           {state.phase === 'deployment' && (
             <DeployConfirmChrome
@@ -279,7 +316,7 @@ export default function App() {
           )}
         </div>
 
-        <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected && state.phase !== 'deployment'}>
+        <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected && state.phase !== 'deployment' && state.phase !== 'chooseTactic'}>
           {state.phase === 'deployment' && <DeploymentPanel state={viewState} onIntent={dispatch} />}
           <div id="table-tools" hidden={!toolsOpen}>
             <details className="tool-section"><summary>Controls</summary><div className="panel">
