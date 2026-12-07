@@ -1,3 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Gladiator miniatures</title></head>
-<body style="margin:0"><div id="root"></div><script type="module" src="/src/app/scene/MiniatureGallery.tsx"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asset Studio · Miniatures</title>
+    <script>
+      // Legacy URL → Asset Studio Miniatures tab (preserve model= query).
+      ;(function () {
+        var params = new URLSearchParams(location.search)
+        params.set('tab', 'miniatures')
+        location.replace('/asset-studio.html?' + params.toString())
+      })()
+    </script>
+  </head>
+  <body style="margin: 0">
+    <p style="font: 16px system-ui; padding: 24px; color: #eee2cc; background: #292621">
+      Redirecting to <a href="/asset-studio.html?tab=miniatures">Asset Studio · Miniatures</a>…
+    </p>
+  </body>
+</html>

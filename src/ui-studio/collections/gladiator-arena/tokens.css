@@ -1,0 +1,32 @@
+/**
+ * Gladiator Arena collection tokens.
+ * Scoped via `.theme-gladiator-arena` on the Asset Studio root (or game chrome host).
+ * Presentation components should prefer these vars over hard-coded hexes.
+ */
+.theme-gladiator-arena {
+  /* Metal / stone surfaces */
+  --ui-bg: #141210;
+  --ui-panel: #1a1714;
+  --ui-panel-hi: #2c2721;
+  --ui-steel: #2a2d32;
+  --ui-steel-hi: #3d424a;
+  --ui-border: #3a342c;
+
+  /* Accents */
+  --ui-gold: #e8c56a;
+  --ui-gold-deep: #8a5a18;
+  --ui-amber: #ffb43a;
+  --ui-amber-hot: #ffcf6e;
+  --ui-cream: #f3e6c4;
+  --ui-banner-red: #8b1a1a;
+  --ui-banner-red-deep: #4a0c0c;
+
+  /* Text */
+  --ui-text: #d8d0c4;
+  --ui-text-muted: #8a8276;
+  --ui-text-hi: #f2ebe0;
+
+  /* Type */
+  --ui-font: 'Segoe UI', system-ui, sans-serif;
+  --ui-font-display: 'Segoe UI', system-ui, sans-serif;
+}
