@@ -4,10 +4,15 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG } from '../../data'
-import type { GladiatorState } from '../../rules'
+import { hexKey, type GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
-import { hexToWorld } from './hexMath'
+import { hexToWorld, worldToHex } from './hexMath'
 import { MiniatureDrag } from './miniatureDrag'
+import {
+  beginDeploymentDrag,
+  clearDeploymentDragHover,
+  updateDeploymentDragHover,
+} from './deploymentDragHover'
 import { playMiniatureSetDownSound, prepareTabletopAudio } from '../dice/diceSound'
 import type { TabletopMotion, TablePositions } from './tabletopMotion'
 import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
@@ -185,10 +190,22 @@ export function GladiatorMesh({
   const poseRef = useRef(applyPose)
   poseRef.current = applyPose
   useLayoutEffect(() => { applyPose() }, [x, z, groundY, selected])
+  const publishDragHover = () => {
+    const session = drag.current
+    if (!session) return
+    const point = session.motion.positions[session.id]
+    if (!point) {
+      updateDeploymentDragHover(null)
+      return
+    }
+    updateDeploymentDragHover(hexKey(worldToHex(point.x, point.z, ARENA_CONFIG.hexSize)))
+  }
+
   useFrame(() => {
     if (drag.current && pointer.current.dirty) {
       pointer.current.dirty = false
       drag.current.update(rayRef.current(pointer.current.x, pointer.current.y), pointer.current)
+      publishDragHover()
     }
     applyPose()
   })
@@ -204,6 +221,7 @@ export function GladiatorMesh({
       drag.current.cancel()
       drag.current = null
       pointer.current.dirty = false
+      clearDeploymentDragHover()
       poseRef.current()
       releaseControls()
     }
@@ -218,6 +236,7 @@ export function GladiatorMesh({
       const positions = session.finish(rayRef.current(event.clientX, event.clientY), { x: event.clientX, y: event.clientY })
       drag.current = null
       pointer.current.dirty = false
+      clearDeploymentDragHover()
       poseRef.current()
       releaseControls()
       if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
@@ -269,6 +288,7 @@ export function GladiatorMesh({
     pointerId.current = event.pointerId
     pointer.current = { x: event.clientX, y: event.clientY, dirty: false }
     drag.current = new MiniatureDrag(motionRef.current, gladiator.id, event.point, pointerRay(event.clientX, event.clientY), pointer.current, lowerHeld.current)
+    beginDeploymentDrag(hexKey(worldToHex(x, z, ARENA_CONFIG.hexSize)))
     const orbit = controls as OrbitLike | null
     controlsWasEnabled.current = orbit?.enabled ?? true
     if (orbit) orbit.enabled = false
