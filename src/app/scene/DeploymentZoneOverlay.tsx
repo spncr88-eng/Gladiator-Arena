@@ -22,19 +22,26 @@ export type DeploymentZoneSpec = {
 
 type HexVisualState = 'idle' | 'hover' | 'occupied'
 
-const FILL: Record<HexVisualState, number> = {
+/** Full-hex team tint — never a nested smaller hex. */
+const TINT: Record<HexVisualState, number> = {
   idle: 0.12,
-  hover: 0.34,
-  occupied: 0.42,
+  hover: 0.22,
+  occupied: 0.28,
 }
 
-const HEX_LINE: Record<Exclude<HexVisualState, 'idle'>, { width: number; opacity: number }> = {
-  hover: { width: 2.4, opacity: 0.92 },
-  occupied: { width: 3.1, opacity: 1 },
+/** Full-hex cool brighten pass over the stone texture. */
+const BRIGHTEN: Record<HexVisualState, number> = {
+  idle: 0,
+  hover: 0.2,
+  occupied: 0.34,
+}
+
+const HEX_LINE: Record<Exclude<HexVisualState, 'idle'>, { width: number; opacity: number; glowWidth: number; glowOpacity: number }> = {
+  hover: { width: 2.5, opacity: 0.95, glowWidth: 4.2, glowOpacity: 0.22 },
+  occupied: { width: 3.2, opacity: 1, glowWidth: 5.6, glowOpacity: 0.32 },
 }
 
 const ZONE_OUTLINE = { width: 2.1, opacity: 0.78 }
-const WARM_CENTER = '#fff1c2'
 
 function hexFillGeometry(hex: HexCoord, y: number, scale: number): THREE.BufferGeometry {
   const corners = flatTopCorners(hex, ARENA_CONFIG.hexSize, scale)
@@ -73,12 +80,9 @@ function ZoneHex({
   interactive: boolean
   onHexClick?: (hex: HexCoord) => void
 }) {
+  // Full cell fill (slightly inset only so the perimeter stroke stays readable).
   const fillGeo = useMemo(
-    () => hexFillGeometry(hex, ZONE_Y + 0.008, 0.97),
-    [hex],
-  )
-  const warmGeo = useMemo(
-    () => hexFillGeometry(hex, ZONE_Y + 0.01, 0.55),
+    () => hexFillGeometry(hex, ZONE_Y + 0.008, 0.985),
     [hex],
   )
   const outline = useMemo(
@@ -86,7 +90,7 @@ function ZoneHex({
     [hex],
   )
   const glowOutline = useMemo(
-    () => hexOutlinePoints(hex, ZONE_Y + 0.014, 1.035),
+    () => hexOutlinePoints(hex, ZONE_Y + 0.013, 1.02),
     [hex],
   )
   const handle = (e: ThreeEvent<MouseEvent>) => {
@@ -113,22 +117,23 @@ function ZoneHex({
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={FILL[visual]}
+          opacity={TINT[visual]}
           depthWrite={false}
           toneMapped={false}
           side={THREE.DoubleSide}
         />
       </mesh>
 
-      {visual === 'occupied' && (
-        <mesh geometry={warmGeo}>
+      {BRIGHTEN[visual] > 0 && (
+        <mesh geometry={fillGeo}>
           <meshBasicMaterial
-            color={WARM_CENTER}
+            color="#e8f4ff"
             transparent
-            opacity={0.38}
+            opacity={BRIGHTEN[visual]}
             depthWrite={false}
             toneMapped={false}
             side={THREE.DoubleSide}
+            blending={THREE.AdditiveBlending}
           />
         </mesh>
       )}
@@ -138,9 +143,9 @@ function ZoneHex({
           <Line
             points={glowOutline}
             color={color}
-            lineWidth={visual === 'occupied' ? 5.5 : 4}
+            lineWidth={accent.glowWidth}
             transparent
-            opacity={visual === 'occupied' ? 0.28 : 0.2}
+            opacity={accent.glowOpacity}
             depthWrite={false}
             toneMapped={false}
           />
@@ -231,10 +236,12 @@ function usePointerHexKey(enabled: boolean): string | null {
     )
     scratch.raycaster.setFromCamera(scratch.ndc, camera)
     const hit = scratch.raycaster.ray.intersectPlane(scratch.plane, scratch.hit)
-    const next =
-      hit && inArena(worldToHex(hit.x, hit.z, ARENA_CONFIG.hexSize))
-        ? hexKey(worldToHex(hit.x, hit.z, ARENA_CONFIG.hexSize))
-        : null
+    if (!hit) {
+      setKey((prev) => (prev === null ? prev : null))
+      return
+    }
+    const hex = worldToHex(hit.x, hit.z, ARENA_CONFIG.hexSize)
+    const next = inArena(hex) ? hexKey(hex) : null
     setKey((prev) => (prev === next ? prev : next))
   })
 
@@ -247,8 +254,8 @@ type Props = {
 }
 
 /**
- * Unified zone perimeter + per-hex idle/hover/occupied states
- * (hover while dragging a gladiator over a tile, warm center when placed).
+ * Unified outer perimeter + full-hex idle/hover/occupied lighting
+ * (no nested smaller hex — the whole tile brightens).
  */
 export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
   const zoneKeySet = useMemo(() => {
