@@ -48,14 +48,15 @@ type HexStyle = {
 /** Same layer count for hover→occupied so release is a prop tweak, not a remount hitch. */
 const STYLE: Record<HexVisualState, HexStyle> = {
   idle: {
-    fill: 0.04,
+    // Soft team wash matching the zone perimeter color; stone stays readable.
+    fill: 0.12,
     rimWidth: 0,
     rimOpacity: 0,
     outerGlow: [],
     bleed: null,
   },
   hover: {
-    fill: 0.05,
+    fill: 0.14,
     rimWidth: 2.4,
     rimOpacity: 1,
     outerGlow: [
@@ -67,7 +68,7 @@ const STYLE: Record<HexVisualState, HexStyle> = {
     bleed: { inner: 0.9, peak: 0.12 },
   },
   occupied: {
-    fill: 0.07,
+    fill: 0.16,
     rimWidth: 3.0,
     rimOpacity: 1,
     outerGlow: [
