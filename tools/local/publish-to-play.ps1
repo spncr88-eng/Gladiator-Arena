@@ -121,6 +121,24 @@ try {
   Set-Content -LiteralPath $pidFile -Value $PID -NoNewline
   $lockOwned = $true
 
+  # Drop orphaned integration worktrees left by interrupted publishes (lock serializes).
+  $wtPorcelain = & git -C $Playable worktree list --porcelain 2>$null
+  if ($LASTEXITCODE -eq 0 -and $wtPorcelain) {
+    foreach ($line in ($wtPorcelain | Out-String) -split "`n") {
+      if ($line -match '^worktree (.+)$') {
+        $wtPath = $Matches[1].Trim()
+        if ($wtPath -like '*ga-publish-integ*') {
+          Write-Host "WARN: removing leftover integration worktree $wtPath"
+          & git -C $Playable worktree remove --force $wtPath 2>$null | Out-Null
+          if (Test-Path -LiteralPath $wtPath) {
+            Remove-Item -LiteralPath $wtPath -Force -Recurse -ErrorAction SilentlyContinue
+          }
+        }
+      }
+    }
+    & git -C $Playable worktree prune 2>$null | Out-Null
+  }
+
   $playDirty = Get-GitOutput $Playable @('status', '--porcelain')
   if ($playDirty) {
     Write-Host 'FAIL: playable worktree is dirty — commit/stash there first (work preserved)' -ForegroundColor Red

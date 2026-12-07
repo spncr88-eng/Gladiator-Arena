@@ -151,6 +151,20 @@ acquire_lock() {
 
 acquire_lock
 
+# Drop orphaned integration worktrees left by interrupted publishes (lock serializes).
+while IFS= read -r wt_path; do
+  [[ -z "$wt_path" ]] && continue
+  case "$wt_path" in
+    *ga-publish-integ*)
+      echo "WARN: removing leftover integration worktree $wt_path" >&2
+      play_git worktree remove --force "$wt_path" >/dev/null 2>&1 \
+        || rm -rf "$wt_path" >/dev/null 2>&1 \
+        || true
+      ;;
+  esac
+done < <(play_git worktree list --porcelain 2>/dev/null | awk '/^worktree /{print substr($0,10)}')
+play_git worktree prune >/dev/null 2>&1 || true
+
 if [[ -n "$(play_git status --porcelain)" ]]; then
   echo "FAIL: playable worktree is dirty — commit/stash there first (work preserved)" >&2
   play_git status --short >&2

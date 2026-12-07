@@ -4,12 +4,13 @@
 | --- | --- |
 | `publish-to-play.sh` / `.ps1` | Combined-validate then FF playable (no GitHub) |
 | `setup-local-play.ps1` | Windows: create/reuse `local/play` + lane worktrees safely |
+| `inventory-checkouts.ps1` | Read-only compare of candidate playable paths |
 
 ## Publish flow
 
 Temp integration worktree → merge lane → test+lint+build → FF playable.
 
-Playable stays untouched on conflict or validation failure. Stale locks: dead PID auto-cleared; `-ForceStaleLock` / `--force-stale-lock` if needed.
+Playable stays untouched on conflict or validation failure. Stale locks: dead PID auto-cleared; leftover `ga-publish-integ*` worktrees pruned on next publish; `-ForceStaleLock` / `--force-stale-lock` if needed.
 
 Default playable branch: `local/play` (`-ExpectBranch` / `--expect-branch`).
 
