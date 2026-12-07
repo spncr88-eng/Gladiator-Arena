@@ -84,11 +84,19 @@ const STYLE: Record<HexVisualState, HexStyle> = {
 /** Thin zone silhouette (idle-hex energy from the reference). */
 const ZONE_OUTLINE = {
   coreWidth: 1.55,
-  coreOpacity: 0.62,
+  coreOpacity: 0.72,
+  /** Multiply team color toward black for a slightly deeper perimeter. */
+  darken: 0.72,
   glow: [
-    { width: 3.2, opacity: 0.16 },
-    { width: 5.5, opacity: 0.07 },
+    { width: 3.2, opacity: 0.14 },
+    { width: 5.5, opacity: 0.06 },
   ] as { width: number; opacity: number }[],
+}
+
+function darkenTeamColor(color: string, factor: number): string {
+  const c = new THREE.Color(color)
+  c.multiplyScalar(factor)
+  return `#${c.getHexString()}`
 }
 
 function hexFillGeometry(hex: HexCoord, y: number, scale: number): THREE.BufferGeometry {
@@ -287,6 +295,10 @@ function ZoneHex({
 }
 
 function ZonePerimeter({ hexes, color }: { hexes: HexCoord[]; color: string }) {
+  const borderColor = useMemo(
+    () => darkenTeamColor(color, ZONE_OUTLINE.darken),
+    [color],
+  )
   const polylines = useMemo(
     () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + 0.019),
     [hexes],
@@ -302,7 +314,7 @@ function ZonePerimeter({ hexes, color }: { hexes: HexCoord[]; color: string }) {
           <SoftLine
             key={`glow-${gi}-${i}`}
             points={points}
-            color={color}
+            color={borderColor}
             lineWidth={g.width}
             opacity={g.opacity}
             additive
@@ -313,7 +325,7 @@ function ZonePerimeter({ hexes, color }: { hexes: HexCoord[]; color: string }) {
         <SoftLine
           key={`core-${i}`}
           points={points}
-          color={color}
+          color={borderColor}
           lineWidth={ZONE_OUTLINE.coreWidth}
           opacity={ZONE_OUTLINE.coreOpacity}
         />
