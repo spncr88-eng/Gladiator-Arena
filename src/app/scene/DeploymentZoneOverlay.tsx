@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { useMemo, useSyncExternalStore } from 'react'
+import { type ThreeEvent } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
-import { hexKey, inArena } from '../../rules'
+import { hexKey } from '../../rules'
 import { TILE_METRICS, tileSurfaceY } from './beveledHexGeometry'
-import { hexToWorld, worldToHex } from './hexMath'
+import { hexToWorld } from './hexMath'
+import {
+  getDeploymentDragHover,
+  subscribeDeploymentDragHover,
+} from './deploymentDragHover'
 import {
   flatTopCorners,
   outlinePolylines,
@@ -312,74 +316,14 @@ function ZonePerimeter({ hexes, color }: { hexes: HexCoord[]; color: string }) {
   )
 }
 
-/** Pointer → table plane → hex, so drag-over highlights work even when the mini blocks the tile. */
-function usePointerHexKey(enabled: boolean): string | null {
-  const { camera, gl } = useThree()
-  const [key, setKey] = useState<string | null>(null)
-  const scratch = useMemo(
-    () => ({
-      ndc: new THREE.Vector2(),
-      raycaster: new THREE.Raycaster(),
-      plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -ZONE_Y),
-      hit: new THREE.Vector3(),
-      pointer: { x: 0, y: 0, active: false },
-    }),
-    [],
-  )
-
-  useEffect(() => {
-    if (!enabled) {
-      setKey(null)
-      return
-    }
-    const el = gl.domElement
-    const onMove = (event: PointerEvent) => {
-      scratch.pointer.x = event.clientX
-      scratch.pointer.y = event.clientY
-      scratch.pointer.active = true
-    }
-    const onLeave = () => {
-      scratch.pointer.active = false
-      setKey(null)
-    }
-    el.addEventListener('pointermove', onMove)
-    el.addEventListener('pointerleave', onLeave)
-    return () => {
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerleave', onLeave)
-    }
-  }, [enabled, gl, scratch])
-
-  useFrame(() => {
-    if (!enabled || !scratch.pointer.active) {
-      return
-    }
-    const rect = gl.domElement.getBoundingClientRect()
-    scratch.ndc.set(
-      ((scratch.pointer.x - rect.left) / rect.width) * 2 - 1,
-      -((scratch.pointer.y - rect.top) / rect.height) * 2 + 1,
-    )
-    scratch.raycaster.setFromCamera(scratch.ndc, camera)
-    const hit = scratch.raycaster.ray.intersectPlane(scratch.plane, scratch.hit)
-    if (!hit) {
-      setKey((prev) => (prev === null ? prev : null))
-      return
-    }
-    const hex = worldToHex(hit.x, hit.z, ARENA_CONFIG.hexSize)
-    const next = inArena(hex) ? hexKey(hex) : null
-    setKey((prev) => (prev === next ? prev : next))
-  })
-
-  return key
-}
-
 type Props = {
   zones: DeploymentZoneSpec[]
   onHexClick?: (hex: HexCoord) => void
 }
 
 /**
- * Zone perimeter + neon-rim hover/placed states (layered additive strokes).
+ * Zone perimeter + neon-rim states.
+ * Hover lights only while a gladiator is dragged over a hex — not from bare mouse travel.
  */
 export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
   const zoneKeySet = useMemo(() => {
@@ -387,17 +331,14 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
     for (const zone of zones) for (const hex of zone.hexes) set.add(hexKey(hex))
     return set
   }, [zones])
-  const occupiedAll = useMemo(() => {
-    const set = new Set<string>()
-    for (const zone of zones) for (const key of zone.occupiedKeys) set.add(key)
-    return set
-  }, [zones])
+  const drag = useSyncExternalStore(
+    subscribeDeploymentDragHover,
+    getDeploymentDragHover,
+    getDeploymentDragHover,
+  )
 
-  const pointerKey = usePointerHexKey(zones.length > 0)
-  const hoverKey =
-    pointerKey && zoneKeySet.has(pointerKey) && !occupiedAll.has(pointerKey)
-      ? pointerKey
-      : null
+  const dragHoverKey =
+    drag?.hoverKey && zoneKeySet.has(drag.hoverKey) ? drag.hoverKey : null
 
   return (
     <group>
@@ -405,9 +346,12 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
         <group key={zone.color + zone.hexes.map(hexKey).join('|')}>
           {zone.hexes.map((hex) => {
             const key = hexKey(hex)
-            const visual: HexVisualState = zone.occupiedKeys.has(key)
+            // While dragging, the lift-off hex is not "occupied" — only the current hover / final place.
+            const occupied =
+              zone.occupiedKeys.has(key) && key !== drag?.sourceKey
+            const visual: HexVisualState = occupied
               ? 'occupied'
-              : hoverKey === key
+              : dragHoverKey === key
                 ? 'hover'
                 : 'idle'
             return (
