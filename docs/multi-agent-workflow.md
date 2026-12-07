@@ -20,7 +20,7 @@ Canonical Project Context docs:
 - On URL change, live host updates `playtest-link.md` immediately and notifies the coordinator.
 - `GET /api/version` — optional tip SHA check. Report **merged** after squash; **confirmed live** only if you optionally verify `/api/version` — **do not poll/wait**.
 
-## Four lanes (path summary)
+## Lanes (path summary)
 
 | Lane | Own | Negotiate |
 | --- | --- | --- |
@@ -28,6 +28,9 @@ Canonical Project Context docs:
 | Gameplay | `src/rules/**`, `src/data/**`, dice behavior, functional HUD | Board size/spawns, scene interaction props |
 | Arena | `src/app/scene/**`, `public/models/**`, lab HTML | App shell, selection contracts |
 | Multiplayer | `src/app/multiplayer/**`, `tools/multiplayer/**`, tunnel bits in `vite.config.ts` | App shell, deploy scripts |
+| UI Studio | `src/ui-studio/**`, `src/asset-studio/**`, `src/app/ui/gameChrome/**` (presentation), `public/ui/**` | Gameplay adapters / App shell tab wiring |
+
+UI Studio merges straight to `playtest/live` (no `assets/ui` branch). Contract: `docs/ui-studio-foundation.md`.
 
 ## Standing orders (every lane)
 

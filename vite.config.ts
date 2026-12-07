@@ -29,7 +29,16 @@ export default defineConfig({
     allowedHosts: true,
     hmr: { protocol: 'wss', clientPort: 443 },
   },
-  build: { rolldownOptions: { input: { game: 'index.html', lab: 'player-board-lab.html', miniatures: 'miniatures.html' } } },
+  build: {
+    rolldownOptions: {
+      input: {
+        game: 'index.html',
+        lab: 'player-board-lab.html',
+        miniatures: 'miniatures.html',
+        assetStudio: 'asset-studio.html',
+      },
+    },
+  },
   test: {
     environment: 'node',
     // `.test.tsx` opts into jsdom via `@vitest-environment jsdom` per file.

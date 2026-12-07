@@ -1,13 +1,14 @@
 .game-action-chrome {
-  --gap-gold: #e8c56a;
-  --gap-gold-deep: #8a5a18;
-  --gap-metal: #1a1714;
-  --gap-metal-hi: #2c2721;
-  --gap-steel: #2a2d32;
-  --gap-steel-hi: #3d424a;
-  --gap-amber: #ffb43a;
-  --gap-amber-hot: #ffcf6e;
-  --gap-cream: #f3e6c4;
+  /* Prefer collection tokens when a theme class is present; keep local fallbacks. */
+  --gap-gold: var(--ui-gold, #e8c56a);
+  --gap-gold-deep: var(--ui-gold-deep, #8a5a18);
+  --gap-metal: var(--ui-panel, #1a1714);
+  --gap-metal-hi: var(--ui-panel-hi, #2c2721);
+  --gap-steel: var(--ui-steel, #2a2d32);
+  --gap-steel-hi: var(--ui-steel-hi, #3d424a);
+  --gap-amber: var(--ui-amber, #ffb43a);
+  --gap-amber-hot: var(--ui-amber-hot, #ffcf6e);
+  --gap-cream: var(--ui-cream, #f3e6c4);
   pointer-events: none;
   position: absolute;
   left: 50%;
