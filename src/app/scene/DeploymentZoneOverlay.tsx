@@ -365,13 +365,15 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
         <group key={zone.color + zone.hexes.map(hexKey).join('|')}>
           {zone.hexes.map((hex) => {
             const key = hexKey(hex)
-            // Drag-over uses full occupied intensity so drop never has to "ramp up".
-            // Lift-off hex is suppressed while dragging; sticky bridges React place lag.
+            // While dragging, the lift-off hex is not "occupied" — only the current hover / final place.
             const occupied =
               stickyOccupied === key ||
-              dragHoverKey === key ||
               (zone.occupiedKeys.has(key) && key !== drag?.sourceKey)
-            const visual: HexVisualState = occupied ? 'occupied' : 'idle'
+            const visual: HexVisualState = occupied
+              ? 'occupied'
+              : dragHoverKey === key
+                ? 'hover'
+                : 'idle'
             return (
               <ZoneHex
                 key={key}

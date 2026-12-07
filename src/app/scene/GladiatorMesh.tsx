@@ -8,13 +8,10 @@ import { hexKey, type GladiatorState } from '../../rules'
 import { STONE_TILE_TOP_Y } from './HexBoard'
 import { hexToWorld, worldToHex } from './hexMath'
 import { MiniatureDrag } from './miniatureDrag'
-import { flushSync } from 'react-dom'
 import {
   beginDeploymentDrag,
   clearDeploymentDragHover,
   commitDeploymentDrop,
-  getDeploymentDragHover,
-  getPendingOccupiedKey,
   updateDeploymentDragHover,
 } from './deploymentDragHover'
 import { playMiniatureSetDownSound, prepareTabletopAudio } from '../dice/diceSound'
@@ -237,28 +234,16 @@ export function GladiatorMesh({
       const session = drag.current
       if (!session || event.button !== 0 || event.pointerId !== pointerId.current) return
       const wasRaised = session.height > 0
-      const releasePointer = { x: event.clientX, y: event.clientY }
-      // Sync base to the release point, then paint occupied rim before heavier finish/onPlace work.
-      session.update(rayRef.current(event.clientX, event.clientY), releasePointer)
-      const livePoint = session.motion.positions[session.id]
-      const liveKey = livePoint
-        ? hexKey(worldToHex(livePoint.x, livePoint.z, ARENA_CONFIG.hexSize))
-        : getDeploymentDragHover()?.hoverKey ?? null
-      flushSync(() => {
-        commitDeploymentDrop(liveKey)
-      })
-      const positions = session.finish(rayRef.current(event.clientX, event.clientY), releasePointer)
+      const positions = session.finish(rayRef.current(event.clientX, event.clientY), { x: event.clientX, y: event.clientY })
       drag.current = null
       pointer.current.dirty = false
       const dropped = positions?.[session.id]
-      const finalKey = dropped
-        ? hexKey(worldToHex(dropped.x, dropped.z, ARENA_CONFIG.hexSize))
-        : null
-      if (finalKey !== getPendingOccupiedKey()) {
-        flushSync(() => {
-          commitDeploymentDrop(finalKey)
-        })
-      }
+      // Sticky occupied bridge — don't clear to idle while React position state catches up.
+      commitDeploymentDrop(
+        dropped
+          ? hexKey(worldToHex(dropped.x, dropped.z, ARENA_CONFIG.hexSize))
+          : null,
+      )
       poseRef.current()
       releaseControls()
       if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
