@@ -22,50 +22,63 @@ export type DeploymentZoneSpec = {
 
 type HexVisualState = 'idle' | 'hover' | 'occupied'
 
+type GlowStroke = { scale: number; width: number; opacity: number }
+
 /**
- * Border-first highlight. Fill stays faint so stone reads through;
- * intensity lives on the crisp rim + a soft duplicated outer stroke.
+ * Neon-rim look (approx bloom without a post pass):
+ * crisp border + layered additive outer strokes + optional thin inward bleed.
+ * Centers stay stone — no foggy fill.
  */
 type HexStyle = {
   fill: number
-  outlineWidth: number
-  outlineOpacity: number
-  /** Soft after-glow around the rim; 0 = none. */
-  glowWidth: number
-  glowOpacity: number
+  rimWidth: number
+  rimOpacity: number
+  outerGlow: GlowStroke[]
+  /** Narrow edge bleed into the stone; null = none. */
+  bleed: { inner: number; peak: number } | null
 }
 
 const STYLE: Record<HexVisualState, HexStyle> = {
-  // Idle hexes blend into the zone; the zone perimeter carries the thin boundary.
   idle: {
-    fill: 0.06,
-    outlineWidth: 0,
-    outlineOpacity: 0,
-    glowWidth: 0,
-    glowOpacity: 0,
+    fill: 0.04,
+    rimWidth: 0,
+    rimOpacity: 0,
+    outerGlow: [],
+    bleed: null,
   },
   hover: {
-    fill: 0.08,
-    outlineWidth: 2.35,
-    outlineOpacity: 0.95,
-    glowWidth: 5.2,
-    glowOpacity: 0.22,
+    fill: 0.05,
+    rimWidth: 2.4,
+    rimOpacity: 1,
+    outerGlow: [
+      { scale: 1.008, width: 3.6, opacity: 0.38 },
+      { scale: 1.02, width: 5.8, opacity: 0.18 },
+      { scale: 1.036, width: 8.5, opacity: 0.07 },
+    ],
+    bleed: { inner: 0.9, peak: 0.12 },
   },
   occupied: {
-    fill: 0.11,
-    outlineWidth: 2.9,
-    outlineOpacity: 1,
-    glowWidth: 6.4,
-    glowOpacity: 0.3,
+    fill: 0.07,
+    rimWidth: 3.0,
+    rimOpacity: 1,
+    outerGlow: [
+      { scale: 1.01, width: 4.2, opacity: 0.48 },
+      { scale: 1.024, width: 6.8, opacity: 0.26 },
+      { scale: 1.042, width: 10, opacity: 0.12 },
+      { scale: 1.06, width: 14, opacity: 0.05 },
+    ],
+    bleed: { inner: 0.84, peak: 0.2 },
   },
 }
 
-/** Soft illuminated outer perimeter of the whole zone. */
+/** Thin zone silhouette (idle-hex energy from the reference). */
 const ZONE_OUTLINE = {
-  coreWidth: 2.0,
-  coreOpacity: 0.72,
-  glowWidth: 4.4,
-  glowOpacity: 0.16,
+  coreWidth: 1.55,
+  coreOpacity: 0.62,
+  glow: [
+    { width: 3.2, opacity: 0.16 },
+    { width: 5.5, opacity: 0.07 },
+  ] as { width: number; opacity: number }[],
 }
 
 function hexFillGeometry(hex: HexCoord, y: number, scale: number): THREE.BufferGeometry {
@@ -81,6 +94,38 @@ function hexFillGeometry(hex: HexCoord, y: number, scale: number): THREE.BufferG
   return geo
 }
 
+/** Thin additive band just inside the rim — light bleeding onto the stone edge. */
+function hexBleedGeometry(
+  hex: HexCoord,
+  y: number,
+  innerScale: number,
+  peak: number,
+): THREE.BufferGeometry {
+  const outer = flatTopCorners(hex, ARENA_CONFIG.hexSize, 0.995)
+  const inner = flatTopCorners(hex, ARENA_CONFIG.hexSize, innerScale)
+  const positions: number[] = []
+  const colors: number[] = []
+  for (let i = 0; i < 6; i++) {
+    const o = outer[i]!
+    const n = inner[i]!
+    positions.push(o.x, y, o.z, n.x, y, n.z)
+    colors.push(peak, peak, peak, 0, 0, 0)
+  }
+  const indices: number[] = []
+  for (let i = 0; i < 6; i++) {
+    const o0 = i * 2
+    const i0 = o0 + 1
+    const o1 = ((i + 1) % 6) * 2
+    const i1 = o1 + 1
+    indices.push(o0, i0, o1, i0, i1, o1)
+  }
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geo.setIndex(indices)
+  return geo
+}
+
 function hexOutlinePoints(
   hex: HexCoord,
   y: number,
@@ -90,6 +135,39 @@ function hexOutlinePoints(
   const pts = corners.map((c) => [c.x, y, c.z] as [number, number, number])
   pts.push(pts[0]!)
   return pts
+}
+
+function SoftLine({
+  points,
+  color,
+  lineWidth,
+  opacity,
+  additive = false,
+}: {
+  points: [number, number, number][]
+  color: string
+  lineWidth: number
+  opacity: number
+  additive?: boolean
+}) {
+  return (
+    <Line
+      points={points}
+      color={color}
+      lineWidth={lineWidth}
+      transparent
+      opacity={opacity}
+      depthWrite={false}
+      toneMapped={false}
+      onUpdate={(obj: THREE.Object3D) => {
+        const mat = (obj as THREE.Object3D & { material?: THREE.Material }).material
+        if (!mat) return
+        mat.depthWrite = false
+        mat.transparent = true
+        if (additive) mat.blending = THREE.AdditiveBlending
+      }}
+    />
+  )
 }
 
 function ZoneHex({
@@ -111,13 +189,21 @@ function ZoneHex({
     [hex],
   )
   const rim = useMemo(
-    () => hexOutlinePoints(hex, ZONE_Y + 0.017, 1),
+    () => hexOutlinePoints(hex, ZONE_Y + 0.018, 1),
     [hex],
   )
-  const glow = useMemo(
-    () => hexOutlinePoints(hex, ZONE_Y + 0.014, 1.018),
-    [hex],
+  const glowPts = useMemo(
+    () =>
+      style.outerGlow.map((g) => ({
+        ...g,
+        points: hexOutlinePoints(hex, ZONE_Y + 0.014, g.scale),
+      })),
+    [hex, style.outerGlow],
   )
+  const bleedGeo = useMemo(() => {
+    if (!style.bleed) return null
+    return hexBleedGeometry(hex, ZONE_Y + 0.01, style.bleed.inner, style.bleed.peak)
+  }, [hex, style.bleed])
 
   const handle = (e: ThreeEvent<MouseEvent>) => {
     if (!interactive || !onHexClick) return
@@ -127,7 +213,7 @@ function ZoneHex({
 
   return (
     <group>
-      {/* 1. Faint interior tint — stone must stay readable */}
+      {/* Hit target + barely-there zone tint */}
       <mesh
         geometry={fillGeo}
         onClick={handle}
@@ -150,29 +236,40 @@ function ZoneHex({
         />
       </mesh>
 
-      {/* 2. Soft outer glow = duplicated boundary stroke (not an interior wash) */}
-      {style.glowWidth > 0 && (
-        <Line
-          points={glow}
-          color={color}
-          lineWidth={style.glowWidth}
-          transparent
-          opacity={style.glowOpacity}
-          depthWrite={false}
-          toneMapped={false}
-        />
+      {/* Slight light bleeding inward from the lit edge */}
+      {bleedGeo && (
+        <mesh geometry={bleedGeo}>
+          <meshBasicMaterial
+            color={color}
+            transparent
+            depthWrite={false}
+            toneMapped={false}
+            side={THREE.DoubleSide}
+            vertexColors
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
       )}
 
-      {/* 3. Crisp hex border — brightest layer (hover / placed only) */}
-      {style.outlineWidth > 0 && (
-        <Line
+      {/* Soft halo just outside the border (layered = faux bloom) */}
+      {glowPts.map((g, i) => (
+        <SoftLine
+          key={i}
+          points={g.points}
+          color={color}
+          lineWidth={g.width}
+          opacity={g.opacity}
+          additive
+        />
+      ))}
+
+      {/* Crisp neon rim — brightest part */}
+      {style.rimWidth > 0 && (
+        <SoftLine
           points={rim}
           color={color}
-          lineWidth={style.outlineWidth}
-          transparent
-          opacity={style.outlineOpacity}
-          depthWrite={false}
-          toneMapped={false}
+          lineWidth={style.rimWidth}
+          opacity={style.rimOpacity}
         />
       )}
     </group>
@@ -190,28 +287,25 @@ function ZonePerimeter({ hexes, color }: { hexes: HexCoord[]; color: string }) {
   )
   return (
     <group>
-      {softPolylines.map((points, i) => (
-        <Line
-          key={`glow-${i}`}
-          points={points}
-          color={color}
-          lineWidth={ZONE_OUTLINE.glowWidth}
-          transparent
-          opacity={ZONE_OUTLINE.glowOpacity}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      ))}
+      {ZONE_OUTLINE.glow.map((g, gi) =>
+        softPolylines.map((points, i) => (
+          <SoftLine
+            key={`glow-${gi}-${i}`}
+            points={points}
+            color={color}
+            lineWidth={g.width}
+            opacity={g.opacity}
+            additive
+          />
+        )),
+      )}
       {polylines.map((points, i) => (
-        <Line
+        <SoftLine
           key={`core-${i}`}
           points={points}
           color={color}
           lineWidth={ZONE_OUTLINE.coreWidth}
-          transparent
           opacity={ZONE_OUTLINE.coreOpacity}
-          depthWrite={false}
-          toneMapped={false}
         />
       ))}
     </group>
@@ -285,8 +379,7 @@ type Props = {
 }
 
 /**
- * Unified zone perimeter + per-hex border-lit idle/hover/occupied states.
- * Look: normal stone + illuminated border — never a bright interior wash.
+ * Zone perimeter + neon-rim hover/placed states (layered additive strokes).
  */
 export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
   const zoneKeySet = useMemo(() => {
