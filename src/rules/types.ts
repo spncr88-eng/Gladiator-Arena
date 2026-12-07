@@ -10,6 +10,8 @@ export type GladiatorId = string
 export type Phase =
   /** Pre-combat gate-edge placement before the match unlocks. */
   | 'deployment'
+  /** After deployment — each player locks an initiation / tactics card. */
+  | 'chooseTactic'
   /** Free tabletop placement — grab/drag pieces like TTS. */
   | 'table'
   | 'initiative'

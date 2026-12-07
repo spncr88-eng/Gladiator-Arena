@@ -2,11 +2,14 @@ import { useSharedState } from '../multiplayer/client'
 import { useEffect, useMemo, useState } from 'react'
 import { Html, Line, Text, useTexture } from '@react-three/drei'
 import { CanvasTexture, SRGBColorSpace } from 'three'
+import { ARENA_CONFIG } from '../../data'
+import type { GameState } from '../../rules'
 import { CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import { COMPONENT_ROOT } from './playerBoardLab/componentCatalog'
 import { TACTICS } from './playerBoardLab/tacticsCards'
 import { PLAYER_COLORS, type Player } from './tabletopEquipment'
 import { TABLE } from './TableSurface'
+import { TILE_METRICS, tileSurfaceY } from './beveledHexGeometry'
 import {
   INITIATION_STACK,
   collectTactic,
@@ -16,6 +19,7 @@ import {
   returnTactics,
   tacticsCardPosition,
 } from './tacticsHand'
+import { playerGladiator, tacticDropWorld } from './tacticPlacement'
 import { prepareCardSound, playCardActionSound } from '../dice/cardSound'
 import { CARD_BACK_URL } from './playerBoardLab/cardBacks'
 import { TabletopPiece } from './TabletopPieces'
@@ -58,15 +62,24 @@ function InitiationStackFrame({
   )
 }
 
+type WorldDrop = { x: number; z: number }
+
 export function TacticsTableCards({
   localPlayer,
   placements = CHARACTER_MAT_PLACEMENTS,
   stacked = false,
+  state,
+  onLocked,
 }: {
   localPlayer: Player
   placements?: Partial<Record<Player, { x: number; z: number; yaw: number }>>
   stacked?: boolean
+  /** Arena match state — drives choose-tactic phase. */
+  state?: GameState
+  /** Fired after a successful lock-in (card placed face down). */
+  onLocked?: () => void
 }) {
+  const choosing = state?.phase === 'chooseTactic'
   const back = useTexture(CARD_BACK_URL)
   const [played, setPlayed] = useSharedState<Record<Player, string | null>>('tactics-played', () => ({
     A: null,
@@ -78,7 +91,12 @@ export function TacticsTableCards({
     'tactics-locations',
     () => ({}),
   )
+  const [worldDrops, setWorldDrops] = useSharedState<Partial<Record<Player, WorldDrop>>>(
+    'tactics-world-drops',
+    () => ({}),
+  )
   const [carrying, setCarrying] = useState<{ player: Player; start: [number, number] } | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const source = useTexture(COMPONENT_ROOT + 'tactics.png')
   const cards = useMemo(() => {
     return TACTICS.map((spec) => {
@@ -98,9 +116,29 @@ export function TacticsTableCards({
   const [open, setOpen] = useState(false)
   const [hover, setHover] = useState<string | null>(null)
   const [alt, setAlt] = useState(false)
+
   useEffect(() => {
     setHover(null)
+    setSelectedId(null)
   }, [localPlayer])
+
+  // After deployment → deal the full initiation hand and open choose UI.
+  useEffect(() => {
+    if (!choosing) return
+    if (played[localPlayer]) {
+      setOpen(false)
+      return
+    }
+    setHands((h) => {
+      if (h[localPlayer].length === TACTICS.length) return h
+      const first = TACTICS[0]?.id
+      if (!first) return h
+      return collectTactic(h, localPlayer, localPlayer, first)
+    })
+    setOpen(true)
+    setSelectedId(null)
+  }, [choosing, localPlayer, played, setHands])
+
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === 'Alt') {
@@ -126,7 +164,7 @@ export function TacticsTableCards({
   }, [])
 
   const pickupStack = (owner: Player) => {
-    if (owner !== localPlayer) return
+    if (owner !== localPlayer || choosing) return
     const remaining = cards.find((c) => !hands[owner].includes(c.spec.id) && played[owner] !== c.spec.id)
     if (!remaining) return
     prepareCardSound()
@@ -140,7 +178,25 @@ export function TacticsTableCards({
     playCardActionSound('drop')
     setHands((h) => returnTactics(h, localPlayer))
     setHover(null)
+    setSelectedId(null)
     setOpen(false)
+  }
+
+  const lockInTactic = () => {
+    if (!choosing || !state || !selectedId || played[localPlayer]) return
+    const gladiator = playerGladiator(state, localPlayer)
+    if (!gladiator) return
+    const drop = tacticDropWorld(state, gladiator.id)
+    if (!drop) return
+    prepareCardSound()
+    playCardActionSound('drop')
+    setPlayed((p) => ({ ...p, [localPlayer]: selectedId }))
+    setWorldDrops((w) => ({ ...w, [localPlayer]: { x: drop.x, z: drop.z } }))
+    setHands((h) => returnTactics(h, localPlayer))
+    setOpen(false)
+    setHover(null)
+    setSelectedId(null)
+    onLocked?.()
   }
 
   const hand = hands[localPlayer].filter((id) => id !== played[localPlayer])
@@ -148,6 +204,7 @@ export function TacticsTableCards({
   const stackBounds = initiationStackBounds()
   const stackW = INITIATION_STACK.cardWidth
   const stackH = INITIATION_STACK.cardHeight
+  const cardY = tileSurfaceY(ARENA_CONFIG.hexSize, TILE_METRICS) + 0.012
 
   return (
     <>
@@ -155,6 +212,7 @@ export function TacticsTableCards({
         const onTable = cards.filter(
           (c) => !hands[owner as Player].includes(c.spec.id) && played[owner as Player] !== c.spec.id,
         )
+        const world = worldDrops[owner as Player]
         return (
           <group
             key={owner}
@@ -162,7 +220,7 @@ export function TacticsTableCards({
             position={[p.x, TABLE.topY + 0.009, p.z]}
             rotation={[0, p.yaw, 0]}
           >
-            {!stacked && onTable.length > 0 && (
+            {!stacked && onTable.length > 0 && !choosing && (
               <group position={[stackBounds.x, 0, stackBounds.z]}>
                 <InitiationStackFrame
                   width={stackBounds.width + stackBounds.pad * 2}
@@ -180,7 +238,6 @@ export function TacticsTableCards({
                 >
                   Initiation Cards
                 </Text>
-                {/* Easy click target for the whole stack */}
                 <mesh
                   position={[0, onTable.length * INITIATION_STACK.stepY + 0.02, 0]}
                   rotation={[-Math.PI / 2, 0, 0]}
@@ -209,6 +266,7 @@ export function TacticsTableCards({
             )}
 
             {onTable.map((c, i) => {
+              if (choosing) return null
               if (stacked) {
                 const [x, z] = [1.45 + i * 0.009, -1.25 + i * 0.009]
                 return (
@@ -261,7 +319,7 @@ export function TacticsTableCards({
               )
             })}
 
-            {played[owner as Player] && carrying?.player !== owner && (
+            {played[owner as Player] && carrying?.player !== owner && !world && (
               <TabletopPiece
                 key={played[owner as Player]!}
                 position={
@@ -306,6 +364,23 @@ export function TacticsTableCards({
         )
       })}
 
+      {/* Face-down locks sit on the arena in front of the fighter (world space). */}
+      {(Object.keys(worldDrops) as Player[]).map((owner) => {
+        const id = played[owner]
+        const drop = worldDrops[owner]
+        if (!id || !drop) return null
+        const face = cards.find((c) => c.spec.id === id)
+        if (!face) return null
+        return (
+          <group key={`world-drop-${owner}`} position={[drop.x, cardY, drop.z]} name={`TacticDrop_${owner}`}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+              <planeGeometry args={[stackW, stackH]} />
+              <meshStandardMaterial map={back} transparent alphaTest={0.1} roughness={0.85} />
+            </mesh>
+          </group>
+        )
+      })}
+
       {carrying && placements[carrying.player] && (
         <CarriedTactic
           map={back}
@@ -344,42 +419,69 @@ export function TacticsTableCards({
         zIndexRange={[20, 20]}
       >
         <>
-          <section className="tactics-hand" aria-label="Your initiation hand">
+          {choosing && !played[localPlayer] && (
+            <div className="tactics-phase-banner" role="status">
+              <p className="tactics-phase-banner__eyebrow">
+                ROUND {state?.round ?? 1} · INITIATIVE
+              </p>
+              <h2 className="tactics-phase-banner__title">Choose your tactic</h2>
+            </div>
+          )}
+
+          <section
+            className={'tactics-hand' + (choosing ? ' tactics-hand--choose' : '')}
+            aria-label={choosing ? 'Choose your initiation tactic' : 'Your initiation hand'}
+          >
             {carrying && (
               <div className="tactics-hand-hint" role="status">
                 Left-click the table to place your face-down card · Esc to cancel
               </div>
             )}
-            <div className="tactics-hand-heading">
-              <strong>
-                {PLAYER_COLORS[localPlayer].toUpperCase()} · INITIATION · {hand.length} CARDS
-              </strong>
-              {hand.length > 0 && (
-                <button type="button" onClick={setCardsDown}>
-                  Set cards down
-                </button>
-              )}
-              {hand.length > 0 && (
-                <button type="button" onClick={() => setOpen((v) => !v)}>
-                  {open ? 'Hide hand' : 'Show hand'}
-                </button>
-              )}
-            </div>
+
+            {!choosing && (
+              <div className="tactics-hand-heading">
+                <strong>
+                  {PLAYER_COLORS[localPlayer].toUpperCase()} · INITIATION · {hand.length} CARDS
+                </strong>
+                {hand.length > 0 && (
+                  <button type="button" onClick={setCardsDown}>
+                    Set cards down
+                  </button>
+                )}
+                {hand.length > 0 && (
+                  <button type="button" onClick={() => setOpen((v) => !v)}>
+                    {open ? 'Hide hand' : 'Show hand'}
+                  </button>
+                )}
+              </div>
+            )}
+
             {open && hand.length > 0 && (
               <>
-                <div className="tactics-hand-hint">
-                  Click a hand card to play face down · Hover placed card + F to flip · Alt to read
-                </div>
+                {!choosing && (
+                  <div className="tactics-hand-hint">
+                    Click a hand card to play face down · Hover placed card + F to flip · Alt to read
+                  </div>
+                )}
                 <div className="tactics-hand-row">
                   {hand.map((id) => {
                     const c = cards.find((card) => card.spec.id === id)!
+                    const selected = choosing && selectedId === id
                     return (
                       <button
                         key={id}
                         type="button"
-                        className="tactics-hand-card"
+                        className={
+                          'tactics-hand-card' + (selected ? ' tactics-hand-card--selected' : '')
+                        }
                         aria-label={c.spec.title}
+                        aria-pressed={choosing ? selected : undefined}
                         onClick={(e) => {
+                          if (choosing) {
+                            setSelectedId(id)
+                            setHover(id)
+                            return
+                          }
                           setPlayed((p) => ({ ...p, [localPlayer]: id }))
                           setHands((h) => returnTactics(h, localPlayer))
                           setCarrying({ player: localPlayer, start: [e.clientX, e.clientY] })
@@ -398,6 +500,16 @@ export function TacticsTableCards({
                     )
                   })}
                 </div>
+                {choosing && (
+                  <button
+                    type="button"
+                    className="tactics-lock-in"
+                    disabled={!selectedId}
+                    onClick={lockInTactic}
+                  >
+                    Lock in tactic
+                  </button>
+                )}
               </>
             )}
           </section>

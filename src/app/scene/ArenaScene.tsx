@@ -31,6 +31,7 @@ import { DiceSizeReference } from './D8SizeComparison'
 import { CharacterMats } from './CharacterMats'
 import { CombatTurnCards } from './CombatTurnCards'
 import { TacticsTableCards } from './TacticsTableCards'
+import { teamForPlayer } from './tacticPlacement'
 import { DeferredMount } from './DeferredMount'
 import {
   TableDiceStation,
@@ -62,6 +63,8 @@ type Props = {
   stoneUnlit?: boolean
   /** Live dice tray + controls on the table beside the arena. */
   diceStation?: DiceStationState | null
+  /** Called when the local player locks an initiation tactic. */
+  onTacticLocked?: () => void
 }
 
 export function ArenaScene({
@@ -82,6 +85,7 @@ export function ArenaScene({
   yawOffsets,
   stoneUnlit = false,
   diceStation = null,
+  onTacticLocked,
 }: Props) {
   const motion = useMemo(() => new TabletopMotion(Object.fromEntries(state.gladiators.map(g => {
     const [x, , z] = hexToWorld(g.position, ARENA_CONFIG.hexSize)
@@ -117,6 +121,21 @@ export function ArenaScene({
 
   /** Visual-only unified zones; rules/eligibility unchanged. */
   const deploymentZones = useMemo((): DeploymentZoneSpec[] => {
+    if (state.phase === 'chooseTactic') {
+      // Lit occupied rim on the local player's fighter(s) — same neon as deploy.
+      const team = teamForPlayer(localPlayer)
+      const fighters = state.gladiators.filter(
+        (g) => !g.defeated && g.team === team,
+      )
+      if (fighters.length === 0) return []
+      return [
+        {
+          color: deploymentHighlightColor(team),
+          hexes: fighters.map((g) => g.position),
+          occupiedKeys: new Set(fighters.map((g) => hexKey(g.position))),
+        },
+      ]
+    }
     if (state.phase !== 'deployment') return []
     const teams = new Set(
       state.gladiators.filter((g) => !g.defeated).map((g) => g.team),
@@ -138,7 +157,7 @@ export function ArenaScene({
       })
     }
     return zones
-  }, [state])
+  }, [state, localPlayer])
 
   const closeCam =
     typeof window !== 'undefined' &&
@@ -272,7 +291,15 @@ export function ArenaScene({
           mat cannot blank the others, and card sheets never remount limestone boards. */}
       <CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/>
       <Suspense fallback={null}><CombatTurnCards/></Suspense>
-      {!automated && <Suspense fallback={null}><TacticsTableCards localPlayer={localPlayer}/></Suspense>}
+      {!automated && (
+        <Suspense fallback={null}>
+          <TacticsTableCards
+            localPlayer={localPlayer}
+            state={state}
+            onLocked={onTacticLocked}
+          />
+        </Suspense>
+      )}
       <Suspense fallback={null}>{automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}</Suspense>
       <DiceSizeReference/>
       {/*

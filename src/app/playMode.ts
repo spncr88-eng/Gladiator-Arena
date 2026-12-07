@@ -6,7 +6,7 @@ export type PlayMode = 'board' | 'automated'
 export function resumeAutomation(state: GameState): GameState {
   const winner = checkWinner(state)
   if (winner) return { ...state, winner, phase: 'matchOver' }
-  if (state.phase === 'table' || state.phase === 'matchOver') {
+  if (state.phase === 'table' || state.phase === 'chooseTactic' || state.phase === 'matchOver') {
     return { ...state, phase: 'initiative', winner: null, activeGladiatorId: null,
       activatedIds: [], actingTeam: null, actingFirst: null, initiativeRolls: null,
       initiativeWinner: null, hasMoved: false, hasAttacked: false }

@@ -75,7 +75,7 @@ describe('deployment phase intents', () => {
       applyIntent(state, { type: 'place', gladiatorId: b.id, to: zoneB[0]! }, rng),
     )
     state = must(applyIntent(state, { type: 'confirmDeployment', team: 'B' }, rng))
-    expect(state.phase).toBe('table')
+    expect(state.phase).toBe('chooseTactic')
     expect(state.deploymentConfirmed).toEqual(['A', 'B'])
     expect(deploymentHighlights(state)).toEqual([])
   })
