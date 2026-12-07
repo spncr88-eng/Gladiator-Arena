@@ -10,6 +10,7 @@ import {
   clearPendingOccupiedIfMatched,
   getDeploymentDragHover,
   getPendingOccupiedKey,
+  getSuppressOccupiedKey,
   subscribeDeploymentDragHover,
 } from './deploymentDragHover'
 import {
@@ -349,6 +350,11 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
     getPendingOccupiedKey,
     getPendingOccupiedKey,
   )
+  const suppressOccupied = useSyncExternalStore(
+    subscribeDeploymentDragHover,
+    getSuppressOccupiedKey,
+    getSuppressOccupiedKey,
+  )
 
   useEffect(() => {
     clearPendingOccupiedIfMatched(occupiedAll)
@@ -358,6 +364,7 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
     drag?.hoverKey && zoneKeySet.has(drag.hoverKey) ? drag.hoverKey : null
   const stickyOccupied =
     pendingOccupied && zoneKeySet.has(pendingOccupied) ? pendingOccupied : null
+  const suppressedKey = suppressOccupied ?? drag?.sourceKey ?? null
 
   return (
     <group>
@@ -365,10 +372,10 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
         <group key={zone.color + zone.hexes.map(hexKey).join('|')}>
           {zone.hexes.map((hex) => {
             const key = hexKey(hex)
-            // While dragging, the lift-off hex is not "occupied" — only the current hover / final place.
+            // Suppress lift-off hex through the drop handoff so stale occupiedKeys can't flash it.
             const occupied =
               stickyOccupied === key ||
-              (zone.occupiedKeys.has(key) && key !== drag?.sourceKey)
+              (zone.occupiedKeys.has(key) && key !== suppressedKey)
             const visual: HexVisualState = occupied
               ? 'occupied'
               : dragHoverKey === key
