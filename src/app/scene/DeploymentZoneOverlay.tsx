@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { type ThreeEvent } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import * as THREE from 'three'
@@ -7,7 +7,9 @@ import { hexKey } from '../../rules'
 import { TILE_METRICS, tileSurfaceY } from './beveledHexGeometry'
 import { hexToWorld } from './hexMath'
 import {
+  clearPendingOccupiedIfMatched,
   getDeploymentDragHover,
+  getPendingOccupiedKey,
   subscribeDeploymentDragHover,
 } from './deploymentDragHover'
 import {
@@ -331,14 +333,31 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
     for (const zone of zones) for (const hex of zone.hexes) set.add(hexKey(hex))
     return set
   }, [zones])
+  const occupiedAll = useMemo(() => {
+    const set = new Set<string>()
+    for (const zone of zones) for (const key of zone.occupiedKeys) set.add(key)
+    return set
+  }, [zones])
+
   const drag = useSyncExternalStore(
     subscribeDeploymentDragHover,
     getDeploymentDragHover,
     getDeploymentDragHover,
   )
+  const pendingOccupied = useSyncExternalStore(
+    subscribeDeploymentDragHover,
+    getPendingOccupiedKey,
+    getPendingOccupiedKey,
+  )
+
+  useEffect(() => {
+    clearPendingOccupiedIfMatched(occupiedAll)
+  }, [occupiedAll])
 
   const dragHoverKey =
     drag?.hoverKey && zoneKeySet.has(drag.hoverKey) ? drag.hoverKey : null
+  const stickyOccupied =
+    pendingOccupied && zoneKeySet.has(pendingOccupied) ? pendingOccupied : null
 
   return (
     <group>
@@ -348,7 +367,8 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
             const key = hexKey(hex)
             // While dragging, the lift-off hex is not "occupied" — only the current hover / final place.
             const occupied =
-              zone.occupiedKeys.has(key) && key !== drag?.sourceKey
+              stickyOccupied === key ||
+              (zone.occupiedKeys.has(key) && key !== drag?.sourceKey)
             const visual: HexVisualState = occupied
               ? 'occupied'
               : dragHoverKey === key
