@@ -13,6 +13,7 @@ export type {
 export {
   createInitialState,
   createDeploymentState,
+  createChooseTacticState,
   createMatchRng,
   selectGladiator,
   getSelectedGladiator,

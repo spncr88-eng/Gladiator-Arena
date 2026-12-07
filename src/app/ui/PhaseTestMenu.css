@@ -1,0 +1,47 @@
+.phase-test-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.phase-test-menu__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted, #b9ad94);
+}
+
+.phase-test-menu__buttons {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.phase-test-menu__btn {
+  appearance: none;
+  padding: 6px 12px;
+  border: 1px solid #76613d;
+  border-radius: 5px;
+  background: #30271c;
+  color: #e6c78a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.phase-test-menu__btn:hover {
+  border-color: #dfb66b;
+  color: #fff0cf;
+}
+
+.phase-test-menu__btn[aria-pressed='true'] {
+  background: #71331f;
+  border-color: #dfb66b;
+  color: #fff0cf;
+}
+
+.opening-game .phase-test-menu {
+  margin: 6px 0;
+}
