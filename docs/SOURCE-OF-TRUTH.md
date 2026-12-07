@@ -1,0 +1,52 @@
+# Source of truth (agents — read this)
+
+Short permanent principles. Prefer this file over chat history.
+
+## Playable game
+
+- **Integration tip:** `playtest/live` (cloud / GitHub playtest and backup).
+- **Local daily tip (when using local-first):** branch `local/play` on the canonical SpencerPC checkout — see [`LOCAL-DEV.md`](LOCAL-DEV.md).
+- **Live public URL:** Project Context `docs/playtest-link.md` (never hardcode Quick Tunnel hostnames).
+- Do **not** treat `main`, `cursor/combat-d8-overhaul-a424`, or `codex/master-design-lab` as the live game tip.
+
+## Toolkit vs game (approved 2026-12-07)
+
+Gladiator Arena is the **first consumer** of a gradually reusable toolkit. Do not build a universal engine or empty systems for games that do not exist yet.
+
+| Layer | Owns | Examples |
+| --- | --- | --- |
+| **Toolkit (generic)** | Studio **shells**, editing/preview/import/export, publish/worktree ritual, portable agent procedures | `src/asset-studio/**` shell, studio tabs, `tools/local/publish-to-play*`, `tools/miniatures` procedures |
+| **Game (Gladiator-specific)** | Rules, balance, artwork, templates, schemas, collection styling, preferences | `src/rules/**`, `src/data/**`, `collections/gladiator-arena/**`, `public/approved/**`, GA chrome look |
+
+### Studios
+
+- **Asset Studio / UI Studio / Card Studio (as built):** shells stay **game-independent** — reusable editing, preview, import, configuration, export.
+- **Gladiator Arena** supplies templates, schemas, rules wiring, artwork, and collection-specific tokens/styling.
+- Register games as **collections** (`gladiator-arena` is the first). Do not hardcode the shell identity to one title.
+- A second game should be addable as a new collection **without rewriting** studio architecture.
+- Props-only presentation; no rules/game imports inside studio shells. Stable chrome IDs; Gameplay owns behavior adapters.
+
+### Local workflows (portable)
+
+- Worktrees + `tools/local/publish-to-play` are **path-parameterized** (not tied to Gladiator folder names in script logic).
+- Copy the ritual to a future game repo without rebuilding infrastructure.
+- One Cursor **Project per game**; keep each game’s knowledge/rules/assets isolated.
+- Shared assets must be **explicitly** reusable and license-noted — default is game-private.
+
+### What not to do
+
+- No premature monorepo / `packages/` split for hypothetical titles.
+- No empty studio tabs “for later.”
+- No mandatory GitHub PR for every local day-to-day edit when using local-first (GitHub remains backup/history/release).
+- No unrequested AI monitoring, timers, or status theater.
+
+## Ownership & process
+
+- Path ownership and Cursor/Codex charter: root [`AGENTS.md`](../AGENTS.md).
+- Cloud multi-lane PR playbook (still valid for releases / fallback): [`multi-agent-workflow.md`](multi-agent-workflow.md).
+- Local-first pilot: [`LOCAL-DEV.md`](LOCAL-DEV.md).
+- Studio contracts: [`../src/ui-studio/README.md`](../src/ui-studio/README.md), Asset Studio collection registry.
+
+## Priority
+
+**Gladiator Arena playtest quality first.** Toolkit polish that does not unblock GA waits.
