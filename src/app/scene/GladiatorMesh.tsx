@@ -146,7 +146,7 @@ export function GladiatorMesh({
 }: Props) {
   const group = useRef<THREE.Group>(null)
   const shadow = useRef<THREE.Group>(null)
-  const { camera, gl, controls } = useThree()
+  const { camera, gl, controls, scene, invalidate } = useThree()
   const playDropRef = useRef(playMiniatureSetDownSound)
   playDropRef.current = playMiniatureSetDownSound
   const drag = useRef<MiniatureDrag | null>(null)
@@ -158,6 +158,8 @@ export function GladiatorMesh({
   motionRef.current = motion
   const raycaster = useMemo(() => new THREE.Raycaster(), [])
   const ndc = useMemo(() => new THREE.Vector2(), [])
+  const paintRef = useRef({ gl, scene, camera, invalidate })
+  paintRef.current = { gl, scene, camera, invalidate }
 
   const [hexX, , hexZ] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
   const opacity = gladiator.defeated ? 0.35 : 1
@@ -238,8 +240,8 @@ export function GladiatorMesh({
       if (!session || event.button !== 0 || event.pointerId !== pointerId.current) return
       const wasRaised = session.height > 0
       const releasePointer = { x: event.clientX, y: event.clientY }
-      // Same instant knowledge as hover: the hex under the held piece.
-      // Paint occupied NOW, then land on the next frame so finish/onPlace can't block that paint.
+      // Hover already knows the hex — commit occupied, land, force a canvas paint, THEN click.
+      // (Sound was beating the WebGL frame; gl.render keeps them in sync.)
       const releaseKey = getDeploymentDragHover()?.hoverKey ?? (() => {
         const live = session.motion.positions[session.id]
         return live ? hexKey(worldToHex(live.x, live.z, ARENA_CONFIG.hexSize)) : null
@@ -247,26 +249,28 @@ export function GladiatorMesh({
       flushSync(() => {
         commitDeploymentDrop(releaseKey)
       })
+      const positions = session.finish(
+        rayRef.current(releasePointer.x, releasePointer.y),
+        releasePointer,
+      )
       drag.current = null
       pointer.current.dirty = false
-      releaseControls()
-
-      requestAnimationFrame(() => {
-        const positions = session.finish(
-          rayRef.current(releasePointer.x, releasePointer.y),
-          releasePointer,
-        )
-        const dropped = positions?.[session.id]
-        const finalKey = dropped
-          ? hexKey(worldToHex(dropped.x, dropped.z, ARENA_CONFIG.hexSize))
-          : null
-        if (finalKey !== getPendingOccupiedKey()) {
+      const dropped = positions?.[session.id]
+      const finalKey = dropped
+        ? hexKey(worldToHex(dropped.x, dropped.z, ARENA_CONFIG.hexSize))
+        : null
+      if (finalKey !== getPendingOccupiedKey()) {
+        flushSync(() => {
           commitDeploymentDrop(finalKey)
-        }
-        poseRef.current()
-        if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
-        if (wasRaised) playDropRef.current()
-      })
+        })
+      }
+      poseRef.current()
+      releaseControls()
+      const paint = paintRef.current
+      paint.invalidate()
+      paint.gl.render(paint.scene, paint.camera)
+      if (wasRaised) playDropRef.current()
+      if (positions) onPlaceRef.current(session.id, positions[session.id], positions)
     }
     const lower = (value: boolean) => {
       lowerHeld.current = value
