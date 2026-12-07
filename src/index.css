@@ -96,6 +96,10 @@ body {
   letter-spacing: 0.02em;
 }
 
+.top-bar .phase-test-menu {
+  margin-top: 0.55rem;
+}
+
 .subtitle {
   margin: 0.15rem 0 0;
   font-size: 0.8rem;

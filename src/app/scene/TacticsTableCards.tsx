@@ -1,5 +1,5 @@
 import { useSharedState } from '../multiplayer/client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Html, Line, Text, useTexture } from '@react-three/drei'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { ARENA_CONFIG } from '../../data'
@@ -121,6 +121,28 @@ export function TacticsTableCards({
     setHover(null)
     setSelectedId(null)
   }, [localPlayer])
+
+  // Fresh enter into choose-tactic (including Jump to → Initiation) clears a prior lock.
+  const prevPhase = useRef(state?.phase)
+  useEffect(() => {
+    const prev = prevPhase.current
+    prevPhase.current = state?.phase
+    if (state?.phase !== 'chooseTactic' || prev === 'chooseTactic') return
+    setPlayed((p) => ({ ...p, [localPlayer]: null }))
+    setWorldDrops((w) => {
+      if (!(localPlayer in w)) return w
+      const next = { ...w }
+      delete next[localPlayer]
+      return next
+    })
+    setLocations((locs) => {
+      if (!(localPlayer in locs)) return locs
+      const next = { ...locs }
+      delete next[localPlayer]
+      return next
+    })
+    setSelectedId(null)
+  }, [state?.phase, localPlayer, setPlayed, setWorldDrops, setLocations])
 
   // After deployment → deal the full initiation hand and open choose UI.
   useEffect(() => {

@@ -9,6 +9,7 @@ import { useProgress } from '@react-three/drei'
 import { type GoldDistributionId, type HexCoord, type RedDistributionId } from '../data'
 import {
   applyIntent,
+  createChooseTacticState,
   createDeploymentState,
   createInitialState,
   createMatchRng,
@@ -16,6 +17,7 @@ import {
   type GameState,
   type Rng,
 } from '../rules'
+import { PhaseTestMenu } from './ui/PhaseTestMenu'
 import { ArenaScene } from './scene/ArenaScene'
 import { ArenaMiniaturePicker, type ArenaMiniatures } from './scene/ArenaMiniaturePicker'
 import { miniatureId } from './scene/gladiatorModels'
@@ -75,6 +77,13 @@ export default function App() {
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useSharedState<GameState>('game',() => {
     const params = new URLSearchParams(window.location.search)
+    if (
+      params.get('initiation') === '1' ||
+      params.get('test') === 'initiation' ||
+      params.get('test') === 'chooseTactic'
+    ) {
+      return createChooseTacticState()
+    }
     if (params.get('deployment') === '1' || params.get('test') === 'deployment') {
       return createDeploymentState()
     }
@@ -193,11 +202,42 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="top-bar"><a href="/?setup=draft" className="draft-start-link">Start opening draft</a>
+      <header className="top-bar">
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
           {mode === 'board' ? `Board game · Playing as ${playerColor[0].toUpperCase()+playerColor.slice(1)}` : 'Automated · Experimental rules'}
         </p>
+        <PhaseTestMenu
+          active={
+            state.phase === 'deployment'
+              ? 'deployment'
+              : state.phase === 'chooseTactic'
+                ? 'initiation'
+                : null
+          }
+          onBoardPhase={(phase) => {
+            const playtest = state.playtest
+            rngRef.current = createMatchRng(Date.now() % 1_000_000)
+            setBoardSelectedId(null)
+            setState(
+              phase === 'deployment'
+                ? createDeploymentState(playtest)
+                : createChooseTacticState(playtest),
+            )
+            // Keep the URL in sync so a refresh lands on the same jump target.
+            const params = new URLSearchParams(location.search)
+            params.set('setup', 'multiplayer')
+            if (phase === 'deployment') {
+              params.set('deployment', '1')
+              params.delete('initiation')
+            } else {
+              params.set('initiation', '1')
+              params.delete('deployment')
+            }
+            params.delete('test')
+            history.replaceState(null, '', `/?${params.toString()}`)
+          }}
+        />
         <div className="header-actions">
           <label style={{display:'flex',alignItems:'center',gap:6}}>Your color
             <select aria-label="Your color" value={playerColor} onChange={e=>chooseColor(e.target.value as PlayerColor)}>
@@ -210,45 +250,6 @@ export default function App() {
               setMode(value)
             }}>{value === 'board' ? 'Board game' : 'Automated (experimental)'}</button>)}
           </div>
-          <label style={{display:'flex',alignItems:'center',gap:6}}>Gameplay test
-            <select
-              aria-label="Gameplay test"
-              value={
-                state.phase === 'deployment'
-                  ? 'deployment'
-                  : state.phase === 'chooseTactic'
-                    ? 'chooseTactic'
-                    : 'table'
-              }
-              onChange={(e) => {
-                const playtest = state.playtest
-                rngRef.current = createMatchRng(Date.now() % 1_000_000)
-                setBoardSelectedId(null)
-                if (e.target.value === 'deployment') {
-                  setState(createDeploymentState(playtest))
-                } else if (e.target.value === 'chooseTactic') {
-                  setState({
-                    ...createDeploymentState(playtest),
-                    phase: 'chooseTactic',
-                    deploymentConfirmed: ['A', 'B'],
-                    log: [
-                      {
-                        id: 0,
-                        text: 'Choose tactic — pick an initiation card and lock it face down in front of your gladiator.',
-                      },
-                    ],
-                    nextLogId: 1,
-                  })
-                } else {
-                  setState({ ...createInitialState(), playtest: { ...playtest } })
-                }
-              }}
-            >
-              <option value="table">Normal table</option>
-              <option value="deployment">Deployment</option>
-              <option value="chooseTactic">Choose tactic</option>
-            </select>
-          </label>
           <a href="/player-board-lab.html?layout=hero" target="_blank" rel="noreferrer">Design lab &amp; all components</a>
           <a href="/rulebook/START-HERE.html" target="_blank" rel="noreferrer">Rulebook</a>
           <button className="reset-link" aria-expanded={toolsOpen} aria-controls="table-tools" onClick={() => setToolsOpen(open => !open)}>Table tools</button>

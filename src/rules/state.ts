@@ -5,6 +5,7 @@ import {
   HEALTH_DEFAULTS,
   STAMINA_CONFIG,
 } from '../data'
+import { legalDeploymentHexes } from './deployment'
 import { applyIntent } from './intents'
 import { createRng, type Rng } from './rng'
 import type { GameState, GladiatorId, GladiatorState } from './types'
@@ -79,6 +80,45 @@ export function createDeploymentState(
       {
         id: 0,
         text: 'Deployment — place your gladiator on a highlighted hex in front of your gate, then confirm ready.',
+      },
+    ],
+    nextLogId: 1,
+  }
+}
+
+/**
+ * Jump straight to initiation / choose-tactic with fighters already on gate hexes.
+ * Used by the phase test menu so lock-in has a valid “in front” drop.
+ */
+export function createChooseTacticState(
+  playtest?: GameState['playtest'],
+): GameState {
+  const rng = createMatchRng()
+  let state = createDeploymentState(playtest)
+  for (const g of state.gladiators.filter((fighter) => !fighter.defeated)) {
+    const hexes = legalDeploymentHexes(state, g.id)
+    const pick =
+      hexes.find((h) => h.r === 0) ?? hexes[Math.floor(hexes.length / 2)]
+    if (!pick) continue
+    const result = applyIntent(
+      state,
+      { type: 'place', gladiatorId: g.id, to: pick },
+      rng,
+    )
+    if (result.ok) state = result.state
+  }
+  const teams = [
+    ...new Set(state.gladiators.filter((g) => !g.defeated).map((g) => g.team)),
+  ]
+  return {
+    ...state,
+    phase: 'chooseTactic',
+    deploymentConfirmed: teams,
+    selectedId: null,
+    log: [
+      {
+        id: 0,
+        text: 'Choose tactic — pick an initiation card and lock it face down in front of your gladiator.',
       },
     ],
     nextLogId: 1,
