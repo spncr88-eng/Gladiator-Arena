@@ -6,6 +6,9 @@ param(
   [string]$WorktreeRoot = 'C:\GameDevelopment\Gladiator-Arena-wt',
   [string]$UrlPath = '/?setup=multiplayer',
   [string]$LauncherLog = 'C:\GameDevelopment\launcher.log',
+  # Deprecated compatibility: stale Desktop wrappers still pass -PreferredPort.
+  # Ports are fixed (5174/5175/5181/5182); value is ignored.
+  [int]$PreferredPort = 5174,
   [switch]$NoBrowser,
   [switch]$PlayableOnly
 )
