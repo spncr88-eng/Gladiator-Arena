@@ -10,7 +10,11 @@ function act(state: GameState, mode: PlayMode, intent: Intent) {
 }
 function activated() {
   let s = resumeAutomation(createInitialState())
-  s = act(s, 'automated', { type: 'rollInitiative' })
+  const a = s.gladiators.find(g => g.team === 'A')!
+  const b = s.gladiators.find(g => g.team === 'B')!
+  s = act(s, 'automated', { type: 'lockTactic', gladiatorId: a.id, tacticId: 'tactic-haste' })
+  s = act(s, 'automated', { type: 'lockTactic', gladiatorId: b.id, tacticId: 'tactic-sprint' })
+  s = act(s, 'automated', { type: 'revealInitiative' })
   s = act(s, 'automated', { type: 'chooseInitiativeOrder', actFirst: true })
   return act(s, 'automated', { type: 'selectActivatingGladiator', gladiatorId: s.gladiators.find(g => g.team === s.actingTeam)!.id })
 }

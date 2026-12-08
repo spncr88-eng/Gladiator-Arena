@@ -1,13 +1,12 @@
-import type { TeamId } from '../data'
-import type { Rng } from './rng'
+import { tacticTitle, tacticValue, type TeamId } from '../data'
 import type { GameState, InitiativeRoll } from './types'
 
-function teamSums(rolls: InitiativeRoll[], team: TeamId): number[] {
-  return rolls.filter((r) => r.team === team).map((r) => r.sum)
+function teamValues(rolls: InitiativeRoll[], team: TeamId): number[] {
+  return rolls.filter((r) => r.team === team).map((r) => r.value)
 }
 
 /**
- * Compare two teams' initiative pools (sorted descending).
+ * Compare two teams' tactic values (sorted descending).
  * Positive → A ahead, negative → B ahead, 0 → full tie.
  */
 export function compareTeamInitiative(
@@ -15,8 +14,8 @@ export function compareTeamInitiative(
   teamA: TeamId = 'A',
   teamB: TeamId = 'B',
 ): number {
-  const a = teamSums(rolls, teamA).sort((x, y) => y - x)
-  const b = teamSums(rolls, teamB).sort((x, y) => y - x)
+  const a = teamValues(rolls, teamA).sort((x, y) => y - x)
+  const b = teamValues(rolls, teamB).sort((x, y) => y - x)
   const n = Math.max(a.length, b.length)
   for (let i = 0; i < n; i++) {
     const va = a[i] ?? -1
@@ -26,54 +25,43 @@ export function compareTeamInitiative(
   return 0
 }
 
-export function rollBlueDice(count: number, rng: Rng): number[] {
-  const dice: number[] = []
-  for (let i = 0; i < count; i++) {
-    dice.push(rng.int(1, 6))
-  }
-  return dice
-}
-
-/** One pass of blue-dice initiative for all living gladiators. */
-export function rollInitiativeOnce(
-  state: GameState,
-  rng: Rng,
-): InitiativeRoll[] {
-  return state.gladiators.map((g) => {
-    const dice = rollBlueDice(g.blue, rng)
-    const sum = dice.reduce((a, b) => a + b, 0)
-    return { gladiatorId: g.id, team: g.team, dice, sum }
-  })
-}
-
 /**
- * Roll until a team wins (reroll on full lexicographic tie).
- * Returns rolls of the decisive pass and the winning team.
+ * Initiative is the printed number on each living fighter's locked tactic.
+ * No dice are rolled. A tie is left unresolved.
  */
-export function resolveInitiative(
+export function resolveTacticInitiative(
   state: GameState,
-  rng: Rng,
-  maxRerolls = 50,
-): { rolls: InitiativeRoll[]; winner: TeamId; rerolls: number } {
-  let rerolls = 0
-  for (;;) {
-    const rolls = rollInitiativeOnce(state, rng)
-    const cmp = compareTeamInitiative(rolls)
-    if (cmp !== 0) {
-      return { rolls, winner: cmp > 0 ? 'A' : 'B', rerolls }
+): { ok: true; rolls: InitiativeRoll[]; winner: TeamId } | { ok: false; error: string } {
+  const living = state.gladiators.filter((g) => !g.defeated)
+  if (living.length === 0) return { ok: false, error: 'No gladiators left to compare' }
+
+  const rolls: InitiativeRoll[] = []
+  for (const g of living) {
+    if (!g.tacticId) {
+      return { ok: false, error: `${g.name} has not locked a tactic` }
     }
-    rerolls++
-    if (rerolls >= maxRerolls) {
-      // Extremely unlikely; break deterministically toward team A.
-      return { rolls, winner: 'A', rerolls }
-    }
+    const value = tacticValue(g.tacticId)
+    if (value === null) return { ok: false, error: 'Unknown tactic' }
+    rolls.push({
+      gladiatorId: g.id,
+      team: g.team,
+      tacticId: g.tacticId,
+      value,
+    })
   }
+
+  const cmp = compareTeamInitiative(rolls)
+  if (cmp === 0) {
+    return { ok: false, error: 'Initiative is tied. The tie rule is not set yet.' }
+  }
+  return { ok: true, rolls, winner: cmp > 0 ? 'A' : 'B' }
 }
 
 export function otherTeam(team: TeamId): TeamId {
   return team === 'A' ? 'B' : 'A'
 }
 
-export function formatRoll(roll: InitiativeRoll, name: string): string {
-  return `${name} (T${roll.team}): [${roll.dice.join(', ')}] = ${roll.sum}`
+export function formatTacticInitiative(roll: InitiativeRoll, name: string): string {
+  const title = tacticTitle(roll.tacticId) ?? roll.tacticId
+  return `${name} (T${roll.team}): ${title} ${roll.value}`
 }

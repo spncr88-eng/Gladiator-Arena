@@ -1,90 +1,108 @@
 import { describe, expect, it } from 'vitest'
 import { applyIntent } from './intents'
-import {
-  compareTeamInitiative,
-  resolveInitiative,
-} from './initiative'
+import { compareTeamInitiative } from './initiative'
 import { createRng } from './rng'
 import { createInitialState, createMatchRng } from './state'
 import type { GameState, InitiativeRoll } from './types'
 
-function rolls(
-  entries: { id: string; team: 'A' | 'B'; sum: number }[],
+function bids(
+  entries: { id: string; team: 'A' | 'B'; value: number }[],
 ): InitiativeRoll[] {
   return entries.map((e) => ({
     gladiatorId: e.id,
     team: e.team,
-    dice: [e.sum],
-    sum: e.sum,
+    tacticId: 'tactic-walk',
+    value: e.value,
   }))
 }
 
+function lock(state: GameState, id: string, tacticId: string, rng = createMatchRng(1)) {
+  const result = applyIntent(state, { type: 'lockTactic', gladiatorId: id, tacticId }, rng)
+  if (!result.ok) throw new Error(result.error)
+  return result.state
+}
+
 describe('compareTeamInitiative', () => {
-  it('awards the team with the higher top sum', () => {
-    const r = rolls([
-      { id: 'a1', team: 'A', sum: 10 },
-      { id: 'b1', team: 'B', sum: 9 },
+  it('awards the team with the higher tactic value', () => {
+    const r = bids([
+      { id: 'a1', team: 'A', value: 4 },
+      { id: 'b1', team: 'B', value: 3 },
     ])
     expect(compareTeamInitiative(r)).toBeGreaterThan(0)
   })
 
-  it('breaks a top-sum tie using teammate sums', () => {
-    const r = rolls([
-      { id: 'a1', team: 'A', sum: 10 },
-      { id: 'a2', team: 'A', sum: 4 },
-      { id: 'b1', team: 'B', sum: 10 },
-      { id: 'b2', team: 'B', sum: 7 },
+  it('breaks a top-value tie using the next teammate', () => {
+    const r = bids([
+      { id: 'a1', team: 'A', value: 4 },
+      { id: 'a2', team: 'A', value: 0 },
+      { id: 'b1', team: 'B', value: 4 },
+      { id: 'b2', team: 'B', value: 1 },
     ])
     expect(compareTeamInitiative(r)).toBeLessThan(0)
   })
 
   it('returns 0 on a full tie', () => {
-    const r = rolls([
-      { id: 'a1', team: 'A', sum: 8 },
-      { id: 'b1', team: 'B', sum: 8 },
+    const r = bids([
+      { id: 'a1', team: 'A', value: 0 },
+      { id: 'b1', team: 'B', value: 0 },
     ])
     expect(compareTeamInitiative(r)).toBe(0)
   })
 })
 
-describe('resolveInitiative', () => {
-  it('rerolls until decisive with a scripted rng', () => {
-    const state = createInitialState()
-    const even: GameState = {
-      ...state,
-      gladiators: state.gladiators.map((g) => ({ ...g, blue: 1 })),
-    }
+describe('tactic initiative', () => {
+  it('uses the locked cards and does not roll dice', () => {
+    const rng = createMatchRng(7)
+    let state: GameState = { ...createInitialState(), phase: 'initiative' }
+    const a = state.gladiators.find((g) => g.team === 'A')!
+    const b = state.gladiators.find((g) => g.team === 'B')!
+    state = lock(state, a.id, 'tactic-haste', rng)
+    state = lock(state, b.id, 'tactic-sprint', rng)
 
-    // 1v1 with blue:1 — first pass [3,3] tie; second [6,1] A wins.
-    const seq = [3, 3, 6, 1]
-    let i = 0
-    const rng = {
-      next: () => 0,
-      int: () => {
-        const v = seq[i] ?? 1
-        i++
-        return v
-      },
+    const revealed = applyIntent(state, { type: 'revealInitiative' }, rng)
+    expect(revealed.ok).toBe(true)
+    if (!revealed.ok) return
+    state = revealed.state
+    expect(state.phase).toBe('chooseOrder')
+    expect(state.diceEvent).toBeNull()
+    expect(state.initiativeWinner).toBe('A')
+    expect(state.initiativeRolls?.map((r) => r.value)).toEqual([4, 3])
+
+    const order = applyIntent(
+      state,
+      { type: 'chooseInitiativeOrder', actFirst: true },
+      rng,
+    )
+    expect(order.ok).toBe(true)
+    if (!order.ok) return
+    expect(order.state.actingTeam).toBe('A')
+  })
+
+  it('refuses a tie instead of rolling again', () => {
+    const rng = createMatchRng(1)
+    let state: GameState = { ...createInitialState(), phase: 'initiative' }
+    for (const g of state.gladiators) {
+      state = lock(state, g.id, 'tactic-walk', rng)
     }
-    const result = resolveInitiative(even, rng)
-    expect(result.rerolls).toBe(1)
-    expect(result.winner).toBe('A')
-    expect(result.rolls.map((r) => r.sum)).toEqual([6, 1])
+    const revealed = applyIntent(state, { type: 'revealInitiative' }, rng)
+    expect(revealed.ok).toBe(false)
+    if (revealed.ok) return
+    expect(revealed.error).toMatch(/tied/i)
   })
 })
 
 describe('activation flow', () => {
-  it('rolls initiative, chooses order, alternates activations', () => {
+  it('chooses order and alternates activations', () => {
     const rng = createMatchRng(7)
     let state: GameState = { ...createInitialState(), phase: 'initiative' }
-
-    const rolled = applyIntent(state, { type: 'rollInitiative' }, rng)
-    expect(rolled.ok).toBe(true)
-    if (!rolled.ok) return
-    state = rolled.state
-    expect(state.phase).toBe('chooseOrder')
-    expect(state.diceEvent?.kind).toBe('initiative')
-    expect(state.initiativeWinner).toBeTruthy()
+    const a = state.gladiators.find((g) => g.team === 'A')!
+    const b = state.gladiators.find((g) => g.team === 'B')!
+    state = lock(state, a.id, 'tactic-haste', rng)
+    state = lock(state, b.id, 'tactic-footwork', rng)
+    const revealed = applyIntent(state, { type: 'revealInitiative' }, rng)
+    expect(revealed.ok).toBe(true)
+    if (!revealed.ok) return
+    state = revealed.state
 
     const winner = state.initiativeWinner!
     const order = applyIntent(
@@ -159,12 +177,16 @@ describe('activation flow', () => {
     expect(sneak.ok).toBe(false)
   })
 
-  it('completes a 1v1 round and begins the next with stamina regen', () => {
+  it('regenerates stamina up to each fighter\'s own maximum', () => {
     const rng = createMatchRng(3)
     let state = createInitialState()
     state = {
       ...state,
-      gladiators: state.gladiators.map((g) => ({ ...g, stamina: 2 })),
+      gladiators: state.gladiators.map((g, i) => ({
+        ...g,
+        stamina: i === 0 ? 5 : 2,
+        staminaMax: i === 0 ? 6 : 4,
+      })),
       phase: 'activation',
       actingFirst: 'A',
       actingTeam: 'A',
@@ -195,9 +217,11 @@ describe('activation flow', () => {
     const next = applyIntent(state, { type: 'beginNextRound' }, rng)
     expect(next.ok).toBe(true)
     if (!next.ok) return
-    expect(next.state.phase).toBe('table')
-    expect(next.state.round).toBe(2)
-    expect(next.state.activatedIds).toEqual([])
-    expect(next.state.gladiators.every((g) => g.stamina === 3)).toBe(true)
+    const raised = next.state.gladiators[0]!
+    const base = next.state.gladiators[1]!
+    expect(raised.stamina).toBe(6)
+    expect(raised.staminaMax).toBe(6)
+    expect(base.stamina).toBe(3)
+    expect(base.staminaMax).toBe(4)
   })
 })

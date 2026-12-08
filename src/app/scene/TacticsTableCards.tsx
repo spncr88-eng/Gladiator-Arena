@@ -77,7 +77,7 @@ export function TacticsTableCards({
   /** Arena match state — drives choose-tactic phase. */
   state?: GameState
   /** Fired after a successful lock-in (card placed face down). */
-  onLocked?: () => void
+  onLocked?: (tacticId: string) => void
 }) {
   const choosing = state?.phase === 'chooseTactic'
   const back = useTexture(CARD_BACK_URL)
@@ -218,7 +218,7 @@ export function TacticsTableCards({
     setOpen(false)
     setHover(null)
     setSelectedId(null)
-    onLocked?.()
+    onLocked?.(selectedId)
   }
 
   const hand = hands[localPlayer].filter((id) => id !== played[localPlayer])

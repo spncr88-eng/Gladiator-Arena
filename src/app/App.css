@@ -19,6 +19,8 @@
 .turn-panel button { margin: 3px 5px 3px 0; }
 .turn-panel button:disabled { opacity: 0.45; cursor: not-allowed; }
 .play-mode-switch button:hover, .turn-panel button:hover { border-color: #dfb66b; }
+.play-mode-switch button:disabled { opacity: 0.55; cursor: default; }
+.play-mode-switch button:disabled:hover { border-color: #76613d; }
 .deployment-panel { border-color: #6a5530; }
 
 .side-col[hidden], .side-col [hidden] { display: none; }

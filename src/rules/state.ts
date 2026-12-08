@@ -29,10 +29,11 @@ export function createInitialState(): GameState {
       black: def.black,
       blue: def.blue,
       stamina: STAMINA_CONFIG.matchStart,
-      staminaMax: STAMINA_CONFIG.max,
+      staminaMax: STAMINA_CONFIG.startingMax,
       health: HEALTH_DEFAULTS.start,
       healthMax: HEALTH_DEFAULTS.max,
       weaponId: def.weaponId,
+      tacticId: null,
       defeated: false,
     }
   })

@@ -1,4 +1,5 @@
 import {useSharedState} from './multiplayer/client'
+import { playerGladiator } from './scene/tacticPlacement'
 import { PLAYER_COLORS, playerForColor, type PlayerColor } from './scene/tabletopEquipment'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
@@ -252,6 +253,7 @@ export default function App() {
               if (value === 'automated') setState(resumeAutomation)
               setMode(value)
             }}>{value === 'board' ? 'Board game' : 'Automated (experimental)'}</button>)}
+            <button type="button" disabled>Free-for-all · later</button>
           </div>
           <a href="/player-board-lab.html?layout=hero" target="_blank" rel="noreferrer">Design lab &amp; all components</a>
           <a href="/rulebook/START-HERE.html" target="_blank" rel="noreferrer">Rulebook</a>
@@ -294,20 +296,29 @@ export default function App() {
             yawOffsets={yawOffsets}
             stoneUnlit={stoneUnlit}
             diceStation={diceStation}
-            onTacticLocked={() => {
+            onTacticLocked={(tacticId) => {
               setState((s) => {
                 if (s.phase !== 'chooseTactic') return s
+                const gladiator = playerGladiator(s, playerForColor(playerColor))
+                const locked = gladiator
+                  ? applyIntent(
+                      s,
+                      { type: 'lockTactic', gladiatorId: gladiator.id, tacticId },
+                      rngRef.current,
+                    )
+                  : { ok: false as const }
+                const base = locked.ok ? locked.state : s
                 return {
-                  ...s,
+                  ...base,
                   phase: 'table',
                   log: [
-                    ...s.log,
+                    ...base.log,
                     {
-                      id: s.nextLogId,
+                      id: base.nextLogId,
                       text: 'Initiation tactic locked — match is ready on the table.',
                     },
                   ],
-                  nextLogId: s.nextLogId + 1,
+                  nextLogId: base.nextLogId + 1,
                 }
               })
             }}

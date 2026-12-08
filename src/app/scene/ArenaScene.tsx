@@ -64,7 +64,7 @@ type Props = {
   /** Live dice tray + controls on the table beside the arena. */
   diceStation?: DiceStationState | null
   /** Called when the local player locks an initiation tactic. */
-  onTacticLocked?: () => void
+  onTacticLocked?: (tacticId: string) => void
 }
 
 export function ArenaScene({

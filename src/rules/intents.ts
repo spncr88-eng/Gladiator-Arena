@@ -1,5 +1,7 @@
 import {
   clampDiceCount,
+  tacticTitle,
+  tacticValue,
   type GoldDistributionId,
   type HexCoord,
   type RedDistributionId,
@@ -14,9 +16,9 @@ import {
 } from './deployment'
 import { hexEquals, inArena } from './hex'
 import {
-  formatRoll,
+  formatTacticInitiative,
   otherTeam,
-  resolveInitiative,
+  resolveTacticInitiative,
 } from './initiative'
 import { isLegalMove } from './movement'
 import {
@@ -39,7 +41,8 @@ export type Intent =
   | { type: 'place'; gladiatorId: GladiatorId; to: HexCoord }
   /** Lock a team's gate-edge deployment once their fighters are in zone. */
   | { type: 'confirmDeployment'; team: TeamId }
-  | { type: 'rollInitiative' }
+  | { type: 'lockTactic'; gladiatorId: GladiatorId; tacticId: string }
+  | { type: 'revealInitiative' }
   | { type: 'chooseInitiativeOrder'; actFirst: boolean }
   | { type: 'selectActivatingGladiator'; gladiatorId: GladiatorId }
   | { type: 'move'; gladiatorId: GladiatorId; to: HexCoord }
@@ -322,41 +325,53 @@ export function applyIntent(
       }
     }
 
-    case 'rollInitiative': {
+    case 'lockTactic': {
+      if (
+        state.phase !== 'chooseTactic' &&
+        state.phase !== 'initiative' &&
+        state.phase !== 'table'
+      ) {
+        return { ok: false, error: 'Tactics cannot be locked now' }
+      }
+      const gladiator = state.gladiators.find((g) => g.id === intent.gladiatorId)
+      if (!gladiator || gladiator.defeated) {
+        return { ok: false, error: 'That gladiator cannot lock a tactic' }
+      }
+      const value = tacticValue(intent.tacticId)
+      const title = tacticTitle(intent.tacticId)
+      if (value === null || !title) return { ok: false, error: 'Unknown tactic' }
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            gladiators: state.gladiators.map((g) =>
+              g.id === gladiator.id ? { ...g, tacticId: intent.tacticId } : g,
+            ),
+          },
+          `${gladiator.name} locks ${title} (${value}).`,
+        ),
+      }
+    }
+
+    case 'revealInitiative': {
       if (state.phase !== 'initiative') {
         return { ok: false, error: 'Not in initiative phase' }
       }
-      const { rolls, winner, rerolls } = resolveInitiative(state, rng)
+      const revealed = resolveTacticInitiative(state)
+      if (!revealed.ok) return revealed
+      const { rolls, winner } = revealed
       let next: GameState = {
         ...state,
         phase: 'chooseOrder',
         initiativeRolls: rolls,
         initiativeWinner: winner,
       }
-      next = pushDiceEvent(next, {
-        kind: 'initiative',
-        groups: rolls.map((r) => {
-          const name =
-            state.gladiators.find((g) => g.id === r.gladiatorId)?.name ??
-            r.gladiatorId
-          return {
-            label: `${name} (T${r.team})`,
-            color: 'blue' as const,
-            values: r.dice,
-          }
-        }),
-      })
       for (const roll of rolls) {
         const name =
           state.gladiators.find((g) => g.id === roll.gladiatorId)?.name ??
           roll.gladiatorId
-        next = appendLog(next, formatRoll(roll, name))
-      }
-      if (rerolls > 0) {
-        next = appendLog(
-          next,
-          `Initiative tied ${rerolls} time(s); rerolled until decisive.`,
-        )
+        next = appendLog(next, formatTacticInitiative(roll, name))
       }
       next = appendLog(
         next,
