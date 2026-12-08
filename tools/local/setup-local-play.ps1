@@ -50,7 +50,7 @@ try {
 
   # Ancestor matrix (merge-base --is-ancestor A B ⇒ A is ancestor of B, including A==B):
   # equal: both true | tip behind base: tip⊆base only | tip ahead: base⊆tip only | diverged: neither
-  $localPlayExists = (& git show-ref --verify --quiet "refs/heads/$ExpectBranch"; $LASTEXITCODE -eq 0)
+  $localPlayExists = $( & git show-ref --verify --quiet "refs/heads/$ExpectBranch"; $LASTEXITCODE -eq 0 )
   if ($localPlayExists) {
     $tip = (& git rev-parse $ExpectBranch | Out-String).Trim()
     & git merge-base --is-ancestor $tip $BaseRef
@@ -102,7 +102,7 @@ try {
       Write-Host "Worktree path exists, reusing: $path"
       continue
     }
-    $branchExists = (& git show-ref --verify --quiet "refs/heads/$branchName"; $LASTEXITCODE -eq 0)
+    $branchExists = $( & git show-ref --verify --quiet "refs/heads/$branchName"; $LASTEXITCODE -eq 0 )
     if ($branchExists) {
       & git worktree add $path $branchName
     } else {
