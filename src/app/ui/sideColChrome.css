@@ -1,4 +1,4 @@
-.selection-panel-show {
+.side-col-show {
   position: fixed;
   top: 50%;
   right: 12px;
@@ -16,12 +16,12 @@
   text-orientation: mixed;
 }
 
-.selection-panel-show:hover {
+.side-col-show:hover {
   border-color: #dfb66b;
   color: #fff0cf;
 }
 
-.selection-panel-actions {
+.side-col-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.85rem;
