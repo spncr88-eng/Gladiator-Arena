@@ -1,4 +1,4 @@
-# Prepare canonical playable checkout + two specialty worktrees on Windows.
+# Prepare canonical playable checkout + specialty worktrees on Windows.
 # Never resets an existing local/play that has unpublished commits.
 # Does not delete dirty work. No GitHub push.
 [CmdletBinding()]
@@ -7,7 +7,7 @@ param(
   [string]$WorktreeRoot = '',
   [string]$ExpectBranch = 'local/play',
   [string]$BaseRef = 'origin/playtest/live',
-  [string[]]$Lanes = @('gameplay', 'cards')
+  [string[]]$Lanes = @('gameplay', 'cards', 'ui')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -118,7 +118,7 @@ try {
   Write-Host '  npm run dev'
   Write-Host 'Open http://127.0.0.1:5173/?setup=multiplayer'
   Write-Host ''
-  Write-Host 'Open two local Agents Window chats pointed at:'
+  Write-Host 'Open specialty Agents Window chats pointed at:'
   foreach ($lane in $Lanes) {
     Write-Host ("  - {0}" -f (Join-Path $WorktreeRoot $lane))
   }

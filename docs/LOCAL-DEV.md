@@ -17,7 +17,7 @@ Recommended canonical path (outside OneDrive):
 ```powershell
 # From any existing clone that already has tools/local (or after git clone to GameDevelopment):
 pwsh -File tools/local/bootstrap-canonical.ps1
-# → C:\GameDevelopment\Gladiator-Arena (playable) + C:\GameDevelopment\Gladiator-Arena-wt\{gameplay,cards}
+# → C:\GameDevelopment\Gladiator-Arena (playable) + C:\GameDevelopment\Gladiator-Arena-wt\{gameplay,cards,ui}
 ```
 
 Or from an existing Gladiator clone (pick **one** canonical path):
@@ -37,7 +37,7 @@ pwsh -File tools/local/setup-local-play.ps1 -Playable (Get-Location)
 - If `local/play` already exists with unique commits → **checks it out as-is** (no reset).
 - If `local/play` is a behind ancestor → **fast-forward only**.
 - Ensures `node_modules` (npm ci only when missing).
-- Adds worktrees under `..\Gladiator-Arena-wt\gameplay` and `cards`.
+- Adds worktrees under `..\Gladiator-Arena-wt\gameplay`, `cards`, and `ui`.
 
 ## Start the game (Spencer — non-AI)
 
@@ -52,7 +52,7 @@ Open specialty folders in Cursor (Agent Window):
 
 ```powershell
 pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\open-lane-folders.ps1
-# → gameplay + cards worktrees (start one Agent chat in each window if needed)
+# → gameplay + cards + ui worktrees (start one Agent chat in each window if needed)
 ```
 
 Wrappers also live under `C:\GameDevelopment\Start-Gladiator-Arena.cmd` and `Open-Lane-Chats.cmd`.

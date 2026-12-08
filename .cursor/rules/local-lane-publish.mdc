@@ -7,6 +7,16 @@ alwaysApply: true
 
 You are editing a **specialty worktree**, not the playable checkout.
 
+Local SpencerPC lanes (each with its own worktree + `lane/<name>-pilot` branch):
+
+| Lane | Worktree |
+| --- | --- |
+| gameplay | `C:\GameDevelopment\Gladiator-Arena-wt\gameplay` |
+| cards | `C:\GameDevelopment\Gladiator-Arena-wt\cards` |
+| ui | `C:\GameDevelopment\Gladiator-Arena-wt\ui` |
+
+UI lane path scope: `.cursor/rules/local-lane-ui.mdc`.
+
 When your implementation for the current task is **done**:
 
 1. Run tests/lint for what you changed (at least the project’s usual bar).

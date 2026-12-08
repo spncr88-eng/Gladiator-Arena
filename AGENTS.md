@@ -24,7 +24,13 @@ Concurrent specialty Project chats (Cards / Gameplay / Arena / Multiplayer) inte
 
 ### Local specialty lanes (SpencerPC)
 
-On the Desktop pilot, gameplay/cards worktrees publish **locally** (no GitHub) per `.cursor/rules/local-lane-publish.mdc`. Cloud PR flow remains the fallback.
+On the Desktop pilot, gameplay / cards / **ui** worktrees publish **locally** (no GitHub) per `.cursor/rules/local-lane-publish.mdc`. Cloud PR flow remains the fallback.
+
+| Local lane | Worktree | Branch | Own (stay in these paths) |
+| --- | --- | --- | --- |
+| Gameplay | `C:\GameDevelopment\Gladiator-Arena-wt\gameplay` | `lane/gameplay-pilot` | `src/rules/**`, `src/data/**`, dice / functional HUD wiring |
+| Cards | `C:\GameDevelopment\Gladiator-Arena-wt\cards` | `lane/cards-pilot` | `public/approved/**`, card art/chrome, card studio data |
+| UI | `C:\GameDevelopment\Gladiator-Arena-wt\ui` | `lane/ui-pilot` | UI Studio shell + props-only chrome + CSS tokens + stable IDs; music/SFX UI + `public/audio/**` (for now). See `.cursor/rules/local-lane-ui.mdc` |
 
 ## Permanent principles (December 7, 2026) — read first
 

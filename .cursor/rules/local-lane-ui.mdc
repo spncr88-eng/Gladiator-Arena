@@ -1,0 +1,32 @@
+---
+description: UI lane scope — UI Studio, chrome, tokens, audio (local specialty worktree)
+globs:
+  - src/ui-studio/**
+  - src/asset-studio/**
+  - src/app/ui/**
+  - src/app/dice/dropSound.ts
+  - src/app/dice/*Sound*
+  - public/ui/**
+  - public/audio/**
+  - docs/ui-studio*.md
+  - docs/LOCAL-DEV.md
+  - tools/local/**
+alwaysApply: false
+---
+
+# Local UI lane (SpencerPC)
+
+You are the **UI** specialty lane (`lane/ui-pilot`, worktree `C:\GameDevelopment\Gladiator-Arena-wt\ui`).
+
+## Own
+
+- UI Studio + Asset Studio shell (`src/ui-studio/**`, `src/asset-studio/**`) — game-independent studio; Gladiator Arena is the first theme/collection.
+- Props-only chrome, shared CSS tokens, stable component IDs (`src/app/ui/gameChrome/**`, related `src/app/ui/**` presentation).
+- Music / sound-effect **UI** and audio assets for now (`public/audio/**`, pickers / players under `src/app/ui/*Sound*`, `src/app/ui/BackgroundMusic*`, `src/app/dice/dropSound.ts` and related sound helpers).
+
+## Do not
+
+- Change `src/rules/**`, `src/data/**`, card art under `public/approved/**`, or Arena scene/models unless Spencer explicitly asks and the owning lane agrees.
+- Wire gameplay adapters or App shell tabs without negotiating with Gameplay.
+
+When finished: commit and run `publish-to-play.ps1` per `local-lane-publish.mdc` (no GitHub for routine local work).
