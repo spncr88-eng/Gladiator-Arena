@@ -1,22 +1,22 @@
 .tactics-hand {
   position: fixed;
   z-index: 20;
-  bottom: 12px;
+  bottom: 0;
   left: 0;
   right: 0;
   pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: #f6dfb3;
   text-shadow: 0 2px 4px #000;
   font-size: 12px;
 }
 
 .tactics-hand--choose {
-  bottom: clamp(12px, 3vh, 28px);
-  gap: 12px;
+  bottom: 0;
+  gap: 8px;
 }
 
 .tactics-phase-banner {
@@ -85,6 +85,8 @@
 }
 
 .tactics-hand-row {
+  /* Last in the column so the faces sit on the screen edge and the lock control stays above them. */
+  order: 1;
   display: flex;
   align-items: flex-end;
   justify-content: center;
