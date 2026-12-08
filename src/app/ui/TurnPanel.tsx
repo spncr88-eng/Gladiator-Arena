@@ -10,8 +10,8 @@ export function TurnPanel({ state, mode, onIntent }: Props) {
       <p className="muted">Drag miniatures to empty hexes, move resource cubes, and roll dice independently. Select a fighter to adjust health or stamina.</p>
       <p className="muted tiny">Automated turns are paused. Switching modes keeps your pieces and match progress. Physical cubes are manual markers; they do not change the fighter stats.</p>
     </> : <>
-      <p>Round {state.round} · {state.phase === 'activation' ? `Team ${state.actingTeam}` : state.phase === 'chooseOrder' ? `Team ${state.initiativeWinner} won initiative` : state.phase === 'matchOver' ? `Team ${state.winner} wins` : state.phase === 'betweenRound' ? 'Round complete' : 'Roll initiative'}</p>
-      {state.phase === 'initiative' && <button onClick={() => onIntent({ type: 'rollInitiative' })}>Roll initiative</button>}
+      <p>Round {state.round} · {state.phase === 'activation' ? `Team ${state.actingTeam}` : state.phase === 'chooseOrder' ? `Team ${state.initiativeWinner} won initiative` : state.phase === 'matchOver' ? `Team ${state.winner} wins` : state.phase === 'betweenRound' ? 'Round complete' : 'Reveal tactics'}</p>
+      {state.phase === 'initiative' && <button onClick={() => onIntent({ type: 'revealInitiative' })}>Reveal tactics</button>}
       {state.phase === 'chooseOrder' && <div className="toggle-row">
         <button onClick={() => onIntent({ type: 'chooseInitiativeOrder', actFirst: true })}>Act first</button>
         <button onClick={() => onIntent({ type: 'chooseInitiativeOrder', actFirst: false })}>Act second</button>

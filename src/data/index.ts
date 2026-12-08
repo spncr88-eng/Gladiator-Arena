@@ -2,6 +2,13 @@ export { GLADIATOR_DEFS, TEAM_COLORS, type GladiatorDef, type TeamId } from './g
 export { STAMINA_CONFIG, type StaminaConfig } from './stamina'
 export { MOVE_ALLOWANCE } from './movement'
 export {
+  TACTIC_VALUES,
+  TACTIC_TITLES,
+  tacticValue,
+  tacticTitle,
+  type TacticKey,
+} from './tactics'
+export {
   ARENA_CONFIG,
   DEPLOYMENT_ZONE,
   type ArenaConfig,

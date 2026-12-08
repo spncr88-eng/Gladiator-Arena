@@ -76,7 +76,7 @@ export function beginNextRound(state: GameState): GameState {
           stamina: Math.min(
             g.staminaMax,
             g.stamina + STAMINA_CONFIG.regenPerRound,
-          ),
+          ), // Cap is this fighter's maximum, which can be above the starting 4.
         },
   )
   const nextRound = state.round + 1

@@ -6,7 +6,7 @@ export type GladiatorDef = {
   team: TeamId
   /**
    * Attribute pools. Attack dice come from weapons, not the red count.
-   * Blue still feeds initiative. Move is MOVE_ALLOWANCE, not this pool.
+   * Move is MOVE_ALLOWANCE. Initiative comes from the locked tactics card.
    */
   red: number
   black: number

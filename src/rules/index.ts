@@ -41,7 +41,7 @@ export {
 } from './hex'
 export {
   compareTeamInitiative,
-  resolveInitiative,
+  resolveTacticInitiative,
   otherTeam,
 } from './initiative'
 export {

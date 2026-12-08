@@ -36,14 +36,16 @@ export type GladiatorState = {
   health: number
   healthMax: number
   weaponId: string
+  /** Locked tactics card. Its printed number is initiative. */
+  tacticId: string | null
   defeated: boolean
 }
 
 export type InitiativeRoll = {
   gladiatorId: GladiatorId
   team: TeamId
-  dice: number[]
-  sum: number
+  tacticId: string
+  value: number
 }
 
 export type LogEntry = {

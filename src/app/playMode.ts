@@ -26,7 +26,7 @@ export function applyPlayIntent(state: GameState, mode: PlayMode, intent: Intent
     const result = applyIntent({ ...state, phase: 'table' }, intent, rng)
     return result.ok ? { ...result, state: { ...result.state, phase: state.phase } } : result
   }
-  const turnAction = ['rollInitiative', 'chooseInitiativeOrder', 'selectActivatingGladiator', 'move', 'attack', 'endActivation', 'beginNextRound'].includes(intent.type)
+  const turnAction = ['revealInitiative', 'chooseInitiativeOrder', 'selectActivatingGladiator', 'move', 'attack', 'endActivation', 'beginNextRound'].includes(intent.type)
   if (mode === 'board' && turnAction) return { ok: false as const, error: 'Turn automation is paused in Board game mode.' }
   return applyIntent(state, intent, rng)
 }
