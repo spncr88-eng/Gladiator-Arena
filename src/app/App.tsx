@@ -18,6 +18,8 @@ import {
   type Rng,
 } from '../rules'
 import { PhaseTestMenu } from './ui/PhaseTestMenu'
+import { HideMenuButton } from './ui/menuChrome'
+import { useMenuChrome } from './ui/menuChromeContext'
 import { ArenaScene } from './scene/ArenaScene'
 import { ArenaMiniaturePicker, type ArenaMiniatures } from './scene/ArenaMiniaturePicker'
 import { miniatureId } from './scene/gladiatorModels'
@@ -48,6 +50,7 @@ function LoadingStatus() {
   return active || errors.length ? <p role="status" style={{position:'absolute',left:16,bottom:16,zIndex:2,background:'#211e18',padding:12,color:'#ead5a7'}}>Loading tabletop {Math.round(progress)}% · {item.split('/').pop()}{errors.length ? ` · ${errors.join(', ')}` : ''}</p> : null
 }
 export default function App() {
+  const { collapsed } = useMenuChrome()
   const [boardCards, setBoardCards] = useState<CardPreview[]>([])
   const [inspectCard, setInspectCard] = useState<string | null>(null)
   const [miniatures, setMiniatures] = useSharedState<ArenaMiniatures>('miniatures',() => {
@@ -202,7 +205,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="top-bar">
+      <header id="match-menu" className={collapsed ? 'top-bar menu-chrome-collapsed' : 'top-bar'} hidden={collapsed}>
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
           {mode === 'board' ? `Board game · Playing as ${playerColor[0].toUpperCase()+playerColor.slice(1)}` : 'Automated · Experimental rules'}
@@ -267,6 +270,7 @@ export default function App() {
           >
             Reset table
           </button>
+          <HideMenuButton className="reset-link" />
         </div>
       </header>
 

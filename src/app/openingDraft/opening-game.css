@@ -1,2 +1,3 @@
 .opening-game{position:fixed;inset:0;background:#211b15;color:#eee1c9;font:14px system-ui}.opening-game>header{position:absolute;z-index:2;left:16px;top:12px;right:16px;background:#211b15ed;padding:12px;border:1px solid #81613a;border-radius:8px}.opening-game button,.opening-game a{color:#ffe2a8;cursor:pointer}.opening-game>header button,.opening-game>header a{background:#46321e;border:1px solid #967040;border-radius:4px;padding:7px 12px;margin-right:8px}.opening-game>header p{margin:8px 0;color:#d4c3aa}
 .opening-game{top:46px}
+.opening-game--chrome-collapsed{top:0}

@@ -2,6 +2,8 @@ import {DiceBoxProvider} from '../scene/DiceBoxContext'
 import {MovableDiceBox} from '../scene/MovableDiceBox'
 import {useRoom,sendDraft} from '../multiplayer/client'
 import {PhaseTestMenu} from '../ui/PhaseTestMenu'
+import {HideMenuButton} from '../ui/menuChrome'
+import {useMenuChrome} from '../ui/menuChromeContext'
 import {GladiatorModel} from '../scene/GladiatorMesh'
 import {GLADIATOR_MODELS,type MiniatureId} from '../scene/gladiatorModels'
 import {TacticsTableCards} from '../scene/TacticsTableCards'
@@ -82,6 +84,7 @@ function Scene({draft,seat,player=0}:{draft:DraftState<ComponentSpec>;seat:numbe
 export default function DraftGame(){
  const room=useRoom(),player=room.active?room.seat:0
  const [seat,setSeat]=useState(player),[showHand,setShowHand]=useState(true)
+ const {collapsed}=useMenuChrome()
  const [offlineDraft,offlineDispatch]=useReducer(draftReducer<ComponentSpec>,undefined,()=>{
   const glads=shuffle(CATALOG.filter(c=>c.category==='Gladiators')),cards=openingPacks()
   return createDraft([glads.slice(0,2),glads.slice(2,4)],[cards.slice(0,8),cards.slice(8,16)])
@@ -110,6 +113,6 @@ export default function DraftGame(){
   return()=>clearTimeout(timer)
  },[draft?.complete,draft?.finalized[1],draft?.discardChoices[1],room.active])
  if(!draft)return <p>Waiting for the host to deal…</p>
- return <div className="opening-game"><header><strong>Opening draft · {room.active?'Two players online':'You + AI'}</strong><p>{draft.finalized.every(Boolean)?'Draft complete · Four cards kept each, face up in front of your board.':draft.complete?'Discard 2 of your six drafted cards · Keep 4.':'Pick '+draft.round+' of 6 · Pass left · Opponent: '+(!draft.gladiators[1-player]?'choosing gladiator':draft.ready[1-player]?'card selected':'choosing a card')}</p><PhaseTestMenu active="draft"/><button onClick={()=>setShowHand(v=>!v)}>{showHand?'Hide hand':'Show hand'}</button><button onClick={()=>setSeat(-1)}>Whole table</button><button onClick={()=>setSeat(player)}>Your board</button>{!room.active&&<button onClick={()=>window.location.reload()}>New draft</button>}<a href="/player-board-lab.html?layout=hero">Card library</a></header><Canvas shadows camera={{position:[0,11,21],fov:45,far:120}}><DiceBoxProvider><Scene draft={draft} seat={seat} player={player}/></DiceBoxProvider></Canvas>{showHand&&!draft.finalized[player]&&<ScreenHand seat={player} draft={draft} onDiscard={index=>dispatch({type:'discard',player,index})} onChoose={index=>dispatch({type:'gladiator',player,index})} onPick={index=>dispatch({type:'pick',player,index,round:draft.round})} onClose={()=>setShowHand(false)}/>}</div>
+ return <div className={collapsed?'opening-game opening-game--chrome-collapsed':'opening-game'}><header id="match-menu" hidden={collapsed} className={collapsed?'menu-chrome-collapsed':undefined}><strong>Opening draft · {room.active?'Two players online':'You + AI'}</strong><p>{draft.finalized.every(Boolean)?'Draft complete · Four cards kept each, face up in front of your board.':draft.complete?'Discard 2 of your six drafted cards · Keep 4.':'Pick '+draft.round+' of 6 · Pass left · Opponent: '+(!draft.gladiators[1-player]?'choosing gladiator':draft.ready[1-player]?'card selected':'choosing a card')}</p><PhaseTestMenu active="draft"/><button onClick={()=>setShowHand(v=>!v)}>{showHand?'Hide hand':'Show hand'}</button><button onClick={()=>setSeat(-1)}>Whole table</button><button onClick={()=>setSeat(player)}>Your board</button>{!room.active&&<button onClick={()=>window.location.reload()}>New draft</button>}<a href="/player-board-lab.html?layout=hero">Card library</a><HideMenuButton/></header><Canvas shadows camera={{position:[0,11,21],fov:45,far:120}}><DiceBoxProvider><Scene draft={draft} seat={seat} player={player}/></DiceBoxProvider></Canvas>{showHand&&!draft.finalized[player]&&<ScreenHand seat={player} draft={draft} onDiscard={index=>dispatch({type:'discard',player,index})} onChoose={index=>dispatch({type:'gladiator',player,index})} onPick={index=>dispatch({type:'pick',player,index,round:draft.round})} onClose={()=>setShowHand(false)}/>}</div>
 }
 
