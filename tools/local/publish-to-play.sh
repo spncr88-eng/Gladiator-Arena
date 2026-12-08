@@ -223,22 +223,36 @@ fi
 
 INTEG_SHA="$(integ_git rev-parse HEAD)"
 
-# Reuse node_modules when possible (no duplicate npm ci)
+# Reuse node_modules when possible (no duplicate npm ci), but not if lockfiles differ.
+lockfiles_differ() {
+  local a="$1" b="$2" f
+  for f in package-lock.json package.json; do
+    if [[ -f "$a/$f" && -f "$b/$f" ]]; then
+      if ! cmp -s "$a/$f" "$b/$f"; then
+        return 0
+      fi
+    elif [[ -f "$a/$f" || -f "$b/$f" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 link_or_ci_modules() {
   if [[ -d "$TEMP_WT/node_modules" ]]; then
     return 0
   fi
-  if [[ -d "$PLAYABLE/node_modules" ]]; then
+  if [[ -d "$PLAYABLE/node_modules" ]] && ! lockfiles_differ "$TEMP_WT" "$PLAYABLE"; then
     ln -s "$PLAYABLE/node_modules" "$TEMP_WT/node_modules"
-    echo "publish-to-play: reusing playable node_modules (symlink)"
+    echo "publish-to-play: reusing playable node_modules (symlink; lockfile unchanged)"
     return 0
   fi
-  if [[ -d "$FROM/node_modules" ]]; then
+  if [[ -d "$FROM/node_modules" ]] && ! lockfiles_differ "$TEMP_WT" "$FROM"; then
     ln -s "$FROM/node_modules" "$TEMP_WT/node_modules"
-    echo "publish-to-play: reusing lane node_modules (symlink)"
+    echo "publish-to-play: reusing lane node_modules (symlink; lockfile unchanged)"
     return 0
   fi
-  echo "publish-to-play: npm ci (integration worktree; no existing node_modules)…"
+  echo "publish-to-play: npm ci (integration worktree; missing modules or package-lock changed)…"
   (cd "$TEMP_WT" && npm ci)
 }
 
