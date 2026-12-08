@@ -40,8 +40,9 @@ credentials.json
 **/secrets/**
 
 # Agent / IDE scratch (local only)
-.cursor/
+.cursor/*
 !.cursor/rules/
+!.cursor/rules/**
 !.cursor/worktrees.json
 agent-tools/
 *.canvas.tsx
