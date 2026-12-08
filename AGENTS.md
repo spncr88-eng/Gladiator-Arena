@@ -22,6 +22,10 @@ The current playable game is also in Master-Design-Lab on codex/master-design-la
 
 Concurrent specialty Project chats (Cards / Gameplay / Arena / Multiplayer) integrate through **`playtest/live`** — not a second repo or website. Fetch that tip before new work; open PRs into it; **auto-merge after local validate** (GitHub status checks are not required; never force-push the tip). Live host pulls after merge. Path overlay, standing orders, deploy, rollback: [`docs/multi-agent-workflow.md`](docs/multi-agent-workflow.md) and [`docs/ci-gates.md`](docs/ci-gates.md). Deploy helpers: `tools/playtest/`. Live URL pin lives in Project Context `docs/playtest-link.md`.
 
+### Local specialty lanes (SpencerPC)
+
+On the Desktop pilot, gameplay/cards worktrees publish **locally** (no GitHub) per `.cursor/rules/local-lane-publish.mdc`. Cloud PR flow remains the fallback.
+
 ## Permanent principles (December 7, 2026) — read first
 
 Concise SoT for every agent (Cursor, Codex, local or cloud). Full text: [`docs/SOURCE-OF-TRUTH.md`](docs/SOURCE-OF-TRUTH.md). Local ritual: [`docs/LOCAL-DEV.md`](docs/LOCAL-DEV.md).
@@ -29,7 +33,7 @@ Concise SoT for every agent (Cursor, Codex, local or cloud). Full text: [`docs/S
 1. **Gladiator Arena first** — do not delay the game for hypothetical multi-game features.
 2. **Toolkit vs game** — studio **shells** (Asset / UI / Card as built) stay game-independent (edit, preview, import, configure, export). Gladiator supplies templates, schemas, rules wiring, artwork, and collection styling under collection id `gladiator-arena`.
 3. **Collections, not hardcoding** — shells register games as collections so a future title can be added without rewriting studio architecture. No empty “for later” systems; no premature monorepo split.
-4. **Local-first publish (portable)** — specialty worktrees publish via `tools/local/publish-to-play*` into playable only after a **temp integration worktree** passes test/lint/build; then playable fast-forwards. No mandatory GitHub PR for routine local iteration; GitHub remains backup / history / release. Cloud `playtest/live` + Live Host stay available as fallback. Never reset `local/play` with unpublished work.
+4. **Local-first publish (portable)** — specialty worktrees publish via `tools/local/publish-to-play*` into playable only after a **temp integration worktree** passes test/lint/build; then playable fast-forwards. When a lane task is **finished**, the lane agent commits and runs publish **without waiting for Spencer to ask** (`.cursor/rules/local-lane-publish.mdc`). No mandatory GitHub PR for routine local iteration; GitHub remains backup / history / release. Cloud `playtest/live` + Live Host stay available as fallback. Never reset `local/play` with unpublished work. Desktop launcher: `tools/local/start-playable.ps1`.
 5. **One Project per game** — isolate knowledge, rules, and assets per title; shared assets only when explicitly reusable and license-noted.
 6. **No unrequested AI monitoring** — ordinary scripts (Vite, soft-pull) may run continuously; agents work when Spencer asks.
 
