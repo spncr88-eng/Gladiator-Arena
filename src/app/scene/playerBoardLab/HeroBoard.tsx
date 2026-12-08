@@ -1,3 +1,4 @@
+import { attachCardBacks, CARD_BACK_URL } from './cardBacks'
 import { useEffect, useMemo } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
@@ -59,20 +60,17 @@ function Pocket({ rect, cloth, bronze, floorY = HERO.trayFloorY }: {
   </group>
 }
 
-function Card({ slot, asset, onInspect, inspectionId = slot.id, flat = false }: {
-  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']; flat?: boolean
+function Card({ slot, asset, onInspect, inspectionId = slot.id }: {
+  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']
 }) {
   const width = slot.width - 0.018, depth = slot.depth - 0.018
   const h = Math.min(depth, width / asset.aspect), w = h * asset.aspect
   return <group name={`Card_${slot.label || asset.title}`} onClick={event => { event.stopPropagation(); if (event.delta < 4) onInspect(inspectionId) }}
     onPointerOver={event => { event.stopPropagation(); document.body.style.cursor = 'zoom-in' }}
     onPointerOut={() => { document.body.style.cursor = '' }}>
-    {!flat && <RoundedBox args={[slot.width, 0.018, slot.depth]} radius={0.008} smoothness={2}
-      position={[slot.x, HERO.cardFloorY + 0.011, slot.z]} castShadow receiveShadow>
-      <meshStandardMaterial color="#c8a777" roughness={0.86} />
-    </RoundedBox>}
-    <mesh position={[slot.x, HERO.cardFloorY + (flat ? 0.001 : 0.021), slot.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent={flat} alphaTest={flat ? 0.1 : 0} roughness={0.80} metalness={0} />
+    {asset.backMap && <mesh position={[slot.x, HERO.cardFloorY, slot.z]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.backMap} transparent alphaTest={0.1} roughness={0.8} /></mesh>}
+    <mesh position={[slot.x, HERO.cardFloorY + 0.001, slot.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent alphaTest={0.1} roughness={0.80} metalness={0} />
     </mesh>
   </group>
 }
@@ -88,24 +86,25 @@ function Cube({ x, z, kind }: { x: number; z: number; kind: 'stamina' | 'focus' 
 export function HeroBoard({ settings: s, onInspect, onCards }: {
   settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void
 }) {
+  const back = useTexture(CARD_BACK_URL)
   const sources = useTexture([HERO_ASSET + 'limestone-deck.png', ...SHEETS.map(name => COMPONENT_ROOT + name + '.png'),
     '/models/arena/tile-edges/sandstone-edge-normal.png', '/models/arena/tile-edges/sandstone-edge-color.png'])
   const deck = sources[0], stoneNormal = sources[SHEETS.length + 1], stoneEdge = sources[SHEETS.length + 2]
   const { width, depth } = s
   const layout = useMemo(() => createHeroLayout({ width, depth }), [width, depth])
   const geometry = useMemo(() => deckGeometry(width, depth, pocketRects(layout)), [width, depth, layout])
-  const cards = useMemo(() => createComponentAssets(Object.fromEntries(SHEETS.map((name,i) => [name,sources[i+1].image as HTMLImageElement]))), [sources])
+  const cards = useMemo(() => attachCardBacks(createComponentAssets(Object.fromEntries(SHEETS.map((name,i) => [name,sources[i+1].image as HTMLImageElement]))), back.image as HTMLImageElement), [sources, back])
   const reactionIds = s.reactionSet === 'advanced' ? ['heavy-block','brace','counterblow','dodge-2'] : ['dodge-1','dodge-2','block','brace']
   const shownIds: Record<CardId,string> = {helmet:'helmet',cuirass:'cuirass',greaves:'greaves',shield:s.offhand,weapon:s.weapon,gladiator:s.gladiator,reaction:reactionIds[0]}
   const shown = Object.fromEntries(Object.entries(shownIds).map(([slot,id])=>[slot,cards[id]])) as Record<CardId,HeroCardAsset>
   useEffect(() => {
     const ids: Record<string,string> = {helmet:'helmet',cuirass:'cuirass',greaves:'greaves',shield:s.offhand,weapon:s.weapon,gladiator:s.gladiator,reaction:s.reactionSet==='advanced'?'heavy-block':'dodge-1'}
     onCards([
-      ...Object.entries(ids).map(([id,componentId])=>({id,componentId,title:cards[componentId].title,url:cards[componentId].url,sample:false})),
-      ...CATALOG.map(c=>({id:'component:'+c.id,componentId:c.id,title:c.title,url:cards[c.id]?.url??'',sample:false})),
+      ...Object.entries(ids).map(([id,componentId])=>({id,componentId,title:cards[componentId].title,url:cards[componentId].url,backUrl:cards[componentId].backUrl,sample:false})),
+      ...CATALOG.map(c=>({id:'component:'+c.id,componentId:c.id,title:c.title,url:cards[c.id]?.url??'',backUrl:cards[c.id]?.backUrl,sample:false})),
     ])
   }, [cards,s.offhand,s.weapon,s.gladiator,s.reactionSet,onCards])
-  useEffect(() => () => Object.values(cards).forEach(card => card.map.dispose()), [cards])
+  useEffect(() => () => Object.values(cards).forEach(card => { card.map.dispose(); card.backMap?.dispose() }), [cards])
   const materials = useMemo(() => {
     const color = deck.clone(); color.colorSpace = THREE.SRGBColorSpace; color.anisotropy = 16; color.needsUpdate = true
     const normal = stoneNormal.clone(); normal.colorSpace = THREE.NoColorSpace; normal.wrapS = normal.wrapT = THREE.RepeatWrapping
@@ -129,7 +128,7 @@ export function HeroBoard({ settings: s, onInspect, onCards }: {
     {layout.cards.map(slot => <group key={slot.id}>
       <Pocket rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} cloth={materials.cloth} bronze={materials.bronze} floorY={HERO.cardFloorY - 0.001} />
       <Label text={slot.label} x={slot.x} z={slot.z - slot.depth / 2 - 0.27} width={slot.id === 'gladiator' ? 2.1 : 1.38} />
-      {s.populated && <Card slot={slot} asset={shown[slot.id]} flat={slot.id === 'gladiator' && s.gladiator === 'varro'} onInspect={onInspect} />}
+      {s.populated && <Card slot={slot} asset={shown[slot.id]} onInspect={onInspect} />}
     </group>)}
     {layout.tracks.map(track => <group key={track.id}>
       <Pocket rect={track} cloth={materials.cloth} bronze={materials.bronze} />

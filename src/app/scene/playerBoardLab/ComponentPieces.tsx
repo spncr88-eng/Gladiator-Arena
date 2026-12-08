@@ -101,11 +101,12 @@ export function ComponentDie({ id, diameter=1.8, x=0, z=0, floor=0, index=0, stu
   return <mesh name={`${id}_${d6?'D6':'D8'}`} geometry={shape.geometry} material={mats} quaternion={pose.q} scale={scale} position={[x,pose.y,z]} castShadow receiveShadow />
 }
 
-function PhysicalCard({url,flat=false}: {url:string;flat?:boolean}) {
+function PhysicalCard({url,backUrl}: {url:string;backUrl?:string}) {
   const map=useTexture(url),image=map.image as HTMLImageElement,aspect=image.width/image.height,w=2.2,h=w/aspect
-  return <group rotation={[-Math.PI/2,0,0]} position={[0,flat?.002:.02,0]}>
-    {!flat && <RoundedBox args={[w+.025,h+.025,.035]} radius={.025} smoothness={3} castShadow><meshStandardMaterial color="#c4a06d" roughness={.85}/></RoundedBox>}
-    <mesh position={[0,0,flat?0:.019]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={map} transparent={flat} alphaTest={flat ? 0.1 : 0} roughness={.88}/></mesh>
+  const back=useTexture(backUrl || url)
+  return <group rotation={[-Math.PI/2,0,0]} position={[0,.002,0]}>
+    {backUrl&&<mesh position={[0,0,-.001]} rotation={[0,Math.PI,0]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={back} transparent alphaTest={0.1} roughness={.88}/></mesh>}
+    <mesh position={[0,0,0]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={map} transparent alphaTest={0.1} roughness={.88}/></mesh>
   </group>
 }
 function PhysicalToken({spec,url}:{spec:ComponentSpec;url:string}) {
@@ -127,14 +128,14 @@ function StudyCamera({face}:{face:number}) {
   useEffect(()=>{camera.position.set(2.5,3.8,4.7);camera.lookAt(0,.65,0);invalidate()},[camera,invalidate,face])
   return null
 }
-export function PiecePreview({spec,url}:{spec:ComponentSpec;url?:string}) {
+export function PiecePreview({spec,url,backUrl}:{spec:ComponentSpec;url?:string;backUrl?:string}) {
   const concentration=spec.id==='concentration'
   const defense=isArmorDie(spec.id)
   const studyFace=concentration?0:spec.faces?.findIndex(f=>f==='Block')??0
   return <><div className="piece-preview" aria-label={`${spec.title} interactive 3D preview`}><Canvas shadows camera={{position:[2.5,3.8,4.7],fov:35}} dpr={[1,1.5]}>
     {(defense||concentration)&&<StudyCamera key={spec.id} face={studyFace}/>}<color attach="background" args={['#201c17']}/><ambientLight intensity={.65}/><directionalLight position={[-3,7,5]} intensity={3} castShadow shadow-mapSize={[1024,1024]}/>
     <Suspense fallback={null}><HeroEnvironment/>
-      {spec.category==='Dice'?<ComponentDie id={spec.id} diameter={2.3} studyFace={defense||concentration?studyFace:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url} flat={spec.id==='varro'}/>:null}
+      {spec.category==='Dice'?<ComponentDie id={spec.id} diameter={2.3} studyFace={defense||concentration?studyFace:undefined}/>:spec.category==='Resources'?<RoundedBox args={[.8,.8,.8]} position={[0,.402,0]} radius={.025} smoothness={3} castShadow receiveShadow><meshPhysicalMaterial color={spec.color} roughness={.78} metalness={0} specularIntensity={.18}/></RoundedBox>:spec.category==='Tokens'&&url?<PhysicalToken spec={spec} url={url}/>:url?<PhysicalCard url={url} backUrl={backUrl}/>:null}
     </Suspense>
     <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#28231d" roughness={1}/></mesh>
     <OrbitControls target={[0,spec.category==='Dice'?.65:.2,0]} minDistance={3.5} maxDistance={12} maxPolarAngle={Math.PI/2-.04} enablePan={false}/>
