@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Card back review</title><style>body{background:#ece4d6;color:#302418;font:18px system-ui;padding:24px}main{display:flex;gap:24px;flex-wrap:wrap}article{width:280px}img{width:100%}a{display:block;margin:12px 0}</style></head><body><h1>Approved card backs</h1><p id="checks">Loading card artwork…</p><main></main><script type="module">
+import {createComponentAssets} from '/src/app/scene/playerBoardLab/heroAssets.ts';
+import {SHEETS, COMPONENT_ROOT, CATALOG} from '/src/app/scene/playerBoardLab/componentCatalog.ts';
+import {attachCardBacks, CARD_BACK_URL} from '/src/app/scene/playerBoardLab/cardBacks.ts';
+const load=url=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=url});
+const sheets=Object.fromEntries(await Promise.all(SHEETS.map(async name=>[name,await load(COMPONENT_ROOT+name+'.png')])));
+const cards=attachCardBacks(createComponentAssets(sheets),await load(CARD_BACK_URL));
+let count=0;
+for(const spec of CATALOG){const card=cards[spec.id];if(!card?.backMap)continue;count++;const front=card.map.image,back=card.backMap.image;if(front.width!==back.width||front.height!==back.height)throw Error('Size mismatch '+spec.id);const a=front.getContext('2d').getImageData(0,0,front.width,front.height).data,b=back.getContext('2d').getImageData(0,0,back.width,back.height).data;for(let i=3;i<a.length;i+=4)if(a[i]!==b[i])throw Error('Outline mismatch '+spec.id);if(['varro','gladius','helmet'].includes(spec.id)){const article=document.createElement('article');article.innerHTML=`<h2>${spec.title}</h2><p>${back.width} × ${back.height} px</p><img src="${card.backUrl}" alt="${spec.title} card back"><a href="${card.backUrl}" download="${spec.id}-back.png">Save back PNG</a>`;document.querySelector('main').append(article)}}
+document.querySelector('#checks').textContent=`Verified all ${count} backs: exact front dimensions and matching cut outlines. Gladiator format: 63 × 88 mm; equipment slots: 41 × 63 mm. Front raster proportions vary.`;
+</script></body></html>
