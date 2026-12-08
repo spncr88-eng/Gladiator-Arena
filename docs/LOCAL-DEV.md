@@ -4,8 +4,8 @@ Preview-first ritual for SpencerPC. Scripts take explicit `-Playable` / `-From` 
 
 ## How Spencer uses this
 
-1. Double-click **Start Gladiator Arena** (or run `tools/local/start-playable.ps1`) — starts/reuses Vite on **5174/5175/5181/5182** and opens four tabs.
-2. Ask a lane chat for a change. Agent edits in that worktree; you test on the **lane** tab (HMR), not only playable.
+1. Double-click **Start Gladiator Arena** (or run `tools/local/start-playable.ps1`) — starts/reuses Vite on **5174/5175/5181/5182** and opens **one** tab (playable **5174**). Lane URLs are printed; use `-OpenLanes` if you want those tabs too.
+2. Ask a lane chat for a change. Agent edits in that worktree; open the **lane** preview URL (HMR) when you want to test it.
 3. Iterate until happy. Say **publish** / **ship it** / approve to land into playable **5174**. Say **discard** to drop WIP in the lane (`git restore` / reset unpublished commits — agent helps).
 4. If publish is locked or fails: agent tells you once; playable stays safe; retry once when free.
 
@@ -41,8 +41,10 @@ pwsh -File tools/local/bootstrap-canonical.ps1
 
 ```powershell
 pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\start-playable.ps1
-# Idempotent: skips ports already serving; opens four tabs.
-# -PlayableOnly → only 5174
+# Idempotent: skips ports already serving; opens playable 5174 only.
+# -OpenLanes → also open 5175/5181/5182
+# -PlayableOnly → start/open 5174 only (no lane servers)
+# -NoBrowser → start servers; log would-open URLs without launching
 ```
 
 Open specialty Cursor windows:
