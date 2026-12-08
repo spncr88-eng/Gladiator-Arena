@@ -1,100 +1,102 @@
 # Local-first development (portable)
 
-Game-agnostic ritual. Examples use Gladiator Arena paths; scripts take explicit `--playable` / `--from` (or `-Playable` / `-From`) so another game can reuse them unchanged.
+Preview-first ritual for SpencerPC. Scripts take explicit `-Playable` / `-From` (or `--playable` / `--from`).
+
+## How Spencer uses this
+
+1. Double-click **Start Gladiator Arena** (or run `tools/local/start-playable.ps1`) — starts/reuses Vite on **5174/5175/5181/5182** and opens four tabs.
+2. Ask a lane chat for a change. Agent edits in that worktree; you test on the **lane** tab (HMR), not only playable.
+3. Iterate until happy. Say **publish** / **ship it** / approve to land into playable **5174**. Say **discard** to drop WIP in the lane (`git restore` / reset unpublished commits — agent helps).
+4. If publish is locked or fails: agent tells you once; playable stays safe; retry once when free.
+
+## Ports
+
+| Port | What | Label |
+| --- | --- | --- |
+| **5174** | Playable (`local/play`) — approved combined | `PLAYABLE 5174` |
+| **5175** | Gameplay lane preview | `GAMEPLAY 5175 (preview)` |
+| **5181** | Cards lane preview | `CARDS 5181 (preview)` |
+| **5182** | UI lane preview | `UI 5182 (preview)` |
+
+All bind **127.0.0.1** with **strictPort** (fail loudly if taken). Leave **5180** / **5200** / **5201+cloudflared** alone (other labs / Live Host).
 
 ## Goals
 
 - Specialty chats work in **isolated Git worktrees**.
-- When ready, an agent runs **one publish script** that validates the **combined** result, then updates playable.
-- Vite HMR / refresh shows the result.
-- **No GitHub push/PR required** for routine local iteration.
-- Cloud `playtest/live` + Live Host remain the **fallback** until local is proven.
+- Spencer sees changes on the **lane preview ASAP** (no publish required to test).
+- Publish validates the **combined** result once, then fast-forwards playable.
+- **No GitHub push/PR** for routine local iteration.
+- Cloud `playtest/live` + Live Host = **fallback only** (not for local iteration).
 
-## One-shot Windows setup (preferred)
-
-Recommended canonical path (outside OneDrive):
+## One-shot Windows setup
 
 ```powershell
-# From any existing clone that already has tools/local (or after git clone to GameDevelopment):
 pwsh -File tools/local/bootstrap-canonical.ps1
-# → C:\GameDevelopment\Gladiator-Arena (playable) + C:\GameDevelopment\Gladiator-Arena-wt\{gameplay,cards,ui}
+# → C:\GameDevelopment\Gladiator-Arena (playable) + ...\Gladiator-Arena-wt\{gameplay,cards,ui}
 ```
 
-Or from an existing Gladiator clone (pick **one** canonical path):
+`setup-local-play.ps1` refuses a dirty playable, creates/reuses `local/play` without resetting unique commits, FF when behind, adds lane worktrees.
 
-```powershell
-cd C:\Users\spncr\Projects\Gladiator-Arena
-git fetch origin playtest/live
-# Ensure tooling tip is present (after #80 / harden PR):
-git merge --ff-only origin/playtest/live   # only if your current branch can FF; never reset local/play with unpublished work
-pwsh -File tools/local/setup-local-play.ps1 -Playable (Get-Location)
-```
-
-`setup-local-play.ps1`:
-
-- Refuses a dirty playable tree (preserves work).
-- Creates `local/play` from `origin/playtest/live` **only if missing**.
-- If `local/play` already exists with unique commits → **checks it out as-is** (no reset).
-- If `local/play` is a behind ancestor → **fast-forward only**.
-- Ensures `node_modules` (npm ci only when missing).
-- Adds worktrees under `..\Gladiator-Arena-wt\gameplay`, `cards`, and `ui`.
-
-## Start the game (Spencer — non-AI)
-
-Double-click **`Start Gladiator Arena`** on the Desktop, or:
+## Start previews
 
 ```powershell
 pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\start-playable.ps1
-# Reuses an already-running Vite; otherwise starts one and opens the browser.
+# Idempotent: skips ports already serving; opens four tabs.
+# -PlayableOnly → only 5174
 ```
 
-Open specialty folders in Cursor (Agent Window):
+Open specialty Cursor windows:
 
 ```powershell
 pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\open-lane-folders.ps1
-# → gameplay + cards + ui worktrees (start one Agent chat in each window if needed)
 ```
 
-Wrappers also live under `C:\GameDevelopment\Start-Gladiator-Arena.cmd` and `Open-Lane-Chats.cmd`.
+## Sync lane (task start)
 
-## Publish (no GitHub)
+```powershell
+pwsh -File tools/local/sync-lane.ps1 -Lane (Get-Location) -Playable C:\GameDevelopment\Gladiator-Arena
+```
 
-Lane agents **auto-publish** when a task is finished (see `.cursor/rules/local-lane-publish.mdc`). Manual:
+Clean → FF/merge `local/play`. Dirty → leave alone + report. Never reset over work. Conflicts abort + report.
+
+## Publish (only when Spencer approves)
 
 ```powershell
 pwsh -File tools/local/publish-to-play.ps1 `
   -Playable 'C:\GameDevelopment\Gladiator-Arena' `
-  -From 'C:\GameDevelopment\Gladiator-Arena-wt\gameplay'
+  -From 'C:\GameDevelopment\Gladiator-Arena-wt\gameplay' `
+  -Commit '<approved-sha>'
 ```
 
-```bash
-./tools/local/publish-to-play.sh --playable /path/to/PLAYABLE --from /path/to/lane-worktree
-```
+Agents should start publish in the **background** and keep chatting. Full validation lives **inside** this script only.
 
-### What the publish script does
+### What publish does
 
-1. Exclusive lock (PID file); stale locks removed if owner PID is dead (`--force-stale-lock` / `-ForceStaleLock` if needed).
-2. Requires playable on `--expect-branch` / `-ExpectBranch` (default **`local/play`**).
-3. Requires clean playable + committed lane (never discards uncommitted work).
-4. Creates a **temporary integration worktree** at playable HEAD; merges the lane **there**.
-5. On conflict: lists paths, aborts merge in the temp tree, **playable unchanged**.
-6. Runs **`npm test`**, **`npm run lint`**, **`npm run build`** once on the **combined** tree (reuses existing `node_modules` via symlink/junction when possible).
-7. On validation failure: removes temp worktree; **playable unchanged**; lane commits preserved.
-8. On success: **fast-forward** playable to the validated tip.
+1. Exclusive lock (PID + meta: who/since/from). Busy → clear message; optional `-WaitLockMinutes N`; no agent retry loops.
+2. Playable must be on `local/play`, clean.
+3. Lane: committed tip, or `-Commit <sha>` (allows uncommitted later WIP to stay out of the publish).
+4. Temp integration worktree at playable HEAD; merge the approved SHA there.
+5. Conflict / validation failure → playable unchanged; lane preserved.
+6. `npm test` + `npm run lint` + `npm run build` on the combined tree.
+7. Fast-forward playable. Stage timings → `.local-dev/publish.log` + summary line.
 
-Skip flags (Spencer only): `--skip-test` / `--skip-lint` / `--skip-build`.
+Skip flags (Spencer only): `-SkipTest` / `-SkipLint` / `-SkipBuild`.
 
-## Agent standing orders (local-first)
+### Approve with mid-flight WIP
 
-1. Message specialty chats directly — no coordinator for routine work.
-2. Edit only your worktree; when the task is finished, **commit + run `publish-to-play`** (see `.cursor/rules/local-lane-publish.mdc`) — do not wait for Spencer to ask.
-3. When Spencer starts a new task, update the lane from playable tip first (no autonomous polling).
+Commit only approved paths, leave other edits unstaged, publish with `-Commit <that-sha>`. Later edits keep hot-reloading in the lane preview.
+
+## Agent standing orders
+
+1. Message specialty chats directly.
+2. **Preview-first** — lane Vite ASAP; publish only on explicit approve / “ship it” / “publish”.
+3. New task → `sync-lane.ps1` first.
 4. No routine GitHub PRs; no Live Host wake for local iteration.
 
 ## Cloud fallback
 
-Keep Live Host + Quick Tunnel until local Vite + publish is proven. See Project `docs/playtest-link.md`.
+Keep Live Host + Quick Tunnel until you choose otherwise. See Project `docs/playtest-link.md`. Do **not** use the PR → `playtest/live` path for day-to-day local work.
 
 ## Multi-game
 
-See [`SOURCE-OF-TRUTH.md`](SOURCE-OF-TRUTH.md). Studio shells stay collection-based; do not restructure for hypothetical titles.
+See [`SOURCE-OF-TRUTH.md`](SOURCE-OF-TRUTH.md).

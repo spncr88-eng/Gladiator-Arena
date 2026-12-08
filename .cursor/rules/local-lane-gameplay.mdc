@@ -1,0 +1,35 @@
+---
+description: Gameplay lane scope — rules, data, functional HUD (local specialty worktree)
+globs:
+  - src/rules/**
+  - src/data/**
+  - src/app/App.tsx
+  - src/app/dice/**
+  - docs/LOCAL-DEV.md
+  - tools/local/**
+alwaysApply: false
+---
+
+# Local Gameplay lane (SpencerPC)
+
+**Gameplay** specialty (`lane/gameplay-pilot`, `C:\GameDevelopment\Gladiator-Arena-wt\gameplay`). Preview: http://127.0.0.1:5175
+
+## Own
+
+| Area | Paths |
+| --- | --- |
+| Rules engine | `src/rules/**` (keep pure — no React/Three) |
+| Game data | `src/data/**` (coordinate `ARENA_CONFIG` size/spawns if visual impact) |
+| Functional HUD / dice behavior | dice tray behavior, playtest controls, game-state wiring in `src/app/ui/**` / `src/app/dice/**` as needed for rules |
+
+## Do not (without Spencer + owning lane)
+
+- Card art `public/approved/**`
+- UI Studio shell / CSS token systems owned by UI
+- Codex scene presentation (`src/app/scene/**` materials/lights/models) unless a genuine rules wiring dependency
+
+Cross-lane: note Spencer or paste a prompt for the other lane — no registry.
+
+## Workflow
+
+Preview-first → Spencer tests on **5175** → for rules/functional changes run a **targeted** test/typecheck when useful → publish only on explicit approve / “ship it” / “publish”. See `local-lane-publish.mdc`. Task start: `tools/local/sync-lane.ps1`.

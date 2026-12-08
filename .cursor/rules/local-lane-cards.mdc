@@ -1,0 +1,32 @@
+---
+description: Cards lane scope — approved card art/chrome/studio data (local specialty worktree)
+globs:
+  - public/approved/**
+  - docs/LOCAL-DEV.md
+  - docs/card-style*.md
+  - tools/local/**
+alwaysApply: false
+---
+
+# Local Cards lane (SpencerPC)
+
+**Cards** specialty (`lane/cards-pilot`, `C:\GameDevelopment\Gladiator-Arena-wt\cards`). Preview: http://127.0.0.1:5181
+
+## Own
+
+| Area | Paths |
+| --- | --- |
+| Approved card art / chrome | `public/approved/**` |
+| Card studio data / presentation tied to cards | card-related studio assets under your ownership |
+
+## Do not (without Spencer + owning lane)
+
+- `src/rules/**`, `src/data/**` balance tables
+- UI Studio shell / global chrome tokens owned by UI
+- Arena models / scene lighting
+
+Cross-lane: note Spencer or paste a prompt for the other lane — no registry.
+
+## Workflow
+
+Preview-first → Spencer tests on **5181** → publish only on explicit approve / “ship it” / “publish”. See `local-lane-publish.mdc`. Task start: `tools/local/sync-lane.ps1`.

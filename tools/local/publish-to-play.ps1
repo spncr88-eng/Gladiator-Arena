@@ -6,10 +6,15 @@ param(
   [Parameter(Mandatory = $true)][string]$Playable,
   [Parameter(Mandatory = $true)][string]$From,
   [string]$ExpectBranch = 'local/play',
+  # Explicit approved commit to publish. Prefer this when the lane has later WIP;
+  # dirty working tree is allowed only when -Commit is set.
+  [string]$Commit = '',
   [switch]$SkipTest,
   [switch]$SkipLint,
   [switch]$SkipBuild,
-  [switch]$ForceStaleLock
+  [switch]$ForceStaleLock,
+  # Optional short wait for an active lock (minutes). 0 = fail immediately.
+  [int]$WaitLockMinutes = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,7 +24,6 @@ function Resolve-RepoPath([string]$Path) {
 }
 
 function Resolve-GitCommonDir([string]$Repo) {
-  # Prefer absolute path format (Git 2.31+); fall back for older Git / absolute Windows paths.
   $common = & git -C $Repo rev-parse --path-format=absolute --git-common-dir 2>$null
   if ($LASTEXITCODE -eq 0 -and $common) {
     $common = ($common | Out-String).Trim()
@@ -57,8 +61,53 @@ function Test-ProcessAlive([string]$PidText) {
   }
 }
 
+function Get-PublishLogPath([string]$PlayablePath) {
+  $dir = Join-Path $PlayablePath '.local-dev'
+  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  return (Join-Path $dir 'publish.log')
+}
+
+$script:PublishLogFile = $null
+$script:StageTimes = [ordered]@{}
+$script:PublishStarted = Get-Date
+
+function Write-PublishLog([string]$Message) {
+  $line = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Message
+  Write-Host $Message
+  if ($script:PublishLogFile) {
+    try { Add-Content -LiteralPath $script:PublishLogFile -Value $line -Encoding UTF8 } catch { }
+  }
+}
+
+function Start-PublishStage([string]$Name) {
+  $script:StageTimes[$Name] = @{ Start = Get-Date; Ms = $null }
+  Write-PublishLog "publish-to-play: stage begin [$Name]"
+}
+
+function Complete-PublishStage([string]$Name) {
+  if (-not $script:StageTimes.Contains($Name)) { return }
+  $started = $script:StageTimes[$Name].Start
+  $ms = [int]((Get-Date) - $started).TotalMilliseconds
+  $script:StageTimes[$Name].Ms = $ms
+  Write-PublishLog ("publish-to-play: stage end   [{0}] {1}ms" -f $Name, $ms)
+}
+
+function Write-PublishSummary([string]$Result) {
+  $totalMs = [int]((Get-Date) - $script:PublishStarted).TotalMilliseconds
+  $parts = @()
+  foreach ($k in $script:StageTimes.Keys) {
+    $ms = $script:StageTimes[$k].Ms
+    if ($null -eq $ms) { $ms = '?' }
+    $parts += "${k}=${ms}ms"
+  }
+  $parts += "total=${totalMs}ms"
+  $summary = "publish-to-play SUMMARY [$Result]: " + ($parts -join ', ')
+  Write-PublishLog $summary
+}
+
 $Playable = Resolve-RepoPath $Playable
 $From = Resolve-RepoPath $From
+$script:PublishLogFile = Get-PublishLogPath $Playable
 
 if (-not (Test-Path -LiteralPath (Join-Path $Playable '.git'))) {
   Write-Host "FAIL: playable is not a git checkout: $Playable" -ForegroundColor Red
@@ -80,11 +129,12 @@ if ($playCommon -ne $fromCommon) {
 
 $lockDir = Join-Path $playCommon 'gladiator-publish.lock'
 $pidFile = Join-Path $lockDir 'pid'
-$lockOwned = $false
+$metaFile = Join-Path $lockDir 'meta.json'
+$script:lockOwned = $false
 $tempWt = $null
 
 function Remove-PublishLock {
-  if ($lockOwned -and (Test-Path -LiteralPath $lockDir)) {
+  if ($script:lockOwned -and (Test-Path -LiteralPath $lockDir)) {
     Remove-Item -LiteralPath $lockDir -Force -Recurse -ErrorAction SilentlyContinue
   }
 }
@@ -101,7 +151,42 @@ function Remove-TempWorktree {
   }
 }
 
-try {
+function Show-ActiveLockMessage {
+  $oldPid = ''
+  $since = ''
+  $fromLane = ''
+  $user = ''
+  if (Test-Path -LiteralPath $pidFile) {
+    $oldPid = (Get-Content -LiteralPath $pidFile -Raw).Trim()
+  }
+  if (Test-Path -LiteralPath $metaFile) {
+    try {
+      $meta = Get-Content -LiteralPath $metaFile -Raw | ConvertFrom-Json
+      $since = [string]$meta.since
+      $fromLane = [string]$meta.from
+      $user = [string]$meta.user
+    } catch { }
+  }
+  $ageText = ''
+  if ($since) {
+    try {
+      $startedAt = [datetime]::Parse($since)
+      $mins = [int]((Get-Date) - $startedAt).TotalMinutes
+      $ageText = " running ~${mins}m"
+      # Rough ETA: typical full validate historically ~1–15m; say "often finishes within ~15m of start"
+      $ageText += ' (often finishes within ~15m of start)'
+    } catch { }
+  }
+  Write-Host "FAIL: publish already in progress (lock $lockDir)" -ForegroundColor Red
+  Write-Host ("      holder pid={0}{1}" -f $(if ($oldPid) { $oldPid } else { 'unknown' }), $ageText)
+  if ($user) { Write-Host "      user=$user" }
+  if ($fromLane) { Write-Host "      from=$fromLane" }
+  if ($since) { Write-Host "      since=$since" }
+  Write-Host '      Tell Spencer and wait for a single re-request — do not loop-retry.'
+  Write-Host '      Re-run with -ForceStaleLock only if you are sure no other publish is running.'
+}
+
+function Test-TryAcquireLock {
   if (Test-Path -LiteralPath $lockDir) {
     $oldPid = ''
     if (Test-Path -LiteralPath $pidFile) {
@@ -109,17 +194,43 @@ try {
     }
     $stale = -not (Test-ProcessAlive $oldPid)
     if ($stale -or $ForceStaleLock) {
-      Write-Host "WARN: removing stale publish lock (pid=$(if ($oldPid) { $oldPid } else { 'unknown' }))"
+      Write-PublishLog "WARN: removing stale publish lock (pid=$(if ($oldPid) { $oldPid } else { 'unknown' }))"
       Remove-Item -LiteralPath $lockDir -Force -Recurse -ErrorAction SilentlyContinue
     } else {
-      Write-Host "FAIL: publish already in progress (lock $lockDir pid=$oldPid)" -ForegroundColor Red
-      Write-Host '      Re-run with -ForceStaleLock only if you are sure no other publish is running.'
-      exit 1
+      return $false
     }
   }
-  New-Item -ItemType Directory -Path $lockDir | Out-Null
+  try {
+    New-Item -ItemType Directory -Path $lockDir -ErrorAction Stop | Out-Null
+  } catch {
+    return $false
+  }
   Set-Content -LiteralPath $pidFile -Value $PID -NoNewline
-  $lockOwned = $true
+  $meta = @{
+    pid   = $PID
+    since = (Get-Date).ToString('o')
+    user  = $env:USERNAME
+    from  = $From
+  } | ConvertTo-Json -Compress
+  Set-Content -LiteralPath $metaFile -Value $meta -Encoding UTF8
+  $script:lockOwned = $true
+  return $true
+}
+
+try {
+  Start-PublishStage 'lock'
+  $deadline = (Get-Date).AddMinutes([Math]::Max(0, $WaitLockMinutes))
+  while (-not (Test-TryAcquireLock)) {
+    if ((Get-Date) -ge $deadline -or $WaitLockMinutes -le 0) {
+      Complete-PublishStage 'lock'
+      Show-ActiveLockMessage
+      Write-PublishSummary 'LOCK_BUSY'
+      exit 1
+    }
+    Write-PublishLog 'publish-to-play: lock busy — waiting 15s…'
+    Start-Sleep -Seconds 15
+  }
+  Complete-PublishStage 'lock'
 
   # Drop orphaned integration worktrees left by interrupted publishes (lock serializes).
   $wtPorcelain = & git -C $Playable worktree list --porcelain 2>$null
@@ -128,7 +239,7 @@ try {
       if ($line -match '^worktree (.+)$') {
         $wtPath = $Matches[1].Trim()
         if ($wtPath -like '*ga-publish-integ*') {
-          Write-Host "WARN: removing leftover integration worktree $wtPath"
+          Write-PublishLog "WARN: removing leftover integration worktree $wtPath"
           & git -C $Playable worktree remove --force $wtPath 2>$null | Out-Null
           if (Test-Path -LiteralPath $wtPath) {
             Remove-Item -LiteralPath $wtPath -Force -Recurse -ErrorAction SilentlyContinue
@@ -143,21 +254,35 @@ try {
   if ($playDirty) {
     Write-Host 'FAIL: playable worktree is dirty — commit/stash there first (work preserved)' -ForegroundColor Red
     & git -C $Playable status --short
-    exit 1
-  }
-  $fromDirty = Get-GitOutput $From @('status', '--porcelain')
-  if ($fromDirty) {
-    Write-Host 'FAIL: lane worktree has uncommitted changes — commit before publish (work preserved)' -ForegroundColor Red
-    & git -C $From status --short
+    Write-PublishSummary 'PLAYABLE_DIRTY'
     exit 1
   }
 
+  $explicitCommit = -not [string]::IsNullOrWhiteSpace($Commit)
+  $fromDirty = Get-GitOutput $From @('status', '--porcelain')
+  if ($fromDirty -and -not $explicitCommit) {
+    Write-Host 'FAIL: lane worktree has uncommitted changes — commit before publish (work preserved)' -ForegroundColor Red
+    Write-Host '      Or pass -Commit <approved-sha> to publish only that commit while leaving WIP uncommitted.'
+    & git -C $From status --short
+    Write-PublishSummary 'LANE_DIRTY'
+    exit 1
+  }
+  if ($fromDirty -and $explicitCommit) {
+    Write-PublishLog 'WARN: lane working tree is dirty; publishing only -Commit SHA (WIP left uncommitted)'
+  }
+
   $laneBranch = Get-GitOutput $From @('rev-parse', '--abbrev-ref', 'HEAD')
-  $laneSha = Get-GitOutput $From @('rev-parse', 'HEAD')
   if ($laneBranch -eq 'HEAD') {
     Write-Host 'FAIL: lane is detached HEAD — check out a branch before publish' -ForegroundColor Red
     exit 1
   }
+
+  if ($explicitCommit) {
+    $laneSha = Get-GitOutput $From @('rev-parse', "$Commit^{commit}")
+  } else {
+    $laneSha = Get-GitOutput $From @('rev-parse', 'HEAD')
+  }
+
   $playBranch = Get-GitOutput $Playable @('rev-parse', '--abbrev-ref', 'HEAD')
   if ($playBranch -ne $ExpectBranch) {
     Write-Host "FAIL: playable is on '$playBranch' but -ExpectBranch is '$ExpectBranch'" -ForegroundColor Red
@@ -166,21 +291,25 @@ try {
   }
 
   $before = Get-GitOutput $Playable @('rev-parse', 'HEAD')
-  Write-Host "publish-to-play: $laneBranch ($laneSha) → $playBranch @ $Playable"
+  Write-PublishLog "publish-to-play: $laneBranch ($laneSha) → $playBranch @ $Playable"
 
   & git -C $Playable merge-base --is-ancestor $laneSha HEAD
   if ($LASTEXITCODE -eq 0) {
-    Write-Host "OK: lane already contained in playable (noop)"
-    Write-Host "playable: $before (unchanged)"
+    Write-PublishLog "OK: lane already contained in playable (noop)"
+    Write-PublishLog "playable: $before (unchanged)"
+    Write-PublishSummary 'NOOP'
     exit 0
   }
 
+  Start-PublishStage 'integ'
   $tempWt = Join-Path ([System.IO.Path]::GetTempPath()) ("ga-publish-integ-" + [guid]::NewGuid().ToString('N'))
   & git -C $Playable worktree add --detach $tempWt $before
   if ($LASTEXITCODE -ne 0) { throw "failed to create integration worktree at $tempWt" }
-  Write-Host "publish-to-play: integration worktree $tempWt"
+  Write-PublishLog "publish-to-play: integration worktree $tempWt"
+  Complete-PublishStage 'integ'
 
-  Write-Host 'publish-to-play: merging lane into integration worktree…'
+  Start-PublishStage 'merge'
+  Write-PublishLog 'publish-to-play: merging lane into integration worktree…'
   & git -C $tempWt merge --no-ff -m "publish-integ: $laneBranch into $playBranch" $laneSha
   if ($LASTEXITCODE -ne 0) {
     $conflictPaths = & git -C $tempWt diff --name-only --diff-filter=U 2>$null
@@ -188,12 +317,14 @@ try {
     Write-Host 'Conflict paths:'
     if ($conflictPaths) { $conflictPaths | ForEach-Object { Write-Host "  $_" } }
     & git -C $tempWt merge --abort 2>$null | Out-Null
+    Complete-PublishStage 'merge'
+    Write-PublishSummary 'MERGE_CONFLICT'
     exit 1
   }
+  Complete-PublishStage 'merge'
 
   $integSha = Get-GitOutput $tempWt @('rev-parse', 'HEAD')
 
-  # Reuse node_modules only when package-lock (and package.json) match the source tree.
   function Test-LockfileChanged([string]$RepoA, [string]$RepoB) {
     foreach ($f in @('package-lock.json', 'package.json')) {
       $a = Join-Path $RepoA $f
@@ -216,15 +347,15 @@ try {
     $reuse = $null
     if ((Test-Path -LiteralPath $playNm) -and -not (Test-LockfileChanged $tempWt $Playable)) {
       $reuse = $playNm
-      Write-Host 'publish-to-play: reusing playable node_modules (junction; lockfile unchanged)'
+      Write-PublishLog 'publish-to-play: reusing playable node_modules (junction; lockfile unchanged)'
     } elseif ((Test-Path -LiteralPath $fromNm) -and -not (Test-LockfileChanged $tempWt $From)) {
       $reuse = $fromNm
-      Write-Host 'publish-to-play: reusing lane node_modules (junction; lockfile unchanged)'
+      Write-PublishLog 'publish-to-play: reusing lane node_modules (junction; lockfile unchanged)'
     }
     if ($reuse) {
       New-Item -ItemType Junction -Path $nm -Target $reuse | Out-Null
     } else {
-      Write-Host 'publish-to-play: npm ci (integration worktree; missing modules or package-lock changed)…'
+      Write-PublishLog 'publish-to-play: npm ci (integration worktree; missing modules or package-lock changed)…'
       Push-Location $tempWt
       try {
         npm ci
@@ -236,19 +367,25 @@ try {
   Push-Location $tempWt
   try {
     if (-not $SkipTest) {
-      Write-Host 'publish-to-play: npm test (combined)…'
+      Start-PublishStage 'test'
+      Write-PublishLog 'publish-to-play: npm test (combined)…'
       npm test
       if ($LASTEXITCODE -ne 0) { throw "npm test failed ($LASTEXITCODE)" }
+      Complete-PublishStage 'test'
     }
     if (-not $SkipLint) {
-      Write-Host 'publish-to-play: npm run lint (combined)…'
+      Start-PublishStage 'lint'
+      Write-PublishLog 'publish-to-play: npm run lint (combined)…'
       npm run lint
       if ($LASTEXITCODE -ne 0) { throw "npm run lint failed ($LASTEXITCODE)" }
+      Complete-PublishStage 'lint'
     }
     if (-not $SkipBuild) {
-      Write-Host 'publish-to-play: npm run build (combined)…'
+      Start-PublishStage 'build'
+      Write-PublishLog 'publish-to-play: npm run build (combined)…'
       npm run build
       if ($LASTEXITCODE -ne 0) { throw "npm run build failed ($LASTEXITCODE)" }
+      Complete-PublishStage 'build'
     }
   } finally {
     Pop-Location
@@ -258,29 +395,35 @@ try {
   if ($playDirty2) {
     Write-Host 'FAIL: playable became dirty during validation — refusing update (work preserved)' -ForegroundColor Red
     & git -C $Playable status --short
+    Write-PublishSummary 'PLAYABLE_DIRTY_LATE'
     exit 1
   }
   $now = Get-GitOutput $Playable @('rev-parse', 'HEAD')
   if ($now -ne $before) {
     Write-Host "FAIL: playable HEAD moved during publish ($before → $now) — refusing update" -ForegroundColor Red
+    Write-PublishSummary 'HEAD_MOVED'
     exit 1
   }
 
-  Write-Host "publish-to-play: fast-forward playable to validated $integSha…"
+  Start-PublishStage 'fast-forward'
+  Write-PublishLog "publish-to-play: fast-forward playable to validated $integSha…"
   & git -C $Playable merge --ff-only $integSha
   if ($LASTEXITCODE -ne 0) {
     Write-Host 'FAIL: playable fast-forward failed — playable left at previous tip' -ForegroundColor Red
+    Complete-PublishStage 'fast-forward'
+    Write-PublishSummary 'FF_FAILED'
     exit 1
   }
+  Complete-PublishStage 'fast-forward'
 
   $after = Get-GitOutput $Playable @('rev-parse', 'HEAD')
-  Write-Host "OK: published $laneBranch → $playBranch"
-  Write-Host "playable: $before → $after"
-  Write-Host 'Refresh the Vite playable browser if HMR did not pick up changes.'
+  Write-PublishLog "OK: published $laneBranch → $playBranch"
+  Write-PublishLog "playable: $before → $after"
+  Write-PublishLog 'Refresh the Vite playable browser if HMR did not pick up changes.'
+  Write-PublishSummary 'OK'
   exit 0
 }
 catch {
-  # Ensure merge abort / cleanup happen even when Stop would otherwise unwind early.
   Write-Host "FAIL: $($_.Exception.Message)" -ForegroundColor Red
   if ($tempWt -and (Test-Path -LiteralPath $tempWt)) {
     $conflictPaths = & git -C $tempWt diff --name-only --diff-filter=U 2>$null
@@ -290,6 +433,7 @@ catch {
     }
     & git -C $tempWt merge --abort 2>$null | Out-Null
   }
+  Write-PublishSummary 'ERROR'
   exit 1
 }
 finally {

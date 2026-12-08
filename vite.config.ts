@@ -3,6 +3,10 @@ import { createVersionHandler } from './tools/playtest/version.ts'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
+// Local preview launchers set VITE_PREVIEW_LABEL. Cloud/Live Host tunnel HMR stays default unless that label is set.
+const localPreview = Boolean(process.env.VITE_PREVIEW_LABEL)
+const tunnelHmr = process.env.VITE_TUNNEL_HMR === '1' || (!localPreview && process.env.VITE_TUNNEL_HMR !== '0')
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -24,10 +28,10 @@ export default defineConfig({
     },
   ],
   // Quick tunnels use *.trycloudflare.com; named tunnels may use a custom host Spencer configures.
-  // HMR must use wss:443 so the browser talks to the tunnel, not localhost:5173.
+  // Local preview (VITE_PREVIEW_LABEL) keeps default same-origin HMR. Tunnel hosts: set VITE_TUNNEL_HMR=1.
   server: {
     allowedHosts: true,
-    hmr: { protocol: 'wss', clientPort: 443 },
+    ...(tunnelHmr ? { hmr: { protocol: 'wss' as const, clientPort: 443 } } : {}),
   },
   build: {
     rolldownOptions: {

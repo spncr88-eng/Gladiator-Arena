@@ -1,15 +1,23 @@
-﻿# Start (or reuse) local Vite for the playable checkout and open the browser.
-# Portable: pass -Playable. Requires pwsh (PowerShell 7+).
+﻿# Start (or reuse) local Vite previews: playable + lane worktrees. Idempotent.
+# Opens browser tabs. Requires pwsh (PowerShell 7+).
 [CmdletBinding()]
 param(
   [string]$Playable = 'C:\GameDevelopment\Gladiator-Arena',
+  [string]$WorktreeRoot = 'C:\GameDevelopment\Gladiator-Arena-wt',
   [string]$UrlPath = '/?setup=multiplayer',
-  [int]$PreferredPort = 5174,
   [string]$LauncherLog = 'C:\GameDevelopment\launcher.log',
-  [switch]$NoBrowser
+  [switch]$NoBrowser,
+  [switch]$PlayableOnly
 )
 
 $ErrorActionPreference = 'Stop'
+
+$Previews = @(
+  [pscustomobject]@{ Name = 'playable'; Path = $Playable; Port = 5174; Label = 'PLAYABLE 5174'; UrlPath = $UrlPath }
+  [pscustomobject]@{ Name = 'gameplay'; Path = (Join-Path $WorktreeRoot 'gameplay'); Port = 5175; Label = 'GAMEPLAY 5175 (preview)'; UrlPath = $UrlPath }
+  [pscustomobject]@{ Name = 'cards'; Path = (Join-Path $WorktreeRoot 'cards'); Port = 5181; Label = 'CARDS 5181 (preview)'; UrlPath = $UrlPath }
+  [pscustomobject]@{ Name = 'ui'; Path = (Join-Path $WorktreeRoot 'ui'); Port = 5182; Label = 'UI 5182 (preview)'; UrlPath = $UrlPath }
+)
 
 function Write-LauncherLog([string]$Message) {
   if (-not $LauncherLog) { return }
@@ -34,8 +42,22 @@ function Test-ViteUrl([string]$Url) {
   }
 }
 
-function Find-PlayableVitePort([string]$PlayablePath, [int]$WantPort) {
-  $norm = ($PlayablePath -replace '\\', '/').TrimEnd('/')
+function Test-PortListening([int]$Port) {
+  try {
+    $client = New-Object System.Net.Sockets.TcpClient
+    $iar = $client.BeginConnect('127.0.0.1', $Port, $null, $null)
+    $ok = $iar.AsyncWaitHandle.WaitOne(400)
+    if (-not $ok) { $client.Close(); return $false }
+    $client.EndConnect($iar)
+    $client.Close()
+    return $true
+  } catch {
+    return $false
+  }
+}
+
+function Find-CheckoutVitePort([string]$CheckoutPath, [int]$WantPort) {
+  $norm = ($CheckoutPath -replace '\\', '/').TrimEnd('/')
   $procs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue
   foreach ($proc in $procs) {
     $cmd = [string]$proc.CommandLine
@@ -45,7 +67,7 @@ function Find-PlayableVitePort([string]$PlayablePath, [int]$WantPort) {
     if ($cmdNorm -notlike "*$norm*") { continue }
     $conns = netstat -ano | Select-String -Pattern ("LISTENING\s+" + $proc.ProcessId + '\s*$')
     foreach ($line in $conns) {
-      if ($line -match ':(\d+)\s+') {
+      if ($line -match '127\.0\.0\.1:(\d+)\s+') {
         $port = [int]$Matches[1]
         if ($port -eq $WantPort) { return $port }
       }
@@ -65,8 +87,77 @@ function Resolve-NodeExe {
   throw 'node.exe not found (install Node.js)'
 }
 
+function Start-PreviewVite {
+  param(
+    [string]$Checkout,
+    [int]$Port,
+    [string]$Label
+  )
+
+  $targetUrl = "http://127.0.0.1:$Port/"
+  $ownedPort = Find-CheckoutVitePort $Checkout $Port
+  if ($ownedPort -and (Test-ViteUrl $targetUrl)) {
+    Write-LauncherLog "Reusing $Label Vite at $targetUrl"
+    return $targetUrl
+  }
+  if ((Test-PortListening $Port) -and (Test-ViteUrl $targetUrl)) {
+    Write-LauncherLog "Reusing listening Vite at $targetUrl ($Label)"
+    return $targetUrl
+  }
+  if (Test-PortListening $Port) {
+    Write-LauncherLog "FAIL: port $Port already in use (strictPort). Not $Label on 127.0.0.1. Free it or stop the other process."
+    throw "port $Port busy"
+  }
+
+  $viteJs = Join-Path $Checkout 'node_modules\vite\bin\vite.js'
+  $needsCi = -not (Test-Path -LiteralPath (Join-Path $Checkout 'node_modules')) `
+    -or -not (Test-Path -LiteralPath $viteJs)
+  if ($needsCi) {
+    Write-LauncherLog "Dependencies incomplete for $Label - running npm ci..."
+    Push-Location $Checkout
+    try {
+      npm ci
+      if ($LASTEXITCODE -ne 0) { throw "npm ci failed ($LASTEXITCODE)" }
+    } finally { Pop-Location }
+  }
+  if (-not (Test-Path -LiteralPath $viteJs)) {
+    throw "missing $viteJs after npm ci"
+  }
+
+  $node = Resolve-NodeExe
+  $logDir = Join-Path $Checkout '.local-dev'
+  New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+  $safe = ($Label -replace '[^\w\-]+', '_').ToLowerInvariant()
+  $outLog = Join-Path $logDir "vite-$safe-out.log"
+  $errLog = Join-Path $logDir "vite-$safe-err.log"
+  Write-LauncherLog "Starting $Label on 127.0.0.1:$Port (strictPort)…"
+
+  # cmd.exe sets env for the child only (no persistent shell pollution).
+  $cmd = "set `"VITE_PREVIEW_LABEL=$Label`" && set `"VITE_TUNNEL_HMR=0`" && `"$node`" `"$viteJs`" --host 127.0.0.1 --port $Port --strictPort"
+  Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c', $cmd) `
+    -WorkingDirectory $Checkout -WindowStyle Minimized `
+    -RedirectStandardOutput $outLog -RedirectStandardError $errLog | Out-Null
+
+  $deadline = (Get-Date).AddSeconds(60)
+  while ((Get-Date) -lt $deadline) {
+    Start-Sleep -Milliseconds 400
+    if (Test-ViteUrl $targetUrl) { return $targetUrl }
+    if ((Test-Path $errLog) -and (Get-Content $errLog -Raw -ErrorAction SilentlyContinue) -match 'EADDRINUSE|strictPort|Port \d+ is already in use') {
+      Write-LauncherLog "FAIL: strictPort — $Label could not bind 127.0.0.1:$Port (already in use)."
+      Get-Content $errLog -Tail 20 | ForEach-Object { Write-LauncherLog $_ }
+      throw "strictPort failed for $Port"
+    }
+  }
+
+  Write-LauncherLog "FAIL: Vite did not become ready at $targetUrl ($Label)"
+  if (Test-Path $errLog) {
+    Get-Content $errLog -Tail 40 | ForEach-Object { Write-LauncherLog $_ }
+  }
+  throw "Vite not ready: $targetUrl"
+}
+
 try {
-  Write-LauncherLog "start-playable begin playable=$Playable preferredPort=$PreferredPort"
+  Write-LauncherLog "start-playable begin playable=$Playable playableOnly=$PlayableOnly"
 
   if (-not (Test-Path -LiteralPath $Playable)) {
     Write-LauncherLog "FAIL: playable not found: $Playable"
@@ -78,87 +169,33 @@ try {
   }
 
   $Playable = (Resolve-Path -LiteralPath $Playable).Path
-  $targetUrl = "http://127.0.0.1:$PreferredPort$UrlPath"
-  $openUrl = $null
+  $Previews[0].Path = $Playable
 
-  $ownedPort = Find-PlayableVitePort $Playable $PreferredPort
-  if ($ownedPort -and (Test-ViteUrl $targetUrl)) {
-    $openUrl = $targetUrl
-    Write-LauncherLog "Reusing playable Vite at $openUrl"
-  }
+  $selected = if ($PlayableOnly) { @($Previews[0]) } else { $Previews }
+  $opened = @()
 
-  if (-not $openUrl) {
-    $viteJs = Join-Path $Playable 'node_modules\vite\bin\vite.js'
-    $viteCmd = Join-Path $Playable 'node_modules\.bin\vite.cmd'
-    $needsCi = -not (Test-Path -LiteralPath (Join-Path $Playable 'node_modules')) `
-      -or -not (Test-Path -LiteralPath $viteJs)
-
-    if ($needsCi) {
-      Write-LauncherLog 'Dependencies incomplete - running npm ci...'
-      Push-Location $Playable
-      try {
-        npm ci
-        if ($LASTEXITCODE -ne 0) { throw "npm ci failed ($LASTEXITCODE)" }
-      } finally { Pop-Location }
+  foreach ($p in $selected) {
+    if (-not (Test-Path -LiteralPath $p.Path)) {
+      if ($p.Name -eq 'playable') { throw "missing playable $($p.Path)" }
+      Write-LauncherLog "SKIP $($p.Name): missing worktree $($p.Path)"
+      continue
     }
-
-    if (-not (Test-Path -LiteralPath $viteJs)) {
-      Write-LauncherLog "FAIL: missing $viteJs after npm ci"
-      exit 1
-    }
-
-    $node = Resolve-NodeExe
-    $logDir = Join-Path $Playable '.local-dev'
-    New-Item -ItemType Directory -Force -Path $logDir | Out-Null
-    $outLog = Join-Path $logDir 'vite-out.log'
-    $errLog = Join-Path $logDir 'vite-err.log'
-    Write-LauncherLog "Starting Vite via $node $viteJs on port $PreferredPort..."
-
-    # Invoke vite.js directly so a broken/missing node_modules/.bin still works under Explorer double-click.
-    $viteArgs = @(
-      "`"$viteJs`"",
-      '--host', '127.0.0.1',
-      '--port', "$PreferredPort",
-      '--strictPort'
-    ) -join ' '
-
-    Start-Process -FilePath $node -ArgumentList $viteArgs `
-      -WorkingDirectory $Playable -WindowStyle Minimized `
-      -RedirectStandardOutput $outLog -RedirectStandardError $errLog | Out-Null
-
-    $deadline = (Get-Date).AddSeconds(60)
-    while ((Get-Date) -lt $deadline) {
-      Start-Sleep -Milliseconds 500
-      if (Test-ViteUrl $targetUrl) {
-        $openUrl = $targetUrl
-        break
-      }
-      if ((Test-Path $errLog) -and (Get-Content $errLog -Raw -ErrorAction SilentlyContinue) -match 'EADDRINUSE|strictPort|Port \d+ is already in use') {
-        break
-      }
-    }
-
-    if (-not $openUrl) {
-      Write-LauncherLog "FAIL: Vite did not become ready at $targetUrl"
-      if (Test-Path $errLog) {
-        Write-LauncherLog '--- vite-err.log ---'
-        Get-Content $errLog -Tail 40 | ForEach-Object { Write-LauncherLog $_ }
-      }
-      if (Test-Path $outLog) {
-        Write-LauncherLog '--- vite-out.log ---'
-        Get-Content $outLog -Tail 40 | ForEach-Object { Write-LauncherLog $_ }
-      }
-      exit 1
-    }
-    Write-LauncherLog "Vite ready at $openUrl"
+    $full = (Resolve-Path -LiteralPath $p.Path).Path
+    $null = Start-PreviewVite -Checkout $full -Port $p.Port -Label $p.Label
+    $openUrl = "http://127.0.0.1:$($p.Port)$($p.UrlPath)"
+    $opened += [pscustomobject]@{ Name = $p.Name; Url = $openUrl; Label = $p.Label }
   }
 
   if (-not $NoBrowser) {
-    Write-LauncherLog "Opening browser: $openUrl"
-    Start-Process $openUrl | Out-Null
+    foreach ($o in $opened) {
+      Write-LauncherLog "Opening browser: $($o.Url) [$($o.Label)]"
+      Start-Process $o.Url | Out-Null
+      Start-Sleep -Milliseconds 350
+    }
   }
 
-  Write-LauncherLog "OK: $openUrl"
+  Write-LauncherLog ("OK: {0}" -f (($opened | ForEach-Object { "$($_.Label)=$($_.Url)" }) -join '; '))
+  Write-LauncherLog 'Note: other local servers (5180 lab, 5200 Master Design Lab, 5201+cloudflared) are left alone.'
   exit 0
 }
 catch {

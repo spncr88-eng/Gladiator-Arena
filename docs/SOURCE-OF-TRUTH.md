@@ -4,8 +4,8 @@ Short permanent principles. Prefer this file over chat history.
 
 ## Playable game
 
-- **Integration tip:** `playtest/live` (cloud / GitHub playtest and backup).
-- **Local daily tip (when using local-first):** branch `local/play` on the canonical SpencerPC checkout — see [`LOCAL-DEV.md`](LOCAL-DEV.md).
+- **Local daily tip (SpencerPC primary):** branch `local/play` on `C:\GameDevelopment\Gladiator-Arena` — preview-first lanes, then approve/publish. See [`LOCAL-DEV.md`](LOCAL-DEV.md).
+- **Cloud / GitHub backup tip:** `playtest/live` (fallback only — not for local iteration).
 - **Live public URL:** Project Context `docs/playtest-link.md` (never hardcode Quick Tunnel hostnames).
 - Do **not** treat `main`, `cursor/combat-d8-overhaul-a424`, or `codex/master-design-lab` as the live game tip.
 
@@ -28,8 +28,9 @@ Gladiator Arena is the **first consumer** of a gradually reusable toolkit. Do no
 
 ### Local workflows (portable)
 
-- Worktrees + `tools/local/publish-to-play` are **path-parameterized** (not tied to Gladiator folder names in script logic).
-- Publish flow: merge into a **temporary integration worktree**, run test/lint/build once on the combined tip, then **fast-forward** playable. Conflicts and validation failures leave playable unchanged; lane work is preserved.
+- Worktrees + `tools/local/publish-to-play` / `sync-lane` are **path-parameterized**.
+- **Preview-first:** lane Vite (5175/5181/5182) for experiments; playable 5174 only after Spencer approves publish.
+- Publish flow: merge approved SHA into a **temporary integration worktree**, run test/lint/build once on the combined tip, then **fast-forward** playable. Conflicts and validation failures leave playable unchanged; lane work is preserved.
 - Never **reset** an existing `local/play` that holds unpublished commits (setup fast-forwards or preserves only).
 - Copy the ritual to a future game repo without rebuilding infrastructure.
 - One Cursor **Project per game**; keep each game’s knowledge/rules/assets isolated.
@@ -46,8 +47,8 @@ Gladiator Arena is the **first consumer** of a gradually reusable toolkit. Do no
 ## Ownership & process
 
 - Path ownership and Cursor/Codex charter: root [`AGENTS.md`](../AGENTS.md).
-- Cloud multi-lane PR playbook (still valid for releases / fallback): [`multi-agent-workflow.md`](multi-agent-workflow.md).
-- Local-first pilot: [`LOCAL-DEV.md`](LOCAL-DEV.md).
+- Local preview-first (primary on SpencerPC): [`LOCAL-DEV.md`](LOCAL-DEV.md).
+- Cloud multi-lane PR playbook (**fallback only**, not local iteration): [`multi-agent-workflow.md`](multi-agent-workflow.md).
 - Studio contracts: [`../src/ui-studio/README.md`](../src/ui-studio/README.md), Asset Studio collection registry.
 
 ## Priority

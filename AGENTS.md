@@ -20,17 +20,20 @@ The current playable game is also in Master-Design-Lab on codex/master-design-la
 
 ## Multi-agent playtest tip (December 6, 2026)
 
-Concurrent specialty Project chats (Cards / Gameplay / Arena / Multiplayer) integrate through **`playtest/live`** — not a second repo or website. Fetch that tip before new work; open PRs into it; **auto-merge after local validate** (GitHub status checks are not required; never force-push the tip). Live host pulls after merge. Path overlay, standing orders, deploy, rollback: [`docs/multi-agent-workflow.md`](docs/multi-agent-workflow.md) and [`docs/ci-gates.md`](docs/ci-gates.md). Deploy helpers: `tools/playtest/`. Live URL pin lives in Project Context `docs/playtest-link.md`.
+> **LOCAL ITERATION:** Do **not** use this PR → `playtest/live` / Live Host path for day-to-day work on SpencerPC. Use **preview-first local** (`docs/LOCAL-DEV.md`, `.cursor/rules/local-lane-publish.mdc`). Section 6 and `docs/multi-agent-workflow.md` are the **older cloud/PR fallback** only.
 
-### Local specialty lanes (SpencerPC)
+Concurrent specialty Project chats (Cards / Gameplay / Arena / Multiplayer) *can* integrate through **`playtest/live`** when Spencer asks for cloud fallback — not a second repo or website. Fetch that tip before new cloud work; open PRs into it; **auto-merge after local validate** (GitHub status checks are not required; never force-push the tip). Live host pulls after merge. Path overlay, standing orders, deploy, rollback: [`docs/multi-agent-workflow.md`](docs/multi-agent-workflow.md) and [`docs/ci-gates.md`](docs/ci-gates.md). Deploy helpers: `tools/playtest/`. Live URL pin lives in Project Context `docs/playtest-link.md`.
 
-On the Desktop pilot, gameplay / cards / **ui** worktrees publish **locally** (no GitHub) per `.cursor/rules/local-lane-publish.mdc`. Cloud PR flow remains the fallback.
+### Local specialty lanes (SpencerPC) — primary
 
-| Local lane | Worktree | Branch | Own (stay in these paths) |
-| --- | --- | --- | --- |
-| Gameplay | `C:\GameDevelopment\Gladiator-Arena-wt\gameplay` | `lane/gameplay-pilot` | `src/rules/**`, `src/data/**`, dice / functional HUD wiring |
-| Cards | `C:\GameDevelopment\Gladiator-Arena-wt\cards` | `lane/cards-pilot` | `public/approved/**`, card art/chrome, card studio data |
-| UI | `C:\GameDevelopment\Gladiator-Arena-wt\ui` | `lane/ui-pilot` | UI Studio shell + props-only chrome + CSS tokens + stable IDs; music/SFX UI + `public/audio/**` (for now). See `.cursor/rules/local-lane-ui.mdc` |
+Gameplay / cards / **ui** worktrees use **preview-first** local flow (no GitHub for routine iteration) per `.cursor/rules/local-lane-publish.mdc`. Show Spencer the lane Vite preview ASAP; publish into playable only when he approves / says “ship it” / “publish”.
+
+| Local lane | Worktree | Branch | Preview | Own (stay in these paths) |
+| --- | --- | --- | --- | --- |
+| Gameplay | `C:\GameDevelopment\Gladiator-Arena-wt\gameplay` | `lane/gameplay-pilot` | :5175 | `src/rules/**`, `src/data/**`, dice / functional HUD wiring |
+| Cards | `C:\GameDevelopment\Gladiator-Arena-wt\cards` | `lane/cards-pilot` | :5181 | `public/approved/**`, card art/chrome, card studio data |
+| UI | `C:\GameDevelopment\Gladiator-Arena-wt\ui` | `lane/ui-pilot` | :5182 | UI Studio shell + props-only chrome + CSS tokens + stable IDs; music/SFX UI + `public/audio/**` (for now). See `.cursor/rules/local-lane-ui.mdc` |
+| Playable | `C:\GameDevelopment\Gladiator-Arena` | `local/play` | :5174 | Approved combined tip only |
 
 ## Permanent principles (December 7, 2026) — read first
 
@@ -39,7 +42,7 @@ Concise SoT for every agent (Cursor, Codex, local or cloud). Full text: [`docs/S
 1. **Gladiator Arena first** — do not delay the game for hypothetical multi-game features.
 2. **Toolkit vs game** — studio **shells** (Asset / UI / Card as built) stay game-independent (edit, preview, import, configure, export). Gladiator supplies templates, schemas, rules wiring, artwork, and collection styling under collection id `gladiator-arena`.
 3. **Collections, not hardcoding** — shells register games as collections so a future title can be added without rewriting studio architecture. No empty “for later” systems; no premature monorepo split.
-4. **Local-first publish (portable)** — specialty worktrees publish via `tools/local/publish-to-play*` into playable only after a **temp integration worktree** passes test/lint/build; then playable fast-forwards. When a lane task is **finished**, the lane agent commits and runs publish **without waiting for Spencer to ask** (`.cursor/rules/local-lane-publish.mdc`). No mandatory GitHub PR for routine local iteration; GitHub remains backup / history / release. Cloud `playtest/live` + Live Host stay available as fallback. Never reset `local/play` with unpublished work. Desktop launcher: `tools/local/start-playable.ps1`.
+4. **Preview-first local (portable)** — specialty worktrees show changes on their lane Vite preview ASAP. Publish via `tools/local/publish-to-play*` **only when Spencer approves** (“ship it” / “publish”); combined temp worktree runs test/lint/build once, then playable fast-forwards. No pre-publish full-suite mandate; targeted checks only when needed. Sync with `tools/local/sync-lane.ps1` at new-task start. No mandatory GitHub PR for routine local iteration; GitHub remains backup / history / release. Cloud `playtest/live` + Live Host = fallback only — **not** for local iteration. Never reset `local/play` with unpublished work. Launcher: `tools/local/start-playable.ps1` (ports 5174/5175/5181/5182).
 5. **One Project per game** — isolate knowledge, rules, and assets per title; shared assets only when explicitly reusable and license-noted.
 6. **No unrequested AI monitoring** — ordinary scripts (Vite, soft-pull) may run continuously; agents work when Spencer asks.
 
@@ -250,6 +253,8 @@ These are incremental refactors to agree in separate PRs, not authorization for 
 ---
 
 ## 6. Branching & GitHub sync
+
+> **BANNER — older cloud/PR fallback.** For SpencerPC day-to-day work, use **local preview-first** (`docs/LOCAL-DEV.md`). Do **not** open GitHub PRs, wait on cloud CI, or wake Live Host for routine local iteration. This section and `docs/multi-agent-workflow.md` apply when Spencer explicitly wants the cloud path.
 
 | Branch | Owner | Purpose |
 |--------|--------|---------|
