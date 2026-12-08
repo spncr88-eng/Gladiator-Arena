@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MUSIC_TRACKS, shuffleMusicOrder } from './backgroundMusic'
+import { MUSIC_TRACKS, shuffleMusicOrder } from './musicPlaylist'
 
 describe('shuffleMusicOrder', () => {
   it('returns every track exactly once', () => {

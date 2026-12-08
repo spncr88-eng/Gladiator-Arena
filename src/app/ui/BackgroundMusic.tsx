@@ -5,7 +5,7 @@ import {
   shuffleMusicOrder,
   writeMusicSettings,
   type MusicSettings,
-} from './backgroundMusic'
+} from './musicPlaylist'
 
 function trackById(id: string) {
   return MUSIC_TRACKS.find((track) => track.id === id) ?? MUSIC_TRACKS[0]
