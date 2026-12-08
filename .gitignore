@@ -69,3 +69,7 @@ playtest-vite.log
 playtest-tunnel.log
 playtest-watch.log
 playtest-url-changed.flag
+
+# Local Vite launcher logs
+.local-dev/
+

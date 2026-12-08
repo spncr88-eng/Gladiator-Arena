@@ -39,15 +39,27 @@ pwsh -File tools/local/setup-local-play.ps1 -Playable (Get-Location)
 - Ensures `node_modules` (npm ci only when missing).
 - Adds worktrees under `..\Gladiator-Arena-wt\gameplay` and `cards`.
 
-Then start Vite **yourself** (non-AI):
+## Start the game (Spencer — non-AI)
+
+Double-click **`Start Gladiator Arena`** on the Desktop, or:
 
 ```powershell
-cd C:\GameDevelopment\Gladiator-Arena
-npm run dev
-# http://127.0.0.1:5173/?setup=multiplayer
+pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\start-playable.ps1
+# Reuses an already-running Vite; otherwise starts one and opens the browser.
 ```
 
+Open specialty folders in Cursor (Agent Window):
+
+```powershell
+pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\open-lane-folders.ps1
+# → gameplay + cards worktrees (start one Agent chat in each window if needed)
+```
+
+Wrappers also live under `C:\GameDevelopment\Start-Gladiator-Arena.cmd` and `Open-Lane-Chats.cmd`.
+
 ## Publish (no GitHub)
+
+Lane agents **auto-publish** when a task is finished (see `.cursor/rules/local-lane-publish.mdc`). Manual:
 
 ```powershell
 pwsh -File tools/local/publish-to-play.ps1 `
@@ -75,7 +87,7 @@ Skip flags (Spencer only): `--skip-test` / `--skip-lint` / `--skip-build`.
 ## Agent standing orders (local-first)
 
 1. Message specialty chats directly — no coordinator for routine work.
-2. Edit only your worktree; publish via the script.
+2. Edit only your worktree; when the task is finished, **commit + run `publish-to-play`** (see `.cursor/rules/local-lane-publish.mdc`) — do not wait for Spencer to ask.
 3. When Spencer starts a new task, update the lane from playable tip first (no autonomous polling).
 4. No routine GitHub PRs; no Live Host wake for local iteration.
 
