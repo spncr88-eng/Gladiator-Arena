@@ -1,38 +1,59 @@
 ---
-description: Local-first lane publish — after finished work, publish into playable (no GitHub)
+description: Preview-first local lane workflow — show Spencer ASAP; publish only when approved
 alwaysApply: true
 ---
 
-# Local lane publish (portable)
+# Local lane workflow (preview-first)
 
-You are editing a **specialty worktree**, not the playable checkout.
+You edit a **specialty worktree**, not the playable checkout.
 
-Local SpencerPC lanes (each with its own worktree + `lane/<name>-pilot` branch):
+| Lane | Worktree | Preview |
+| --- | --- | --- |
+| gameplay | `C:\GameDevelopment\Gladiator-Arena-wt\gameplay` | http://127.0.0.1:5175 |
+| cards | `C:\GameDevelopment\Gladiator-Arena-wt\cards` | http://127.0.0.1:5181 |
+| ui | `C:\GameDevelopment\Gladiator-Arena-wt\ui` | http://127.0.0.1:5182 |
 
-| Lane | Worktree |
-| --- | --- |
-| gameplay | `C:\GameDevelopment\Gladiator-Arena-wt\gameplay` |
-| cards | `C:\GameDevelopment\Gladiator-Arena-wt\cards` |
-| ui | `C:\GameDevelopment\Gladiator-Arena-wt\ui` |
+Playable (approved combined): `C:\GameDevelopment\Gladiator-Arena` → http://127.0.0.1:5174
 
-UI lane path scope: `.cursor/rules/local-lane-ui.mdc`.
+Stay in your ownership paths (see lane rules / `AGENTS.md`). Cross-lane edits only for a real dependency — note Spencer or paste a prompt for the other lane; no registry.
 
-When your implementation for the current task is **done**:
-
-1. Run tests/lint for what you changed (at least the project’s usual bar).
-2. **Commit** in this worktree (local commit only).
-3. Publish into the playable tree — do **not** ask Spencer to publish:
+## At the start of a NEW independent task
 
 ```powershell
-pwsh -File <PLAYABLE>/tools/local/publish-to-play.ps1 -Playable <PLAYABLE> -From <THIS_WORKTREE>
+pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\sync-lane.ps1 -Lane (Get-Location) -Playable C:\GameDevelopment\Gladiator-Arena
 ```
 
-Default SpencerPC paths:
+Clean tree → fast-forward/merge `local/play`. Dirty / unpublished WIP → script leaves it alone and reports. **Never** reset/checkout over work.
 
-- Playable: `C:\GameDevelopment\Gladiator-Arena`
-- This worktree: current repo root (`Get-Location`)
+## Preview-first (default)
 
-4. On conflict or validation failure: report paths/errors; **do not** reset playable or discard lane commits.
+1. Implement in this worktree.
+2. Ensure this lane’s Vite preview is up (Desktop **Start Gladiator Arena**, or ask Spencer). HMR shows edits ASAP.
+3. Tell Spencer the **lane preview URL** so he can test. Iterate freely.
+4. Targeted checks only when needed (esp. gameplay/rules): a focused test or typecheck for the touched area — **not** the full suite before every tweak.
+5. **Do not** auto-commit, auto-publish, or open GitHub PRs for local iteration.
+
+## Publish ONLY when Spencer approves
+
+Triggers: explicit approve, **“ship it”**, or **“publish”**. Otherwise keep iterating in the lane preview.
+
+1. Commit the **approved** state in this worktree.
+   - Mid-flight later edits: commit **only approved paths** (`git add <paths> && git commit`), leave other WIP unstaged; then publish with `-Commit <sha>` so dirty WIP is allowed and excluded.
+   - No mid-flight WIP: ordinary commit of the approved work is fine.
+2. Start publish in the **background** (do not block the chat / poll):
+
+```powershell
+Start-Process pwsh -ArgumentList @(
+  '-NoProfile','-File',
+  'C:\GameDevelopment\Gladiator-Arena\tools\local\publish-to-play.ps1',
+  '-Playable','C:\GameDevelopment\Gladiator-Arena',
+  '-From',(Get-Location).Path,
+  '-Commit','<APPROVED_SHA>'   # recommended whenever WIP may continue
+) -WindowStyle Minimized
+```
+
+3. Keep answering Spencer. Full `npm test` + `lint` + `build` runs **inside** publish only — do not re-run that gate yourself first.
+4. Lock busy: tell Spencer once and wait for a **single** re-request — no retry loops. Validation/merge failure: report; never reset playable or discard lane commits.
 5. **Never** `git push`, open a PR, or wake Live Host for routine local iteration.
 
-If the user only asked a question or wants an incomplete draft, do **not** publish.
+If Spencer only asked a question or wants an incomplete draft, do **not** publish.

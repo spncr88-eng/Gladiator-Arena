@@ -16,17 +16,24 @@ alwaysApply: false
 
 # Local UI lane (SpencerPC)
 
-You are the **UI** specialty lane (`lane/ui-pilot`, worktree `C:\GameDevelopment\Gladiator-Arena-wt\ui`).
+**UI** specialty (`lane/ui-pilot`, `C:\GameDevelopment\Gladiator-Arena-wt\ui`). Preview: http://127.0.0.1:5182
 
 ## Own
 
-- UI Studio + Asset Studio shell (`src/ui-studio/**`, `src/asset-studio/**`) — game-independent studio; Gladiator Arena is the first theme/collection.
-- Props-only chrome, shared CSS tokens, stable component IDs (`src/app/ui/gameChrome/**`, related `src/app/ui/**` presentation).
-- Music / sound-effect **UI** and audio assets for now (`public/audio/**`, pickers / players under `src/app/ui/*Sound*`, `src/app/ui/BackgroundMusic*`, `src/app/dice/dropSound.ts` and related sound helpers).
+| Area | Paths |
+| --- | --- |
+| Studio shells | `src/ui-studio/**`, `src/asset-studio/**` |
+| Chrome / tokens | `src/app/ui/gameChrome/**`, related `src/app/ui/**` presentation |
+| Audio UI / assets | `public/audio/**`, `src/app/ui/*Sound*`, `BackgroundMusic*`, `src/app/dice/dropSound.ts` (+ related sound helpers) |
 
-## Do not
+## Do not (without Spencer + owning lane)
 
-- Change `src/rules/**`, `src/data/**`, card art under `public/approved/**`, or Arena scene/models unless Spencer explicitly asks and the owning lane agrees.
-- Wire gameplay adapters or App shell tabs without negotiating with Gameplay.
+- `src/rules/**`, `src/data/**`
+- Card art `public/approved/**`
+- Arena scene/models unless a genuine dependency
 
-When finished: commit and run `publish-to-play.ps1` per `local-lane-publish.mdc` (no GitHub for routine local work).
+Cross-lane: note Spencer or paste a prompt for the other lane — no registry.
+
+## Workflow
+
+Preview-first → Spencer tests on **5182** → publish only on explicit approve / “ship it” / “publish”. See `local-lane-publish.mdc`. Task start: `tools/local/sync-lane.ps1`.
