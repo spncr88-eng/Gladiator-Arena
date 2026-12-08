@@ -28,9 +28,9 @@ Canonical Project Context docs:
 | Gameplay | `src/rules/**`, `src/data/**`, dice behavior, functional HUD | Board size/spawns, scene interaction props |
 | Arena | `src/app/scene/**`, `public/models/**`, lab HTML | App shell, selection contracts |
 | Multiplayer | `src/app/multiplayer/**`, `tools/multiplayer/**`, tunnel bits in `vite.config.ts` | App shell, deploy scripts |
-| UI Studio | `src/ui-studio/**`, `src/asset-studio/**`, `src/app/ui/gameChrome/**` (presentation), `public/ui/**` | Gameplay adapters / App shell tab wiring |
+| UI Studio | `src/ui-studio/**`, `src/asset-studio/**`, `src/app/ui/gameChrome/**` (presentation), `public/ui/**`, music/SFX UI + `public/audio/**` (local UI lane for now) | Gameplay adapters / App shell tab wiring |
 
-UI Studio merges straight to `playtest/live` (no `assets/ui` branch). Contract: `docs/ui-studio-foundation.md`.
+UI Studio merges straight to `playtest/live` (no `assets/ui` branch). Local Desktop pilot: worktree `Gladiator-Arena-wt\ui` on `lane/ui-pilot` → `publish-to-play`. Contract: `docs/ui-studio-foundation.md`.
 
 ## Standing orders (every lane)
 

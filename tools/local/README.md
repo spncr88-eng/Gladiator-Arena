@@ -6,7 +6,7 @@
 | `setup-local-play.ps1` | Windows: create/reuse `local/play` + lane worktrees safely (FF when behind; never reset ahead/diverged) |
 | `bootstrap-canonical.ps1` | Clone/reuse `C:\GameDevelopment\Gladiator-Arena` + run setup |
 | `start-playable.ps1` | Start or reuse Vite + open browser |
-| `open-lane-folders.ps1` | Open gameplay/cards worktrees in Cursor |
+| `open-lane-folders.ps1` | Open gameplay/cards/ui worktrees in Cursor |
 | `inventory-checkouts.ps1` | Read-only compare of candidate playable paths |
 
 ## Publish flow
