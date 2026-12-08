@@ -4,11 +4,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  CollapseSelectionPanelButton,
-  SelectionPanelChromeProvider,
-  ShowSelectionPanelButton,
-} from './selectionPanelChrome'
-import { useSelectionPanelChrome } from './selectionPanelChromeContext'
+  CollapseSideColButton,
+  SideColChromeProvider,
+  ShowSideColButton,
+} from './sideColChrome'
+import { useSideColChrome } from './sideColChromeContext'
 
 afterEach(() => {
   cleanup()
@@ -16,13 +16,13 @@ afterEach(() => {
 })
 
 function Frame({ showRestore }: { showRestore: boolean }) {
-  const { collapsed } = useSelectionPanelChrome()
+  const { collapsed } = useSideColChrome()
   return (
     <>
-      <ShowSelectionPanelButton visible={showRestore} />
-      <div id="fighter-controls" hidden={collapsed}>
-        <span>Fighter stats</span>
-        <CollapseSelectionPanelButton />
+      <ShowSideColButton visible={showRestore} />
+      <div id="side-col" hidden={collapsed}>
+        <span>Right column</span>
+        <CollapseSideColButton />
       </div>
     </>
   )
@@ -30,14 +30,14 @@ function Frame({ showRestore }: { showRestore: boolean }) {
 
 function Harness({ showRestore = true }: { showRestore?: boolean }) {
   return (
-    <SelectionPanelChromeProvider>
+    <SideColChromeProvider>
       <Frame showRestore={showRestore} />
-    </SelectionPanelChromeProvider>
+    </SideColChromeProvider>
   )
 }
 
-describe('selection panel chrome', () => {
-  it('collapses the fighter panel, then brings it back', () => {
+describe('side column chrome', () => {
+  it('collapses the whole right column, then brings it back', () => {
     render(<Harness />)
 
     expect(screen.getByRole('button', { name: 'Collapse panel' })).toBeTruthy()
@@ -45,28 +45,36 @@ describe('selection panel chrome', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse panel' }))
 
-    expect(document.getElementById('fighter-controls')?.hasAttribute('hidden')).toBe(true)
+    expect(document.getElementById('side-col')?.hasAttribute('hidden')).toBe(true)
     expect(screen.getByRole('button', { name: 'Show panel' })).toBeTruthy()
-    expect(sessionStorage.getItem('gladiator-arena-selection-panel-collapsed')).toBe('1')
+    expect(sessionStorage.getItem('gladiator-arena-side-col-collapsed')).toBe('1')
 
     fireEvent.click(screen.getByRole('button', { name: 'Show panel' }))
 
-    expect(document.getElementById('fighter-controls')?.hasAttribute('hidden')).toBe(false)
+    expect(document.getElementById('side-col')?.hasAttribute('hidden')).toBe(false)
     expect(screen.getByRole('button', { name: 'Collapse panel' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Show panel' })).toBeNull()
-    expect(sessionStorage.getItem('gladiator-arena-selection-panel-collapsed')).toBe('0')
+    expect(sessionStorage.getItem('gladiator-arena-side-col-collapsed')).toBe('0')
   })
 
   it('stays collapsed after a reload in the same tab', () => {
+    sessionStorage.setItem('gladiator-arena-side-col-collapsed', '1')
+    render(<Harness />)
+
+    expect(screen.getByRole('button', { name: 'Show panel' })).toBeTruthy()
+    expect(document.getElementById('side-col')?.hasAttribute('hidden')).toBe(true)
+  })
+
+  it('honors the older fighter-panel collapse preference', () => {
     sessionStorage.setItem('gladiator-arena-selection-panel-collapsed', '1')
     render(<Harness />)
 
     expect(screen.getByRole('button', { name: 'Show panel' })).toBeTruthy()
-    expect(document.getElementById('fighter-controls')?.hasAttribute('hidden')).toBe(true)
+    expect(document.getElementById('side-col')?.hasAttribute('hidden')).toBe(true)
   })
 
-  it('hides the restore tab when nothing is selected', () => {
-    sessionStorage.setItem('gladiator-arena-selection-panel-collapsed', '1')
+  it('hides the restore tab when the column has nothing to show', () => {
+    sessionStorage.setItem('gladiator-arena-side-col-collapsed', '1')
     render(<Harness showRestore={false} />)
 
     expect(screen.queryByRole('button', { name: 'Show panel' })).toBeNull()

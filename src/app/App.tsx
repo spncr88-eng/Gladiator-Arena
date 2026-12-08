@@ -21,10 +21,10 @@ import { PhaseTestMenu } from './ui/PhaseTestMenu'
 import { HideMenuButton } from './ui/menuChrome'
 import { useMenuChrome } from './ui/menuChromeContext'
 import {
-  CollapseSelectionPanelButton,
-  ShowSelectionPanelButton,
-} from './ui/selectionPanelChrome'
-import { useSelectionPanelChrome } from './ui/selectionPanelChromeContext'
+  CollapseSideColButton,
+  ShowSideColButton,
+} from './ui/sideColChrome'
+import { useSideColChrome } from './ui/sideColChromeContext'
 import { ArenaScene } from './scene/ArenaScene'
 import { ArenaMiniaturePicker, type ArenaMiniatures } from './scene/ArenaMiniaturePicker'
 import { miniatureId } from './scene/gladiatorModels'
@@ -56,7 +56,7 @@ function LoadingStatus() {
 }
 export default function App() {
   const { collapsed } = useMenuChrome()
-  const { collapsed: selectionPanelCollapsed } = useSelectionPanelChrome()
+  const { collapsed: sideColCollapsed } = useSideColChrome()
   const [boardCards, setBoardCards] = useState<CardPreview[]>([])
   const [inspectCard, setInspectCard] = useState<string | null>(null)
   const [miniatures, setMiniatures] = useSharedState<ArenaMiniatures>('miniatures',() => {
@@ -208,6 +208,9 @@ export default function App() {
     return { ...g, name: sheet.character.title, stamina: sheet.stamina.current, staminaMax: sheet.stamina.max }
   }) }
   const selected = getSelectedGladiator(mode === 'board' ? tableState : viewState)
+  // chooseTactic keeps its UI in the scene; do not leave an empty brown side strip open.
+  const sideColNeeded =
+    toolsOpen || Boolean(selected) || state.phase === 'deployment' || mode === 'automated'
 
   return (
     <div className="app-shell">
@@ -327,14 +330,20 @@ export default function App() {
           )}
         </div>
 
-        <ShowSelectionPanelButton visible={Boolean(selected)} />
+        <ShowSideColButton visible={sideColNeeded} />
         <div
+          id="side-col"
           className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')}
-          hidden={
-            (!toolsOpen && mode === 'board' && !selected && state.phase !== 'deployment' && state.phase !== 'chooseTactic')
-            || (selectionPanelCollapsed && Boolean(selected) && !toolsOpen && mode === 'board' && state.phase !== 'deployment' && state.phase !== 'chooseTactic')
-          }
+          hidden={!sideColNeeded || sideColCollapsed}
         >
+          <div className="side-col-actions">
+            <CollapseSideColButton className="reset-link" />
+            {selected && (
+              <button type="button" className="reset-link" onClick={onClearSelection}>
+                Close fighter controls ×
+              </button>
+            )}
+          </div>
           {state.phase === 'deployment' && <DeploymentPanel state={viewState} onIntent={dispatch} />}
           <div id="table-tools" hidden={!toolsOpen}>
             <details className="tool-section"><summary>Controls</summary><div className="panel">
@@ -359,11 +368,7 @@ export default function App() {
           </div>
           {mode === 'automated' && <TurnPanel state={state} mode={mode} onIntent={dispatch} />}
           {selected && (
-            <div id="fighter-controls" hidden={selectionPanelCollapsed}>
-              <div className="selection-panel-actions">
-                <button type="button" className="reset-link" onClick={onClearSelection}>Close fighter controls ×</button>
-                <CollapseSelectionPanelButton className="reset-link" />
-              </div>
+            <>
               {mode === 'board' && (
                 <aside className="panel">
                   <h2>Manual adjustments · {selected.name}</h2>
@@ -395,7 +400,7 @@ export default function App() {
                   })
                 }}
               />
-            </div>
+            </>
           )}
           <div hidden={!toolsOpen}>
           <details className="tool-section"><summary>Dice rolls & abilities</summary>
