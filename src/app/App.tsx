@@ -20,6 +20,11 @@ import {
 import { PhaseTestMenu } from './ui/PhaseTestMenu'
 import { HideMenuButton } from './ui/menuChrome'
 import { useMenuChrome } from './ui/menuChromeContext'
+import {
+  CollapseSelectionPanelButton,
+  ShowSelectionPanelButton,
+} from './ui/selectionPanelChrome'
+import { useSelectionPanelChrome } from './ui/selectionPanelChromeContext'
 import { ArenaScene } from './scene/ArenaScene'
 import { ArenaMiniaturePicker, type ArenaMiniatures } from './scene/ArenaMiniaturePicker'
 import { miniatureId } from './scene/gladiatorModels'
@@ -51,6 +56,7 @@ function LoadingStatus() {
 }
 export default function App() {
   const { collapsed } = useMenuChrome()
+  const { collapsed: selectionPanelCollapsed } = useSelectionPanelChrome()
   const [boardCards, setBoardCards] = useState<CardPreview[]>([])
   const [inspectCard, setInspectCard] = useState<string | null>(null)
   const [miniatures, setMiniatures] = useSharedState<ArenaMiniatures>('miniatures',() => {
@@ -321,7 +327,14 @@ export default function App() {
           )}
         </div>
 
-        <div className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')} hidden={!toolsOpen && mode === 'board' && !selected && state.phase !== 'deployment' && state.phase !== 'chooseTactic'}>
+        <ShowSelectionPanelButton visible={Boolean(selected)} />
+        <div
+          className={"side-col" + (mode === 'board' && !toolsOpen ? ' contextual-controls' : '')}
+          hidden={
+            (!toolsOpen && mode === 'board' && !selected && state.phase !== 'deployment' && state.phase !== 'chooseTactic')
+            || (selectionPanelCollapsed && Boolean(selected) && !toolsOpen && mode === 'board' && state.phase !== 'deployment' && state.phase !== 'chooseTactic')
+          }
+        >
           {state.phase === 'deployment' && <DeploymentPanel state={viewState} onIntent={dispatch} />}
           <div id="table-tools" hidden={!toolsOpen}>
             <details className="tool-section"><summary>Controls</summary><div className="panel">
@@ -345,14 +358,45 @@ export default function App() {
             <RosterPanel gladiators={viewState.gladiators} selectedId={viewState.selectedId} onSelect={onSelect}/>
           </div>
           {mode === 'automated' && <TurnPanel state={state} mode={mode} onIntent={dispatch} />}
-          {mode === 'board' && selected && <aside className="panel">
-            <h2>Manual adjustments · {selected.name}</h2>
-            {(['health', 'stamina'] as const).map(resource => <label className="stat-row" key={resource}>
-              {resource === 'health' ? 'Health' : 'Stamina'}
-              <input aria-label={'Manual ' + resource} type="number" min={0} max={resource === 'health' ? selected.healthMax : selected.staminaMax}
-                value={selected[resource]} onChange={event => { const value = event.target.valueAsNumber; if(resource==='stamina'){const next={...sheets,[selected.team]:sanitizeSettings('hero',{...liveSheets[selected.team],staminaSpent:Math.max(0,selected.staminaMax-value)})};setSheets(next);try{localStorage.setItem('arena-character-sheets-v1',JSON.stringify(next))}catch{}}else setState(s => adjustManualResource(s, mode, selected.id, resource, value)) }} />
-            </label>)}
-          </aside>}
+          {selected && (
+            <div id="fighter-controls" hidden={selectionPanelCollapsed}>
+              <div className="selection-panel-actions">
+                <button type="button" className="reset-link" onClick={onClearSelection}>Close fighter controls ×</button>
+                <CollapseSelectionPanelButton className="reset-link" />
+              </div>
+              {mode === 'board' && (
+                <aside className="panel">
+                  <h2>Manual adjustments · {selected.name}</h2>
+                  {(['health', 'stamina'] as const).map(resource => <label className="stat-row" key={resource}>
+                    {resource === 'health' ? 'Health' : 'Stamina'}
+                    <input aria-label={'Manual ' + resource} type="number" min={0} max={resource === 'health' ? selected.healthMax : selected.staminaMax}
+                      value={selected[resource]} onChange={event => { const value = event.target.valueAsNumber; if(resource==='stamina'){const next={...sheets,[selected.team]:sanitizeSettings('hero',{...liveSheets[selected.team],staminaSpent:Math.max(0,selected.staminaMax-value)})};setSheets(next);try{localStorage.setItem('arena-character-sheets-v1',JSON.stringify(next))}catch{}}else setState(s => adjustManualResource(s, mode, selected.id, resource, value)) }} />
+                  </label>)}
+                </aside>
+              )}
+              <SelectionPanel
+                selected={selected}
+                manualFacing={mode === 'board'}
+                redDiceCount={state.playtest.redDiceCount}
+                blueDiceCount={state.playtest.blueDiceCount}
+                onRotate={(delta) => {
+                  if (!selected) return
+                  setYawOffsets((prev) => ({
+                    ...prev,
+                    [selected.id]: (prev[selected.id] ?? 0) + delta,
+                  }))
+                }}
+                onResetRotation={() => {
+                  if (!selected) return
+                  setYawOffsets((prev) => {
+                    const next = { ...prev }
+                    delete next[selected.id]
+                    return next
+                  })
+                }}
+              />
+            </div>
+          )}
           <div hidden={!toolsOpen}>
           <details className="tool-section"><summary>Dice rolls & abilities</summary>
           <PowerDiceBox
@@ -390,29 +434,6 @@ export default function App() {
             <CombatLog entries={state.log} />
           </details>
           </div>
-          {selected && <><button className="reset-link" onClick={onClearSelection}>Close fighter controls ×</button>
-          <SelectionPanel
-            selected={selected}
-            manualFacing={mode === 'board'}
-            redDiceCount={state.playtest.redDiceCount}
-            blueDiceCount={state.playtest.blueDiceCount}
-            onRotate={(delta) => {
-              if (!selected) return
-              setYawOffsets((prev) => ({
-                ...prev,
-                [selected.id]: (prev[selected.id] ?? 0) + delta,
-              }))
-            }}
-            onResetRotation={() => {
-              if (!selected) return
-              setYawOffsets((prev) => {
-                const next = { ...prev }
-                delete next[selected.id]
-                return next
-              })
-            }}
-          />
-          </>}
         </div>
       </div>
     </div>

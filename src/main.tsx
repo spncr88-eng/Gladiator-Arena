@@ -1,5 +1,6 @@
 import {Multiplayer} from './app/multiplayer/Multiplayer'
 import { MenuChromeProvider } from './app/ui/menuChrome'
+import { SelectionPanelChromeProvider } from './app/ui/selectionPanelChrome'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -11,7 +12,9 @@ const openingDraft=new URLSearchParams(window.location.search).get('setup')==='d
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MenuChromeProvider>
-      <Multiplayer>{openingDraft?<OpeningGame/>:<App/>}</Multiplayer>
+      <SelectionPanelChromeProvider>
+        <Multiplayer>{openingDraft?<OpeningGame/>:<App/>}</Multiplayer>
+      </SelectionPanelChromeProvider>
     </MenuChromeProvider>
   </StrictMode>,
 )
