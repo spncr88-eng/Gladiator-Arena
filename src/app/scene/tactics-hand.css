@@ -93,12 +93,18 @@
 }
 
 .tactics-hand-card {
+  /* Shared face size. Source art is two crops; width was already shared,
+     so the shorter bottom-row cards (Defensive Stance, 347×439) are the target. */
+  position: relative;
   width: min(12vw, 18vh, 180px);
+  height: calc(min(12vw, 18vh, 180px) * 439 / 347);
+  aspect-ratio: 347 / 439;
   padding: 0;
   margin: 0;
   border: 2px solid transparent;
   background: transparent;
   pointer-events: auto;
+  overflow: hidden;
   box-shadow: 0 8px 22px #000b;
   transition:
     transform 0.14s ease,
@@ -107,7 +113,11 @@
 }
 
 .tactics-hand-card img {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  object-fit: fill;
   display: block;
   user-select: none;
 }
