@@ -1,6 +1,8 @@
 # Publish a lane worktree into a canonical playable checkout.
 # Validates the COMBINED result in a temporary integration worktree first.
-# Portable: no game-specific paths hardcoded. No git push / GitHub.
+# Portable: no game-specific paths hardcoded.
+# After a successful fast-forward only: spawns a DETACHED background push of
+# local/play → origin backup/local-play (never blocks; never pushes playtest/live).
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $true)][string]$Playable,
@@ -103,6 +105,40 @@ function Write-PublishSummary([string]$Result) {
   $parts += "total=${totalMs}ms"
   $summary = "publish-to-play SUMMARY [$Result]: " + ($parts -join ', ')
   Write-PublishLog $summary
+}
+
+function Show-LastBackupStatus {
+  $statusFile = Join-Path $Playable '.local-dev\backup-last.txt'
+  if (Test-Path -LiteralPath $statusFile) {
+    $last = (Get-Content -LiteralPath $statusFile -Raw -ErrorAction SilentlyContinue)
+    if ($last) {
+      Write-PublishLog ("last backup: " + $last.Trim())
+      return
+    }
+  }
+  Write-PublishLog 'last backup: (none yet)'
+}
+
+function Start-BackupPushDetached {
+  $helper = Join-Path $PSScriptRoot 'push-backup-local-play.ps1'
+  if (-not (Test-Path -LiteralPath $helper)) {
+    Write-PublishLog "WARN: backup helper missing ($helper) — skipping detached backup push"
+    return
+  }
+  Show-LastBackupStatus
+  Write-PublishLog 'publish-to-play: spawning detached backup push → origin backup/local-play (non-blocking)'
+  try {
+    $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
+    if ($pwshCmd) { $pwsh = $pwshCmd.Source }
+    else { $pwsh = (Get-Command powershell -ErrorAction Stop).Source }
+    Start-Process -FilePath $pwsh -ArgumentList @(
+      '-NoProfile', '-WindowStyle', 'Hidden',
+      '-File', $helper,
+      '-Playable', $Playable
+    ) -WindowStyle Hidden | Out-Null
+  } catch {
+    Write-PublishLog ("WARN: failed to spawn backup push (publish still OK): " + $_.Exception.Message)
+  }
 }
 
 $Playable = Resolve-RepoPath $Playable
@@ -421,6 +457,8 @@ try {
   Write-PublishLog "playable: $before → $after"
   Write-PublishLog 'Refresh the Vite playable browser if HMR did not pick up changes.'
   Write-PublishSummary 'OK'
+  # After FF only — never on failure / never before. Detached; must not delay publish exit.
+  Start-BackupPushDetached
   exit 0
 }
 catch {

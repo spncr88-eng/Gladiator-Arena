@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Publish a lane worktree into a canonical playable checkout.
 # Validates the COMBINED result in a temporary integration worktree first.
-# Portable: no game-specific paths hardcoded. No git push / GitHub.
+# Portable: no game-specific paths hardcoded.
+# After a successful fast-forward only: spawns a DETACHED background push of
+# local/play → origin backup/local-play (never blocks; never pushes playtest/live).
 set -euo pipefail
 
 usage() {
@@ -120,6 +122,30 @@ summary() {
   done
   parts+="total=${total}ms"
   log_line "publish-to-play SUMMARY [$result]: $parts"
+}
+
+show_last_backup_status() {
+  local status_file="$PLAYABLE/.local-dev/backup-last.txt"
+  if [[ -f "$status_file" ]]; then
+    log_line "last backup: $(tr -d '\r' <"$status_file" | head -1)"
+  else
+    log_line "last backup: (none yet)"
+  fi
+}
+
+start_backup_push_detached() {
+  local helper
+  helper="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/push-backup-local-play.sh"
+  if [[ ! -f "$helper" ]]; then
+    log_line "WARN: backup helper missing ($helper) — skipping detached backup push"
+    return 0
+  fi
+  show_last_backup_status
+  log_line "publish-to-play: spawning detached backup push → origin backup/local-play (non-blocking)"
+  chmod +x "$helper" >/dev/null 2>&1 || true
+  # Detached: no wait; failures logged only by the helper.
+  ( nohup "$helper" --playable "$PLAYABLE" >/dev/null 2>&1 & ) || \
+    log_line "WARN: failed to spawn backup push (publish still OK)"
 }
 
 PLAYABLE="$(abs_path "$PLAYABLE")"
@@ -393,3 +419,5 @@ log_line "OK: published $LANE_BRANCH → $PLAY_BRANCH"
 log_line "playable: $BEFORE → $AFTER"
 log_line "Refresh the Vite playable browser if HMR did not pick up changes."
 summary OK
+# After FF only — never on failure / never before. Detached; must not delay publish exit.
+start_backup_push_detached
