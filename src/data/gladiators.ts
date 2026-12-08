@@ -5,8 +5,8 @@ export type GladiatorDef = {
   name: string
   team: TeamId
   /**
-   * Attribute pools (movement / future systems).
-   * Attack dice now come from weapons, not red attribute count.
+   * Attribute pools. Attack dice come from weapons, not the red count.
+   * Blue still feeds initiative. Move is MOVE_ALLOWANCE, not this pool.
    */
   red: number
   black: number

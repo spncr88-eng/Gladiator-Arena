@@ -1,7 +1,7 @@
 /** Stamina defaults — tunable without touching rules code. */
 export const STAMINA_CONFIG = {
-  max: 3,
-  matchStart: 3,
+  max: 4,
+  matchStart: 4,
   regenPerRound: 1,
   costs: {
     sprint: 1,

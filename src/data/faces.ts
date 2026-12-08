@@ -1,11 +1,11 @@
 import {
   BLACK_MARTIAL_DISTRIBUTION,
   BLUE_FINESSE_DISTRIBUTION,
-  BRONZE_ARMOR_DISTRIBUTION,
-  GOLD_DISTRIBUTIONS,
+  BRONZE_DEFENSE_DISTRIBUTION,
   GREEN_MASTERY_DISTRIBUTION,
+  IRON_DEFENSE_DISTRIBUTION,
   RED_DISTRIBUTIONS,
-  SILVER_ARMOR_DISTRIBUTION,
+  STEEL_DEFENSE_DISTRIBUTION,
   type DieColor,
   type DieFace,
   type GoldDistributionId,
@@ -16,7 +16,7 @@ import {
 export function facesForColor(
   color: DieColor,
   redDistribution: RedDistributionId = 'E',
-  goldDistribution: GoldDistributionId = 'doubleHeavy',
+  _goldDistribution: GoldDistributionId = 'doubleHeavy',
 ): readonly DieFace[] {
   switch (color) {
     case 'red':
@@ -28,10 +28,10 @@ export function facesForColor(
     case 'green':
       return GREEN_MASTERY_DISTRIBUTION
     case 'bronze':
-      return BRONZE_ARMOR_DISTRIBUTION
+      return BRONZE_DEFENSE_DISTRIBUTION
     case 'silver':
-      return SILVER_ARMOR_DISTRIBUTION
+      return IRON_DEFENSE_DISTRIBUTION
     case 'gold':
-      return GOLD_DISTRIBUTIONS[goldDistribution]
+      return STEEL_DEFENSE_DISTRIBUTION
   }
 }

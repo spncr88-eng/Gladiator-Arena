@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   BLUE_FINESSE_DISTRIBUTION,
-  BRONZE_ARMOR_DISTRIBUTION,
-  GOLD_ARMOR_DOUBLE_HEAVY,
-  GOLD_ARMOR_SINGLE_HEAVY,
-  SILVER_ARMOR_DISTRIBUTION,
+  BRONZE_DEFENSE_DISTRIBUTION,
+  facesForColor,
+  IRON_DEFENSE_DISTRIBUTION,
+  STEEL_DEFENSE_DISTRIBUTION,
+  WOOD_DEFENSE_DISTRIBUTION,
 } from '../data'
 import {
   applyInstinctPlaceholder,
@@ -48,23 +49,50 @@ describe('blue finesse distribution', () => {
   })
 })
 
-describe('armor distributions', () => {
-  it('bronze / silver / gold averages match design', () => {
+describe('defense distributions', () => {
+  it('matches the rulebook Wood / Bronze / Iron / Steel tables', () => {
+    const count = (
+      faces: readonly { symbol: string }[],
+      symbol: string,
+    ) => faces.filter((f) => f.symbol === symbol).length
     const avg = (faces: readonly { protection?: number }[]) =>
       faces.reduce((s, f) => s + (f.protection ?? 0), 0) / faces.length
 
-    expect(BRONZE_ARMOR_DISTRIBUTION).toHaveLength(8)
-    expect(avg(BRONZE_ARMOR_DISTRIBUTION)).toBe(0.5)
-    expect(avg(SILVER_ARMOR_DISTRIBUTION)).toBe(0.625)
-    expect(avg(GOLD_ARMOR_DOUBLE_HEAVY)).toBe(0.875)
-    expect(avg(GOLD_ARMOR_SINGLE_HEAVY)).toBe(0.75)
+    for (const table of [
+      WOOD_DEFENSE_DISTRIBUTION,
+      BRONZE_DEFENSE_DISTRIBUTION,
+      IRON_DEFENSE_DISTRIBUTION,
+      STEEL_DEFENSE_DISTRIBUTION,
+    ]) {
+      expect(table).toHaveLength(8)
+    }
 
-    expect(
-      GOLD_ARMOR_DOUBLE_HEAVY.filter((f) => f.symbol === 'doubleShield'),
-    ).toHaveLength(2)
-    expect(
-      GOLD_ARMOR_SINGLE_HEAVY.filter((f) => f.symbol === 'doubleShield'),
-    ).toHaveLength(1)
+    expect(count(WOOD_DEFENSE_DISTRIBUTION, 'blank')).toBe(4)
+    expect(count(WOOD_DEFENSE_DISTRIBUTION, 'shield')).toBe(4)
+    expect(count(WOOD_DEFENSE_DISTRIBUTION, 'doubleShield')).toBe(0)
+    expect(avg(WOOD_DEFENSE_DISTRIBUTION)).toBe(0.5)
+
+    expect(count(BRONZE_DEFENSE_DISTRIBUTION, 'blank')).toBe(3)
+    expect(count(BRONZE_DEFENSE_DISTRIBUTION, 'shield')).toBe(5)
+    expect(avg(BRONZE_DEFENSE_DISTRIBUTION)).toBe(0.625)
+
+    expect(count(IRON_DEFENSE_DISTRIBUTION, 'blank')).toBe(2)
+    expect(count(IRON_DEFENSE_DISTRIBUTION, 'shield')).toBe(6)
+    expect(avg(IRON_DEFENSE_DISTRIBUTION)).toBe(0.75)
+
+    expect(count(STEEL_DEFENSE_DISTRIBUTION, 'blank')).toBe(1)
+    expect(count(STEEL_DEFENSE_DISTRIBUTION, 'shield')).toBe(6)
+    expect(count(STEEL_DEFENSE_DISTRIBUTION, 'doubleShield')).toBe(1)
+    expect(avg(STEEL_DEFENSE_DISTRIBUTION)).toBe(1)
+
+    expect(facesForColor('bronze')).toBe(BRONZE_DEFENSE_DISTRIBUTION)
+    expect(facesForColor('silver')).toBe(IRON_DEFENSE_DISTRIBUTION)
+    expect(facesForColor('gold', 'E', 'doubleHeavy')).toBe(
+      STEEL_DEFENSE_DISTRIBUTION,
+    )
+    expect(facesForColor('gold', 'E', 'singleHeavy')).toBe(
+      STEEL_DEFENSE_DISTRIBUTION,
+    )
   })
 
   it('armor absorbs damage without canceling attack dice', () => {

@@ -4,7 +4,9 @@ import type { GoldDistributionId, RedDistributionId } from './dice'
 export type PlaytestSettings = {
   /** Red power die face table (default E). */
   redDistribution: RedDistributionId
-  /** Gold armor face table (default doubleHeavy). */
+  /**
+   * Stored for the existing tray toggle. Both ids roll the Steel table.
+   */
   goldDistribution: GoldDistributionId
   /** How many red Power dice to roll (0–8). */
   redDiceCount: number
@@ -14,11 +16,15 @@ export type PlaytestSettings = {
   blackDiceCount: number
   /** How many green Weapon Mastery dice to roll (0–8). */
   greenDiceCount: number
-  /** How many bronze armor dice to roll (0–8). */
+  /** Bronze defense dice (0–8). */
   bronzeDiceCount: number
-  /** How many silver armor dice to roll (0–8). */
+  /**
+   * Iron defense dice (0–8). The tray control is still named Silver.
+   */
   silverDiceCount: number
-  /** How many gold armor dice to roll (0–8). */
+  /**
+   * Steel defense dice (0–8). The tray control is still named Gold.
+   */
   goldDiceCount: number
 }
 
