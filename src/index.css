@@ -74,6 +74,49 @@ body {
   cursor: pointer;
 }
 
+.music-controls {
+  position: relative;
+}
+
+.music-controls > summary {
+  list-style: none;
+}
+
+.music-controls > summary::-webkit-details-marker {
+  display: none;
+}
+
+.music-controls-panel {
+  position: absolute;
+  right: 0;
+  top: 28px;
+  width: 250px;
+  z-index: 20;
+  background: #211e18;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.music-volume {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.music-volume input {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.music-now-playing,
+.music-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 @media (max-width: 1400px) {
   .header-actions {
     position: static;
