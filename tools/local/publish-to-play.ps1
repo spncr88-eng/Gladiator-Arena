@@ -193,18 +193,38 @@ try {
 
   $integSha = Get-GitOutput $tempWt @('rev-parse', 'HEAD')
 
+  # Reuse node_modules only when package-lock (and package.json) match the source tree.
+  function Test-LockfileChanged([string]$RepoA, [string]$RepoB) {
+    foreach ($f in @('package-lock.json', 'package.json')) {
+      $a = Join-Path $RepoA $f
+      $b = Join-Path $RepoB $f
+      $aExists = Test-Path -LiteralPath $a
+      $bExists = Test-Path -LiteralPath $b
+      if ($aExists -ne $bExists) { return $true }
+      if (-not $aExists) { continue }
+      if ((Get-FileHash -LiteralPath $a -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $b -Algorithm SHA256).Hash) {
+        return $true
+      }
+    }
+    return $false
+  }
+
   $nm = Join-Path $tempWt 'node_modules'
   if (-not (Test-Path -LiteralPath $nm)) {
     $playNm = Join-Path $Playable 'node_modules'
     $fromNm = Join-Path $From 'node_modules'
-    if (Test-Path -LiteralPath $playNm) {
-      New-Item -ItemType Junction -Path $nm -Target $playNm | Out-Null
-      Write-Host 'publish-to-play: reusing playable node_modules (junction)'
-    } elseif (Test-Path -LiteralPath $fromNm) {
-      New-Item -ItemType Junction -Path $nm -Target $fromNm | Out-Null
-      Write-Host 'publish-to-play: reusing lane node_modules (junction)'
+    $reuse = $null
+    if ((Test-Path -LiteralPath $playNm) -and -not (Test-LockfileChanged $tempWt $Playable)) {
+      $reuse = $playNm
+      Write-Host 'publish-to-play: reusing playable node_modules (junction; lockfile unchanged)'
+    } elseif ((Test-Path -LiteralPath $fromNm) -and -not (Test-LockfileChanged $tempWt $From)) {
+      $reuse = $fromNm
+      Write-Host 'publish-to-play: reusing lane node_modules (junction; lockfile unchanged)'
+    }
+    if ($reuse) {
+      New-Item -ItemType Junction -Path $nm -Target $reuse | Out-Null
     } else {
-      Write-Host 'publish-to-play: npm ci (integration worktree; no existing node_modules)…'
+      Write-Host 'publish-to-play: npm ci (integration worktree; missing modules or package-lock changed)…'
       Push-Location $tempWt
       try {
         npm ci

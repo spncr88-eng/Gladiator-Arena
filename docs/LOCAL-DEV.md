@@ -12,7 +12,15 @@ Game-agnostic ritual. Examples use Gladiator Arena paths; scripts take explicit 
 
 ## One-shot Windows setup (preferred)
 
-From an existing Gladiator clone (pick **one** canonical path):
+Recommended canonical path (outside OneDrive):
+
+```powershell
+# From any existing clone that already has tools/local (or after git clone to GameDevelopment):
+pwsh -File tools/local/bootstrap-canonical.ps1
+# → C:\GameDevelopment\Gladiator-Arena (playable) + C:\GameDevelopment\Gladiator-Arena-wt\{gameplay,cards}
+```
+
+Or from an existing Gladiator clone (pick **one** canonical path):
 
 ```powershell
 cd C:\Users\spncr\Projects\Gladiator-Arena
@@ -34,7 +42,7 @@ pwsh -File tools/local/setup-local-play.ps1 -Playable (Get-Location)
 Then start Vite **yourself** (non-AI):
 
 ```powershell
-cd C:\Users\spncr\Projects\Gladiator-Arena
+cd C:\GameDevelopment\Gladiator-Arena
 npm run dev
 # http://127.0.0.1:5173/?setup=multiplayer
 ```
@@ -43,8 +51,8 @@ npm run dev
 
 ```powershell
 pwsh -File tools/local/publish-to-play.ps1 `
-  -Playable 'C:\Users\spncr\Projects\Gladiator-Arena' `
-  -From 'C:\Users\spncr\Projects\Gladiator-Arena-wt\gameplay'
+  -Playable 'C:\GameDevelopment\Gladiator-Arena' `
+  -From 'C:\GameDevelopment\Gladiator-Arena-wt\gameplay'
 ```
 
 ```bash
