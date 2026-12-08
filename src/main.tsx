@@ -1,4 +1,5 @@
 import {Multiplayer} from './app/multiplayer/Multiplayer'
+import { MenuChromeProvider } from './app/ui/menuChrome'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -9,6 +10,8 @@ const openingDraft=new URLSearchParams(window.location.search).get('setup')==='d
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Multiplayer>{openingDraft?<OpeningGame/>:<App/>}</Multiplayer>
+    <MenuChromeProvider>
+      <Multiplayer>{openingDraft?<OpeningGame/>:<App/>}</Multiplayer>
+    </MenuChromeProvider>
   </StrictMode>,
 )
