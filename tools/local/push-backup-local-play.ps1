@@ -55,7 +55,7 @@ try {
       $oldPid = (Get-Content -LiteralPath $pidFile -Raw).Trim()
     }
     if (Test-ProcessAlive $oldPid) {
-      Write-BackupLog "backup/$BackupRef`: result=SKIP reason=already-running pid=$oldPid"
+      Write-BackupLog "${BackupRef}: result=SKIP reason=already-running pid=$oldPid"
       exit 0
     }
     Remove-Item -LiteralPath $lockDir -Force -Recurse -ErrorAction SilentlyContinue
@@ -65,7 +65,7 @@ try {
   $lockOwned = $true
 }
 catch {
-  Write-BackupLog "backup/$BackupRef`: result=SKIP reason=lock-busy"
+  Write-BackupLog "${BackupRef}: result=SKIP reason=lock-busy"
   exit 0
 }
 
@@ -123,11 +123,11 @@ try {
   }
 
   if ($timedOut) {
-    Write-BackupLog "backup/$BackupRef`: SHA=$sha result=TIMEOUT duration=${ms}ms"
+    Write-BackupLog "${BackupRef}: SHA=$sha result=TIMEOUT duration=${ms}ms"
     exit 1
   }
   if ($ec -eq 0) {
-    Write-BackupLog "backup/$BackupRef`: SHA=$sha result=OK duration=${ms}ms"
+    Write-BackupLog "${BackupRef}: SHA=$sha result=OK duration=${ms}ms"
     exit 0
   }
 
@@ -141,14 +141,14 @@ try {
   }
   $snip = if ($errText.Length -gt 160) { $errText.Substring(0, 160) + '…' } else { $errText }
   $snip = ($snip -replace '\s+', ' ').Trim()
-  Write-BackupLog "backup/$BackupRef`: SHA=$sha result=FAIL reason=$reason duration=${ms}ms detail=$snip"
+  Write-BackupLog "${BackupRef}: SHA=$sha result=FAIL reason=$reason duration=${ms}ms detail=$snip"
   exit 1
 }
 catch {
   $ms = [int]((Get-Date) - $started).TotalMilliseconds
   $msg = ($_.Exception.Message -replace '\s+', ' ').Trim()
   if ($msg.Length -gt 160) { $msg = $msg.Substring(0, 160) + '…' }
-  Write-BackupLog "backup/$BackupRef`: SHA=$(if ($sha) { $sha } else { '?' }) result=FAIL reason=error duration=${ms}ms detail=$msg"
+  Write-BackupLog "${BackupRef}: SHA=$(if ($sha) { $sha } else { '?' }) result=FAIL reason=error duration=${ms}ms detail=$msg"
   exit 1
 }
 finally {
