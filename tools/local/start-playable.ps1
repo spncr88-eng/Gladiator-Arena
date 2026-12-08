@@ -15,11 +15,31 @@ function Test-ViteUrl([string]$Url) {
   try {
     $r = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 2
     if ($r.StatusCode -ne 200) { return $false }
-    # Require Vite client markers (avoid matching unrelated local UIs on :5173).
+    # Require Vite client markers (avoid matching unrelated local UIs).
     return ($r.Content -match '/@vite/client' -or $r.Content -match 'from "/@react-refresh"')
   } catch {
     return $false
   }
+}
+
+function Find-PlayableVitePort([string]$PlayablePath, [int]$MinPort, [int]$MaxPort) {
+  $norm = ($PlayablePath -replace '\\', '/').TrimEnd('/')
+  $procs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue
+  foreach ($proc in $procs) {
+    $cmd = [string]$proc.CommandLine
+    if (-not $cmd) { continue }
+    if ($cmd -notmatch 'vite') { continue }
+    $cmdNorm = $cmd -replace '\\', '/'
+    if ($cmdNorm -notlike "*$norm*") { continue }
+    $conns = netstat -ano | Select-String -Pattern ("LISTENING\s+" + $proc.ProcessId + '\s*$')
+    foreach ($line in $conns) {
+      if ($line -match ':(\d+)\s+') {
+        $port = [int]$Matches[1]
+        if ($port -ge $MinPort -and $port -le $MaxPort) { return $port }
+      }
+    }
+  }
+  return $null
 }
 
 if (-not (Test-Path -LiteralPath $Playable)) {
@@ -31,13 +51,27 @@ if (-not (Test-Path -LiteralPath (Join-Path $Playable 'package.json'))) {
   exit 1
 }
 
+$Playable = (Resolve-Path -LiteralPath $Playable).Path
 $openUrl = $null
-for ($port = $PreferredPort; $port -le $PortScanMax; $port++) {
-  $candidate = "http://127.0.0.1:$port$UrlPath"
+
+# Prefer a Vite node process whose command line points at this playable checkout.
+$ownedPort = Find-PlayableVitePort $Playable $PreferredPort $PortScanMax
+if ($ownedPort) {
+  $candidate = "http://127.0.0.1:$ownedPort$UrlPath"
   if (Test-ViteUrl $candidate) {
     $openUrl = $candidate
-    Write-Host "Reusing Vite already running at $openUrl"
-    break
+    Write-Host "Reusing playable Vite at $openUrl"
+  }
+}
+
+if (-not $openUrl) {
+  for ($port = $PreferredPort; $port -le $PortScanMax; $port++) {
+    $candidate = "http://127.0.0.1:$port$UrlPath"
+    if (Test-ViteUrl $candidate) {
+      $openUrl = $candidate
+      Write-Host "Reusing Vite already running at $openUrl"
+      break
+    }
   }
 }
 
