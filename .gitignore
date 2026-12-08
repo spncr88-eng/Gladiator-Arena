@@ -40,8 +40,9 @@ credentials.json
 **/secrets/**
 
 # Agent / IDE scratch (local only)
-.cursor/
+.cursor/*
 !.cursor/rules/
+!.cursor/rules/**
 !.cursor/worktrees.json
 agent-tools/
 *.canvas.tsx
@@ -69,3 +70,7 @@ playtest-vite.log
 playtest-tunnel.log
 playtest-watch.log
 playtest-url-changed.flag
+
+# Local Vite launcher logs
+.local-dev/
+

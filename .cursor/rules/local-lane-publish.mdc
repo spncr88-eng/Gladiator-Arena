@@ -1,0 +1,28 @@
+---
+description: Local-first lane publish — after finished work, publish into playable (no GitHub)
+alwaysApply: true
+---
+
+# Local lane publish (portable)
+
+You are editing a **specialty worktree**, not the playable checkout.
+
+When your implementation for the current task is **done**:
+
+1. Run tests/lint for what you changed (at least the project’s usual bar).
+2. **Commit** in this worktree (local commit only).
+3. Publish into the playable tree — do **not** ask Spencer to publish:
+
+```powershell
+pwsh -File <PLAYABLE>/tools/local/publish-to-play.ps1 -Playable <PLAYABLE> -From <THIS_WORKTREE>
+```
+
+Default SpencerPC paths:
+
+- Playable: `C:\GameDevelopment\Gladiator-Arena`
+- This worktree: current repo root (`Get-Location`)
+
+4. On conflict or validation failure: report paths/errors; **do not** reset playable or discard lane commits.
+5. **Never** `git push`, open a PR, or wake Live Host for routine local iteration.
+
+If the user only asked a question or wants an incomplete draft, do **not** publish.
