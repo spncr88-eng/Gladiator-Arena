@@ -56,7 +56,7 @@ else
   old_pid=""
   [[ -f "$PID_FILE" ]] && old_pid="$(tr -d ' \n' <"$PID_FILE" || true)"
   if [[ -n "$old_pid" ]] && kill -0 "$old_pid" 2>/dev/null; then
-    log_backup "backup/$BACKUP_REF: result=SKIP reason=already-running pid=$old_pid"
+    log_backup "$BACKUP_REF: result=SKIP reason=already-running pid=$old_pid"
     exit 0
   fi
   rm -rf "$LOCK_DIR"
@@ -69,7 +69,7 @@ START=$(date +%s)
 SHA=""
 
 if [[ "$BACKUP_REF" == "playtest/live" || "$SOURCE_REF" == "playtest/live" ]]; then
-  log_backup "backup/$BACKUP_REF: SHA=? result=FAIL reason=error duration=0ms detail=refusing to push playtest/live"
+  log_backup "$BACKUP_REF: SHA=? result=FAIL reason=error duration=0ms detail=refusing to push playtest/live"
   exit 1
 fi
 
@@ -115,11 +115,11 @@ MS=$(( (NOW - START) * 1000 ))
 ERR_TEXT="$(tr '\n' ' ' <"$ERR_FILE" 2>/dev/null | sed 's/  */ /g' | cut -c1-160 || true)"
 
 if [[ "$TIMED_OUT" -eq 1 ]]; then
-  log_backup "backup/$BACKUP_REF: SHA=$SHA result=TIMEOUT duration=${MS}ms"
+  log_backup "$BACKUP_REF: SHA=$SHA result=TIMEOUT duration=${MS}ms"
   exit 1
 fi
 if [[ "$EC" -eq 0 ]]; then
-  log_backup "backup/$BACKUP_REF: SHA=$SHA result=OK duration=${MS}ms"
+  log_backup "$BACKUP_REF: SHA=$SHA result=OK duration=${MS}ms"
   exit 0
 fi
 
@@ -129,5 +129,5 @@ case "$ERR_TEXT" in
   *[Cc]ould\ not\ resolve*|*network*|*timed\ out*|*unreachable*|*Failed\ to\ connect*) REASON="offline" ;;
   *[Nn]on-fast-forward*|*rejected*) REASON="non-ff" ;;
 esac
-log_backup "backup/$BACKUP_REF: SHA=$SHA result=FAIL reason=$REASON duration=${MS}ms detail=$ERR_TEXT"
+log_backup "$BACKUP_REF: SHA=$SHA result=FAIL reason=$REASON duration=${MS}ms detail=$ERR_TEXT"
 exit 1
