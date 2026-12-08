@@ -62,6 +62,26 @@ function Wait-LaneInstance([string]$ProfilePath, [int]$TimeoutSec) {
   return (Test-LaneInstance $ProfilePath)
 }
 
+function Ensure-LaneProfileNoUpdate([string]$ProfilePath) {
+  # Disable updater only inside isolated lane profiles (never touch the main install).
+  $userDir = Join-Path $ProfilePath 'User'
+  New-Item -ItemType Directory -Force -Path $userDir | Out-Null
+  $settingsPath = Join-Path $userDir 'settings.json'
+  $map = [ordered]@{}
+  if (Test-Path -LiteralPath $settingsPath) {
+    try {
+      $parsed = Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json
+      foreach ($p in $parsed.PSObject.Properties) { $map[$p.Name] = $p.Value }
+    } catch { }
+  }
+  $map['update.mode'] = 'none'
+  $map['update.enableWindowsBackgroundUpdates'] = $false
+  ($map | ConvertTo-Json -Depth 10) | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+
+  $argvPath = Join-Path $ProfilePath 'argv.json'
+  @{ 'disable-updates' = $true } | ConvertTo-Json | Set-Content -LiteralPath $argvPath -Encoding UTF8
+}
+
 try {
   Write-LauncherLog "open-lane-folders begin root=$WorktreeRoot lanes=$($Lanes -join ',')"
 
@@ -83,6 +103,7 @@ try {
     $full = (Resolve-Path -LiteralPath $path).Path
     $profile = Join-Path $ProfileRoot $lane
     New-Item -ItemType Directory -Force -Path $profile | Out-Null
+    Ensure-LaneProfileNoUpdate $profile
 
     if (Test-LaneInstance $profile) {
       Write-LauncherLog "Already open ($lane profile): $full"
@@ -91,7 +112,7 @@ try {
     }
 
     Write-LauncherLog "Opening isolated classic window for $lane -> $full"
-    Write-LauncherLog "  user-data-dir=$profile"
+    Write-LauncherLog "  user-data-dir=$profile (update.mode=none)"
 
     # Separate user-data-dir => separate Electron instance => cannot steal the other lane window.
     $proc = Start-Process -FilePath $exe -ArgumentList @(
