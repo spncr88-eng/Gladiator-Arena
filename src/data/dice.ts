@@ -184,59 +184,54 @@ export const GREEN_MASTERY_DISTRIBUTION: readonly DieFace[] = [
   WILD,
 ]
 
-/** Bronze armor — Blank ×4 · Shield ×4 · avg protection 0.50 */
-export const BRONZE_ARMOR_DISTRIBUTION: readonly DieFace[] = [
-  BLANK,
-  BLANK,
-  BLANK,
-  BLANK,
-  SHIELD,
-  SHIELD,
-  SHIELD,
-  SHIELD,
-]
+export type DefenseDieId = 'wood' | 'bronze' | 'iron' | 'steel'
 
-/** Silver armor — Blank ×3 · Shield ×5 · avg protection 0.625 */
-export const SILVER_ARMOR_DISTRIBUTION: readonly DieFace[] = [
-  BLANK,
-  BLANK,
-  BLANK,
-  SHIELD,
-  SHIELD,
-  SHIELD,
-  SHIELD,
-  SHIELD,
-]
+function defenseTable(
+  blanks: number,
+  shields: number,
+  doubleShields: number,
+): readonly DieFace[] {
+  return [
+    ...Array.from({ length: blanks }, () => BLANK),
+    ...Array.from({ length: shields }, () => SHIELD),
+    ...Array.from({ length: doubleShields }, () => DOUBLE_SHIELD),
+  ]
+}
 
 /**
- * Gold A (default) — Blank ×3 · Shield ×3 · Double Shield ×2
- * avg protection 0.875
+ * Rulebook page 12 — Defense Dice. Eight faces: blank / shield / double shield.
+ * Wood 4/4/0 · Bronze 3/5/0 · Iron 2/6/0 · Steel 1/6/1.
  */
-export const GOLD_ARMOR_DOUBLE_HEAVY: readonly DieFace[] = [
-  BLANK,
-  BLANK,
-  BLANK,
-  SHIELD,
-  SHIELD,
-  SHIELD,
-  DOUBLE_SHIELD,
-  DOUBLE_SHIELD,
-]
+export const WOOD_DEFENSE_DISTRIBUTION = defenseTable(4, 4, 0)
+export const BRONZE_DEFENSE_DISTRIBUTION = defenseTable(3, 5, 0)
+export const IRON_DEFENSE_DISTRIBUTION = defenseTable(2, 6, 0)
+export const STEEL_DEFENSE_DISTRIBUTION = defenseTable(1, 6, 1)
+
+export const DEFENSE_DISTRIBUTIONS: Record<
+  DefenseDieId,
+  readonly DieFace[]
+> = {
+  wood: WOOD_DEFENSE_DISTRIBUTION,
+  bronze: BRONZE_DEFENSE_DISTRIBUTION,
+  iron: IRON_DEFENSE_DISTRIBUTION,
+  steel: STEEL_DEFENSE_DISTRIBUTION,
+}
+
+/** Bronze defense — Blank ×3 · Shield ×5 · avg protection 0.625 */
+export const BRONZE_ARMOR_DISTRIBUTION = BRONZE_DEFENSE_DISTRIBUTION
 
 /**
- * Gold B (alt) — Blank ×3 · Shield ×4 · Double Shield ×1
- * avg protection 0.75
+ * The silver color id now rolls the Iron table.
+ * The rendered die stays silver until Wood/Iron/Steel art exists.
  */
-export const GOLD_ARMOR_SINGLE_HEAVY: readonly DieFace[] = [
-  BLANK,
-  BLANK,
-  BLANK,
-  SHIELD,
-  SHIELD,
-  SHIELD,
-  SHIELD,
-  DOUBLE_SHIELD,
-]
+export const SILVER_ARMOR_DISTRIBUTION = IRON_DEFENSE_DISTRIBUTION
+
+/**
+ * Both former gold tables now roll Steel.
+ * Gold A/B remain as ids so the existing tray control still typechecks.
+ */
+export const GOLD_ARMOR_DOUBLE_HEAVY = STEEL_DEFENSE_DISTRIBUTION
+export const GOLD_ARMOR_SINGLE_HEAVY = STEEL_DEFENSE_DISTRIBUTION
 
 export const GOLD_DISTRIBUTIONS: Record<
   GoldDistributionId,
@@ -251,9 +246,9 @@ export const DIE_COLOR_LABELS: Record<DieColor, string> = {
   blue: 'Finesse',
   black: 'Martial',
   green: 'Mastery',
-  bronze: 'Bronze Armor',
-  silver: 'Silver Armor',
-  gold: 'Gold Armor',
+  bronze: 'Bronze Defense',
+  silver: 'Iron Defense',
+  gold: 'Steel Defense',
 }
 
 export const FACE_LABELS: Record<FaceSymbol, string> = {
@@ -327,6 +322,6 @@ export const COMMIT_COLOR_CHOICES: readonly OffensiveDieColor[] = [
 ] as const
 
 export const GOLD_DISTRIBUTION_LABELS: Record<GoldDistributionId, string> = {
-  doubleHeavy: 'A: 3 blank · 3 shield · 2 double (avg 0.875)',
-  singleHeavy: 'B: 3 blank · 4 shield · 1 double (avg 0.75)',
+  doubleHeavy: 'Steel: 1 blank · 6 shield · 1 double (avg 1.0)',
+  singleHeavy: 'Steel: 1 blank · 6 shield · 1 double (avg 1.0)',
 }

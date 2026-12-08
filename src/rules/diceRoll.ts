@@ -103,7 +103,11 @@ export function playtestPool(
   return pool
 }
 
-/** Armor roll pool from playtest armor counts. */
+/**
+ * Armor roll pool from playtest counts.
+ * Bronze rolls Bronze. The silver count rolls Iron. The gold count rolls Steel.
+ * Wood has a table but no tray color yet.
+ */
 export function playtestArmorPool(
   settings: PlaytestSettings,
 ): { color: DieColor; count: number }[] {

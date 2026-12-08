@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { HexCoord } from '../data'
+import { MOVE_ALLOWANCE, type HexCoord } from '../data'
 import { applyIntent } from './intents'
 import { hexKey } from './hex'
 import { legalMoves, movementAllowance } from './movement'
@@ -67,10 +67,11 @@ function aloneAt(
 }
 
 describe('movementAllowance', () => {
-  it('equals remaining blue dice', () => {
-    const state = createInitialState()
-    const g = state.gladiators[0]!
-    expect(movementAllowance(state, g.id)).toBe(g.blue)
+  it('is a fixed 3 and ignores blue dice', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    expect(movementAllowance(state, 'gla-a1')).toBe(MOVE_ALLOWANCE)
+    expect(movementAllowance(state, 'gla-a1')).toBe(3)
+    expect(movementAllowance(state, 'missing')).toBe(0)
   })
 })
 
@@ -80,24 +81,26 @@ describe('legalMoves', () => {
     expect(legalMoves(state, 'gla-a1')).toEqual([])
   })
 
-  it('returns empty when blue is 0', () => {
+  it('still moves 3 when blue is 0', () => {
     const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
-    expect(legalMoves(state, 'gla-a1')).toEqual([])
+    const moves = keys(legalMoves(state, 'gla-a1'))
+    expect(moves.has('3,0')).toBe(true)
+    expect(moves.has('4,0')).toBe(false)
   })
 
-  it('includes all adjacent empty hexes when blue is 1', () => {
-    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 1)
+  it('includes all adjacent empty hexes', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
     const moves = keys(legalMoves(state, 'gla-a1'))
-    expect(moves).toEqual(
-      keys([
-        { q: 1, r: 0 },
-        { q: 1, r: -1 },
-        { q: 0, r: -1 },
-        { q: -1, r: 0 },
-        { q: -1, r: 1 },
-        { q: 0, r: 1 },
-      ]),
-    )
+    for (const hex of [
+      { q: 1, r: 0 },
+      { q: 1, r: -1 },
+      { q: 0, r: -1 },
+      { q: -1, r: 0 },
+      { q: -1, r: 1 },
+      { q: 0, r: 1 },
+    ]) {
+      expect(moves.has(`${hex.q},${hex.r}`)).toBe(true)
+    }
   })
 
   it('does not include the current hex', () => {
@@ -116,18 +119,17 @@ describe('legalMoves', () => {
     expect(keys(legalMoves(state, 'gla-a1')).has('1,0')).toBe(false)
   })
 
-  it('cannot path through an occupied hex on the only short route', () => {
-    // Only length-2 path to (2,0) is through (1,0); occupy it.
+  it('cannot enter an occupied hex, and can walk around it within move 3', () => {
     const state = withPositions(
       {
         'gla-a1': { q: 0, r: 0 },
         'gla-b1': { q: 1, r: 0 },
       },
-      { 'gla-a1': 2 },
+      { 'gla-a1': 0 },
     )
     const moves = keys(legalMoves(state, 'gla-a1'))
     expect(moves.has('1,0')).toBe(false)
-    expect(moves.has('2,0')).toBe(false)
+    expect(moves.has('2,0')).toBe(true)
   })
 
   it('stays within arena bounds', () => {
@@ -141,17 +143,17 @@ describe('legalMoves', () => {
     expect(keys(moves).has('5,0')).toBe(false)
   })
 
-  it('respects blue allowance as max steps', () => {
-    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 2)
+  it('stops at 3 hexes', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
     const moves = legalMoves(state, 'gla-a1')
     for (const m of moves) {
       const dist =
         (Math.abs(m.q) + Math.abs(m.q + m.r) + Math.abs(m.r)) / 2
-      expect(dist).toBeLessThanOrEqual(2)
+      expect(dist).toBeLessThanOrEqual(3)
       expect(dist).toBeGreaterThan(0)
     }
-    expect(keys(moves).has('3,0')).toBe(false)
-    expect(keys(moves).has('2,0')).toBe(true)
+    expect(keys(moves).has('4,0')).toBe(false)
+    expect(keys(moves).has('3,0')).toBe(true)
   })
 })
 
@@ -176,7 +178,7 @@ describe('applyIntent move', () => {
 
     const blocked = applyIntent(
       state,
-      { type: 'move', gladiatorId: 'gla-a1', to: { q: 2, r: 0 } },
+      { type: 'move', gladiatorId: 'gla-a1', to: { q: 4, r: 0 } },
       rng,
     )
     expect(blocked.ok).toBe(false)

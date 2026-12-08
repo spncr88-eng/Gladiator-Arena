@@ -1,5 +1,6 @@
 export { GLADIATOR_DEFS, TEAM_COLORS, type GladiatorDef, type TeamId } from './gladiators'
 export { STAMINA_CONFIG, type StaminaConfig } from './stamina'
+export { MOVE_ALLOWANCE } from './movement'
 export {
   ARENA_CONFIG,
   DEPLOYMENT_ZONE,
@@ -14,6 +15,11 @@ export {
   BLUE_FINESSE_DISTRIBUTION,
   BLACK_MARTIAL_DISTRIBUTION,
   GREEN_MASTERY_DISTRIBUTION,
+  WOOD_DEFENSE_DISTRIBUTION,
+  BRONZE_DEFENSE_DISTRIBUTION,
+  IRON_DEFENSE_DISTRIBUTION,
+  STEEL_DEFENSE_DISTRIBUTION,
+  DEFENSE_DISTRIBUTIONS,
   BRONZE_ARMOR_DISTRIBUTION,
   SILVER_ARMOR_DISTRIBUTION,
   GOLD_ARMOR_DOUBLE_HEAVY,
@@ -38,6 +44,7 @@ export {
   type FaceSymbol,
   type RedDistributionId,
   type GoldDistributionId,
+  type DefenseDieId,
 } from './dice'
 export { facesForColor } from './faces'
 export {

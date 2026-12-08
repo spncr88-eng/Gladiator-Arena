@@ -273,7 +273,7 @@ export function applyIntent(
             ...state,
             playtest: { ...state.playtest, bronzeDiceCount: count },
           },
-          `Playtest: bronze armor dice → ${count}`,
+          `Playtest: bronze defense dice → ${count}`,
         ),
       }
     }
@@ -287,7 +287,7 @@ export function applyIntent(
             ...state,
             playtest: { ...state.playtest, silverDiceCount: count },
           },
-          `Playtest: silver armor dice → ${count}`,
+          `Playtest: iron defense dice → ${count}`,
         ),
       }
     }
@@ -301,7 +301,7 @@ export function applyIntent(
             ...state,
             playtest: { ...state.playtest, goldDiceCount: count },
           },
-          `Playtest: gold armor dice → ${count}`,
+          `Playtest: steel defense dice → ${count}`,
         ),
       }
     }
@@ -317,7 +317,7 @@ export function applyIntent(
               goldDistribution: intent.distribution,
             },
           },
-          `Playtest: gold armor table → ${intent.distribution}`,
+          `Playtest: steel table (gold control) → ${intent.distribution}`,
         ),
       }
     }

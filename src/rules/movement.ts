@@ -1,16 +1,17 @@
-import type { HexCoord } from '../data'
+import { MOVE_ALLOWANCE, type HexCoord } from '../data'
 import { hexKey, hexNeighbors, inArena } from './hex'
 import { canMove } from './queries'
 import type { GameState, GladiatorId } from './types'
 
-/** Movement allowance for M2/M3 = remaining blue dice (Sprint later). */
+/** Fixed move. Blue dice do not change this distance. */
 export function movementAllowance(state: GameState, id: GladiatorId): number {
   const g = state.gladiators.find((x) => x.id === id)
-  return g?.blue ?? 0
+  if (!g || g.defeated) return 0
+  return MOVE_ALLOWANCE
 }
 
 /**
- * Reachable empty hexes within blue-dice allowance.
+ * Reachable empty hexes within the fixed move allowance.
  * Occupied hexes are impassable (cannot enter or path through).
  * Empty when the gladiator is not allowed to move this activation.
  */
@@ -19,7 +20,7 @@ export function legalMoves(state: GameState, id: GladiatorId): HexCoord[] {
   if (!gladiator) return []
   if (!canMove(state, id)) return []
 
-  const allowance = gladiator.blue
+  const allowance = movementAllowance(state, id)
   if (allowance <= 0) return []
 
   const occupied = new Set(
