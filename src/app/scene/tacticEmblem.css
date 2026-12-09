@@ -1,0 +1,116 @@
+.tactic-emblem-anchor {
+  pointer-events: none !important;
+}
+
+.tactic-emblem {
+  position: relative;
+  width: 68px;
+  height: 78px;
+  pointer-events: auto;
+  user-select: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+
+.tactic-emblem--activating {
+  filter:
+    drop-shadow(0 0 1px rgba(255, 206, 110, 0.95))
+    drop-shadow(0 0 3px rgba(255, 168, 48, 0.5));
+}
+
+.tactic-emblem__plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 68px;
+  height: 74px;
+  display: block;
+}
+
+.tactic-emblem__symbol {
+  color: #f6e4bc;
+}
+
+.tactic-emblem__symbol--expired {
+  opacity: 0.32;
+}
+
+.tactic-emblem__badge {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -15%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #5a3d14;
+  background: radial-gradient(circle at 35% 30%, #ffe7ad, #d7a84a 42%, #8d6424 78%, #5c4016);
+  color: #1c140c;
+  font-family: Cinzel, 'Palatino Linotype', Palatino, serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.8), 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.tactic-emblem__badge svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.tactic-emblem__tip {
+  position: fixed;
+  z-index: 80;
+  transform: translate(-50%, calc(-100% - 10px));
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  max-width: 280px;
+  padding: 8px 10px 8px 8px;
+  border: 1px solid #e0b45a;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2a2118 0%, #120e0b 100%);
+  box-shadow:
+    0 0 0 1px rgba(90, 60, 20, 0.8),
+    0 10px 22px rgba(0, 0, 0, 0.55);
+  color: #f3e6d0;
+  text-align: left;
+  pointer-events: auto;
+}
+
+.tactic-emblem__art {
+  width: 64px;
+  height: 92px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 3px;
+  background: #1a140f;
+}
+
+.tactic-emblem__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+  padding-top: 2px;
+}
+
+.tactic-emblem__copy strong {
+  font-family: Cinzel, 'Palatino Linotype', Palatino, serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f4e2b4;
+}
+
+.tactic-emblem__copy p {
+  margin: 0;
+  font-family: 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #f7f1e6;
+}

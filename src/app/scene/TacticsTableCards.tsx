@@ -97,6 +97,7 @@ export function TacticsTableCards({
   )
   const [carrying, setCarrying] = useState<{ player: Player; start: [number, number] } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [restingId, setRestingId] = useState<string | null>(null)
   const source = useTexture(COMPONENT_ROOT + 'tactics.png')
   const cards = useMemo(() => {
     return TACTICS.map((spec) => {
@@ -116,10 +117,22 @@ export function TacticsTableCards({
   const [open, setOpen] = useState(false)
   const [hover, setHover] = useState<string | null>(null)
   const [alt, setAlt] = useState(false)
+  const hoverRef = useRef<string | null>(null)
+  const altRef = useRef(false)
+  /** Card that was just put back; ignore the leave caused by it sliding down. */
+  const pinnedLeaveRef = useRef<string | null>(null)
+  const awayMoveRef = useRef<((ev: PointerEvent) => void) | null>(null)
+  // The gold hover glow is CSS. Only the Alt peek needs React state, so a plain
+  // mouseover does not re-render the table before the highlight can paint.
+  const trackHover = (id: string | null) => {
+    hoverRef.current = id
+    if (altRef.current) setHover(id)
+  }
 
   useEffect(() => {
     setHover(null)
     setSelectedId(null)
+    setRestingId(null)
   }, [localPlayer])
 
   // Fresh enter into choose-tactic (including Jump to → Initiation) clears a prior lock.
@@ -142,6 +155,7 @@ export function TacticsTableCards({
       return next
     })
     setSelectedId(null)
+    setRestingId(null)
   }, [state?.phase, localPlayer, setPlayed, setWorldDrops, setLocations])
 
   // After deployment → deal the full initiation hand and open choose UI.
@@ -159,20 +173,28 @@ export function TacticsTableCards({
     })
     setOpen(true)
     setSelectedId(null)
+    setRestingId(null)
   }, [choosing, localPlayer, played, setHands])
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === 'Alt') {
         e.preventDefault()
+        altRef.current = true
         setAlt(true)
+        setHover(hoverRef.current)
       }
     }
     const up = (e: KeyboardEvent) => {
-      if (e.key === 'Alt' || !e.altKey) setAlt(false)
+      if (e.key === 'Alt' || !e.altKey) {
+        altRef.current = false
+        setAlt(false)
+      }
     }
     const clear = () => {
+      altRef.current = false
       setAlt(false)
+      hoverRef.current = null
       setHover(null)
     }
     window.addEventListener('keydown', down)
@@ -201,6 +223,7 @@ export function TacticsTableCards({
     setHands((h) => returnTactics(h, localPlayer))
     setHover(null)
     setSelectedId(null)
+    setRestingId(null)
     setOpen(false)
   }
 
@@ -218,6 +241,7 @@ export function TacticsTableCards({
     setOpen(false)
     setHover(null)
     setSelectedId(null)
+    setRestingId(null)
     onLocked?.(selectedId)
   }
 
@@ -441,15 +465,6 @@ export function TacticsTableCards({
         zIndexRange={[20, 20]}
       >
         <>
-          {choosing && !played[localPlayer] && (
-            <div className="tactics-phase-banner" role="status">
-              <p className="tactics-phase-banner__eyebrow">
-                ROUND {state?.round ?? 1} · INITIATIVE
-              </p>
-              <h2 className="tactics-phase-banner__title">Choose your tactic</h2>
-            </div>
-          )}
-
           <section
             className={'tactics-hand' + (choosing ? ' tactics-hand--choose' : '')}
             aria-label={choosing ? 'Choose your initiation tactic' : 'Your initiation hand'}
@@ -489,19 +504,34 @@ export function TacticsTableCards({
                   {hand.map((id) => {
                     const c = cards.find((card) => card.spec.id === id)!
                     const selected = choosing && selectedId === id
+                    const resting = choosing && restingId === id
                     return (
                       <button
                         key={id}
                         type="button"
                         className={
-                          'tactics-hand-card' + (selected ? ' tactics-hand-card--selected' : '')
+                          'tactics-hand-card' +
+                          (selected ? ' tactics-hand-card--selected' : '') +
+                          (resting ? ' tactics-hand-card--resting' : '')
                         }
                         aria-label={c.spec.title}
                         aria-pressed={choosing ? selected : undefined}
                         onClick={(e) => {
                           if (choosing) {
-                            setSelectedId(id)
-                            setHover(id)
+                            if (selectedId === id) {
+                              setSelectedId(null)
+                              setRestingId(id)
+                              pinnedLeaveRef.current = id
+                              e.currentTarget.blur()
+                            } else {
+                              pinnedLeaveRef.current = null
+                              if (awayMoveRef.current) {
+                                window.removeEventListener('pointermove', awayMoveRef.current)
+                                awayMoveRef.current = null
+                              }
+                              setSelectedId(id)
+                              setRestingId(null)
+                            }
                             return
                           }
                           setPlayed((p) => ({ ...p, [localPlayer]: id }))
@@ -512,24 +542,54 @@ export function TacticsTableCards({
                           prepareCardSound()
                           playCardActionSound('equip')
                         }}
-                        onPointerEnter={() => setHover(id)}
-                        onPointerLeave={() => setHover(null)}
-                        onFocus={() => setHover(id)}
-                        onBlur={() => setHover(null)}
+                        onPointerEnter={() => {
+                          trackHover(id)
+                          if (pinnedLeaveRef.current === `away:${id}`) {
+                            pinnedLeaveRef.current = null
+                            if (awayMoveRef.current) {
+                              window.removeEventListener('pointermove', awayMoveRef.current)
+                              awayMoveRef.current = null
+                            }
+                            setRestingId((current) => (current === id ? null : current))
+                          }
+                        }}
+                        onPointerLeave={(e) => {
+                          trackHover(null)
+                          if (pinnedLeaveRef.current === id) {
+                            pinnedLeaveRef.current = `away:${id}`
+                            const button = e.currentTarget
+                            if (awayMoveRef.current) {
+                              window.removeEventListener('pointermove', awayMoveRef.current)
+                            }
+                            const onMove = (ev: PointerEvent) => {
+                              if (ev.composedPath().includes(button)) return
+                              window.removeEventListener('pointermove', onMove)
+                              if (awayMoveRef.current === onMove) awayMoveRef.current = null
+                              if (pinnedLeaveRef.current === `away:${id}`) pinnedLeaveRef.current = null
+                              setRestingId((current) => (current === id ? null : current))
+                            }
+                            awayMoveRef.current = onMove
+                            window.addEventListener('pointermove', onMove)
+                            return
+                          }
+                          setRestingId((current) => (current === id ? null : current))
+                        }}
+                        onFocus={() => trackHover(id)}
+                        onBlur={() => trackHover(null)}
                       >
                         <img src={c.url} alt={c.spec.title} draggable={false} />
                       </button>
                     )
                   })}
                 </div>
-                {choosing && (
+                {choosing && selectedId && (
                   <button
                     type="button"
                     className="tactics-lock-in"
                     disabled={!selectedId}
                     onClick={lockInTactic}
                   >
-                    Lock in tactic
+                    <span>✓ Ready</span>
                   </button>
                 )}
               </>

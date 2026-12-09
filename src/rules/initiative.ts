@@ -65,3 +65,22 @@ export function formatTacticInitiative(roll: InitiativeRoll, name: string): stri
   const title = tacticTitle(roll.tacticId) ?? roll.tacticId
   return `${name} (T${roll.team}): ${title} ${roll.value}`
 }
+
+/** Face-down or revealed tactic for each gladiator who has readied one. */
+export type TacticSelection = {
+  tacticId: string
+  revealed: boolean
+}
+
+/** Gladiator id → locked tactic. Absent until that fighter readies a card. */
+export function tacticSelections(state: GameState): Record<string, TacticSelection> {
+  const selections: Record<string, TacticSelection> = {}
+  for (const gladiator of state.gladiators) {
+    if (!gladiator.tacticId) continue
+    selections[gladiator.id] = {
+      tacticId: gladiator.tacticId,
+      revealed: gladiator.tacticRevealed,
+    }
+  }
+  return selections
+}
