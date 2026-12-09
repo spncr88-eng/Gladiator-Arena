@@ -13,8 +13,10 @@ import {
   hexKey,
   isTeamDeploymentConfirmed,
   legalMoves,
+  tacticSelections,
   type GameState,
 } from '../../rules'
+import { emblemsForRevealedTactics } from '../../rules/tacticEmblems'
 import type { DeploymentZoneSpec } from './HexBoard'
 import { HexBoard } from './HexBoard'
 import { ArenaPerimeter } from './ArenaPerimeter'
@@ -22,7 +24,6 @@ import { ArenaTerrain } from './ArenaTerrain'
 import { TabletopMotion, type TablePositions } from './tabletopMotion'
 import { GladiatorMesh } from './GladiatorMesh'
 import { TacticEmblem } from './TacticEmblem'
-import { SAMPLE_TACTIC_EMBLEMS } from './sampleTacticEmblems'
 import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius } from './gladiatorModels'
 import type { ArenaMiniatures } from './ArenaMiniaturePicker'
 import type { CardPreview } from './playerBoardLab/LabScene'
@@ -120,6 +121,16 @@ export function ArenaScene({
     }
     return map
   }, [state.gladiators])
+  const tacticEmblemById = useMemo(() => {
+    const list = emblemsForRevealedTactics({
+      gladiators: state.gladiators,
+      firstTeam: state.actingFirst,
+      selections: tacticSelections(state),
+      activeId: state.activeGladiatorId,
+      activatedIds: state.activatedIds,
+    })
+    return new Map(list.map((emblem) => [emblem.gladiatorId, emblem]))
+  }, [state])
 
   /** Visual-only unified zones; rules/eligibility unchanged. */
   const deploymentZones = useMemo((): DeploymentZoneSpec[] => {
@@ -268,16 +279,15 @@ export function ArenaScene({
       </Suspense>
       <Suspense fallback={null}><ArenaTerrain unlit={stoneUnlit} /></Suspense>
       {state.gladiators.map((g) => {
-        const sample =
-          state.phase === 'deployment' || state.phase === 'chooseTactic'
-            ? undefined
-            : SAMPLE_TACTIC_EMBLEMS.find((emblem) => emblem.gladiatorId === g.id)
+        const tacticEmblem = tacticEmblemById.get(g.id)
         return (
         <GladiatorMesh
           key={g.id}
           gladiator={g}
           emblem={
-            sample && !g.defeated ? <TacticEmblem emblem={sample} team={g.team} /> : null
+            tacticEmblem && !g.defeated ? (
+              <TacticEmblem emblem={tacticEmblem} team={g.team} />
+            ) : null
           }
           miniature={miniatures?.[g.team]}
           selected={state.selectedId === g.id}

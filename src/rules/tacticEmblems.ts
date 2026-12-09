@@ -1,5 +1,5 @@
 import type { TeamId } from '../data'
-import { otherTeam } from './initiative'
+import { otherTeam, type TacticSelection } from './initiative'
 
 /** What the numbered badge shows. Independent of whether the tactic is still in play. */
 export type TacticEmblemMark = 'activating' | 'upcoming' | 'completed'
@@ -76,4 +76,33 @@ export function tacticEmblems(input: {
     })
   })
   return emblems
+}
+
+/**
+ * Overhead badges for tactics that are face up, once activation order is known.
+ * Face-down cards stay hidden. Order is not chosen until `firstTeam` is set.
+ * Expiry is still a separate list: finishing an activation does not dim the symbol.
+ */
+export function emblemsForRevealedTactics(input: {
+  gladiators: readonly Fighter[]
+  firstTeam: TeamId | null
+  selections: Readonly<Record<string, TacticSelection>>
+  activeId: string | null
+  activatedIds: readonly string[]
+  expiredIds?: readonly string[]
+}): TacticEmblemState[] {
+  if (!input.firstTeam) return []
+  const tactics: Record<string, string | null> = {}
+  for (const gladiator of input.gladiators) {
+    const selection = input.selections[gladiator.id]
+    tactics[gladiator.id] = selection?.revealed ? selection.tacticId : null
+  }
+  return tacticEmblems({
+    gladiators: input.gladiators,
+    firstTeam: input.firstTeam,
+    tactics,
+    activeId: input.activeId,
+    activatedIds: input.activatedIds,
+    expiredIds: input.expiredIds ?? [],
+  })
 }

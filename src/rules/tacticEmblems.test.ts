@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activationSequence, tacticEmblems } from './tacticEmblems'
+import { activationSequence, emblemsForRevealedTactics, tacticEmblems } from './tacticEmblems'
 
 const pair = [
   { id: 'gla-a1', team: 'A' as const },
@@ -103,5 +103,63 @@ describe('tacticEmblems', () => {
       ['upcoming', true],
       ['upcoming', false],
     ])
+  })
+})
+
+describe('emblemsForRevealedTactics', () => {
+  it('hides face-down tactics and waits until activation order is chosen', () => {
+    const selections = {
+      'gla-a1': { tacticId: 'tactic-defensive-stance', revealed: false },
+      'gla-b1': { tacticId: 'tactic-counterattack', revealed: true },
+    }
+    expect(
+      emblemsForRevealedTactics({
+        gladiators: pair,
+        firstTeam: null,
+        selections,
+        activeId: null,
+        activatedIds: [],
+      }),
+    ).toEqual([])
+    expect(
+      emblemsForRevealedTactics({
+        gladiators: pair,
+        firstTeam: 'A',
+        selections,
+        activeId: 'gla-a1',
+        activatedIds: [],
+      }),
+    ).toEqual([
+      {
+        gladiatorId: 'gla-b1',
+        tacticId: 'tactic-counterattack',
+        order: 2,
+        mark: 'upcoming',
+        expired: false,
+      },
+    ])
+  })
+
+  it('keeps a revealed Defensive Stance bright after that gladiator has acted', () => {
+    const emblems = emblemsForRevealedTactics({
+      gladiators: pair,
+      firstTeam: 'A',
+      selections: {
+        'gla-a1': { tacticId: 'tactic-defensive-stance', revealed: true },
+        'gla-b1': { tacticId: 'tactic-sprint', revealed: true },
+      },
+      activeId: 'gla-b1',
+      activatedIds: ['gla-a1'],
+    })
+    expect(emblems.find((e) => e.gladiatorId === 'gla-a1')).toMatchObject({
+      order: 1,
+      mark: 'completed',
+      expired: false,
+    })
+    expect(emblems.find((e) => e.gladiatorId === 'gla-b1')).toMatchObject({
+      order: 2,
+      mark: 'activating',
+      expired: false,
+    })
   })
 })
