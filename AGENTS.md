@@ -26,13 +26,14 @@ Concurrent specialty Project chats (Cards / Gameplay / Arena / Multiplayer) *can
 
 ### Local specialty lanes (SpencerPC) — primary
 
-Gameplay / cards / **ui** worktrees use **preview-first** local flow (no GitHub for routine iteration) per `.cursor/rules/local-lane-publish.mdc`. Show Spencer the lane Vite preview ASAP; publish into playable only when he approves / says “ship it” / “publish”.
+Gameplay / cards / **ui** / **components** worktrees use **preview-first** local flow (no GitHub for routine iteration) per `.cursor/rules/local-lane-publish.mdc`. Show Spencer the lane Vite preview ASAP; publish into playable only when he approves / says “ship it” / “publish”.
 
 | Local lane | Worktree | Branch | Preview | Own (stay in these paths) |
 | --- | --- | --- | --- | --- |
 | Gameplay | `C:\GameDevelopment\Gladiator-Arena-wt\gameplay` | `lane/gameplay-pilot` | :5175 | `src/rules/**`, `src/data/**`, dice / functional HUD wiring |
 | Cards | `C:\GameDevelopment\Gladiator-Arena-wt\cards` | `lane/cards-pilot` | :5181 | `public/approved/**`, card art/chrome, card studio data |
 | UI | `C:\GameDevelopment\Gladiator-Arena-wt\ui` | `lane/ui-pilot` | :5182 | UI Studio shell + props-only chrome + CSS tokens + stable IDs; music/SFX UI + `public/audio/**` (for now). See `.cursor/rules/local-lane-ui.mdc` |
+| Components | `C:\GameDevelopment\Gladiator-Arena-wt\components` | `lane/components-pilot` | :5183 | Dice / cube / token / tray 3D art & materials. See `.cursor/rules/local-lane-components.mdc` |
 | Playable | `C:\GameDevelopment\Gladiator-Arena` | `local/play` | :5174 | Approved combined tip only |
 
 ## Permanent principles (December 7, 2026) — read first
@@ -42,7 +43,7 @@ Concise SoT for every agent (Cursor, Codex, local or cloud). Full text: [`docs/S
 1. **Gladiator Arena first** — do not delay the game for hypothetical multi-game features.
 2. **Toolkit vs game** — studio **shells** (Asset / UI / Card as built) stay game-independent (edit, preview, import, configure, export). Gladiator supplies templates, schemas, rules wiring, artwork, and collection styling under collection id `gladiator-arena`.
 3. **Collections, not hardcoding** — shells register games as collections so a future title can be added without rewriting studio architecture. No empty “for later” systems; no premature monorepo split.
-4. **Preview-first local (portable)** — specialty worktrees show changes on their lane Vite preview ASAP. Publish via `tools/local/publish-to-play*` **only when Spencer approves** (“ship it” / “publish”); combined temp worktree runs test/lint/build once, then playable fast-forwards. No pre-publish full-suite mandate; targeted checks only when needed. Sync with `tools/local/sync-lane.ps1` at new-task start. No mandatory GitHub PR for routine local iteration; GitHub remains backup / history / release (`backup/local-play` auto-pushes in the background after successful publish — agents do nothing extra). Cloud `playtest/live` + Live Host = fallback only — **not** for local iteration; update only when Spencer explicitly asks. Never reset `local/play` with unpublished work. Launcher: `tools/local/start-playable.ps1` (ports 5174/5175/5181/5182).
+4. **Preview-first local (portable)** — specialty worktrees show changes on their lane Vite preview ASAP. Publish via `tools/local/publish-to-play*` **only when Spencer approves** (“ship it” / “publish”); combined temp worktree runs test/lint/build once, then playable fast-forwards. No pre-publish full-suite mandate; targeted checks only when needed. Sync with `tools/local/sync-lane.ps1` at new-task start. No mandatory GitHub PR for routine local iteration; GitHub remains backup / history / release (`backup/local-play` auto-pushes in the background after successful publish — agents do nothing extra). Cloud `playtest/live` + Live Host = fallback only — **not** for local iteration; update only when Spencer explicitly asks. Never reset `local/play` with unpublished work. Launcher: `tools/local/start-playable.ps1` (ports 5174/5175/5181/5182/5183).
 5. **One Project per game** — isolate knowledge, rules, and assets per title; shared assets only when explicitly reusable and license-noted.
 6. **No unrequested AI monitoring** — ordinary scripts (Vite, soft-pull) may run continuously; agents work when Spencer asks.
 

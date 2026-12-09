@@ -4,7 +4,7 @@ Preview-first ritual for SpencerPC. Scripts take explicit `-Playable` / `-From` 
 
 ## How Spencer uses this
 
-1. Double-click **Start Gladiator Arena** (or run `tools/local/start-playable.ps1`) — starts/reuses Vite on **5174/5175/5181/5182** and opens **one** tab (playable **5174**). Lane URLs are printed; use `-OpenLanes` if you want those tabs too.
+1. Double-click **Start Gladiator Arena** (or run `tools/local/start-playable.ps1`) — starts/reuses Vite on **5174/5175/5181/5182/5183** and opens **one** tab (playable **5174**). Lane URLs are printed; use `-OpenLanes` if you want those tabs too.
 2. Ask a lane chat for a change. Agent edits in that worktree; open the **lane** preview URL (HMR) when you want to test it.
 3. Iterate until happy. Say **publish** / **ship it** / approve to land into playable **5174**. Say **discard** to drop WIP in the lane (`git restore` / reset unpublished commits — agent helps).
 4. If publish is locked or fails: agent tells you once; playable stays safe; retry once when free.
@@ -17,6 +17,7 @@ Preview-first ritual for SpencerPC. Scripts take explicit `-Playable` / `-From` 
 | **5175** | Gameplay lane preview | `GAMEPLAY 5175 (preview)` |
 | **5181** | Cards lane preview | `CARDS 5181 (preview)` |
 | **5182** | UI lane preview | `UI 5182 (preview)` |
+| **5183** | Components lane preview | `COMPONENTS 5183 (preview)` |
 
 All bind **127.0.0.1** with **strictPort** (fail loudly if taken). Leave **5180** / **5200** / **5201+cloudflared** alone (other labs / Live Host).
 
@@ -32,7 +33,7 @@ All bind **127.0.0.1** with **strictPort** (fail loudly if taken). Leave **5180*
 
 ```powershell
 pwsh -File tools/local/bootstrap-canonical.ps1
-# → C:\GameDevelopment\Gladiator-Arena (playable) + ...\Gladiator-Arena-wt\{gameplay,cards,ui}
+# → C:\GameDevelopment\Gladiator-Arena (playable) + ...\Gladiator-Arena-wt\{gameplay,cards,ui,components}
 ```
 
 `setup-local-play.ps1` refuses a dirty playable, creates/reuses `local/play` without resetting unique commits, FF when behind, adds lane worktrees.
@@ -42,7 +43,7 @@ pwsh -File tools/local/bootstrap-canonical.ps1
 ```powershell
 pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\start-playable.ps1
 # Idempotent: skips ports already serving; opens playable 5174 only.
-# -OpenLanes → also open 5175/5181/5182
+# -OpenLanes → also open 5175/5181/5182/5183
 # -PlayableOnly → start/open 5174 only (no lane servers)
 # -NoBrowser → start servers; log would-open URLs without launching
 ```

@@ -7,7 +7,7 @@ param(
   [string]$WorktreeRoot = '',
   [string]$ExpectBranch = 'local/play',
   [string]$BaseRef = 'origin/playtest/live',
-  [string[]]$Lanes = @('gameplay', 'cards', 'ui')
+  [string[]]$Lanes = @('gameplay', 'cards', 'ui', 'components')
 )
 
 $ErrorActionPreference = 'Stop'
