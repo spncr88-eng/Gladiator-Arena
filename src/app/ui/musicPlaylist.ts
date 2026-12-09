@@ -32,7 +32,7 @@ export const MUSIC_TRACKS: MusicTrack[] = [
   },
 ]
 
-export const MUSIC_SETTINGS_KEY = 'gladiator-arena-music-v1'
+export const MUSIC_SETTINGS_KEY = 'gladiator-arena-music-v2'
 export const DEFAULT_MUSIC_VOLUME = 0.22
 
 export type MusicSettings = {
@@ -68,14 +68,14 @@ export function readMusicSettings(): MusicSettings {
   try {
     const saved = JSON.parse(localStorage.getItem(MUSIC_SETTINGS_KEY) ?? '{}') as Partial<MusicSettings>
     return {
-      enabled: saved.enabled !== false,
+      enabled: saved.enabled === true,
       volume:
         typeof saved.volume === 'number'
           ? Math.max(0, Math.min(1, saved.volume))
           : DEFAULT_MUSIC_VOLUME,
     }
   } catch {
-    return { enabled: true, volume: DEFAULT_MUSIC_VOLUME }
+    return { enabled: false, volume: DEFAULT_MUSIC_VOLUME }
   }
 }
 
