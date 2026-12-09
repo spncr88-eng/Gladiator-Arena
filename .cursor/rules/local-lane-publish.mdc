@@ -12,6 +12,7 @@ You edit a **specialty worktree**, not the playable checkout.
 | gameplay | `C:\GameDevelopment\Gladiator-Arena-wt\gameplay` | http://127.0.0.1:5175 |
 | cards | `C:\GameDevelopment\Gladiator-Arena-wt\cards` | http://127.0.0.1:5181 |
 | ui | `C:\GameDevelopment\Gladiator-Arena-wt\ui` | http://127.0.0.1:5182 |
+| components | `C:\GameDevelopment\Gladiator-Arena-wt\components` | http://127.0.0.1:5183 |
 
 Playable (approved combined): `C:\GameDevelopment\Gladiator-Arena` → http://127.0.0.1:5174
 
@@ -28,7 +29,7 @@ Clean tree → fast-forward/merge `local/play`. Dirty / unpublished WIP → scri
 ## Preview-first (default)
 
 1. Implement in this worktree.
-2. Ensure this lane’s Vite preview is up (Desktop **Start Gladiator Arena** starts all four servers but opens only playable 5174; or ask Spencer). HMR shows edits ASAP.
+2. Ensure this lane’s Vite preview is up (Desktop **Start Gladiator Arena** starts all five servers but opens only playable 5174; or ask Spencer). HMR shows edits ASAP.
 3. Tell Spencer the **lane preview URL** so he can open it on demand. Iterate freely.
 4. Targeted checks only when needed (esp. gameplay/rules): a focused test or typecheck for the touched area — **not** the full suite before every tweak.
 5. **Do not** auto-commit, auto-publish, or open GitHub PRs for local iteration.

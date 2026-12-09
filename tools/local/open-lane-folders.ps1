@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
   [string]$WorktreeRoot = 'C:\GameDevelopment\Gladiator-Arena-wt',
-  [string[]]$Lanes = @('gameplay', 'cards', 'ui'),
+  [string[]]$Lanes = @('gameplay', 'cards', 'ui', 'components'),
   [string]$LauncherLog = 'C:\GameDevelopment\launcher.log',
   [string]$ProfileRoot = 'C:\GameDevelopment\.cursor-lane-profiles',
   [int]$WindowWaitSeconds = 45,

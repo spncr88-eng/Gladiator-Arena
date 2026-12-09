@@ -29,7 +29,7 @@ Gladiator Arena is the **first consumer** of a gradually reusable toolkit. Do no
 ### Local workflows (portable)
 
 - Worktrees + `tools/local/publish-to-play` / `sync-lane` are **path-parameterized**.
-- **Preview-first:** lane Vite (5175/5181/5182) for experiments; playable 5174 only after Spencer approves publish.
+- **Preview-first:** lane Vite (5175/5181/5182/5183) for experiments; playable 5174 only after Spencer approves publish.
 - Publish flow: merge approved SHA into a **temporary integration worktree**, run test/lint/build once on the combined tip, then **fast-forward** playable. Conflicts and validation failures leave playable unchanged; lane work is preserved.
 - Never **reset** an existing `local/play` that holds unpublished commits (setup fast-forwards or preserves only).
 - Copy the ritual to a future game repo without rebuilding infrastructure.

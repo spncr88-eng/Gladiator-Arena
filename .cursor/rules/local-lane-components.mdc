@@ -1,0 +1,42 @@
+---
+description: Components lane scope — dice, cubes, tokens, tray pieces, 3D prop art (local specialty worktree)
+globs:
+  - src/app/dice/materials/**
+  - src/app/dice/geometry/**
+  - src/app/dice/symbols/**
+  - src/app/dice/CombatDie.tsx
+  - src/app/dice/DiceTrayContents.tsx
+  - src/app/dice/DiceTrayScene.tsx
+  - src/app/dice/trayFrame.ts
+  - src/app/scene/resourceCube*
+  - docs/LOCAL-DEV.md
+  - tools/local/**
+alwaysApply: false
+---
+
+# Local Components lane (SpencerPC)
+
+**Components** specialty (`lane/components-pilot`, `C:\GameDevelopment\Gladiator-Arena-wt\components`). Preview: http://127.0.0.1:5183
+
+## Own
+
+| Area | Paths |
+| --- | --- |
+| Dice 3D art | `src/app/dice/materials/**`, `geometry/**`, `symbols/**`, `CombatDie.tsx` (looks / meshes / face textures) |
+| Dice tray visuals | `DiceTrayContents.tsx`, `DiceTrayScene.tsx`, `trayFrame.ts` presentation |
+| Physical pieces | resource cubes / tokens / tray props / other tabletop 3D prop art as scoped |
+
+## Do not (without Spencer + owning lane)
+
+- `src/rules/**`, `src/data/**` (rules engine / balance)
+- Card art `public/approved/**` or card UI chrome
+- Arena / miniatures scene models (`src/app/scene/**` fighters, arena mats) unless a genuine tabletop-prop dependency
+- Dice roll / tray **behavior** wiring owned by Gameplay; audio drop sounds owned by UI
+
+Cross-lane: note Spencer or paste a prompt for the other lane — no registry.
+
+## Workflow
+
+Preview-first → Spencer tests on **5183** → publish only on explicit approve / “ship it” / “publish”. See `local-lane-publish.mdc`. Task start: `tools/local/sync-lane.ps1`.
+
+**Every change:** end by telling Spencer to test at http://127.0.0.1:5183/?setup=multiplayer
