@@ -8,11 +8,11 @@ param(
   [string]$UrlPath = '/?setup=multiplayer',
   [string]$LauncherLog = 'C:\GameDevelopment\launcher.log',
   # Deprecated compatibility: stale Desktop wrappers still pass -PreferredPort.
-  # Ports are fixed (5174/5175/5181/5182); value is ignored.
+  # Ports are fixed (5174/5175/5181/5182/5183); value is ignored.
   [int]$PreferredPort = 5174,
   [switch]$NoBrowser,
   [switch]$PlayableOnly,
-  # Also open lane preview tabs (5175/5181/5182) after playable.
+  # Also open lane preview tabs (5175/5181/5182/5183) after playable.
   [switch]$OpenLanes
 )
 
@@ -23,6 +23,7 @@ $Previews = @(
   [pscustomobject]@{ Name = 'gameplay'; Path = (Join-Path $WorktreeRoot 'gameplay'); Port = 5175; Label = 'GAMEPLAY 5175 (preview)'; UrlPath = $UrlPath }
   [pscustomobject]@{ Name = 'cards'; Path = (Join-Path $WorktreeRoot 'cards'); Port = 5181; Label = 'CARDS 5181 (preview)'; UrlPath = $UrlPath }
   [pscustomobject]@{ Name = 'ui'; Path = (Join-Path $WorktreeRoot 'ui'); Port = 5182; Label = 'UI 5182 (preview)'; UrlPath = $UrlPath }
+  [pscustomobject]@{ Name = 'components'; Path = (Join-Path $WorktreeRoot 'components'); Port = 5183; Label = 'COMPONENTS 5183 (preview)'; UrlPath = $UrlPath }
 )
 
 function Write-LauncherLog([string]$Message) {
