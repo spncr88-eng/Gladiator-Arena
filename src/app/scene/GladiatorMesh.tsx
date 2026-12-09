@@ -1,4 +1,4 @@
-import { memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
@@ -37,6 +37,8 @@ type Props = {
   /** Extra yaw in radians (playtest rotate). */
   yawOffset: number
   miniature?: MiniatureId
+  /** Gameplay overlay. Parented here so it follows a drag, not only the hex. */
+  emblem?: ReactNode
 }
 
 
@@ -142,7 +144,7 @@ const typing = (target: EventTarget | null) => target instanceof HTMLElement && 
 
 export function GladiatorMesh({
   gladiator, allowDrag = true, selected, onSelect, onHover, onPlace,
-  worldPosition, motion, faceWorld, yawOffset, miniature,
+  worldPosition, motion, faceWorld, yawOffset, miniature, emblem,
 }: Props) {
   const group = useRef<THREE.Group>(null)
   const shadow = useRef<THREE.Group>(null)
@@ -345,6 +347,7 @@ export function GladiatorMesh({
           <GladiatorModel url={modelUrl} opacity={opacity} />
         </Suspense>
       </group>
+      {emblem}
       {!gladiator.defeated && <>
         <group ref={shadow}>
           <ContactShadows position={[0, 0.001, 0]} opacity={0.78} scale={1.15} blur={0.85}

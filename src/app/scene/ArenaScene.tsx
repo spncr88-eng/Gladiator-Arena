@@ -21,6 +21,8 @@ import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
 import { TabletopMotion, type TablePositions } from './tabletopMotion'
 import { GladiatorMesh } from './GladiatorMesh'
+import { TacticEmblem } from './TacticEmblem'
+import { SAMPLE_TACTIC_EMBLEMS } from './sampleTacticEmblems'
 import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius } from './gladiatorModels'
 import type { ArenaMiniatures } from './ArenaMiniaturePicker'
 import type { CardPreview } from './playerBoardLab/LabScene'
@@ -265,10 +267,18 @@ export function ArenaScene({
         />
       </Suspense>
       <Suspense fallback={null}><ArenaTerrain unlit={stoneUnlit} /></Suspense>
-      {state.gladiators.map((g) => (
+      {state.gladiators.map((g) => {
+        const sample =
+          state.phase === 'deployment' || state.phase === 'chooseTactic'
+            ? undefined
+            : SAMPLE_TACTIC_EMBLEMS.find((emblem) => emblem.gladiatorId === g.id)
+        return (
         <GladiatorMesh
           key={g.id}
           gladiator={g}
+          emblem={
+            sample && !g.defeated ? <TacticEmblem emblem={sample} team={g.team} /> : null
+          }
           miniature={miniatures?.[g.team]}
           selected={state.selectedId === g.id}
           onSelect={onSelect}
@@ -286,7 +296,8 @@ export function ArenaScene({
           faceWorld={automated ? faceById.get(g.id) ?? null : null}
           yawOffset={yawOffsets[g.id] ?? 0}
         />
-      ))}
+        )
+      })}
       {/* No Suspense here — CharacterMats isolates per-board shell Suspense so one
           mat cannot blank the others, and card sheets never remount limestone boards. */}
       <CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/>
