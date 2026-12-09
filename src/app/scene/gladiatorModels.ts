@@ -31,6 +31,13 @@ export const miniatureBaseRadius = (url: string) => BASE_RADII[url] ?? 0.4
 const LEGACY_MODELS = {
   A: '/models/gladiators/axe/hero.glb',
   B: GLADIATOR_MODELS.varro,
+  C: GLADIATOR_MODELS.livia,
+  D: GLADIATOR_MODELS.brutus,
+  E: GLADIATOR_MODELS.talon,
+  F: GLADIATOR_MODELS.titus,
+  G: GLADIATOR_MODELS.decimus,
+  H: GLADIATOR_MODELS.varro,
+  I: GLADIATOR_MODELS.felix,
 } as const
 
 /** Only the two original sculpts need the historical concave-base contact heuristic. */

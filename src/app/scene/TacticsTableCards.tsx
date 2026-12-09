@@ -135,35 +135,63 @@ export function TacticsTableCards({
     setRestingId(null)
   }, [localPlayer])
 
-  // Fresh enter into choose-tactic (including Jump to → Initiation) clears a prior lock.
+  const seat = state ? playerGladiator(state, localPlayer) : null
+  const seatNeedsTactic = Boolean(choosing && seat && !seat.tacticId)
+  const everyoneLocked = Boolean(
+    state &&
+      state.gladiators.some((g) => !g.defeated) &&
+      state.gladiators.every((g) => g.defeated || g.tacticId),
+  )
+  // Once both tactics are locked, the fan is done. Later phases keep it closed.
+  const handRetired =
+    everyoneLocked ||
+    state?.phase === 'initiative' ||
+    state?.phase === 'chooseOrder' ||
+    state?.phase === 'activation' ||
+    state?.phase === 'betweenRound' ||
+    state?.phase === 'matchOver'
+
+  // Fresh enter into choose-tactic (including Jump to → Initiation) clears every seat.
   const prevPhase = useRef(state?.phase)
   useEffect(() => {
     const prev = prevPhase.current
     prevPhase.current = state?.phase
     if (state?.phase !== 'chooseTactic' || prev === 'chooseTactic') return
-    setPlayed((p) => ({ ...p, [localPlayer]: null }))
-    setWorldDrops((w) => {
-      if (!(localPlayer in w)) return w
-      const next = { ...w }
-      delete next[localPlayer]
-      return next
-    })
-    setLocations((locs) => {
-      if (!(localPlayer in locs)) return locs
-      const next = { ...locs }
-      delete next[localPlayer]
-      return next
-    })
+    setPlayed({ A: null, B: null, C: null, D: null })
+    setWorldDrops(() => ({}))
+    setLocations(() => ({}))
     setSelectedId(null)
     setRestingId(null)
-  }, [state?.phase, localPlayer, setPlayed, setWorldDrops, setLocations])
+  }, [state?.phase, setPlayed, setWorldDrops, setLocations])
 
-  // After deployment → deal the full initiation hand and open choose UI.
+  // The open hand follows the clicked color. A previous Ready on this seat must not
+  // hide the cards once the match asks that gladiator to choose again.
   useEffect(() => {
+    if (handRetired) {
+      setOpen(false)
+      setSelectedId(null)
+      setRestingId(null)
+      return
+    }
     if (!choosing) return
-    if (played[localPlayer]) {
+    if (!seatNeedsTactic) {
       setOpen(false)
       return
+    }
+    if (played[localPlayer]) {
+      setPlayed((p) => (p[localPlayer] ? { ...p, [localPlayer]: null } : p))
+      setWorldDrops((w) => {
+        if (!(localPlayer in w)) return w
+        const next = { ...w }
+        delete next[localPlayer]
+        return next
+      })
+      setLocations((locs) => {
+        if (!(localPlayer in locs)) return locs
+        const next = { ...locs }
+        delete next[localPlayer]
+        return next
+      })
     }
     setHands((h) => {
       if (h[localPlayer].length === TACTICS.length) return h
@@ -172,9 +200,7 @@ export function TacticsTableCards({
       return collectTactic(h, localPlayer, localPlayer, first)
     })
     setOpen(true)
-    setSelectedId(null)
-    setRestingId(null)
-  }, [choosing, localPlayer, played, setHands])
+  }, [handRetired, choosing, seatNeedsTactic, localPlayer, played, setHands, setPlayed, setWorldDrops, setLocations])
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -228,7 +254,7 @@ export function TacticsTableCards({
   }
 
   const lockInTactic = () => {
-    if (!choosing || !state || !selectedId || played[localPlayer]) return
+    if (!choosing || !state || !selectedId || !seatNeedsTactic) return
     const gladiator = playerGladiator(state, localPlayer)
     if (!gladiator) return
     const drop = tacticDropWorld(state, gladiator.id)
@@ -457,7 +483,7 @@ export function TacticsTableCards({
         />
       )}
 
-      <Html
+      {!handRetired && <Html
         portal={{ current: document.body }}
         calculatePosition={() => [0, 0]}
         wrapperClass="tactics-overlay-root"
@@ -601,7 +627,7 @@ export function TacticsTableCards({
             </div>
           )}
         </>
-      </Html>
+      </Html>}
     </>
   )
 }

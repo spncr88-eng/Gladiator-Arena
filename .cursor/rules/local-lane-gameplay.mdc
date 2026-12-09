@@ -21,6 +21,7 @@ alwaysApply: false
 | Rules engine | `src/rules/**` (keep pure — no React/Three) |
 | Game data | `src/data/**` (coordinate `ARENA_CONFIG` size/spawns if visual impact) |
 | Functional HUD / dice behavior | dice tray behavior, playtest controls, game-state wiring in `src/app/ui/**` / `src/app/dice/**` as needed for rules |
+| Board hex overlays | `src/app/scene/hexOverlays.ts` + `hexOverlayTokens.ts` — deploy zones, move paths, attack ticks, floor aura. Do not invent new hex glow. [`docs/hex-overlay-conventions.md`](docs/hex-overlay-conventions.md) |
 
 ## Do not (without Spencer + owning lane)
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEPLOYMENT_ZONE } from '../data'
+import { DEPLOYMENT_ZONE, TEAM_IDS } from '../data'
 import { applyIntent } from './intents'
 import {
   canConfirmDeployment,
@@ -38,6 +38,27 @@ describe('deployment zones', () => {
     expect(isDeploymentHex('A', { q: 0, r: -4 })).toBe(false)
     expect(isDeploymentHex('A', { q: 0, r: 0 })).toBe(false)
   })
+
+  it('gives any color pair the same full west and east gates as red vs blue', () => {
+    const keys = (hexes: { q: number; r: number }[]) =>
+      hexes.map((h) => `${h.q},${h.r}`).sort()
+    const west = keys(deploymentHexes('A'))
+    const east = keys(deploymentHexes('B'))
+    expect(west.length).toBe(11)
+    expect(east.length).toBe(11)
+
+    expect(keys(deploymentHexes('C', undefined, undefined, ['C', 'D']))).toEqual(west)
+    expect(keys(deploymentHexes('D', undefined, undefined, ['C', 'D']))).toEqual(east)
+
+    expect(keys(deploymentHexes('A', undefined, undefined, ['A', 'E']))).toEqual(west)
+    expect(keys(deploymentHexes('E', undefined, undefined, ['A', 'E']))).toEqual(east)
+
+    for (const [index, team] of TEAM_IDS.entries()) {
+      expect(keys(deploymentHexes(team, undefined, undefined, TEAM_IDS))).toEqual(
+        index % 2 === 0 ? west : east,
+      )
+    }
+  })
 })
 
 describe('deployment phase intents', () => {
@@ -66,17 +87,29 @@ describe('deployment phase intents', () => {
     state = must(applyIntent(state, { type: 'confirmDeployment', team: 'A' }, rng))
     expect(state.deploymentConfirmed).toContain('A')
     expect(state.phase).toBe('deployment')
-    expect(
-      deploymentHighlights(state).every((h) => h.color === DEPLOYMENT_ZONE.colors.B),
-    ).toBe(true)
+    const colors = new Set(deploymentHighlights(state).map((h) => h.color))
+    expect(colors.has(DEPLOYMENT_ZONE.colors.A)).toBe(false)
+    expect(colors.has(DEPLOYMENT_ZONE.colors.B)).toBe(true)
 
     const zoneB = legalDeploymentHexes(state, b.id)
     state = must(
       applyIntent(state, { type: 'place', gladiatorId: b.id, to: zoneB[0]! }, rng),
     )
     state = must(applyIntent(state, { type: 'confirmDeployment', team: 'B' }, rng))
+    expect(state.phase).toBe('deployment')
+
+    for (const fighter of state.gladiators) {
+      if (state.deploymentConfirmed.includes(fighter.team)) continue
+      if (!canConfirmDeployment(state, fighter.team)) {
+        const zone = legalDeploymentHexes(state, fighter.id)
+        state = must(
+          applyIntent(state, { type: 'place', gladiatorId: fighter.id, to: zone[0]! }, rng),
+        )
+      }
+      state = must(applyIntent(state, { type: 'confirmDeployment', team: fighter.team }, rng))
+    }
     expect(state.phase).toBe('chooseTactic')
-    expect(state.deploymentConfirmed).toEqual(['A', 'B'])
+    expect(state.deploymentConfirmed).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'])
     expect(deploymentHighlights(state)).toEqual([])
   })
 

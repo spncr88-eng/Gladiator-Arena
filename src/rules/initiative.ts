@@ -1,4 +1,4 @@
-import { tacticTitle, tacticValue, type TeamId } from '../data'
+import { TEAM_IDS, tacticTitle, tacticValue, type TeamId } from '../data'
 import type { GameState, InitiativeRoll } from './types'
 
 function teamValues(rolls: InitiativeRoll[], team: TeamId): number[] {
@@ -57,8 +57,29 @@ export function resolveTacticInitiative(
   return { ok: true, rolls, winner: cmp > 0 ? 'A' : 'B' }
 }
 
+const TEAM_RING: readonly TeamId[] = TEAM_IDS
+
+/** Teams in activation order, starting with `first`. */
+export function teamsInOrder(first: TeamId): TeamId[] {
+  const start = Math.max(0, TEAM_RING.indexOf(first))
+  return [...TEAM_RING.slice(start), ...TEAM_RING.slice(0, start)]
+}
+
+/** The paired side for the act-first / act-second choice. */
+const OPPOSITE: Record<TeamId, TeamId> = {
+  A: 'B',
+  B: 'A',
+  C: 'D',
+  D: 'C',
+  E: 'F',
+  F: 'E',
+  G: 'H',
+  H: 'G',
+  I: 'A',
+}
+
 export function otherTeam(team: TeamId): TeamId {
-  return team === 'A' ? 'B' : 'A'
+  return OPPOSITE[team]
 }
 
 export function formatTacticInitiative(roll: InitiativeRoll, name: string): string {

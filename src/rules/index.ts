@@ -11,6 +11,8 @@ export type {
   DiceTrayEvent,
 } from './types'
 export {
+  clampPlayerCount,
+  rosterForMatch,
   createInitialState,
   createDeploymentState,
   createChooseTacticState,
@@ -20,7 +22,10 @@ export {
 } from './state'
 export {
   deploymentHexes,
+  deploymentSide,
   isDeploymentHex,
+  seatedTeams,
+  standardGateHexes,
   legalDeploymentHexes,
   canConfirmDeployment,
   deploymentHighlights,
@@ -29,7 +34,7 @@ export {
   teamGladiatorsInZone,
   allDeploymentsConfirmed,
 } from './deployment'
-export { legalMoves, movementAllowance, isLegalMove } from './movement'
+export { legalMoves, movePath, movePreviewPath, movementAllowance, isLegalMove } from './movement'
 export { applyIntent, type Intent, type IntentResult } from './intents'
 export {
   hexKey,

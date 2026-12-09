@@ -4,6 +4,7 @@ import {
   GLADIATOR_DEFS,
   HEALTH_DEFAULTS,
   STAMINA_CONFIG,
+  type TeamId,
 } from '../data'
 import { legalDeploymentHexes } from './deployment'
 import { applyIntent } from './intents'
@@ -12,9 +13,33 @@ import type { GameState, GladiatorId, GladiatorState } from './types'
 
 const DEFAULT_SEED = 42
 
+/** How many fighters a fresh table seats. The menu allows 2 through the full roster. */
+export function clampPlayerCount(count?: number): number {
+  const max = GLADIATOR_DEFS.length
+  if (count == null || !Number.isInteger(count)) return max
+  return Math.min(max, Math.max(2, count))
+}
+
+/** Roster defs for a count and/or an explicit color list (roster order). */
+export function rosterForMatch(
+  playerCount?: number,
+  teams?: readonly TeamId[],
+): (typeof GLADIATOR_DEFS)[number][] {
+  if (teams && teams.length > 0) {
+    const wanted = new Set(teams)
+    const defs = GLADIATOR_DEFS.filter((def) => wanted.has(def.team))
+    if (defs.length >= 2) return [...defs]
+  }
+  return GLADIATOR_DEFS.slice(0, clampPlayerCount(playerCount))
+}
+
 /** Create initial match state from data defs (free tabletop placement). */
-export function createInitialState(): GameState {
-  const gladiators: GladiatorState[] = GLADIATOR_DEFS.map((def) => {
+export function createInitialState(
+  playerCount?: number,
+  teams?: readonly TeamId[],
+): GameState {
+  const roster = rosterForMatch(playerCount, teams)
+  const gladiators: GladiatorState[] = roster.map((def) => {
     const spawn = ARENA_CONFIG.spawns[def.id as keyof typeof ARENA_CONFIG.spawns]
     if (!spawn) {
       throw new Error(`Missing spawn for gladiator ${def.id}`)
@@ -71,8 +96,10 @@ export function createInitialState(): GameState {
 /** Start a fresh pre-combat deployment (test control / match start). */
 export function createDeploymentState(
   playtest?: GameState['playtest'],
+  playerCount?: number,
+  teams?: readonly TeamId[],
 ): GameState {
-  const base = createInitialState()
+  const base = createInitialState(playerCount, teams)
   return {
     ...base,
     phase: 'deployment',
@@ -94,9 +121,11 @@ export function createDeploymentState(
  */
 export function createChooseTacticState(
   playtest?: GameState['playtest'],
+  playerCount?: number,
+  teams?: readonly TeamId[],
 ): GameState {
   const rng = createMatchRng()
-  let state = createDeploymentState(playtest)
+  let state = createDeploymentState(playtest, playerCount, teams)
   for (const g of state.gladiators.filter((fighter) => !fighter.defeated)) {
     const hexes = legalDeploymentHexes(state, g.id)
     const pick =
@@ -109,13 +138,13 @@ export function createChooseTacticState(
     )
     if (result.ok) state = result.state
   }
-  const teams = [
+  const confirmed = [
     ...new Set(state.gladiators.filter((g) => !g.defeated).map((g) => g.team)),
   ]
   return {
     ...state,
     phase: 'chooseTactic',
-    deploymentConfirmed: teams,
+    deploymentConfirmed: confirmed,
     selectedId: null,
     log: [
       {

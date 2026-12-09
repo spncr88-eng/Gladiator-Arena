@@ -1,15 +1,23 @@
 import {useSharedState} from './multiplayer/client'
-import { playerGladiator } from './scene/tacticPlacement'
+import { colorForTeam, playerGladiator, teamForPlayer } from './scene/tacticPlacement'
 import { PLAYER_COLORS, playerForColor, type PlayerColor } from './scene/tabletopEquipment'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
-import { applyPlayIntent, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
+import { applyPlayIntent, chooseActivationOrder, lockInitiationTactic, moveActiveGladiator, passActivation, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
 import type { TablePositions } from './scene/tabletopMotion'
 import { placeMiniature } from './scene/freePlacement'
 import { useProgress } from '@react-three/drei'
-import { type GoldDistributionId, type HexCoord, type RedDistributionId } from '../data'
 import {
-  applyIntent,
+  TEAM_COLOR_NAMES,
+  TEAM_COLORS,
+  TEAM_IDS,
+  type GoldDistributionId,
+  type HexCoord,
+  type RedDistributionId,
+  type TeamId,
+} from '../data'
+import {
+  clampPlayerCount,
   createChooseTacticState,
   createDeploymentState,
   createInitialState,
@@ -19,6 +27,68 @@ import {
   type Rng,
 } from '../rules'
 import { PhaseTestMenu } from './ui/PhaseTestMenu'
+
+const PLAYER_COUNT_KEY = 'arena-player-count-v1'
+const MATCH_TEAMS_KEY = 'arena-match-teams-v1'
+
+function readPlayerCount(): number {
+  try {
+    const raw = localStorage.getItem(PLAYER_COUNT_KEY)
+    if (raw == null || raw === '') return clampPlayerCount()
+    const count = Number(raw)
+    return Number.isInteger(count) ? clampPlayerCount(count) : clampPlayerCount()
+  } catch {
+    return clampPlayerCount()
+  }
+}
+
+function rememberPlayerCount(count: number) {
+  try { localStorage.setItem(PLAYER_COUNT_KEY, String(clampPlayerCount(count))) } catch { /* session still updates */ }
+}
+
+function orderedTeams(selected: readonly TeamId[]): TeamId[] {
+  return TEAM_IDS.filter((team) => selected.includes(team))
+}
+
+function readMatchTeams(): TeamId[] {
+  try {
+    const raw = localStorage.getItem(MATCH_TEAMS_KEY)
+    if (raw != null && raw !== '') {
+      const parsed: unknown = JSON.parse(raw)
+      if (Array.isArray(parsed)) {
+        const teams = orderedTeams(parsed.filter((value): value is TeamId =>
+          TEAM_IDS.includes(value as TeamId),
+        ))
+        if (teams.length >= 2) return teams
+      }
+    }
+  } catch { /* fall through to player count */ }
+  return TEAM_IDS.slice(0, readPlayerCount())
+}
+
+function rememberMatchTeams(teams: readonly TeamId[]): TeamId[] {
+  const seated = orderedTeams(teams)
+  const next = seated.length >= 2 ? seated : TEAM_IDS.slice(0, 2)
+  rememberPlayerCount(next.length)
+  try { localStorage.setItem(MATCH_TEAMS_KEY, JSON.stringify(next)) } catch { /* session still updates */ }
+  return next
+}
+
+function matchForTeams(teams: readonly TeamId[], playtest?: GameState['playtest']): GameState {
+  const seated = rememberMatchTeams(teams)
+  const params = new URLSearchParams(window.location.search)
+  if (
+    params.get('initiation') === '1' ||
+    params.get('test') === 'initiation' ||
+    params.get('test') === 'chooseTactic'
+  ) {
+    return createChooseTacticState(playtest, seated.length, seated)
+  }
+  if (params.get('deployment') === '1' || params.get('test') === 'deployment') {
+    return createDeploymentState(playtest, seated.length, seated)
+  }
+  return createInitialState(seated.length, seated)
+}
 import { HideMenuButton } from './ui/menuChrome'
 import { useMenuChrome } from './ui/menuChromeContext'
 import {
@@ -27,6 +97,7 @@ import {
 } from './ui/sideColChrome'
 import { useSideColChrome } from './ui/sideColChromeContext'
 import { ArenaScene } from './scene/ArenaScene'
+import type { TargetMarkColor } from './scene/AttackTargetMarks'
 import { ArenaMiniaturePicker, type ArenaMiniatures } from './scene/ArenaMiniaturePicker'
 import { miniatureId } from './scene/gladiatorModels'
 import type { CardPreview } from './scene/playerBoardLab/LabScene'
@@ -55,6 +126,83 @@ function LoadingStatus() {
   const { active, progress, item, errors } = useProgress()
   return active || errors.length ? <p role="status" style={{position:'absolute',left:16,bottom:16,zIndex:2,background:'#211e18',padding:12,color:'#ead5a7'}}>Loading tabletop {Math.round(progress)}% · {item.split('/').pop()}{errors.length ? ` · ${errors.join(', ')}` : ''}</p> : null
 }
+function fighterOnTeam(state: GameState, team: GameState['gladiators'][number]['team']) {
+  return state.gladiators.find((g) => g.team === team && !g.defeated) ?? null
+}
+
+function OrderChoiceBanner({
+  state,
+  color,
+  onChoose,
+}: {
+  state: GameState
+  color: PlayerColor
+  onChoose: (actFirst: boolean) => void
+}) {
+  const winner = state.initiativeWinner
+  if (!winner) return null
+  const fighter = fighterOnTeam(state, winner)
+  const mine = teamForPlayer(playerForColor(color)) === winner
+  const name = fighter?.name ?? `Team ${winner}`
+  return (
+    <div className="match-setup-banner match-setup-banner--actions" role="status">
+      <p>
+        {mine
+          ? `${name} won initiative. Choose to act first or second. Turns then alternate.`
+          : `${name} won initiative. Click ${name} to choose first or second.`}
+      </p>
+      {mine && (
+        <div>
+          <button type="button" onClick={() => onChoose(true)}>Act first</button>
+          <button type="button" onClick={() => onChoose(false)}>Act second</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TurnBanner({
+  state,
+  color,
+  onEndTurn,
+}: {
+  state: GameState
+  color: PlayerColor
+  onEndTurn: () => void
+}) {
+  const active = state.gladiators.find((g) => g.id === state.activeGladiatorId)
+  const side = state.actingTeam ? fighterOnTeam(state, state.actingTeam) : null
+  const name = active?.name ?? side?.name
+  if (!name || !state.actingTeam) return null
+  const mine = teamForPlayer(playerForColor(color)) === state.actingTeam
+  return (
+    <div className="match-setup-banner match-setup-banner--actions" role="status">
+      <p>
+        {mine
+          ? `${name}'s turn. End it and the other side goes next.`
+          : `Click ${name} — it's their turn.`}
+      </p>
+      {mine && (
+        <button type="button" onClick={onEndTurn}>End turn</button>
+      )}
+    </div>
+  )
+}
+
+function initiationBanner(state: GameState, color: PlayerColor): string {
+  const waiting = state.gladiators.filter((g) => !g.defeated && !g.tacticId)
+  const mine = playerGladiator(state, playerForColor(color))
+  if (mine && !mine.tacticId) {
+    const other = waiting.find((g) => g.id !== mine.id)
+    return other
+      ? `Choose ${mine.name}'s tactic and press Ready. Then click ${other.name} to choose theirs.`
+      : `Choose ${mine.name}'s tactic and press Ready.`
+  }
+  const next = waiting[0]
+  if (!next) return 'Both tactics are locked.'
+  return `${mine?.name ?? 'This side'} is ready. Click ${next.name} to choose their tactic.`
+}
+
 export default function App() {
   const { collapsed } = useMenuChrome()
   const { collapsed: sideColCollapsed } = useSideColChrome()
@@ -64,7 +212,17 @@ export default function App() {
     let saved: Partial<ArenaMiniatures> = {}
     try { saved = JSON.parse(localStorage.getItem('arena-miniatures-v1') ?? '{}') ?? {} } catch { /* use defaults */ }
     const query = new URLSearchParams(window.location.search)
-    return { A: miniatureId(query.get('miniatureA') ?? '') ?? miniatureId(String(saved.A ?? '')) ?? 'felix', B: miniatureId(query.get('miniatureB') ?? '') ?? miniatureId(String(saved.B ?? '')) ?? 'cassius' }
+    return {
+      A: miniatureId(query.get('miniatureA') ?? '') ?? miniatureId(String(saved.A ?? '')) ?? 'felix',
+      B: miniatureId(query.get('miniatureB') ?? '') ?? miniatureId(String(saved.B ?? '')) ?? 'cassius',
+      C: miniatureId(query.get('miniatureC') ?? '') ?? miniatureId(String(saved.C ?? '')) ?? 'livia',
+      D: miniatureId(query.get('miniatureD') ?? '') ?? miniatureId(String(saved.D ?? '')) ?? 'brutus',
+      E: miniatureId(query.get('miniatureE') ?? '') ?? miniatureId(String(saved.E ?? '')) ?? 'talon',
+      F: miniatureId(query.get('miniatureF') ?? '') ?? miniatureId(String(saved.F ?? '')) ?? 'titus',
+      G: miniatureId(query.get('miniatureG') ?? '') ?? miniatureId(String(saved.G ?? '')) ?? 'decimus',
+      H: miniatureId(query.get('miniatureH') ?? '') ?? miniatureId(String(saved.H ?? '')) ?? 'varro',
+      I: miniatureId(query.get('miniatureI') ?? '') ?? miniatureId(String(saved.I ?? '')) ?? 'felix',
+    }
   })
   const chooseMiniatures = (value: ArenaMiniatures) => {
     setMiniatures(value)
@@ -81,23 +239,26 @@ export default function App() {
     try { localStorage.setItem('arena-character-sheets-v1', JSON.stringify(next)) } catch { /* keep session */ }
   }
   const [toolsOpen, setToolsOpen] = useState(false)
+  const [targetMarkColor, setTargetMarkColor] = useState<TargetMarkColor>('white')
+  const [showAllColors, setShowAllColors] = useState(false)
   const [playerColor,setPlayerColor]=useState<PlayerColor>(()=>{try{return PLAYER_COLORS[playerForColor(localStorage.getItem('arena-player-color-v1')??'green')]}catch{return 'green'}})
   const chooseColor=(color:PlayerColor)=>{setPlayerColor(color);try{localStorage.setItem('arena-player-color-v1',color)}catch{/* Keep session selection. */}}
   const [mode, setMode] = useSharedState<PlayMode>('mode','board')
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useSharedState<GameState>('game',() => {
+    const seated = readMatchTeams()
     const params = new URLSearchParams(window.location.search)
     if (
       params.get('initiation') === '1' ||
       params.get('test') === 'initiation' ||
       params.get('test') === 'chooseTactic'
     ) {
-      return createChooseTacticState()
+      return createChooseTacticState(undefined, seated.length, seated)
     }
     if (params.get('deployment') === '1' || params.get('test') === 'deployment') {
-      return createDeploymentState()
+      return createDeploymentState(undefined, seated.length, seated)
     }
-    return createInitialState()
+    return createInitialState(seated.length, seated)
   })
   /** Board-mode selection stays local so grabbing a miniature does not POST the full game cell. */
   const [boardSelectedId, setBoardSelectedId] = useState<string | null>(null)
@@ -123,9 +284,12 @@ export default function App() {
   }, [mode])
 
   const onSelect = useCallback((id: string) => {
+    const gladiator = state.gladiators.find((g) => g.id === id)
+    const seat = gladiator && !gladiator.defeated ? colorForTeam(gladiator.team) : null
+    if (seat) chooseColor(seat)
     if (mode === 'board') { setBoardSelectedId(id); return }
     setState(s => s.selectedId === id ? s : { ...s, selectedId: id })
-  }, [mode])
+  }, [mode, state.gladiators])
   const onClearSelection = useCallback(() => {
     if (mode === 'board') { setBoardSelectedId(null); return }
     dispatch({ type: 'select', id: null })
@@ -169,14 +333,28 @@ export default function App() {
   )
 
   const onPlace = useCallback((id: string, hex: HexCoord) => {
-    dispatch({ type: mode === 'board' ? 'place' : 'move', gladiatorId: id, to: hex })
-  }, [dispatch, mode])
+    setState((s) => {
+      // Deployment is a drag-or-click placement, including while automated combat is on.
+      const intentType = mode === 'board' || s.phase === 'deployment' ? 'place' : 'move'
+      const result = applyPlayIntent(s, mode, { type: intentType, gladiatorId: id, to: hex }, rngRef.current)
+      if (!result.ok) return s
+      if (intentType !== 'move') return result.state
+      return {
+        ...result.state,
+        gladiators: result.state.gladiators.map((g) =>
+          g.id === id ? { ...g, tabletopPosition: undefined } : g,
+        ),
+      }
+    })
+  }, [mode])
 
   const onFreePlace = useCallback((id: string, position: { x: number; z: number }, resolved?: TablePositions) => {
-    if (mode !== 'board') return
     // Free drag always uses tabletop placement — including during deployment —
     // so pieces can leave the gate zone or the arena. Ready still requires zone hexes.
-    setState((s) => placeMiniature(s, id, position, resolved))
+    setState((s) => {
+      if (mode !== 'board' && s.phase !== 'deployment') return s
+      return placeMiniature(s, id, position, resolved)
+    })
   }, [mode])
 
   useEffect(() => {
@@ -205,7 +383,9 @@ export default function App() {
   const cancelAction = useCallback(() => { setInspectCard(null); onClearSelection() }, [onClearSelection])
 
   const tableState = { ...viewState, gladiators: viewState.gladiators.map(g => {
-    const sheet = characterSheet(liveSheets[g.team])
+    const settings = g.team === 'A' || g.team === 'B' || g.team === 'C' || g.team === 'D' ? liveSheets[g.team] : undefined
+    if (!settings) return g
+    const sheet = characterSheet(settings)
     return { ...g, name: sheet.character.title, stamina: sheet.stamina.current, staminaMax: sheet.stamina.max }
   }) }
   const selected = getSelectedGladiator(mode === 'board' ? tableState : viewState)
@@ -218,7 +398,7 @@ export default function App() {
       <header id="match-menu" className={collapsed ? 'top-bar menu-chrome-collapsed' : 'top-bar'} hidden={collapsed}>
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
-          {mode === 'board' ? `Board game · Playing as ${playerColor[0].toUpperCase()+playerColor.slice(1)}` : 'Automated · Experimental rules'}
+          {`${mode === 'board' ? 'Board game' : 'Automated'} · Playing as ${playerColor[0].toUpperCase()+playerColor.slice(1)}`}
         </p>
         <PhaseTestMenu
           active={
@@ -232,10 +412,11 @@ export default function App() {
             const playtest = state.playtest
             rngRef.current = createMatchRng(Date.now() % 1_000_000)
             setBoardSelectedId(null)
+            const seated = readMatchTeams()
             setState(
               phase === 'deployment'
-                ? createDeploymentState(playtest)
-                : createChooseTacticState(playtest),
+                ? createDeploymentState(playtest, seated.length, seated)
+                : createChooseTacticState(playtest, seated.length, seated),
             )
             // Keep the URL in sync so a refresh lands on the same jump target.
             const params = new URLSearchParams(location.search)
@@ -252,6 +433,51 @@ export default function App() {
           }}
         />
         <div className="header-actions">
+          <label style={{display:'flex',alignItems:'center',gap:6}}>Players
+            <select aria-label="Players" value={state.gladiators.length} onChange={(event) => {
+              const count = clampPlayerCount(Number(event.target.value))
+              const seated = TEAM_IDS.slice(0, count)
+              setBoardSelectedId(null)
+              rngRef.current = createMatchRng(Date.now() % 1_000_000)
+              setState((current) => {
+                const next = matchForTeams(seated, current.playtest)
+                return mode === 'automated' && next.phase === 'table' ? { ...next, phase: 'initiative' } : next
+              })
+            }}>
+              {Array.from({ length: 8 }, (_, index) => index + 2).map((count) => (
+                <option key={count} value={count}>{count}</option>
+              ))}
+            </select>
+          </label>
+          <div className="match-colors" role="group" aria-label="Match colors">
+            {TEAM_IDS.map((team) => {
+              const seated = state.gladiators.some((g) => g.team === team)
+              return (
+                <button
+                  key={team}
+                  type="button"
+                  className="match-color-swatch"
+                  aria-label={TEAM_COLOR_NAMES[team]}
+                  aria-pressed={seated}
+                  title={TEAM_COLOR_NAMES[team]}
+                  style={{ background: TEAM_COLORS[team] }}
+                  onClick={() => {
+                    const current = state.gladiators.map((g) => g.team)
+                    const next = seated
+                      ? current.filter((id) => id !== team)
+                      : [...current, team]
+                    if (orderedTeams(next).length < 2) return
+                    setBoardSelectedId(null)
+                    rngRef.current = createMatchRng(Date.now() % 1_000_000)
+                    setState((game) => {
+                      const match = matchForTeams(next, game.playtest)
+                      return mode === 'automated' && match.phase === 'table' ? { ...match, phase: 'initiative' } : match
+                    })
+                  }}
+                />
+              )
+            })}
+          </div>
           <label style={{display:'flex',alignItems:'center',gap:6}}>Your color
             <select aria-label="Your color" value={playerColor} onChange={e=>chooseColor(e.target.value as PlayerColor)}>
               {Object.values(PLAYER_COLORS).map(color=><option key={color} value={color}>{color[0].toUpperCase()+color.slice(1)}</option>)}
@@ -276,7 +502,8 @@ export default function App() {
             onClick={() => {
               const playtest = state.playtest
               rngRef.current = createMatchRng(Date.now() % 1_000_000)
-              setState({ ...createInitialState(), phase: mode === 'automated' ? 'initiative' : 'table', playtest: { ...playtest } })
+              const seated = readMatchTeams()
+              setState({ ...createInitialState(seated.length, seated), phase: mode === 'automated' ? 'initiative' : 'table', playtest: { ...playtest } })
             }}
           >
             Reset table
@@ -291,14 +518,38 @@ export default function App() {
       </div>}
       <div className="main-row">
         <div className="scene-wrap">
+          <button
+            type="button"
+            className="target-mark-toggle"
+            aria-pressed={targetMarkColor === 'red'}
+            onClick={() => setTargetMarkColor((current) => (current === 'white' ? 'red' : 'white'))}
+          >
+            {targetMarkColor === 'white' ? 'Target marks: White' : 'Target marks: Red'}
+          </button>
+          <button
+            type="button"
+            className="all-colors-toggle"
+            aria-pressed={showAllColors}
+            onClick={() => setShowAllColors((current) => !current)}
+          >
+            {showAllColors ? 'All colors: On' : 'All colors: Off'}
+          </button>
           <LoadingStatus/>
           <ArenaScene sheets={liveSheets} localPlayer={playerForColor(playerColor)} miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
+            targetMarkColor={targetMarkColor}
+            showAllColors={showAllColors}
             state={viewState}
             automated={mode === 'automated'}
             onSelect={onSelect}
             onHoverGladiator={onHoverGladiator}
             onClearSelection={onClearSelection}
             onPlace={onPlace}
+            onPathMove={(hex) => {
+              setState((s) => {
+                const moved = moveActiveGladiator(s, hex, rngRef.current)
+                return moved.ok ? moved.state : s
+              })
+            }}
             onFreePlace={onFreePlace}
             onFineRotate={fineRotate}
             onCancel={cancelAction}
@@ -309,26 +560,9 @@ export default function App() {
               setState((s) => {
                 if (s.phase !== 'chooseTactic') return s
                 const gladiator = playerGladiator(s, playerForColor(playerColor))
-                const locked = gladiator
-                  ? applyIntent(
-                      s,
-                      { type: 'lockTactic', gladiatorId: gladiator.id, tacticId },
-                      rngRef.current,
-                    )
-                  : { ok: false as const }
-                const base = locked.ok ? locked.state : s
-                return {
-                  ...base,
-                  phase: 'table',
-                  log: [
-                    ...base.log,
-                    {
-                      id: base.nextLogId,
-                      text: 'Initiation tactic locked — match is ready on the table.',
-                    },
-                  ],
-                  nextLogId: base.nextLogId + 1,
-                }
+                if (!gladiator) return s
+                const locked = lockInitiationTactic(s, gladiator.id, tacticId, rngRef.current)
+                return locked.ok ? locked.state : s
               })
             }}
           />
@@ -338,6 +572,44 @@ export default function App() {
               onIntent={dispatch}
               onState={setState}
             />
+          )}
+          {state.phase === 'chooseTactic' && (
+            <p className="match-setup-banner" role="status">
+              {initiationBanner(viewState, playerColor)}
+            </p>
+          )}
+          {state.phase === 'chooseOrder' && (
+            <OrderChoiceBanner
+              state={viewState}
+              color={playerColor}
+              onChoose={(actFirst) => {
+                setState((s) => {
+                  if (s.phase !== 'chooseOrder') return s
+                  if (teamForPlayer(playerForColor(playerColor)) !== s.initiativeWinner) return s
+                  const chosen = chooseActivationOrder(s, actFirst, rngRef.current)
+                  return chosen.ok ? chosen.state : s
+                })
+              }}
+            />
+          )}
+          {state.phase === 'activation' && (
+            <TurnBanner
+              state={viewState}
+              color={playerColor}
+              onEndTurn={() => {
+                setState((s) => {
+                  if (s.phase !== 'activation' || !s.actingTeam) return s
+                  if (teamForPlayer(playerForColor(playerColor)) !== s.actingTeam) return s
+                  const passed = passActivation(s, rngRef.current)
+                  return passed.ok ? passed.state : s
+                })
+              }}
+            />
+          )}
+          {state.phase === 'betweenRound' && (
+            <p className="match-setup-banner" role="status">
+              Both sides have acted. Turns alternate again next round.
+            </p>
           )}
         </div>
 
@@ -386,7 +658,7 @@ export default function App() {
                   {(['health', 'stamina'] as const).map(resource => <label className="stat-row" key={resource}>
                     {resource === 'health' ? 'Health' : 'Stamina'}
                     <input aria-label={'Manual ' + resource} type="number" min={0} max={resource === 'health' ? selected.healthMax : selected.staminaMax}
-                      value={selected[resource]} onChange={event => { const value = event.target.valueAsNumber; if(resource==='stamina'){const next={...sheets,[selected.team]:sanitizeSettings('hero',{...liveSheets[selected.team],staminaSpent:Math.max(0,selected.staminaMax-value)})};setSheets(next);try{localStorage.setItem('arena-character-sheets-v1',JSON.stringify(next))}catch{}}else setState(s => adjustManualResource(s, mode, selected.id, resource, value)) }} />
+                      value={selected[resource]} onChange={event => { const value = event.target.valueAsNumber; const seated = selected.team === 'A' || selected.team === 'B' || selected.team === 'C' || selected.team === 'D'; if(resource==='stamina' && seated){const next={...sheets,[selected.team]:sanitizeSettings('hero',{...liveSheets[selected.team],staminaSpent:Math.max(0,selected.staminaMax-value)})};setSheets(next);try{localStorage.setItem('arena-character-sheets-v1',JSON.stringify(next))}catch{}}else setState(s => adjustManualResource(s, mode, selected.id, resource, value)) }} />
                   </label>)}
                 </aside>
               )}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MOVE_ALLOWANCE, type HexCoord } from '../data'
 import { applyIntent } from './intents'
 import { hexKey } from './hex'
-import { legalMoves, movementAllowance } from './movement'
+import { legalMoves, movePath, movePreviewPath, movementAllowance } from './movement'
 import { createInitialState, createMatchRng } from './state'
 import type { GameState, GladiatorState } from './types'
 
@@ -141,6 +141,39 @@ describe('legalMoves', () => {
       ).toBeLessThanOrEqual(4)
     }
     expect(keys(moves).has('5,0')).toBe(false)
+  })
+
+  it('walks the shortest path and stops past move 3', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    expect(movePath(state, 'gla-a1', { q: 0, r: 0 })?.map(hexKey)).toEqual(['0,0'])
+    expect(movePath(state, 'gla-a1', { q: 2, r: -1 })?.map(hexKey)).toEqual(['0,0', '1,0', '2,-1'])
+    expect(movePath(state, 'gla-a1', { q: 4, r: 0 })).toBeNull()
+  })
+
+  it('routes around an occupied hex', () => {
+    const state = withPositions(
+      {
+        'gla-a1': { q: 0, r: 0 },
+        'gla-b1': { q: 1, r: 0 },
+      },
+      { 'gla-a1': 0 },
+    )
+    const path = movePath(state, 'gla-a1', { q: 2, r: 0 })?.map(hexKey)
+    expect(path?.[0]).toBe('0,0')
+    expect(path?.at(-1)).toBe('2,0')
+    expect(path).not.toContain('1,0')
+    expect(path!.length).toBeLessThanOrEqual(4)
+  })
+
+  it('aims the preview at the closest reachable hex when the pointer is past move range', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const alongFile = movePreviewPath(state, 'gla-a1', { q: 4, r: 0 })
+    expect(alongFile?.at(-1)).toEqual({ q: 3, r: 0 })
+    const otherWay = movePreviewPath(state, 'gla-a1', { q: 0, r: 4 })
+    expect(otherWay?.at(-1)).toEqual({ q: 0, r: 3 })
+    expect(movePreviewPath(state, 'gla-a1', { q: 2, r: 0 })).toEqual(
+      movePath(state, 'gla-a1', { q: 2, r: 0 }),
+    )
   })
 
   it('stops at 3 hexes', () => {

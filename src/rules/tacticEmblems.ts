@@ -1,5 +1,5 @@
-import type { TeamId } from '../data'
-import { otherTeam, type TacticSelection } from './initiative'
+import { TEAM_IDS, type TeamId } from '../data'
+import { teamsInOrder, type TacticSelection } from './initiative'
 
 /** What the numbered badge shows. Independent of whether the tactic is still in play. */
 export type TacticEmblemMark = 'activating' | 'upcoming' | 'completed'
@@ -26,11 +26,10 @@ type Fighter = {
  */
 export function activationSequence(gladiators: readonly Fighter[], firstTeam: TeamId): string[] {
   const living = gladiators.filter((g) => !g.defeated)
-  const queues: Record<TeamId, string[]> = {
-    A: living.filter((g) => g.team === 'A').map((g) => g.id),
-    B: living.filter((g) => g.team === 'B').map((g) => g.id),
-  }
-  const turn: TeamId[] = [firstTeam, otherTeam(firstTeam)]
+  const queues = Object.fromEntries(
+    TEAM_IDS.map((team) => [team, living.filter((g) => g.team === team).map((g) => g.id)]),
+  ) as Record<TeamId, string[]>
+  const turn = teamsInOrder(firstTeam)
   const sequence: string[] = []
   let progressed = true
   while (progressed) {

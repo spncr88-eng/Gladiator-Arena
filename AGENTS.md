@@ -172,6 +172,7 @@ AGENTS.md                # Shared charter — coordinate edits; don’t overwrit
 | `src/app/ui/**` | Panels, logs, playtest controls, functional HUD |
 | `src/app/dice/**` | Dice tray interaction, face tables wiring, roll presentation |
 | `src/app/scene/hexMath.ts` | Axial ↔ world — **shared contract**; don’t break spacing |
+| `src/app/scene/hexOverlays.ts` | Reuse point for hex zone / path / target / aura FX. Tokens in `hexOverlayTokens.ts`. Guide: [`docs/hex-overlay-conventions.md`](docs/hex-overlay-conventions.md) |
 
 ### Shared / negotiate first (high conflict risk)
 
@@ -179,7 +180,7 @@ AGENTS.md                # Shared charter — coordinate edits; don’t overwrit
 |-------|----------|
 | Board radius / `hexSize` / spawn coords | Cursor owns rules impact; Codex owns look — **agree before changing** |
 | Tile top height (`STONE_TILE_TOP_Y`) & miniature grounding | Codex implements; Cursor must keep movement/selection aligned |
-| Selection / attack / move **highlights** | Cursor defines *when*; Codex owns *how they look* (prefer props/callbacks over forking rules) |
+| Selection / attack / move **highlights** | Cursor defines *when* and currently owns the approved overlay components (`DeploymentZoneOverlay`, `MovePathOverlay`, `AttackTargetMarks`, `HexEnergyAura`). Reuse those + `hexOverlayTokens` — do not restyle per ability. Codex still owns stone/miniature *how they look*. Guide: [`docs/hex-overlay-conventions.md`](docs/hex-overlay-conventions.md) |
 | Facing / yaw helpers | Rules/UI may request facing; Codex owns mesh orientation presentation |
 | `ArenaScene` camera defaults | Codex; Cursor may add gameplay cameras only with agreement |
 | Dice 3D *look* vs dice *rules* | Rules/data = Cursor; if Codex restyles dice to match tabletop premium bar, coordinate so face→result mapping stays correct |

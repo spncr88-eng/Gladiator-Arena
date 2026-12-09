@@ -1,5 +1,5 @@
 import { STAMINA_CONFIG } from '../data'
-import { otherTeam } from './initiative'
+import { teamsInOrder } from './initiative'
 import { allActivated, checkWinner, eligibleActivators } from './queries'
 import type { GameState, LogEntry } from './types'
 
@@ -50,14 +50,13 @@ export function advanceAfterActivation(state: GameState): GameState {
     return cleared
   }
 
-  const other = otherTeam(current)
-  if (eligibleActivators(cleared, other).length > 0) {
-    return { ...cleared, actingTeam: other }
-  }
+  const later = teamsInOrder(current).slice(1)
+  const next = later.find((team) => eligibleActivators(cleared, team).length > 0)
+  if (next) return { ...cleared, actingTeam: next }
   if (eligibleActivators(cleared, current).length > 0) {
     return appendLog(
       { ...cleared, actingTeam: current },
-      `Team ${other} has no activations left — Team ${current} continues.`,
+      `The other sides have no activations left — Team ${current} continues.`,
     )
   }
 

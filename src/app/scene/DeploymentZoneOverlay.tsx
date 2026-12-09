@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { type ThreeEvent } from '@react-three/fiber'
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
 import { hexKey } from '../../rules'
-import { TILE_METRICS, tileSurfaceY } from './beveledHexGeometry'
 import { hexToWorld } from './hexMath'
 import {
   clearPendingOccupiedIfMatched,
@@ -17,94 +16,34 @@ import {
   flatTopCorners,
   outlinePolylines,
 } from './deploymentZoneGeometry'
+import {
+  HEX_OVERLAY_LIFT,
+  HEX_ZONE_MESH,
+  HEX_ZONE_OUTLINE,
+  HEX_ZONE_STYLE,
+  hexOverlaySurfaceY,
+  highlightPresence,
+  perimeterTeamColor,
+  type HexOverlayVisual,
+} from './hexOverlayTokens'
 
-const ZONE_Y = tileSurfaceY(ARENA_CONFIG.hexSize, TILE_METRICS)
+const ZONE_Y = hexOverlaySurfaceY()
 
 export type DeploymentZoneSpec = {
   color: string
   hexes: HexCoord[]
   /** Hexes that should stay brighter (placed gladiators). */
   occupiedKeys: ReadonlySet<string>
+  /** 1 is the acting gladiator's hex. Lower keeps the same rim, just quieter. */
+  strength?: number
+  /**
+   * `zone` is the original red/blue deploy look: wash, drag-hover neon, placed neon.
+   * `aura` is the later gladiator floor glow (turn highlights, all-colors).
+   */
+  look?: 'zone' | 'aura'
 }
 
-type HexVisualState = 'idle' | 'hover' | 'occupied'
-
-type GlowStroke = { scale: number; width: number; opacity: number }
-
-/**
- * Neon-rim look (approx bloom without a post pass):
- * crisp border + layered additive outer strokes + optional thin inward bleed.
- * Centers stay stone — no foggy fill.
- */
-type HexStyle = {
-  fill: number
-  rimWidth: number
-  rimOpacity: number
-  outerGlow: GlowStroke[]
-  /** Narrow edge bleed into the stone; null = none. */
-  bleed: { inner: number; peak: number } | null
-}
-
-/** Same layer count for hover→occupied so release is a prop tweak, not a remount hitch. */
-const STYLE: Record<HexVisualState, HexStyle> = {
-  idle: {
-    // Soft team wash matching the zone perimeter color; stone stays readable.
-    fill: 0.12,
-    rimWidth: 0,
-    rimOpacity: 0,
-    outerGlow: [],
-    bleed: null,
-  },
-  hover: {
-    fill: 0.14,
-    rimWidth: 2.4,
-    rimOpacity: 1,
-    outerGlow: [
-      { scale: 1.008, width: 3.6, opacity: 0.38 },
-      { scale: 1.02, width: 5.8, opacity: 0.18 },
-      { scale: 1.036, width: 8.5, opacity: 0.07 },
-      { scale: 1.05, width: 11, opacity: 0.03 },
-    ],
-    bleed: { inner: 0.9, peak: 0.12 },
-  },
-  occupied: {
-    fill: 0.16,
-    rimWidth: 3.0,
-    rimOpacity: 1,
-    outerGlow: [
-      { scale: 1.01, width: 4.2, opacity: 0.48 },
-      { scale: 1.024, width: 6.8, opacity: 0.26 },
-      { scale: 1.042, width: 10, opacity: 0.12 },
-      { scale: 1.06, width: 14, opacity: 0.05 },
-    ],
-    bleed: { inner: 0.84, peak: 0.2 },
-  },
-}
-
-/** Outer zone silhouette — thick enough to read; rich hue, not washed-out bright. */
-const ZONE_OUTLINE = {
-  coreWidth: 2.8,
-  coreOpacity: 0.92,
-  /** Extra saturation / slightly lower lightness vs fill color. */
-  saturate: 1.2,
-  darken: 0.88,
-  glow: [
-    { width: 4.6, opacity: 0.22 },
-    { width: 7.2, opacity: 0.1 },
-  ] as { width: number; opacity: number }[],
-}
-
-function perimeterTeamColor(color: string): string {
-  const c = new THREE.Color(color)
-  const hsl = { h: 0, s: 0, l: 0 }
-  c.getHSL(hsl)
-  c.setHSL(
-    hsl.h,
-    Math.min(1, hsl.s * ZONE_OUTLINE.saturate),
-    Math.max(0.08, hsl.l * ZONE_OUTLINE.darken),
-  )
-  return `#${c.getHexString()}`
-}
+type HexVisualState = HexOverlayVisual
 
 function hexFillGeometry(hex: HexCoord, y: number, scale: number): THREE.BufferGeometry {
   const corners = flatTopCorners(hex, ARENA_CONFIG.hexSize, scale)
@@ -126,7 +65,7 @@ function hexBleedGeometry(
   innerScale: number,
   peak: number,
 ): THREE.BufferGeometry {
-  const outer = flatTopCorners(hex, ARENA_CONFIG.hexSize, 0.995)
+  const outer = flatTopCorners(hex, ARENA_CONFIG.hexSize, HEX_ZONE_MESH.bleedOuterScale)
   const inner = flatTopCorners(hex, ARENA_CONFIG.hexSize, innerScale)
   const positions: number[] = []
   const colors: number[] = []
@@ -149,6 +88,152 @@ function hexBleedGeometry(
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   geo.setIndex(indices)
   return geo
+}
+
+/** Shared clock so every highlighted hex advances one uniform, not its own timer. */
+const AURA_TIME = { value: 0 }
+
+const AURA_VERT = /* glsl */ `
+varying vec2 vP;
+void main() {
+  vP = vec2(position.x, -position.z);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`
+
+const AURA_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vP;
+uniform vec3 uColor;
+uniform float uTime;
+uniform float uStrength;
+uniform float uSeed;
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
+  for (int i = 0; i < 3; i++) {
+    v += a * noise(p);
+    p = m * p * 2.02 + uSeed;
+    a *= 0.5;
+  }
+  return v;
+}
+
+// 1 on the tile rim. Flat-top, vertex radius 1, matching flatTopCorners.
+float hexEdge(vec2 p) {
+  p = abs(p);
+  float c = dot(p, vec2(0.86602540378, 0.5));
+  return max(p.y, c) / 0.86602540378;
+}
+
+void main() {
+  float edge = hexEdge(vP);
+  if (edge > 1.34 || edge < 0.58) discard;
+
+  float ang = atan(vP.y, vP.x);
+  vec2 circ = vec2(cos(ang), sin(ang));
+  float t = uTime;
+
+  // Two streams travel the ring in opposite directions. A third curls off them.
+  float stream = fbm(circ * 2.4 + vec2(t * 0.27, uSeed));
+  float counter = fbm(circ * 4.6 + vec2(-t * 0.34, t * 0.09));
+  float curl = fbm(circ * 7.2 + vec2(t * 0.16, -t * 0.4) + counter);
+
+  float wisp = smoothstep(0.46, 0.84, stream) * 0.7;
+  wisp += smoothstep(0.55, 0.9, curl) * 0.45;
+  wisp = clamp(wisp, 0.0, 1.0);
+
+  // Quiet where the energy is thin. Wisps reach farther in and a little farther out.
+  float innerStart = mix(0.82, 0.64, wisp);
+  float inward = smoothstep(innerStart, 0.98, edge);
+  float reach = mix(0.045, 0.16, smoothstep(0.15, 0.85, wisp));
+  float outer = 1.0 - smoothstep(0.98, 1.0 + reach, edge);
+
+  float life = 0.38 + wisp * 0.8;
+  float alpha = inward * outer * life * 0.92 * uStrength;
+  if (alpha < 0.012) discard;
+  gl_FragColor = vec4(uColor, alpha);
+}
+`
+
+let auraGeometry: THREE.BufferGeometry | null = null
+
+function getAuraGeometry(): THREE.BufferGeometry {
+  if (auraGeometry) return auraGeometry
+  const radius = ARENA_CONFIG.hexSize * HEX_ZONE_MESH.auraRadius
+  const positions = [0, 0, 0]
+  for (let i = 0; i <= 6; i++) {
+    const a = (i % 6) * (Math.PI / 3)
+    positions.push(Math.cos(a) * radius, 0, -Math.sin(a) * radius)
+  }
+  const indices: number[] = []
+  for (let i = 0; i < 6; i++) indices.push(0, i + 1, i + 2)
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setIndex(indices)
+  auraGeometry = geo
+  return geo
+}
+
+/** Floor-hugging team-colored aura. Wisps travel the rim; the hex line stays soft. */
+export function HexEnergyAura({
+  hex,
+  color,
+  strength,
+}: {
+  hex: HexCoord
+  color: string
+  strength: number
+}) {
+  const [x, , z] = hexToWorld(hex, ARENA_CONFIG.hexSize)
+  const material = useMemo(() => {
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      toneMapped: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uColor: { value: new THREE.Color(color) },
+        uTime: AURA_TIME,
+        uStrength: { value: strength },
+        uSeed: { value: (hex.q * 12.9898 + hex.r * 78.233) % 17 },
+      },
+      vertexShader: AURA_VERT,
+      fragmentShader: AURA_FRAG,
+    })
+    return mat
+  }, [color, strength, hex.q, hex.r])
+
+  useEffect(() => () => material.dispose(), [material])
+
+  return (
+    <mesh
+      geometry={getAuraGeometry()}
+      material={material}
+      position={[x, ZONE_Y + HEX_OVERLAY_LIFT.aura, z]}
+      renderOrder={HEX_ZONE_MESH.auraRenderOrder}
+      raycast={() => null}
+    />
+  )
 }
 
 function hexOutlinePoints(
@@ -199,37 +284,48 @@ function ZoneHex({
   hex,
   color,
   visual,
+  strength,
+  look,
   interactive,
   onHexClick,
 }: {
   hex: HexCoord
   color: string
   visual: HexVisualState
+  strength: number
+  look: 'zone' | 'aura'
   interactive: boolean
   onHexClick?: (hex: HexCoord) => void
 }) {
-  const style = STYLE[visual]
+  const style = HEX_ZONE_STYLE[visual]
   const fillGeo = useMemo(
-    () => hexFillGeometry(hex, ZONE_Y + 0.008, 0.985),
+    () => hexFillGeometry(hex, ZONE_Y + HEX_OVERLAY_LIFT.fill, HEX_ZONE_MESH.fillScale),
     [hex],
   )
   const rim = useMemo(
-    () => hexOutlinePoints(hex, ZONE_Y + 0.018, 1),
+    () => hexOutlinePoints(hex, ZONE_Y + HEX_OVERLAY_LIFT.rim, 1),
     [hex],
   )
   const glowPts = useMemo(
     () =>
       style.outerGlow.map((g) => ({
         ...g,
-        points: hexOutlinePoints(hex, ZONE_Y + 0.014, g.scale),
+        points: hexOutlinePoints(hex, ZONE_Y + HEX_OVERLAY_LIFT.glow, g.scale),
       })),
     [hex, style.outerGlow],
   )
   const bleedGeo = useMemo(() => {
     if (!style.bleed) return null
-    return hexBleedGeometry(hex, ZONE_Y + 0.01, style.bleed.inner, style.bleed.peak)
-  }, [hex, style.bleed])
+    return hexBleedGeometry(
+      hex,
+      ZONE_Y + HEX_OVERLAY_LIFT.bleed,
+      style.bleed.inner,
+      style.bleed.peak * strength,
+    )
+  }, [hex, style.bleed, strength])
 
+  const aura = look === 'aura' && visual === 'occupied'
+  const presence = aura ? highlightPresence(color) : { glow: 1, fill: 1 }
   const handle = (e: ThreeEvent<MouseEvent>) => {
     if (!interactive || !onHexClick) return
     e.stopPropagation()
@@ -254,16 +350,16 @@ function ZoneHex({
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={style.fill}
+          opacity={style.fill * strength * presence.fill}
           depthWrite={false}
           toneMapped={false}
           side={THREE.DoubleSide}
         />
       </mesh>
 
-      {/* Slight light bleeding inward from the lit edge */}
-      {bleedGeo && (
-        <mesh geometry={bleedGeo}>
+      {/* Hover keeps the static edge bleed. Occupied hexes use the aura instead. */}
+      {bleedGeo && !aura && (
+        <mesh geometry={bleedGeo} raycast={() => null}>
           <meshBasicMaterial
             color={color}
             transparent
@@ -276,64 +372,80 @@ function ZoneHex({
         </mesh>
       )}
 
-      {/* Soft halo just outside the border (layered = faux bloom) */}
-      {glowPts.map((g, i) => (
-        <SoftLine
-          key={i}
-          points={g.points}
-          color={color}
-          lineWidth={g.width}
-          opacity={g.opacity}
-          additive
-        />
-      ))}
+      {aura ? (
+        <HexEnergyAura hex={hex} color={color} strength={strength * presence.glow} />
+      ) : (
+        glowPts.map((g, i) => (
+          <SoftLine
+            key={i}
+            points={g.points}
+            color={color}
+            lineWidth={g.width}
+            opacity={g.opacity * strength}
+            additive
+          />
+        ))
+      )}
 
-      {/* Crisp neon rim — brightest part */}
-      {style.rimWidth > 0 && (
+      {/* Hover keeps a line. Occupied highlights use the soft aura as the edge. */}
+      {style.rimWidth > 0 && !aura && (
         <SoftLine
           points={rim}
           color={color}
           lineWidth={style.rimWidth}
-          opacity={style.rimOpacity}
+          opacity={style.rimOpacity * strength}
         />
       )}
     </group>
   )
 }
 
-function ZonePerimeter({ hexes, color }: { hexes: HexCoord[]; color: string }) {
+function ZonePerimeter({
+  hexes,
+  color,
+  strength,
+  showGlow,
+}: {
+  hexes: HexCoord[]
+  color: string
+  strength: number
+  /** Larger areas keep a static silhouette. A fully lit hex lets the aura be the glow. */
+  showGlow: boolean
+}) {
   const borderColor = useMemo(() => perimeterTeamColor(color), [color])
   const polylines = useMemo(
-    () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + 0.019),
+    () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + HEX_OVERLAY_LIFT.perimeterCore),
     [hexes],
   )
   const softPolylines = useMemo(
-    () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + 0.015),
+    () => outlinePolylines(hexes, ARENA_CONFIG.hexSize, ZONE_Y + HEX_OVERLAY_LIFT.perimeterSoft),
     [hexes],
   )
   return (
     <group>
-      {ZONE_OUTLINE.glow.map((g, gi) =>
-        softPolylines.map((points, i) => (
+      {showGlow &&
+        HEX_ZONE_OUTLINE.glow.map((g, gi) =>
+          softPolylines.map((points, i) => (
+            <SoftLine
+              key={`glow-${gi}-${i}`}
+              points={points}
+              color={borderColor}
+              lineWidth={g.width}
+              opacity={g.opacity * strength}
+              additive
+            />
+          )),
+        )}
+      {showGlow &&
+        polylines.map((points, i) => (
           <SoftLine
-            key={`glow-${gi}-${i}`}
+            key={`core-${i}`}
             points={points}
             color={borderColor}
-            lineWidth={g.width}
-            opacity={g.opacity}
-            additive
+            lineWidth={HEX_ZONE_OUTLINE.coreWidth}
+            opacity={HEX_ZONE_OUTLINE.coreOpacity * strength}
           />
-        )),
-      )}
-      {polylines.map((points, i) => (
-        <SoftLine
-          key={`core-${i}`}
-          points={points}
-          color={borderColor}
-          lineWidth={ZONE_OUTLINE.coreWidth}
-          opacity={ZONE_OUTLINE.coreOpacity}
-        />
-      ))}
+        ))}
     </group>
   )
 }
@@ -344,10 +456,15 @@ type Props = {
 }
 
 /**
- * Zone perimeter + neon-rim states.
- * Hover lights only while a gladiator is dragged over a hex — not from bare mouse travel.
+ * Area highlighter for deployment, and the reuse point for future abilities / AoE.
+ * Pass any `hexes` + team `color`. `look: 'zone'` is the original deploy neon;
+ * `look: 'aura'` is the gladiator floor glow. Drag-hover lights a hex only while
+ * a miniature is dragged (`deploymentDragHover`).
  */
 export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
+  useFrame(({ clock }) => {
+    AURA_TIME.value = clock.elapsedTime
+  })
   const zoneKeySet = useMemo(() => {
     const set = new Set<string>()
     for (const zone of zones) for (const hex of zone.hexes) set.add(hexKey(hex))
@@ -387,7 +504,13 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
 
   return (
     <group>
-      {zones.map((zone) => (
+      {zones.map((zone) => {
+        const strength = zone.strength ?? 1
+        const look = zone.look ?? 'zone'
+        const showPerimeterGlow =
+          look === 'zone' ||
+          zone.hexes.some((hex) => !zone.occupiedKeys.has(hexKey(hex)))
+        return (
         <group key={zone.color + zone.hexes.map(hexKey).join('|')}>
           {zone.hexes.map((hex) => {
             const key = hexKey(hex)
@@ -406,14 +529,22 @@ export function DeploymentZoneOverlay({ zones, onHexClick }: Props) {
                 hex={hex}
                 color={zone.color}
                 visual={visual}
+                strength={strength}
+                look={look}
                 interactive={Boolean(onHexClick)}
                 onHexClick={onHexClick}
               />
             )
           })}
-          <ZonePerimeter hexes={zone.hexes} color={zone.color} />
+          <ZonePerimeter
+            hexes={zone.hexes}
+            color={zone.color}
+            strength={strength}
+            showGlow={showPerimeterGlow}
+          />
         </group>
-      ))}
+        )
+      })}
     </group>
   )
 }

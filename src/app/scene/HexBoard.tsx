@@ -47,6 +47,7 @@ function StoneHex({
   /** When true, hex stays clickable but skips the per-hex marker (zone overlay owns visuals). */
   zoneMember = false,
   onHexClick,
+  onHexHover,
 }: {
   hex: HexCoord
   position: [number, number, number]
@@ -62,6 +63,7 @@ function StoneHex({
   highlightColor?: string
   zoneMember?: boolean
   onHexClick?: (hex: HexCoord) => void
+  onHexHover?: (hex: HexCoord) => void
 }) {
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     if (!onHexClick || !highlight) return
@@ -118,6 +120,7 @@ function StoneHex({
         receiveShadow={!unlit}
         onClick={handleClick}
         onPointerOver={() => {
+          onHexHover?.(hex)
           if (highlight) document.body.style.cursor = 'pointer'
         }}
         onPointerOut={() => {
@@ -160,13 +163,15 @@ function normalizeHighlights(legalHexes: HexHighlight[]): Map<string, string> {
 type Props = {
   legalHexes: HexHighlight[]
   onHexClick: (hex: HexCoord) => void
+  /** Fires for every stone hex the pointer enters, including hexes outside a highlight. */
+  onHexHover?: (hex: HexCoord) => void
   /** Unified deployment zones (outline + tint). Suppresses per-hex markers for those cells. */
   zones?: DeploymentZoneSpec[]
   /** Diagnostic: MeshBasicMaterial, no lighting contribution. */
   unlit?: boolean
 }
 
-export function HexBoard({ legalHexes, onHexClick, zones = [], unlit = false }: Props) {
+export function HexBoard({ legalHexes, onHexClick, onHexHover, zones = [], unlit = false }: Props) {
   const highlightByKey = useMemo(
     () => normalizeHighlights(legalHexes),
     [legalHexes],
@@ -276,6 +281,7 @@ export function HexBoard({ legalHexes, onHexClick, zones = [], unlit = false }: 
           highlightColor={color}
           zoneMember={inZone}
           onHexClick={onHexClick}
+          onHexHover={onHexHover}
         />
         )
       })}
