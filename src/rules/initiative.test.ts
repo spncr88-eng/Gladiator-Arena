@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyIntent } from './intents'
-import { compareTeamInitiative } from './initiative'
+import { compareTeamInitiative, tacticSelections } from './initiative'
 import { createRng } from './rng'
 import { createInitialState, createMatchRng } from './state'
 import type { GameState, InitiativeRoll } from './types'
@@ -58,6 +58,10 @@ describe('tactic initiative', () => {
     const b = state.gladiators.find((g) => g.team === 'B')!
     state = lock(state, a.id, 'tactic-haste', rng)
     state = lock(state, b.id, 'tactic-sprint', rng)
+    expect(tacticSelections(state)).toEqual({
+      [a.id]: { tacticId: 'tactic-haste', revealed: false },
+      [b.id]: { tacticId: 'tactic-sprint', revealed: false },
+    })
 
     const revealed = applyIntent(state, { type: 'revealInitiative' }, rng)
     expect(revealed.ok).toBe(true)
@@ -67,6 +71,10 @@ describe('tactic initiative', () => {
     expect(state.diceEvent).toBeNull()
     expect(state.initiativeWinner).toBe('A')
     expect(state.initiativeRolls?.map((r) => r.value)).toEqual([4, 3])
+    expect(tacticSelections(state)).toEqual({
+      [a.id]: { tacticId: 'tactic-haste', revealed: true },
+      [b.id]: { tacticId: 'tactic-sprint', revealed: true },
+    })
 
     const order = applyIntent(
       state,

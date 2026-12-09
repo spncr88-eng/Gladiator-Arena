@@ -34,6 +34,7 @@ export function createInitialState(): GameState {
       healthMax: HEALTH_DEFAULTS.max,
       weaponId: def.weaponId,
       tacticId: null,
+      tacticRevealed: false,
       defeated: false,
     }
   })

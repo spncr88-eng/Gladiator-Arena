@@ -36,8 +36,10 @@ export type GladiatorState = {
   health: number
   healthMax: number
   weaponId: string
-  /** Locked tactics card. Its printed number is initiative. */
+  /** Locked tactics card. Null until that gladiator readies one. Its printed number is initiative. */
   tacticId: string | null
+  /** False while that card is face down. True after initiative is revealed. */
+  tacticRevealed: boolean
   defeated: boolean
 }
 
