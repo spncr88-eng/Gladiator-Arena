@@ -28,8 +28,8 @@ Clean tree → fast-forward/merge `local/play`. Dirty / unpublished WIP → scri
 ## Preview-first (default)
 
 1. Implement in this worktree.
-2. Ensure this lane’s Vite preview is up (Desktop **Start Gladiator Arena**, or ask Spencer). HMR shows edits ASAP.
-3. Tell Spencer the **lane preview URL** so he can test. Iterate freely.
+2. Ensure this lane’s Vite preview is up (Desktop **Start Gladiator Arena** starts all four servers but opens only playable 5174; or ask Spencer). HMR shows edits ASAP.
+3. Tell Spencer the **lane preview URL** so he can open it on demand. Iterate freely.
 4. Targeted checks only when needed (esp. gameplay/rules): a focused test or typecheck for the touched area — **not** the full suite before every tweak.
 5. **Do not** auto-commit, auto-publish, or open GitHub PRs for local iteration.
 
@@ -54,6 +54,6 @@ Start-Process pwsh -ArgumentList @(
 
 3. Keep answering Spencer. Full `npm test` + `lint` + `build` runs **inside** publish only — do not re-run that gate yourself first.
 4. Lock busy: tell Spencer once and wait for a **single** re-request — no retry loops. Validation/merge failure: report; never reset playable or discard lane commits.
-5. **Never** `git push`, open a PR, or wake Live Host for routine local iteration.
+5. **Never** `git push`, open a PR, or wake Live Host for routine local iteration. Agents do nothing extra for `backup/local-play` — publish spawns that background backup itself.
 
 If Spencer only asked a question or wants an incomplete draft, do **not** publish.

@@ -4,8 +4,8 @@ Preview-first ritual for SpencerPC. Scripts take explicit `-Playable` / `-From` 
 
 ## How Spencer uses this
 
-1. Double-click **Start Gladiator Arena** (or run `tools/local/start-playable.ps1`) — starts/reuses Vite on **5174/5175/5181/5182** and opens four tabs.
-2. Ask a lane chat for a change. Agent edits in that worktree; you test on the **lane** tab (HMR), not only playable.
+1. Double-click **Start Gladiator Arena** (or run `tools/local/start-playable.ps1`) — starts/reuses Vite on **5174/5175/5181/5182** and opens **one** tab (playable **5174**). Lane URLs are printed; use `-OpenLanes` if you want those tabs too.
+2. Ask a lane chat for a change. Agent edits in that worktree; open the **lane** preview URL (HMR) when you want to test it.
 3. Iterate until happy. Say **publish** / **ship it** / approve to land into playable **5174**. Say **discard** to drop WIP in the lane (`git restore` / reset unpublished commits — agent helps).
 4. If publish is locked or fails: agent tells you once; playable stays safe; retry once when free.
 
@@ -25,8 +25,8 @@ All bind **127.0.0.1** with **strictPort** (fail loudly if taken). Leave **5180*
 - Specialty chats work in **isolated Git worktrees**.
 - Spencer sees changes on the **lane preview ASAP** (no publish required to test).
 - Publish validates the **combined** result once, then fast-forwards playable.
-- **No GitHub push/PR** for routine local iteration.
-- Cloud `playtest/live` + Live Host = **fallback only** (not for local iteration).
+- **No GitHub PR** for routine local iteration; successful publish auto-backs up to `backup/local-play` in the background.
+- Cloud `playtest/live` + Live Host = **fallback only** (not for local iteration; Spencer-explicit to update).
 
 ## One-shot Windows setup
 
@@ -41,8 +41,10 @@ pwsh -File tools/local/bootstrap-canonical.ps1
 
 ```powershell
 pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\start-playable.ps1
-# Idempotent: skips ports already serving; opens four tabs.
-# -PlayableOnly → only 5174
+# Idempotent: skips ports already serving; opens playable 5174 only.
+# -OpenLanes → also open 5175/5181/5182
+# -PlayableOnly → start/open 5174 only (no lane servers)
+# -NoBrowser → start servers; log would-open URLs without launching
 ```
 
 Open specialty Cursor windows:
@@ -86,16 +88,28 @@ Skip flags (Spencer only): `-SkipTest` / `-SkipLint` / `-SkipBuild`.
 
 Commit only approved paths, leave other edits unstaged, publish with `-Commit <that-sha>`. Later edits keep hot-reloading in the lane preview.
 
+## GitHub backup (`backup/local-play`)
+
+After each **successful** publish (post fast-forward only), publish spawns a **detached** background push of `local/play` → `origin backup/local-play`. It never blocks or fails the publish; offline/auth errors are logged only. Never force-pushes. **Never** pushes `playtest/live` — that tip updates only when Spencer explicitly asks (manual, separate action).
+
+| Check | Command / path |
+| --- | --- |
+| Last backup status | `C:\GameDevelopment\Gladiator-Arena\.local-dev\backup-last.txt` (also appended to `.local-dev\publish.log`; next publish prints `last backup: …`) |
+| Manual push | `pwsh -File tools/local/push-backup-local-play.ps1 -Playable C:\GameDevelopment\Gladiator-Arena` |
+| Confirm remote tip | `git ls-remote origin refs/heads/backup/local-play` |
+
+Agents do nothing extra for backups — publish already handles it.
+
 ## Agent standing orders
 
 1. Message specialty chats directly.
 2. **Preview-first** — lane Vite ASAP; publish only on explicit approve / “ship it” / “publish”.
 3. New task → `sync-lane.ps1` first.
-4. No routine GitHub PRs; no Live Host wake for local iteration.
+4. No routine GitHub PRs; no Live Host wake for local iteration. Agents do nothing extra for `backup/local-play` (automatic after publish).
 
 ## Cloud fallback
 
-Keep Live Host + Quick Tunnel until you choose otherwise. See Project `docs/playtest-link.md`. Do **not** use the PR → `playtest/live` path for day-to-day local work.
+Keep Live Host + Quick Tunnel until you choose otherwise. See Project `docs/playtest-link.md`. Do **not** use the PR → `playtest/live` path for day-to-day local work. Updating `playtest/live` is Spencer-explicit only.
 
 ## Multi-game
 

@@ -1,13 +1,19 @@
 ﻿# Start (or reuse) local Vite previews: playable + lane worktrees. Idempotent.
-# Opens browser tabs. Requires pwsh (PowerShell 7+).
+# Opens one browser tab (playable 5174). Lane servers start but stay unopened
+# unless -OpenLanes. Requires pwsh (PowerShell 7+).
 [CmdletBinding()]
 param(
   [string]$Playable = 'C:\GameDevelopment\Gladiator-Arena',
   [string]$WorktreeRoot = 'C:\GameDevelopment\Gladiator-Arena-wt',
   [string]$UrlPath = '/?setup=multiplayer',
   [string]$LauncherLog = 'C:\GameDevelopment\launcher.log',
+  # Deprecated compatibility: stale Desktop wrappers still pass -PreferredPort.
+  # Ports are fixed (5174/5175/5181/5182); value is ignored.
+  [int]$PreferredPort = 5174,
   [switch]$NoBrowser,
-  [switch]$PlayableOnly
+  [switch]$PlayableOnly,
+  # Also open lane preview tabs (5175/5181/5182) after playable.
+  [switch]$OpenLanes
 )
 
 $ErrorActionPreference = 'Stop'
@@ -186,12 +192,25 @@ try {
     $opened += [pscustomobject]@{ Name = $p.Name; Url = $openUrl; Label = $p.Label }
   }
 
-  if (-not $NoBrowser) {
-    foreach ($o in $opened) {
+  # Default: open playable only. -OpenLanes also opens lane previews (in port order).
+  $toOpen = @($opened | Where-Object { $_.Name -eq 'playable' })
+  if ($OpenLanes) {
+    $toOpen = @($opened)
+  }
+
+  foreach ($o in $toOpen) {
+    if ($NoBrowser) {
+      Write-LauncherLog "Would open browser: $($o.Url) [$($o.Label)]"
+    } else {
       Write-LauncherLog "Opening browser: $($o.Url) [$($o.Label)]"
       Start-Process $o.Url | Out-Null
       Start-Sleep -Milliseconds 350
     }
+  }
+
+  $laneUrls = @($opened | Where-Object { $_.Name -ne 'playable' })
+  if ($laneUrls.Count -gt 0) {
+    Write-LauncherLog ("Lane previews: {0}" -f (($laneUrls | ForEach-Object { "$($_.Label)=$($_.Url)" }) -join '; '))
   }
 
   Write-LauncherLog ("OK: {0}" -f (($opened | ForEach-Object { "$($_.Label)=$($_.Url)" }) -join '; '))

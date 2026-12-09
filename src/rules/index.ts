@@ -43,6 +43,8 @@ export {
   compareTeamInitiative,
   resolveTacticInitiative,
   otherTeam,
+  tacticSelections,
+  type TacticSelection,
 } from './initiative'
 export {
   canActivate,

@@ -346,7 +346,9 @@ export function applyIntent(
           {
             ...state,
             gladiators: state.gladiators.map((g) =>
-              g.id === gladiator.id ? { ...g, tacticId: intent.tacticId } : g,
+              g.id === gladiator.id
+                ? { ...g, tacticId: intent.tacticId, tacticRevealed: false }
+                : g,
             ),
           },
           `${gladiator.name} locks ${title} (${value}).`,
@@ -366,6 +368,9 @@ export function applyIntent(
         phase: 'chooseOrder',
         initiativeRolls: rolls,
         initiativeWinner: winner,
+        gladiators: state.gladiators.map((g) =>
+          g.tacticId ? { ...g, tacticRevealed: true } : g,
+        ),
       }
       for (const roll of rolls) {
         const name =
