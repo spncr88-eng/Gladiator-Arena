@@ -1,6 +1,6 @@
-﻿# Start (or reuse) local Vite previews: playable + lane worktrees. Idempotent.
-# Opens one browser tab (playable 5174). Lane servers start but stay unopened
-# unless -OpenLanes. Requires pwsh (PowerShell 7+).
+﻿# Start (or reuse) the local game. Idempotent.
+# Default: playable checkout on 5174 only, and open that tab.
+# -WithLanes also starts the old lane worktree servers. Requires pwsh (PowerShell 7+).
 [CmdletBinding()]
 param(
   [string]$Playable = 'C:\GameDevelopment\Gladiator-Arena',
@@ -11,8 +11,11 @@ param(
   # Ports are fixed (5174/5175/5181/5182/5183); value is ignored.
   [int]$PreferredPort = 5174,
   [switch]$NoBrowser,
+  # Accepted for older commands. The default is already playable-only.
   [switch]$PlayableOnly,
-  # Also open lane preview tabs (5175/5181/5182/5183) after playable.
+  # Recovery: also start the old lane worktrees on 5175/5181/5182/5183.
+  [switch]$WithLanes,
+  # With -WithLanes, also open the lane preview tabs.
   [switch]$OpenLanes
 )
 
@@ -164,7 +167,7 @@ function Start-PreviewVite {
 }
 
 try {
-  Write-LauncherLog "start-playable begin playable=$Playable playableOnly=$PlayableOnly"
+  Write-LauncherLog "start-playable begin playable=$Playable withLanes=$WithLanes playableOnly=$PlayableOnly"
 
   if (-not (Test-Path -LiteralPath $Playable)) {
     Write-LauncherLog "FAIL: playable not found: $Playable"
@@ -178,7 +181,7 @@ try {
   $Playable = (Resolve-Path -LiteralPath $Playable).Path
   $Previews[0].Path = $Playable
 
-  $selected = if ($PlayableOnly) { @($Previews[0]) } else { $Previews }
+  $selected = if ($WithLanes -and -not $PlayableOnly) { $Previews } else { @($Previews[0]) }
   $opened = @()
 
   foreach ($p in $selected) {

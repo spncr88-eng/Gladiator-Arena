@@ -1,5 +1,5 @@
-﻿# Sync a lane worktree with the latest approved playable tip (local/play).
-# Never discards uncommitted / unpublished work. No GitHub.
+﻿# Historical lane helper. Everyday work edits the playable checkout directly.
+# Sync a lane worktree with local/play. Never discards uncommitted work. No GitHub.
 [CmdletBinding()]
 param(
   [string]$Lane = (Get-Location).Path,

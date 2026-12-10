@@ -1,3 +1,4 @@
+# Historical lane helper. Everyday work is already in the playable checkout.
 # Publish a lane worktree into a canonical playable checkout.
 # Validates the COMBINED result in a temporary integration worktree first.
 # Portable: no game-specific paths hardcoded.

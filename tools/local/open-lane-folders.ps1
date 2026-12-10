@@ -1,4 +1,5 @@
-﻿# Open specialty lane worktrees in NEW classic editor windows (not Agent/Project glass).
+﻿# Historical. Opens the old lane worktrees in separate Cursor windows.
+# Everyday development uses one window on the playable checkout.
 # Uses a dedicated --user-data-dir per lane so the second -n cannot replace the first window.
 [CmdletBinding()]
 param(
