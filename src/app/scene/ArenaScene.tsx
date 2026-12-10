@@ -14,7 +14,6 @@ import {
   deploymentHighlightColor,
   seatedTeams,
   hexKey,
-  isTeamDeploymentConfirmed,
   legalMoves,
   movePreviewPath,
   tacticSelections,
