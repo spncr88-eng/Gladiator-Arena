@@ -81,6 +81,27 @@ function Write-PublishLog([string]$Message) {
   }
 }
 
+function Invoke-LoggedNpm([string]$Stage, [string]$NpmCommand) {
+  $logDir = if ($script:PublishLogFile) { Split-Path -Parent $script:PublishLogFile } else { Join-Path $Playable '.local-dev' }
+  New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+  $sidecar = Join-Path $logDir ("publish-{0}.txt" -f $Stage)
+  Write-PublishLog ("publish-to-play: {0}… full log {1}" -f $NpmCommand, $sidecar)
+  # cmd capture keeps npm stderr from becoming a PowerShell terminating error
+  # and retains the compiler/test output that previously vanished from publish.log.
+  cmd.exe /c "$NpmCommand > `"$sidecar`" 2>&1"
+  $code = $LASTEXITCODE
+  if (Test-Path -LiteralPath $sidecar) {
+    Get-Content -LiteralPath $sidecar | ForEach-Object { Write-Host $_ }
+    if ($code -ne 0) {
+      Write-PublishLog ("----- {0} FAILED (exit {1}); last 80 lines -----" -f $Stage, $code)
+      Get-Content -LiteralPath $sidecar -Tail 80 | ForEach-Object { Write-PublishLog $_ }
+    }
+  } elseif ($code -ne 0) {
+    Write-PublishLog ("----- {0} FAILED (exit {1}); no output captured -----" -f $Stage, $code)
+  }
+  if ($code -ne 0) { throw "$NpmCommand failed ($code). Full log: $sidecar" }
+}
+
 function Start-PublishStage([string]$Name) {
   $script:StageTimes[$Name] = @{ Start = Get-Date; Ms = $null }
   Write-PublishLog "publish-to-play: stage begin [$Name]"
@@ -391,11 +412,9 @@ try {
     if ($reuse) {
       New-Item -ItemType Junction -Path $nm -Target $reuse | Out-Null
     } else {
-      Write-PublishLog 'publish-to-play: npm ci (integration worktree; missing modules or package-lock changed)…'
       Push-Location $tempWt
       try {
-        npm ci
-        if ($LASTEXITCODE -ne 0) { throw "npm ci failed ($LASTEXITCODE)" }
+        Invoke-LoggedNpm 'ci' 'npm ci'
       } finally { Pop-Location }
     }
   }
@@ -404,23 +423,17 @@ try {
   try {
     if (-not $SkipTest) {
       Start-PublishStage 'test'
-      Write-PublishLog 'publish-to-play: npm test (combined)…'
-      npm test
-      if ($LASTEXITCODE -ne 0) { throw "npm test failed ($LASTEXITCODE)" }
+      Invoke-LoggedNpm 'test' 'npm test'
       Complete-PublishStage 'test'
     }
     if (-not $SkipLint) {
       Start-PublishStage 'lint'
-      Write-PublishLog 'publish-to-play: npm run lint (combined)…'
-      npm run lint
-      if ($LASTEXITCODE -ne 0) { throw "npm run lint failed ($LASTEXITCODE)" }
+      Invoke-LoggedNpm 'lint' 'npm run lint'
       Complete-PublishStage 'lint'
     }
     if (-not $SkipBuild) {
       Start-PublishStage 'build'
-      Write-PublishLog 'publish-to-play: npm run build (combined)…'
-      npm run build
-      if ($LASTEXITCODE -ne 0) { throw "npm run build failed ($LASTEXITCODE)" }
+      Invoke-LoggedNpm 'build' 'npm run build'
       Complete-PublishStage 'build'
     }
   } finally {

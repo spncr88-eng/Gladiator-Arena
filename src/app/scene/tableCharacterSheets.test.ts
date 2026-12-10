@@ -17,7 +17,7 @@ describe('main-table resources', () => {
     expect(initialResourceCubes(counts).filter(c=>c.id.startsWith('A-focus'))).toHaveLength(3)
   })
   it('uses the selected miniature identity without discarding the loadout', () => {
-    const sheets=selectedTableSheets(tableSheets({A:{training:['training-max-stamina']}}),{A:'talon',B:'brutus'})
+    const sheets=selectedTableSheets(tableSheets({A:{training:['training-max-stamina']}}),{A:'talon',B:'brutus',C:'livia',D:'brutus',E:'talon',F:'titus',G:'decimus',H:'varro',I:'felix'})
     expect(characterSheet(sheets.A).character.title).toBe('Talon')
     expect(characterSheet(sheets.A).stamina.max).toBe(6)
   })

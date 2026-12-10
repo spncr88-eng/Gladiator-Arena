@@ -94,6 +94,33 @@ log_line() {
   fi
 }
 
+run_logged_npm() {
+  local stage="$1"
+  shift
+  local sidecar=""
+  if [[ -n "$PUBLISH_LOG" ]]; then
+    sidecar="$(dirname "$PUBLISH_LOG")/publish-${stage}.txt"
+  else
+    sidecar="${PLAYABLE}/.local-dev/publish-${stage}.txt"
+  fi
+  mkdir -p "$(dirname "$sidecar")"
+  log_line "publish-to-play: $* … full log $sidecar"
+  set +e
+  (cd "$TEMP_WT" && "$@") >"$sidecar" 2>&1
+  local code=$?
+  set -e
+  cat "$sidecar" || true
+  if [[ $code -ne 0 ]]; then
+    log_line "----- $stage FAILED (exit $code); last 80 lines -----"
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      log_line "$line"
+    done < <(tail -n 80 "$sidecar")
+    echo "FAIL: $* failed ($code). Full log: $sidecar" >&2
+    summary ERROR
+    exit 1
+  fi
+}
+
 stage_begin() {
   local name="$1"
   STAGE_START["$name"]=$(date +%s)
@@ -371,28 +398,24 @@ link_or_ci_modules() {
     log_line "publish-to-play: reusing lane node_modules (symlink; lockfile unchanged)"
     return 0
   fi
-  log_line "publish-to-play: npm ci (integration worktree; missing modules or package-lock changed)…"
-  (cd "$TEMP_WT" && npm ci)
+  run_logged_npm ci npm ci
 }
 
 link_or_ci_modules
 
 if [[ "$SKIP_TEST" -ne 1 ]]; then
   stage_begin test
-  log_line "publish-to-play: npm test (combined)…"
-  (cd "$TEMP_WT" && npm test)
+  run_logged_npm test npm test
   stage_end test
 fi
 if [[ "$SKIP_LINT" -ne 1 ]]; then
   stage_begin lint
-  log_line "publish-to-play: npm run lint (combined)…"
-  (cd "$TEMP_WT" && npm run lint)
+  run_logged_npm lint npm run lint
   stage_end lint
 fi
 if [[ "$SKIP_BUILD" -ne 1 ]]; then
   stage_begin build
-  log_line "publish-to-play: npm run build (combined)…"
-  (cd "$TEMP_WT" && npm run build)
+  run_logged_npm build npm run build
   stage_end build
 fi
 

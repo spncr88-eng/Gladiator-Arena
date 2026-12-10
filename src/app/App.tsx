@@ -24,6 +24,7 @@ import {
   createMatchRng,
   getSelectedGladiator,
   type GameState,
+  type Intent,
   type Rng,
 } from '../rules'
 import { PhaseTestMenu } from './ui/PhaseTestMenu'
@@ -276,7 +277,7 @@ export default function App() {
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('stoneUnlit') === '1'
 
-  const dispatch = useCallback((intent: Parameters<typeof applyIntent>[1]) => {
+  const dispatch = useCallback((intent: Intent) => {
     setState((s) => {
       const result = applyPlayIntent(s, mode, intent, rngRef.current)
       return result.ok ? (intent.type === 'move' ? { ...result.state, gladiators: result.state.gladiators.map(g => g.id === intent.gladiatorId ? { ...g, tabletopPosition: undefined } : g) } : result.state) : s
@@ -658,7 +659,7 @@ export default function App() {
                   {(['health', 'stamina'] as const).map(resource => <label className="stat-row" key={resource}>
                     {resource === 'health' ? 'Health' : 'Stamina'}
                     <input aria-label={'Manual ' + resource} type="number" min={0} max={resource === 'health' ? selected.healthMax : selected.staminaMax}
-                      value={selected[resource]} onChange={event => { const value = event.target.valueAsNumber; const seated = selected.team === 'A' || selected.team === 'B' || selected.team === 'C' || selected.team === 'D'; if(resource==='stamina' && seated){const next={...sheets,[selected.team]:sanitizeSettings('hero',{...liveSheets[selected.team],staminaSpent:Math.max(0,selected.staminaMax-value)})};setSheets(next);try{localStorage.setItem('arena-character-sheets-v1',JSON.stringify(next))}catch{}}else setState(s => adjustManualResource(s, mode, selected.id, resource, value)) }} />
+                      value={selected[resource]} onChange={event => { const value = event.target.valueAsNumber; const team = selected.team; const seated = team === 'A' || team === 'B' || team === 'C' || team === 'D'; if(resource==='stamina' && seated){const next={...sheets,[team]:sanitizeSettings('hero',{...liveSheets[team],staminaSpent:Math.max(0,selected.staminaMax-value)})};setSheets(next);try{localStorage.setItem('arena-character-sheets-v1',JSON.stringify(next))}catch{}}else setState(s => adjustManualResource(s, mode, selected.id, resource, value)) }} />
                   </label>)}
                 </aside>
               )}
