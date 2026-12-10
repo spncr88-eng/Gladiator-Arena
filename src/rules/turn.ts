@@ -1,6 +1,7 @@
 import { STAMINA_CONFIG } from '../data'
 import { teamsInOrder } from './initiative'
-import { allActivated, checkWinner, eligibleActivators } from './queries'
+import { legalMoves } from './movement'
+import { allActivated, attackTargets, checkWinner, eligibleActivators } from './queries'
 import type { GameState, LogEntry } from './types'
 
 export function appendLog(state: GameState, text: string): GameState {
@@ -25,6 +26,55 @@ export function applyWinnerIfAny(state: GameState): GameState {
     },
     `Team ${winner} wins!`,
   )
+}
+
+/** True when the active fighter can still move to a hex or attack someone. */
+function hasRemainingAction(state: GameState): boolean {
+  const id = state.activeGladiatorId
+  if (!id) return false
+  return legalMoves(state, id).length > 0 || attackTargets(state, id).length > 0
+}
+
+function finishActive(state: GameState): GameState {
+  const id = state.activeGladiatorId
+  if (!id) return state
+  const name = state.gladiators.find((g) => g.id === id)?.name ?? id
+  let next: GameState = {
+    ...state,
+    activatedIds: state.activatedIds.includes(id)
+      ? state.activatedIds
+      : [...state.activatedIds, id],
+  }
+  next = appendLog(next, `${name} ends activation.`)
+  next = advanceAfterActivation(next)
+  if (next.phase !== 'activation' || !next.actingTeam || next.activeGladiatorId) {
+    return next
+  }
+  const upcoming = eligibleActivators(next, next.actingTeam)[0]
+  if (!upcoming) return next
+  next = {
+    ...next,
+    activeGladiatorId: upcoming.id,
+    selectedId: upcoming.id,
+    hasMoved: false,
+    hasAttacked: false,
+  }
+  return appendLog(next, `${upcoming.name} activates.`)
+}
+
+/**
+ * A turn is one move and one attack, in either order. It also ends as soon as
+ * the active fighter cannot do either — for example after a move that leaves
+ * nobody in reach. The next fighter who can still act starts immediately.
+ */
+export function concludeActivation(state: GameState): GameState {
+  let current = state
+  for (let step = 0; step <= current.gladiators.length; step++) {
+    if (current.phase !== 'activation' || !current.activeGladiatorId) return current
+    if (hasRemainingAction(current)) return current
+    current = finishActive(current)
+  }
+  return current
 }
 
 export function advanceAfterActivation(state: GameState): GameState {

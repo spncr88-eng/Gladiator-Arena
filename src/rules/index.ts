@@ -61,7 +61,7 @@ export {
   isActivated,
   checkWinner,
 } from './queries'
-export { resolveWeaponAttack, formatCombatResult } from './combat'
+export { attackPool, resolveWeaponAttack, formatCombatResult } from './combat'
 export {
   rollCustomDie,
   rollDicePool,

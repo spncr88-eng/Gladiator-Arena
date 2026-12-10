@@ -33,6 +33,7 @@ import {
   appendLog,
   applyWinnerIfAny,
   beginNextRound,
+  concludeActivation,
 } from './turn'
 import type { DiceTrayEvent, GameState, GladiatorId } from './types'
 
@@ -460,7 +461,7 @@ export function applyIntent(
         next,
         `${gladiator.name} moves to (${intent.to.q}, ${intent.to.r}).`,
       )
-      return { ok: true, state: next }
+      return { ok: true, state: concludeActivation(next) }
     }
 
     case 'attack': {
@@ -535,7 +536,7 @@ export function applyIntent(
       }
 
       next = applyWinnerIfAny(next)
-      return { ok: true, state: next }
+      return { ok: true, state: concludeActivation(next) }
     }
 
     case 'endActivation': {

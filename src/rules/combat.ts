@@ -1,4 +1,4 @@
-import { FACE_LABELS, offensiveDiceTotal, WEAPON_DEFS } from '../data'
+import { FACE_LABELS, offensiveDiceTotal, WEAPON_DEFS, type DieColor } from '../data'
 import {
   playtestPool,
   rollDicePool,
@@ -7,6 +7,22 @@ import {
 } from './diceRoll'
 import type { Rng } from './rng'
 import type { CombatResult, GladiatorState, PlaytestState } from './types'
+
+/**
+ * Dice this attack will roll. Playtest offensive counts win when any are set;
+ * otherwise the weapon's own pool is used.
+ */
+export function attackPool(
+  attacker: GladiatorState,
+  playtest: PlaytestState,
+): { color: DieColor; count: number }[] {
+  if (offensiveDiceTotal(playtest) > 0) return playtestPool(playtest)
+  const weapon = WEAPON_DEFS[attacker.weaponId]
+  return (weapon?.dice ?? []).map((entry) => ({
+    color: entry.color,
+    count: entry.count,
+  }))
+}
 
 /**
  * Mixed weapon / playtest pool → direct damage to health.
@@ -21,11 +37,7 @@ export function resolveWeaponAttack(
 ): CombatResult {
   const weapon = WEAPON_DEFS[attacker.weaponId]
   const weaponName = weapon?.name ?? attacker.weaponId
-  // Prefer playtest mixed pool when any offensive dice are configured
-  const pool =
-    offensiveDiceTotal(playtest) > 0
-      ? playtestPool(playtest)
-      : (weapon?.dice ?? [])
+  const pool = attackPool(attacker, playtest)
   const rolls: RolledFace[] = rollDicePool(pool, playtest, rng)
   const summary = summarizeRolls(rolls)
   const healthAfter = Math.max(0, defender.health - summary.totalDamage)

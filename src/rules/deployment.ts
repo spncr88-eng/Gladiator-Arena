@@ -137,7 +137,7 @@ export function allDeploymentsConfirmed(state: GameState): boolean {
   return [...teams].every((team) => isTeamDeploymentConfirmed(state, team))
 }
 
-/** Colored board highlights for every team still placing. */
+/** Colored board highlights for every gate until deployment is finished. */
 export function deploymentHighlights(
   state: GameState,
 ): { hex: HexCoord; color: string }[] {
@@ -148,7 +148,6 @@ export function deploymentHighlights(
   const out: { hex: HexCoord; color: string }[] = []
   const seen = new Set<string>()
   for (const team of teams) {
-    if (isTeamDeploymentConfirmed(state, team)) continue
     const color = deploymentHighlightColor(team)
     for (const hex of zoneFor(state, team)) {
       const key = `${hex.q},${hex.r}`

@@ -1,0 +1,166 @@
+.attack-commit {
+  --gap-cream: var(--ui-cream, #f3e6c4);
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: clamp(18px, 4vh, 36px);
+  z-index: 20;
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 32px));
+}
+
+.attack-commit__frame {
+  pointer-events: auto;
+  padding: 3px;
+  background: linear-gradient(145deg, #f3df9c 0%, #d4a84a 28%, #8a5a18 62%, #c9a04a 100%);
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% calc(100% - 14px),
+    0% 14px
+  );
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 220, 140, 0.18);
+  animation: attack-commit-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes attack-commit-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.attack-commit__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  clip-path: polygon(
+    12px 0%,
+    calc(100% - 12px) 0%,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0% calc(100% - 12px),
+    0% 12px
+  );
+  background:
+    radial-gradient(120% 80% at 50% 0%, #3a342c 0%, transparent 55%),
+    linear-gradient(180deg, #2a2520 0%, #151311 48%, #0e0c0a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.08), inset 0 -12px 24px rgba(0, 0, 0, 0.45);
+  padding: 14px 16px 14px 20px;
+}
+
+.attack-commit__pool {
+  min-width: 0;
+}
+
+.attack-commit__label {
+  margin: 0 0 8px;
+  font-family: 'Cinzel', 'Palatino Linotype', Palatino, serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gap-cream);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65);
+}
+
+.attack-commit__dice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.attack-commit__die {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 4px;
+  font-size: 0;
+}
+
+.attack-commit__pip {
+  width: 0.48rem;
+  height: 0.48rem;
+  transform: rotate(45deg);
+  background: currentColor;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.attack-commit__note {
+  margin: 8px 0 0;
+  font-family: 'Cinzel', 'Palatino Linotype', Palatino, serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: rgba(243, 230, 196, 0.72);
+}
+
+.attack-commit__strike {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  cursor: pointer;
+  color: #fff6ea;
+  font-family: 'Cinzel', 'Palatino Linotype', Palatino, serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 14px 22px;
+  background: linear-gradient(180deg, #d24538 0%, #9a221c 46%, #6a1210 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 190, 0.35),
+    inset 0 -3px 6px rgba(40, 0, 0, 0.35),
+    0 3px 0 #4a0c0a;
+  clip-path: polygon(
+    10px 0%,
+    calc(100% - 10px) 0%,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0% calc(100% - 10px),
+    0% 10px
+  );
+  transition: filter 140ms ease, transform 140ms ease;
+}
+
+.attack-commit__strike:hover {
+  filter: brightness(1.08);
+}
+
+.attack-commit__strike:active {
+  transform: translateY(1px);
+  filter: brightness(0.96);
+}
+
+.attack-commit__sword {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+@media (max-width: 520px) {
+  .attack-commit__inner {
+    gap: 12px;
+    padding: 12px 12px 12px 14px;
+  }
+
+  .attack-commit__strike {
+    padding: 12px 14px;
+    font-size: 0.82rem;
+  }
+}

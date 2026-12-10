@@ -236,4 +236,106 @@ describe('activation flow', () => {
     expect(base.stamina).toBe(3)
     expect(base.staminaMax).toBe(4)
   })
+
+  it('ends the turn after a move and an attack, in either order', () => {
+    const rng = createMatchRng(4)
+    const quiet = {
+      ...createInitialState(2, ['A', 'B']).playtest,
+      redDiceCount: 0,
+      blueDiceCount: 0,
+      blackDiceCount: 0,
+    }
+    const facing = (): GameState => ({
+      ...createInitialState(2, ['A', 'B']),
+      phase: 'activation',
+      actingFirst: 'A',
+      actingTeam: 'A',
+      activeGladiatorId: 'gla-a1',
+      hasMoved: false,
+      hasAttacked: false,
+      playtest: quiet,
+      gladiators: createInitialState(2, ['A', 'B']).gladiators.map((g) =>
+        g.id === 'gla-a1'
+          ? { ...g, position: { q: 0, r: 0 } }
+          : { ...g, position: { q: 1, r: 0 } },
+      ),
+    })
+
+    const attackedFirst = applyIntent(
+      facing(),
+      { type: 'attack', attackerId: 'gla-a1', defenderId: 'gla-b1' },
+      rng,
+    )
+    expect(attackedFirst.ok).toBe(true)
+    if (!attackedFirst.ok) return
+    expect(attackedFirst.state.activeGladiatorId).toBe('gla-a1')
+    expect(attackedFirst.state.hasAttacked).toBe(true)
+    const thenMoved = applyIntent(
+      attackedFirst.state,
+      { type: 'move', gladiatorId: 'gla-a1', to: { q: 0, r: -1 } },
+      rng,
+    )
+    expect(thenMoved.ok).toBe(true)
+    if (!thenMoved.ok) return
+    expect(thenMoved.state.activatedIds).toContain('gla-a1')
+    expect(thenMoved.state.actingTeam).toBe('B')
+    expect(thenMoved.state.activeGladiatorId).toBe('gla-b1')
+
+    const movedFirst = applyIntent(
+      facing(),
+      { type: 'move', gladiatorId: 'gla-a1', to: { q: 1, r: -1 } },
+      rng,
+    )
+    expect(movedFirst.ok).toBe(true)
+    if (!movedFirst.ok) return
+    expect(movedFirst.state.activeGladiatorId).toBe('gla-a1')
+    expect(movedFirst.state.hasMoved).toBe(true)
+    const thenAttacked = applyIntent(
+      movedFirst.state,
+      { type: 'attack', attackerId: 'gla-a1', defenderId: 'gla-b1' },
+      rng,
+    )
+    expect(thenAttacked.ok).toBe(true)
+    if (!thenAttacked.ok) return
+    expect(thenAttacked.state.activatedIds).toContain('gla-a1')
+    expect(thenAttacked.state.actingTeam).toBe('B')
+    expect(thenAttacked.state.activeGladiatorId).toBe('gla-b1')
+  })
+
+  it('ends the turn after a move that leaves nobody to attack', () => {
+    const rng = createMatchRng(4)
+    const quiet = {
+      ...createInitialState(2, ['A', 'B']).playtest,
+      redDiceCount: 0,
+      blueDiceCount: 0,
+      blackDiceCount: 0,
+    }
+    const facing: GameState = {
+      ...createInitialState(2, ['A', 'B']),
+      phase: 'activation',
+      actingFirst: 'A',
+      actingTeam: 'A',
+      activeGladiatorId: 'gla-a1',
+      hasMoved: false,
+      hasAttacked: false,
+      playtest: quiet,
+      gladiators: createInitialState(2, ['A', 'B']).gladiators.map((g) =>
+        g.id === 'gla-a1'
+          ? { ...g, position: { q: 0, r: 0 } }
+          : { ...g, position: { q: 1, r: 0 } },
+      ),
+    }
+    const movedAway = applyIntent(
+      facing,
+      { type: 'move', gladiatorId: 'gla-a1', to: { q: -1, r: 0 } },
+      rng,
+    )
+    expect(movedAway.ok).toBe(true)
+    if (!movedAway.ok) return
+    expect(movedAway.state.gladiators.find((g) => g.id === 'gla-a1')!.position).toEqual({ q: -1, r: 0 })
+    expect(movedAway.state.activatedIds).toContain('gla-a1')
+    expect(movedAway.state.actingTeam).toBe('B')
+    expect(movedAway.state.activeGladiatorId).toBe('gla-b1')
+    expect(movedAway.state.hasMoved).toBe(false)
+  })
 })

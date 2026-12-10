@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createInitialState } from '../../rules'
+import { ARENA_CONFIG } from '../../data'
+import { createDeploymentState, createInitialState } from '../../rules'
+import { hexToWorld } from './hexMath'
 import { placeMiniature } from './freePlacement'
 
 describe('free miniature placement', () => {
@@ -25,6 +27,27 @@ describe('free miniature placement', () => {
     expect(next.gladiators.find((g) => g.id === id)?.position).toEqual({
       q: 0,
       r: 0,
+    })
+  })
+
+  it('centers a miniature dropped on a deployment hex', () => {
+    const state = createDeploymentState(undefined, 2, ['A', 'B'])
+    const id = state.gladiators.find((g) => g.team === 'A')!.id
+    const hex = { q: -4, r: 0 }
+    const [x, , z] = hexToWorld(hex, ARENA_CONFIG.hexSize)
+    const next = placeMiniature(state, id, { x: x + 0.31, z: z - 0.22 })
+    const placed = next.gladiators.find((g) => g.id === id)
+    expect(placed?.position).toEqual(hex)
+    expect(placed?.tabletopPosition).toEqual({ x, z })
+  })
+
+  it('keeps an off-zone deployment drop where it landed', () => {
+    const state = createDeploymentState(undefined, 2, ['A', 'B'])
+    const id = state.gladiators.find((g) => g.team === 'A')!.id
+    const next = placeMiniature(state, id, { x: 0.27, z: 0.18 })
+    expect(next.gladiators.find((g) => g.id === id)?.tabletopPosition).toEqual({
+      x: 0.27,
+      z: 0.18,
     })
   })
 

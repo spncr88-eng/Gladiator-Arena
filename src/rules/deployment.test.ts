@@ -88,7 +88,7 @@ describe('deployment phase intents', () => {
     expect(state.deploymentConfirmed).toContain('A')
     expect(state.phase).toBe('deployment')
     const colors = new Set(deploymentHighlights(state).map((h) => h.color))
-    expect(colors.has(DEPLOYMENT_ZONE.colors.A)).toBe(false)
+    expect(colors.has(DEPLOYMENT_ZONE.colors.A)).toBe(true)
     expect(colors.has(DEPLOYMENT_ZONE.colors.B)).toBe(true)
 
     const zoneB = legalDeploymentHexes(state, b.id)
