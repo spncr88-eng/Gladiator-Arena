@@ -25,6 +25,7 @@ export function diceStationPublicationKey(input: {
     p.blueDiceCount,
     p.blackDiceCount,
     p.greenDiceCount,
+    p.woodDiceCount,
     p.bronzeDiceCount,
     p.silverDiceCount,
     p.goldDiceCount,

@@ -38,6 +38,7 @@ export type DiceStationControls = {
   onBlueCount: (n: number) => void
   onBlackCount: (n: number) => void
   onGreenCount: (n: number) => void
+  onWoodCount: (n: number) => void
   onBronzeCount: (n: number) => void
   onSilverCount: (n: number) => void
   onGoldCount: (n: number) => void
@@ -181,6 +182,13 @@ export function TableDiceStation({ station }: Props) {
           />
           <div className="table-dice-section">Armor</div>
           <ColorStepper
+            label="Wood"
+            className="die-wood"
+            value={playtest.woodDiceCount}
+            rolling={rolling}
+            onChange={c.onWoodCount}
+          />
+          <ColorStepper
             label="Bronze"
             className="die-bronze"
             value={playtest.bronzeDiceCount}
@@ -188,37 +196,19 @@ export function TableDiceStation({ station }: Props) {
             onChange={c.onBronzeCount}
           />
           <ColorStepper
-            label="Silver"
-            className="die-silver"
+            label="Iron"
+            className="die-iron"
             value={playtest.silverDiceCount}
             rolling={rolling}
             onChange={c.onSilverCount}
           />
           <ColorStepper
-            label="Gold"
-            className="die-gold"
+            label="Steel"
+            className="die-steel"
             value={playtest.goldDiceCount}
             rolling={rolling}
             onChange={c.onGoldCount}
           />
-          <div className="table-dice-row">
-            <span className="table-dice-label">Gold</span>
-            {(['doubleHeavy', 'singleHeavy'] as const).map((id) => (
-              <button
-                key={id}
-                type="button"
-                className={
-                  playtest.goldDistribution === id
-                    ? 'table-dice-chip active'
-                    : 'table-dice-chip'
-                }
-                disabled={rolling}
-                onClick={() => c.onGoldDistribution(id)}
-              >
-                {id === 'doubleHeavy' ? 'A' : 'B'}
-              </button>
-            ))}
-          </div>
           <button
             type="button"
             className="table-dice-roll"

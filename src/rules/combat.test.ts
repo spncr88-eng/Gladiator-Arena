@@ -18,6 +18,7 @@ import { createMatchRng, createInitialState } from './state'
 import { hexDistance } from './hex'
 
 const emptyArmor = {
+  woodDiceCount: 0,
   bronzeDiceCount: 0,
   silverDiceCount: 0,
   goldDiceCount: 0,

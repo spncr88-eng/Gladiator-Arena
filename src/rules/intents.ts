@@ -56,6 +56,7 @@ export type Intent =
   | { type: 'setBlueDiceCount'; count: number }
   | { type: 'setBlackDiceCount'; count: number }
   | { type: 'setGreenDiceCount'; count: number }
+  | { type: 'setWoodDiceCount'; count: number }
   | { type: 'setBronzeDiceCount'; count: number }
   | { type: 'setSilverDiceCount'; count: number }
   | { type: 'setGoldDiceCount'; count: number }
@@ -265,6 +266,20 @@ export function applyIntent(
             playtest: { ...state.playtest, greenDiceCount: count },
           },
           `Playtest: green dice count → ${count}`,
+        ),
+      }
+    }
+
+    case 'setWoodDiceCount': {
+      const count = clampDiceCount(intent.count)
+      return {
+        ok: true,
+        state: appendLog(
+          {
+            ...state,
+            playtest: { ...state.playtest, woodDiceCount: count },
+          },
+          `Playtest: wood defense dice → ${count}`,
         ),
       }
     }

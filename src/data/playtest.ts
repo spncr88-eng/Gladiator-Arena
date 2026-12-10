@@ -16,14 +16,16 @@ export type PlaytestSettings = {
   blackDiceCount: number
   /** How many green Weapon Mastery dice to roll (0–8). */
   greenDiceCount: number
+  /** Wood defense dice (0–8). */
+  woodDiceCount: number
   /** Bronze defense dice (0–8). */
   bronzeDiceCount: number
   /**
-   * Iron defense dice (0–8). The tray control is still named Silver.
+   * Iron defense dice (0–8). Color id remains `silver` for roll wiring.
    */
   silverDiceCount: number
   /**
-   * Steel defense dice (0–8). The tray control is still named Gold.
+   * Steel defense dice (0–8). Color id remains `gold` for roll wiring.
    */
   goldDiceCount: number
 }
@@ -81,6 +83,7 @@ export const DEFAULT_PLAYTEST: PlaytestSettings = {
   blueDiceCount: 0,
   blackDiceCount: 0,
   greenDiceCount: 0,
+  woodDiceCount: 0,
   bronzeDiceCount: 0,
   silverDiceCount: 0,
   goldDiceCount: 0,
@@ -111,6 +114,7 @@ export function offensiveDiceTotal(settings: PlaytestSettings): number {
 
 export function armorDiceTotal(settings: PlaytestSettings): number {
   return (
+    settings.woodDiceCount +
     settings.bronzeDiceCount +
     settings.silverDiceCount +
     settings.goldDiceCount

@@ -105,13 +105,15 @@ export function playtestPool(
 
 /**
  * Armor roll pool from playtest counts.
- * Bronze rolls Bronze. The silver count rolls Iron. The gold count rolls Steel.
- * Wood has a table but no tray color yet.
+ * Wood / Bronze roll their tables. Silver count → Iron. Gold count → Steel.
  */
 export function playtestArmorPool(
   settings: PlaytestSettings,
 ): { color: DieColor; count: number }[] {
   const pool: { color: DieColor; count: number }[] = []
+  if (settings.woodDiceCount > 0) {
+    pool.push({ color: 'wood', count: settings.woodDiceCount })
+  }
   if (settings.bronzeDiceCount > 0) {
     pool.push({ color: 'bronze', count: settings.bronzeDiceCount })
   }

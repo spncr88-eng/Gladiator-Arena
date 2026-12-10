@@ -4,7 +4,8 @@
  */
 
 export type OffensiveDieColor = 'red' | 'black' | 'blue' | 'green'
-export type ArmorDieColor = 'bronze' | 'silver' | 'gold'
+/** Tray still uses silver/gold ids for Iron/Steel rolls; wood is first-class. */
+export type ArmorDieColor = 'wood' | 'bronze' | 'silver' | 'gold'
 export type DieColor = OffensiveDieColor | ArmorDieColor
 
 export const OFFENSIVE_DIE_COLORS: readonly OffensiveDieColor[] = [
@@ -15,13 +16,19 @@ export const OFFENSIVE_DIE_COLORS: readonly OffensiveDieColor[] = [
 ] as const
 
 export const ARMOR_DIE_COLORS: readonly ArmorDieColor[] = [
+  'wood',
   'bronze',
   'silver',
   'gold',
 ] as const
 
 export function isArmorDieColor(color: DieColor): color is ArmorDieColor {
-  return color === 'bronze' || color === 'silver' || color === 'gold'
+  return (
+    color === 'wood' ||
+    color === 'bronze' ||
+    color === 'silver' ||
+    color === 'gold'
+  )
 }
 
 export function isOffensiveDieColor(color: DieColor): color is OffensiveDieColor {
@@ -246,6 +253,7 @@ export const DIE_COLOR_LABELS: Record<DieColor, string> = {
   blue: 'Finesse',
   black: 'Martial',
   green: 'Mastery',
+  wood: 'Wood Defense',
   bronze: 'Bronze Defense',
   silver: 'Iron Defense',
   gold: 'Steel Defense',

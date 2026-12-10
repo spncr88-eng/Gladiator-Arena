@@ -10,9 +10,12 @@
   --die-black: #9a9a9a;
   --die-blue: #4a8fd4;
   --die-green: #3cb878;
+  --die-wood: #8a6340;
   --die-bronze: #c49a5a;
-  --die-silver: #c0c6ce;
-  --die-gold: #e0c060;
+  --die-iron: #8a9098;
+  --die-steel: #b0b6bc;
+  --die-silver: var(--die-iron);
+  --die-gold: var(--die-steel);
   --font: 'Segoe UI', system-ui, sans-serif;
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
@@ -278,8 +281,17 @@ body {
 .die-green {
   color: var(--die-green) !important;
 }
+.die-wood {
+  color: var(--die-wood) !important;
+}
 .die-bronze {
   color: var(--die-bronze) !important;
+}
+.die-iron {
+  color: var(--die-iron) !important;
+}
+.die-steel {
+  color: var(--die-steel) !important;
 }
 .die-silver {
   color: var(--die-silver) !important;

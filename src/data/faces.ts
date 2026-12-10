@@ -6,6 +6,7 @@ import {
   IRON_DEFENSE_DISTRIBUTION,
   RED_DISTRIBUTIONS,
   STEEL_DEFENSE_DISTRIBUTION,
+  WOOD_DEFENSE_DISTRIBUTION,
   type DieColor,
   type DieFace,
   type GoldDistributionId,
@@ -27,6 +28,8 @@ export function facesForColor(
       return BLACK_MARTIAL_DISTRIBUTION
     case 'green':
       return GREEN_MASTERY_DISTRIBUTION
+    case 'wood':
+      return WOOD_DEFENSE_DISTRIBUTION
     case 'bronze':
       return BRONZE_DEFENSE_DISTRIBUTION
     case 'silver':

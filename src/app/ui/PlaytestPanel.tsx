@@ -10,6 +10,7 @@ type Props = {
   onBlueCount: (n: number) => void
   onBlackCount: (n: number) => void
   onGreenCount: (n: number) => void
+  onWoodCount: (n: number) => void
   onBronzeCount: (n: number) => void
   onSilverCount: (n: number) => void
   onGoldCount: (n: number) => void
@@ -29,6 +30,7 @@ export function PlaytestPanel({
   onBlueCount,
   onBlackCount,
   onGreenCount,
+  onWoodCount,
   onBronzeCount,
   onSilverCount,
   onGoldCount,
@@ -90,7 +92,7 @@ export function PlaytestPanel({
         Green Mastery: 2 Reroll · 2 Lock · 2 Commit · 1 Special · 1 Wild
       </p>
       <p className="muted tiny">
-        Bronze 4/4 · Silver 3/5 · Gold A 3/3/2 · Gold B 3/4/1
+        Wood 4/4/0 · Bronze 3/5/0 · Iron 2/6/0 · Steel 1/6/1
       </p>
 
       <div className="muted tiny" style={{ marginTop: '0.35rem' }}>
@@ -126,9 +128,10 @@ export function PlaytestPanel({
       </div>
       {(
         [
+          ['Wood', playtest.woodDiceCount, onWoodCount, 'die-wood'],
           ['Bronze', playtest.bronzeDiceCount, onBronzeCount, 'die-bronze'],
-          ['Silver', playtest.silverDiceCount, onSilverCount, 'die-silver'],
-          ['Gold', playtest.goldDiceCount, onGoldCount, 'die-gold'],
+          ['Iron', playtest.silverDiceCount, onSilverCount, 'die-iron'],
+          ['Steel', playtest.goldDiceCount, onGoldCount, 'die-steel'],
         ] as const
       ).map(([label, value, onCount, cls]) => (
         <div className="stat-row" key={label}>
