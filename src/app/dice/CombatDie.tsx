@@ -5,13 +5,16 @@ import { RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 import {
   facesForColor,
-  isArmorDieColor,
   type GoldDistributionId,
   type RedDistributionId,
 } from '../../data'
 import type { RolledFace } from '../../rules'
 import { createBeveledOctahedron } from './geometry/beveledOctahedron'
-import { edgeMaterial, faceTexture } from './materials/faceTexture'
+import {
+  dieSurfaceProps,
+  edgeMaterial,
+  faceTexture,
+} from './materials/faceTexture'
 import { playClackSound } from './diceSound'
 import {
   ensureFinesseGlyphs,
@@ -124,12 +127,12 @@ export function CombatDie({
       redDistribution,
       goldDistribution,
     )
-    const metallic = isArmorDieColor(result.color)
+    const surface = dieSurfaceProps(result.color)
     const faceMats = table.map((f) => {
       return new THREE.MeshStandardMaterial({
         map: faceTexture(result.color, f.symbol),
-        roughness: metallic ? 0.24 : 0.32,
-        metalness: metallic ? 0.65 : 0.18,
+        roughness: surface.roughness,
+        metalness: surface.metalness,
       })
     })
     return [...faceMats, edgeMaterial(result.color)]

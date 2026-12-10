@@ -47,6 +47,9 @@ function StationHarness({
   const stableGreen = useCallback((n: number) => {
     setPlaytest((p) => ({ ...p, greenDiceCount: n }))
   }, [])
+  const stableWood = useCallback((n: number) => {
+    setPlaytest((p) => ({ ...p, woodDiceCount: n }))
+  }, [])
   const stableBronze = useCallback((n: number) => {
     setPlaytest((p) => ({ ...p, bronzeDiceCount: n }))
   }, [])
@@ -72,6 +75,9 @@ function StationHarness({
   const onGreenCount = unstableCountHandlers
     ? (n: number) => setPlaytest((p) => ({ ...p, greenDiceCount: n }))
     : stableGreen
+  const onWoodCount = unstableCountHandlers
+    ? (n: number) => setPlaytest((p) => ({ ...p, woodDiceCount: n }))
+    : stableWood
   const onBronzeCount = unstableCountHandlers
     ? (n: number) => setPlaytest((p) => ({ ...p, bronzeDiceCount: n }))
     : stableBronze
@@ -102,6 +108,7 @@ function StationHarness({
         onBlueCount={onBlueCount}
         onBlackCount={onBlackCount}
         onGreenCount={onGreenCount}
+        onWoodCount={onWoodCount}
         onBronzeCount={onBronzeCount}
         onSilverCount={onSilverCount}
         onGoldCount={onGoldCount}

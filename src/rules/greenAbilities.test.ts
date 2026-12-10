@@ -22,6 +22,7 @@ const settings = {
   blueDiceCount: 0,
   blackDiceCount: 0,
   greenDiceCount: 0,
+  woodDiceCount: 0,
   bronzeDiceCount: 0,
   silverDiceCount: 0,
   goldDiceCount: 0,

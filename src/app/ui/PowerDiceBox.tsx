@@ -4,7 +4,6 @@ import {
   DIE_COLOR_LABELS,
   FACE_GLYPHS,
   FACE_LABELS,
-  GOLD_DISTRIBUTION_LABELS,
   WILD_CHOICES,
   armorDiceTotal,
   offensiveDiceTotal,
@@ -50,6 +49,7 @@ type Props = {
   onBlueCount: (n: number) => void
   onBlackCount: (n: number) => void
   onGreenCount: (n: number) => void
+  onWoodCount: (n: number) => void
   onBronzeCount: (n: number) => void
   onSilverCount: (n: number) => void
   onGoldCount: (n: number) => void
@@ -79,6 +79,7 @@ export function PowerDiceBox({
   onBlueCount,
   onBlackCount,
   onGreenCount,
+  onWoodCount,
   onBronzeCount,
   onSilverCount,
   onGoldCount,
@@ -183,6 +184,7 @@ export function PowerDiceBox({
     onBlueCount,
     onBlackCount,
     onGreenCount,
+    onWoodCount,
     onBronzeCount,
     onSilverCount,
     onGoldCount,
@@ -193,6 +195,7 @@ export function PowerDiceBox({
     onBlueCount,
     onBlackCount,
     onGreenCount,
+    onWoodCount,
     onBronzeCount,
     onSilverCount,
     onGoldCount,
@@ -226,6 +229,7 @@ export function PowerDiceBox({
         onBlueCount: (n) => countHandlersRef.current.onBlueCount(n),
         onBlackCount: (n) => countHandlersRef.current.onBlackCount(n),
         onGreenCount: (n) => countHandlersRef.current.onGreenCount(n),
+        onWoodCount: (n) => countHandlersRef.current.onWoodCount(n),
         onBronzeCount: (n) => countHandlersRef.current.onBronzeCount(n),
         onSilverCount: (n) => countHandlersRef.current.onSilverCount(n),
         onGoldCount: (n) => countHandlersRef.current.onGoldCount(n),
@@ -584,6 +588,7 @@ export function PowerDiceBox({
             <div className="muted tiny" style={{ marginTop: '0.4rem' }}>
               Armor
             </div>
+            {colorRow('Wood', 'die-wood', playtest.woodDiceCount, onWoodCount)}
             {colorRow(
               'Bronze',
               'die-bronze',
@@ -591,34 +596,12 @@ export function PowerDiceBox({
               onBronzeCount,
             )}
             {colorRow(
-              'Silver',
-              'die-silver',
+              'Iron',
+              'die-iron',
               playtest.silverDiceCount,
               onSilverCount,
             )}
-            {colorRow('Gold', 'die-gold', playtest.goldDiceCount, onGoldCount)}
-
-            <div className="stat-row">
-              <span className="label">Gold table</span>
-              <span className="value toggle-row wrap">
-                {(['doubleHeavy', 'singleHeavy'] as const).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={
-                      playtest.goldDistribution === id ? 'chip active' : 'chip'
-                    }
-                    disabled={rolling}
-                    onClick={() => onGoldDistribution(id)}
-                  >
-                    {id === 'doubleHeavy' ? 'A' : 'B'}
-                  </button>
-                ))}
-              </span>
-            </div>
-            <p className="muted tiny">
-              {GOLD_DISTRIBUTION_LABELS[playtest.goldDistribution]}
-            </p>
+            {colorRow('Steel', 'die-steel', playtest.goldDiceCount, onGoldCount)}
 
             <button
               type="button"

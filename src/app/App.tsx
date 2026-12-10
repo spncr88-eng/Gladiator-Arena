@@ -150,6 +150,10 @@ export default function App() {
     (n: number) => dispatch({ type: 'setGreenDiceCount', count: n }),
     [dispatch],
   )
+  const onWoodCount = useCallback(
+    (n: number) => dispatch({ type: 'setWoodDiceCount', count: n }),
+    [dispatch],
+  )
   const onBronzeCount = useCallback(
     (n: number) => dispatch({ type: 'setBronzeDiceCount', count: n }),
     [dispatch],
@@ -421,6 +425,7 @@ export default function App() {
             onBlueCount={onBlueCount}
             onBlackCount={onBlackCount}
             onGreenCount={onGreenCount}
+            onWoodCount={onWoodCount}
             onBronzeCount={onBronzeCount}
             onSilverCount={onSilverCount}
             onGoldCount={onGoldCount}
@@ -439,6 +444,7 @@ export default function App() {
             onBlueCount={onBlueCount}
             onBlackCount={onBlackCount}
             onGreenCount={onGreenCount}
+            onWoodCount={onWoodCount}
             onBronzeCount={onBronzeCount}
             onSilverCount={onSilverCount}
             onGoldCount={onGoldCount}

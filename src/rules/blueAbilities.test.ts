@@ -85,6 +85,7 @@ describe('defense distributions', () => {
     expect(count(STEEL_DEFENSE_DISTRIBUTION, 'doubleShield')).toBe(1)
     expect(avg(STEEL_DEFENSE_DISTRIBUTION)).toBe(1)
 
+    expect(facesForColor('wood')).toBe(WOOD_DEFENSE_DISTRIBUTION)
     expect(facesForColor('bronze')).toBe(BRONZE_DEFENSE_DISTRIBUTION)
     expect(facesForColor('silver')).toBe(IRON_DEFENSE_DISTRIBUTION)
     expect(facesForColor('gold', 'E', 'doubleHeavy')).toBe(
