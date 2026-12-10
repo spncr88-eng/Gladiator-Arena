@@ -78,6 +78,8 @@ type Props = {
   onTacticLocked?: (tacticId: string) => void
   /** Corner marks on a hex that can be attacked. */
   targetMarkColor?: TargetMarkColor
+  /** Legal attack target the player has left-clicked. That hex's marks turn red. */
+  aimedDefenderId?: string | null
   /** Light every gladiator's hex in their color, whatever the turn is. */
   showAllColors?: boolean
 }
@@ -103,6 +105,7 @@ export function ArenaScene({
   diceStation = null,
   onTacticLocked,
   targetMarkColor = 'white',
+  aimedDefenderId = null,
   showAllColors = false,
 }: Props) {
   // Deployment is physical placement. Automated combat must not freeze those pieces.
@@ -176,6 +179,21 @@ export function ArenaScene({
         },
       ]
     }
+    if (state.phase === 'chooseOrder' && state.initiativeWinner) {
+      const team = state.initiativeWinner
+      const fighters = state.gladiators.filter(
+        (g) => !g.defeated && g.team === team,
+      )
+      if (fighters.length === 0) return []
+      return [
+        {
+          color: deploymentHighlightColor(team),
+          hexes: fighters.map((g) => g.position),
+          occupiedKeys: new Set(fighters.map((g) => hexKey(g.position))),
+          look: 'aura' as const,
+        },
+      ]
+    }
     if (state.phase === 'activation' && state.activeGladiatorId) {
       const active = state.gladiators.find(
         (g) => g.id === state.activeGladiatorId && !g.defeated,
@@ -212,9 +230,8 @@ export function ArenaScene({
     const west = seated.filter((_, index) => index % 2 === 0)
     const east = seated.filter((_, index) => index % 2 === 1)
     const pushGate = (sideTeams: TeamId[]) => {
-      const unlocked = sideTeams.filter((team) => !isTeamDeploymentConfirmed(state, team))
-      if (unlocked.length === 0) return
-      const lead = unlocked[0]!
+      if (sideTeams.length === 0) return
+      const lead = sideTeams[0]!
       const hexes = deploymentHexes(lead, undefined, undefined, seated)
       const zoneKeys = new Set(hexes.map(hexKey))
       const occupants = state.gladiators.filter(
@@ -239,9 +256,17 @@ export function ArenaScene({
     if (state.phase !== 'activation' || !state.activeGladiatorId) return null
     const attacker = state.gladiators.find((g) => g.id === state.activeGladiatorId)
     if (!attacker) return null
-    const hexes = attackTargets(state, attacker.id).map((g) => g.position)
-    if (hexes.length === 0) return null
-    return { hexes }
+    const targets = attackTargets(state, attacker.id)
+    if (targets.length === 0) return null
+    const aimed = targets.find((g) => g.id === aimedDefenderId)
+    return {
+      open: targets.filter((g) => g.id !== aimed?.id).map((g) => g.position),
+      aimed: aimed ? [aimed.position] : [],
+    }
+  }, [state, aimedDefenderId])
+  const attackableIds = useMemo(() => {
+    if (state.phase !== 'activation' || !state.activeGladiatorId) return new Set<string>()
+    return new Set(attackTargets(state, state.activeGladiatorId).map((g) => g.id))
   }, [state])
 
   const moverId =
@@ -372,8 +397,11 @@ export function ArenaScene({
           }}
           unlit={stoneUnlit}
         />
-        {attackMarks && (
-          <AttackTargetMarks hexes={attackMarks.hexes} color={targetMarkColor} />
+        {attackMarks && attackMarks.open.length > 0 && (
+          <AttackTargetMarks hexes={attackMarks.open} color={targetMarkColor} />
+        )}
+        {attackMarks && attackMarks.aimed.length > 0 && (
+          <AttackTargetMarks hexes={attackMarks.aimed} color="red" />
         )}
         <MovePathOverlay
           hexes={moveTrail.slice(1)}
@@ -405,6 +433,12 @@ export function ArenaScene({
           worldPosition={tabletopControl ? g.tabletopPosition : undefined}
           allowDrag={
             tabletopControl &&
+            !attackableIds.has(g.id) &&
+            !(
+              state.phase === 'activation' &&
+              g.id === state.activeGladiatorId &&
+              state.hasMoved
+            ) &&
             !(
               state.phase === 'deployment' &&
               state.deploymentConfirmed.includes(g.team)

@@ -5,7 +5,7 @@ import {
   RED_DISTRIBUTION_D,
   RED_DISTRIBUTION_E,
 } from '../data'
-import { resolveWeaponAttack } from './combat'
+import { attackPool, resolveWeaponAttack } from './combat'
 import {
   playtestPool,
   rollCustomDie,
@@ -310,5 +310,27 @@ describe('playtest settings', () => {
     )
     // red clamped to 8 + blue 2 + black 1 + green 1
     expect(pool.length).toBe(8 + 2 + 1 + 1)
+  })
+})
+
+describe('attackPool', () => {
+  it('follows the playtest offensive counts, then the weapon', () => {
+    const attacker = createInitialState(2, ['A', 'B']).gladiators[0]!
+    const playtest = {
+      ...createInitialState().playtest,
+      redDiceCount: 3,
+      blackDiceCount: 2,
+      blueDiceCount: 0,
+      greenDiceCount: 0,
+    }
+    expect(attackPool(attacker, playtest)).toEqual([
+      { color: 'red', count: 3 },
+      { color: 'black', count: 2 },
+    ])
+    expect(attackPool(attacker, {
+      ...playtest,
+      redDiceCount: 0,
+      blackDiceCount: 0,
+    })).toEqual([{ color: 'red', count: 3 }])
   })
 })

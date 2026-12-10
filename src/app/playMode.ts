@@ -1,6 +1,8 @@
 import type { HexCoord } from '../data'
-import { appendLog } from '../rules/turn'
-import { applyIntent, checkWinner, eligibleActivators, type GameState, type Intent, type Rng } from '../rules'
+import { placeMiniature } from './scene/freePlacement'
+import type { TablePositions } from './scene/tabletopMotion'
+import { appendLog, concludeActivation } from '../rules/turn'
+import { applyIntent, checkWinner, eligibleActivators, hexEquals, type GameState, type Intent, type Rng } from '../rules'
 
 export type PlayMode = 'board' | 'automated'
 
@@ -83,6 +85,39 @@ export function chooseActivationOrder(state: GameState, actFirst: boolean, rng: 
   const ordered = applyIntent(state, { type: 'chooseInitiativeOrder', actFirst }, rng)
   if (!ordered.ok) return ordered
   return beginTeamActivation(ordered.state, rng)
+}
+
+/**
+ * Board drag. A hex change by the fighter who is acting spends their move,
+ * then the turn passes when they cannot attack either.
+ */
+export function commitFreePlacement(
+  state: GameState,
+  id: string,
+  position: { x: number; z: number },
+  resolved?: TablePositions,
+): GameState {
+  const placed = placeMiniature(state, id, position, resolved)
+  if (placed === state) return placed
+  if (state.phase !== 'activation' || state.activeGladiatorId !== id || state.hasMoved) {
+    return placed
+  }
+  const before = state.gladiators.find((g) => g.id === id)
+  const after = placed.gladiators.find((g) => g.id === id)
+  if (!before || !after || hexEquals(before.position, after.position)) return placed
+  return concludeActivation({ ...placed, hasMoved: true })
+}
+
+/** Roll the acting fighter's attack against a chosen defender. Works in either play mode. */
+export function attackAimedGladiator(state: GameState, defenderId: string, rng: Rng) {
+  if (state.phase !== 'activation' || !state.activeGladiatorId) {
+    return { ok: false as const, error: 'No gladiator is acting' }
+  }
+  return applyIntent(
+    state,
+    { type: 'attack', attackerId: state.activeGladiatorId, defenderId },
+    rng,
+  )
 }
 
 /** Step the acting gladiator onto a legal path hex. Works in either play mode. */

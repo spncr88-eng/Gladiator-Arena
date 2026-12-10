@@ -3,9 +3,8 @@ import { colorForTeam, playerGladiator, teamForPlayer } from './scene/tacticPlac
 import { PLAYER_COLORS, playerForColor, type PlayerColor } from './scene/tabletopEquipment'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
-import { applyPlayIntent, chooseActivationOrder, lockInitiationTactic, moveActiveGladiator, passActivation, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
+import { applyPlayIntent, attackAimedGladiator, chooseActivationOrder, commitFreePlacement, lockInitiationTactic, moveActiveGladiator, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
 import type { TablePositions } from './scene/tabletopMotion'
-import { placeMiniature } from './scene/freePlacement'
 import { useProgress } from '@react-three/drei'
 import {
   TEAM_COLOR_NAMES,
@@ -21,6 +20,8 @@ import {
   createChooseTacticState,
   createDeploymentState,
   createInitialState,
+  attackPool,
+  attackTargets,
   createMatchRng,
   getSelectedGladiator,
   type GameState,
@@ -111,6 +112,7 @@ import { CombatPanel } from './ui/CombatPanel'
 import { DiceTray } from './ui/DiceTray'
 import { PlaytestPanel } from './ui/PlaytestPanel'
 import { DeploymentPanel } from './ui/DeploymentPanel'
+import { AttackCommitChrome } from './ui/gameChrome/AttackCommitChrome'
 import { DeployConfirmChrome } from './ui/gameChrome/DeployConfirmChrome'
 import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
@@ -149,8 +151,8 @@ function OrderChoiceBanner({
     <div className="match-setup-banner match-setup-banner--actions" role="status">
       <p>
         {mine
-          ? `${name} won initiative. Choose to act first or second. Turns then alternate.`
-          : `${name} won initiative. Click ${name} to choose first or second.`}
+          ? 'You have won initiative. Choose first or second.'
+          : `${name} won initiative and is choosing first or second.`}
       </p>
       {mine && (
         <div>
@@ -160,48 +162,6 @@ function OrderChoiceBanner({
       )}
     </div>
   )
-}
-
-function TurnBanner({
-  state,
-  color,
-  onEndTurn,
-}: {
-  state: GameState
-  color: PlayerColor
-  onEndTurn: () => void
-}) {
-  const active = state.gladiators.find((g) => g.id === state.activeGladiatorId)
-  const side = state.actingTeam ? fighterOnTeam(state, state.actingTeam) : null
-  const name = active?.name ?? side?.name
-  if (!name || !state.actingTeam) return null
-  const mine = teamForPlayer(playerForColor(color)) === state.actingTeam
-  return (
-    <div className="match-setup-banner match-setup-banner--actions" role="status">
-      <p>
-        {mine
-          ? `${name}'s turn. End it and the other side goes next.`
-          : `Click ${name} — it's their turn.`}
-      </p>
-      {mine && (
-        <button type="button" onClick={onEndTurn}>End turn</button>
-      )}
-    </div>
-  )
-}
-
-function initiationBanner(state: GameState, color: PlayerColor): string {
-  const waiting = state.gladiators.filter((g) => !g.defeated && !g.tacticId)
-  const mine = playerGladiator(state, playerForColor(color))
-  if (mine && !mine.tacticId) {
-    const other = waiting.find((g) => g.id !== mine.id)
-    return other
-      ? `Choose ${mine.name}'s tactic and press Ready. Then click ${other.name} to choose theirs.`
-      : `Choose ${mine.name}'s tactic and press Ready.`
-  }
-  const next = waiting[0]
-  if (!next) return 'Both tactics are locked.'
-  return `${mine?.name ?? 'This side'} is ready. Click ${next.name} to choose their tactic.`
 }
 
 export default function App() {
@@ -263,6 +223,8 @@ export default function App() {
   })
   /** Board-mode selection stays local so grabbing a miniature does not POST the full game cell. */
   const [boardSelectedId, setBoardSelectedId] = useState<string | null>(null)
+  /** Legal attack target whose corner marks are red. */
+  const [aimedDefenderId, setAimedDefenderId] = useState<string | null>(null)
   /** Pointer-over miniature for Q/E and Shift+wheel rotate (hover wins; no click). */
   const hoveredGladiatorId = useRef<string | null>(null)
   const onHoverGladiator = useCallback((id: string | null) => { hoveredGladiatorId.current = id }, [])
@@ -285,17 +247,34 @@ export default function App() {
   }, [mode])
 
   const onSelect = useCallback((id: string) => {
+    if (
+      state.phase === 'activation' &&
+      state.activeGladiatorId &&
+      attackTargets(state, state.activeGladiatorId).some((g) => g.id === id)
+    ) {
+      setAimedDefenderId(id)
+      return
+    }
     const gladiator = state.gladiators.find((g) => g.id === id)
     const seat = gladiator && !gladiator.defeated ? colorForTeam(gladiator.team) : null
     if (seat) chooseColor(seat)
     if (mode === 'board') { setBoardSelectedId(id); return }
     setState(s => s.selectedId === id ? s : { ...s, selectedId: id })
-  }, [mode, state.gladiators])
+  }, [mode, state])
   const onClearSelection = useCallback(() => {
     if (mode === 'board') { setBoardSelectedId(null); return }
     dispatch({ type: 'select', id: null })
   }, [mode, dispatch])
   const viewState = mode === 'board' ? { ...state, selectedId: boardSelectedId } : state
+  const aimedTargetId =
+    state.phase === 'activation' &&
+    state.activeGladiatorId &&
+    attackTargets(state, state.activeGladiatorId).some((g) => g.id === aimedDefenderId)
+      ? aimedDefenderId
+      : null
+  const aimedAttacker = aimedTargetId
+    ? state.gladiators.find((g) => g.id === state.activeGladiatorId) ?? null
+    : null
 
   // Stable playtest count handlers — PowerDiceBox publishes a table station
   // into App state; inline lambdas here previously caused an update loop.
@@ -354,7 +333,7 @@ export default function App() {
     // so pieces can leave the gate zone or the arena. Ready still requires zone hexes.
     setState((s) => {
       if (mode !== 'board' && s.phase !== 'deployment') return s
-      return placeMiniature(s, id, position, resolved)
+      return commitFreePlacement(s, id, position, resolved)
     })
   }, [mode])
 
@@ -538,6 +517,7 @@ export default function App() {
           <LoadingStatus/>
           <ArenaScene sheets={liveSheets} localPlayer={playerForColor(playerColor)} miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
             targetMarkColor={targetMarkColor}
+            aimedDefenderId={aimedTargetId}
             showAllColors={showAllColors}
             state={viewState}
             automated={mode === 'automated'}
@@ -574,10 +554,17 @@ export default function App() {
               onState={setState}
             />
           )}
-          {state.phase === 'chooseTactic' && (
-            <p className="match-setup-banner" role="status">
-              {initiationBanner(viewState, playerColor)}
-            </p>
+          {aimedAttacker && aimedTargetId && (
+            <AttackCommitChrome
+              dice={attackPool(aimedAttacker, state.playtest)}
+              onAttack={() => {
+                const defenderId = aimedTargetId
+                setState((s) => {
+                  const struck = attackAimedGladiator(s, defenderId, rngRef.current)
+                  return struck.ok ? struck.state : s
+                })
+              }}
+            />
           )}
           {state.phase === 'chooseOrder' && (
             <OrderChoiceBanner
@@ -589,20 +576,6 @@ export default function App() {
                   if (teamForPlayer(playerForColor(playerColor)) !== s.initiativeWinner) return s
                   const chosen = chooseActivationOrder(s, actFirst, rngRef.current)
                   return chosen.ok ? chosen.state : s
-                })
-              }}
-            />
-          )}
-          {state.phase === 'activation' && (
-            <TurnBanner
-              state={viewState}
-              color={playerColor}
-              onEndTurn={() => {
-                setState((s) => {
-                  if (s.phase !== 'activation' || !s.actingTeam) return s
-                  if (teamForPlayer(playerForColor(playerColor)) !== s.actingTeam) return s
-                  const passed = passActivation(s, rngRef.current)
-                  return passed.ok ? passed.state : s
                 })
               }}
             />

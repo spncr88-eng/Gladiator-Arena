@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createChooseTacticState, createDeploymentState, createInitialState, createMatchRng, legalDeploymentHexes, legalMoves, type GameState, type Intent } from '../rules'
-import { adjustManualResource, applyPlayIntent, chooseActivationOrder, lockInitiationTactic, moveActiveGladiator, passActivation, resumeAutomation, type PlayMode } from './playMode'
+import { ARENA_CONFIG } from '../data'
+import { hexToWorld } from './scene/hexMath'
+import { adjustManualResource, applyPlayIntent, attackAimedGladiator, chooseActivationOrder, commitFreePlacement, lockInitiationTactic, moveActiveGladiator, passActivation, resumeAutomation, type PlayMode } from './playMode'
 
 const rng = createMatchRng(42)
 function act(state: GameState, mode: PlayMode, intent: Intent) {
@@ -129,6 +131,59 @@ describe('play style switching', () => {
     expect(moved.state.gladiators.find((g) => g.id === a.id)!.position).toEqual(dest)
     expect(moved.state.hasMoved).toBe(true)
     expect(moveActiveGladiator(moved.state, dest, rng).ok).toBe(false)
+  })
+  it('passes the turn when a drag spends the move and nobody is in reach', () => {
+    const base = createInitialState(2, ['A', 'B'])
+    const s: GameState = {
+      ...base,
+      phase: 'activation',
+      actingFirst: 'A',
+      actingTeam: 'A',
+      activeGladiatorId: 'gla-a1',
+      hasMoved: false,
+      hasAttacked: false,
+      gladiators: base.gladiators.map((g) =>
+        g.id === 'gla-a1' ? { ...g, position: { q: 0, r: 0 } } : { ...g, position: { q: 1, r: 0 } },
+      ),
+    }
+    const [x, , z] = hexToWorld({ q: -1, r: 0 }, ARENA_CONFIG.hexSize)
+    const away = commitFreePlacement(s, 'gla-a1', { x, z })
+    expect(away.gladiators.find((g) => g.id === 'gla-a1')!.position).toEqual({ q: -1, r: 0 })
+    expect(away.activeGladiatorId).toBe('gla-b1')
+    expect(away.hasMoved).toBe(false)
+    const [nx, , nz] = hexToWorld({ q: 1, r: -1 }, ARENA_CONFIG.hexSize)
+    const beside = commitFreePlacement(s, 'gla-a1', { x: nx, z: nz })
+    expect(beside.activeGladiatorId).toBe('gla-a1')
+    expect(beside.hasMoved).toBe(true)
+  })
+  it('lets the board attack an aimed defender', () => {
+    const base = createInitialState(2, ['A', 'B'])
+    const s: GameState = {
+      ...base,
+      phase: 'activation',
+      actingFirst: 'A',
+      actingTeam: 'A',
+      activeGladiatorId: 'gla-a1',
+      hasMoved: false,
+      hasAttacked: false,
+      playtest: {
+        ...base.playtest,
+        redDiceCount: 0,
+        blueDiceCount: 0,
+        blackDiceCount: 0,
+        greenDiceCount: 0,
+      },
+      gladiators: base.gladiators.map((g) =>
+        g.id === 'gla-a1' ? { ...g, position: { q: 0, r: 0 } } : { ...g, position: { q: 1, r: 0 } },
+      ),
+    }
+    expect(applyPlayIntent(s, 'board', { type: 'attack', attackerId: 'gla-a1', defenderId: 'gla-b1' }, rng).ok).toBe(false)
+    const struck = attackAimedGladiator(s, 'gla-b1', rng)
+    expect(struck.ok).toBe(true)
+    if (!struck.ok) return
+    expect(struck.state.hasAttacked).toBe(true)
+    expect(struck.state.activeGladiatorId).toBe('gla-a1')
+    expect(struck.state.lastCombat?.defenderId).toBe('gla-b1')
   })
   it('keeps the tactic choice when automation is turned on during initiation', () => {
     expect(resumeAutomation(createChooseTacticState()).phase).toBe('chooseTactic')

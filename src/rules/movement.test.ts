@@ -205,7 +205,8 @@ describe('applyIntent move', () => {
         (g) => g.id === 'gla-a1',
       ) as GladiatorState
       expect(moved.position).toEqual({ q: 1, r: 0 })
-      expect(ok.state.hasMoved).toBe(true)
+      expect(ok.state.activatedIds).toContain('gla-a1')
+      expect(ok.state.activeGladiatorId).not.toBe('gla-a1')
       expect(legalMoves(ok.state, 'gla-a1')).toEqual([])
     }
 
