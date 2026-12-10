@@ -7,13 +7,18 @@ import {
   inArena,
   type GameState,
 } from '../../rules'
-import type { Player } from './tabletopEquipment'
+import { PLAYER_COLORS, type Player, type PlayerColor } from './tabletopEquipment'
 import { hexToWorld } from './hexMath'
 
-/** Seat / board color → combat team for the 1v1 table. */
+/** Seat color → that color's gladiator. */
 export function teamForPlayer(player: Player): TeamId {
-  if (player === 'A' || player === 'D') return 'A'
-  return 'B'
+  return player
+}
+
+/** Combat team → the seat color used when you click that gladiator. */
+export function colorForTeam(team: TeamId): PlayerColor | null {
+  if (team !== 'A' && team !== 'B' && team !== 'C' && team !== 'D') return null
+  return PLAYER_COLORS[team]
 }
 
 /** Living gladiator the local seat controls (first if several). */

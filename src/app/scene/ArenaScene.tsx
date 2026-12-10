@@ -2,23 +2,29 @@ import { DiceBoxProvider } from './DiceBoxContext'
 import { MovableDiceBox } from './MovableDiceBox'
 import type { Player } from './tabletopEquipment'
 import { TabletopPieces } from './TabletopPieces'
-import { Suspense, useMemo } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
-import { ARENA_CONFIG, type HexCoord } from '../../data'
+import { ARENA_CONFIG, type HexCoord, type TeamId } from '../../data'
 import {
+  attackTargets,
+  canMove,
   deploymentHexes,
   deploymentHighlightColor,
+  seatedTeams,
   hexKey,
   isTeamDeploymentConfirmed,
   legalMoves,
+  movePreviewPath,
   tacticSelections,
   type GameState,
 } from '../../rules'
 import { emblemsForRevealedTactics } from '../../rules/tacticEmblems'
 import type { DeploymentZoneSpec } from './HexBoard'
 import { HexBoard } from './HexBoard'
+import { AttackTargetMarks, type TargetMarkColor } from './AttackTargetMarks'
+import { MovePathOverlay } from './MovePathOverlay'
 import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
 import { TabletopMotion, type TablePositions } from './tabletopMotion'
@@ -59,6 +65,8 @@ type Props = {
   onHoverGladiator?: (id: string | null) => void
   onClearSelection: () => void
   onPlace: (id: string, hex: HexCoord) => void
+  /** Click the white path: step onto its bright destination hex. */
+  onPathMove?: (hex: HexCoord) => void
   onFreePlace: (id: string, position: { x: number; z: number }, resolved?: TablePositions) => void
   /** Playtest yaw offsets (radians) keyed by gladiator id. */
   yawOffsets: Record<string, number>
@@ -68,6 +76,10 @@ type Props = {
   diceStation?: DiceStationState | null
   /** Called when the local player locks an initiation tactic. */
   onTacticLocked?: (tacticId: string) => void
+  /** Corner marks on a hex that can be attacked. */
+  targetMarkColor?: TargetMarkColor
+  /** Light every gladiator's hex in their color, whatever the turn is. */
+  showAllColors?: boolean
 }
 
 export function ArenaScene({
@@ -84,19 +96,24 @@ export function ArenaScene({
   onHoverGladiator,
   onClearSelection,
   onPlace,
+  onPathMove,
   onFreePlace,
   yawOffsets,
   stoneUnlit = false,
   diceStation = null,
   onTacticLocked,
+  targetMarkColor = 'white',
+  showAllColors = false,
 }: Props) {
+  // Deployment is physical placement. Automated combat must not freeze those pieces.
+  const tabletopControl = !automated || state.phase === 'deployment'
   const motion = useMemo(() => new TabletopMotion(Object.fromEntries(state.gladiators.map(g => {
     const [x, , z] = hexToWorld(g.position, ARENA_CONFIG.hexSize)
-    return [g.id, automated ? { x, z } : g.tabletopPosition ?? { x, z }]
+    return [g.id, tabletopControl ? g.tabletopPosition ?? { x, z } : { x, z }]
   })), Object.fromEntries(state.gladiators.map(g => {
     const miniature = miniatures?.[g.team]
     return [g.id, miniatureBaseRadius(miniature ? GLADIATOR_MODELS[miniature] : gladiatorModelUrl(g))]
-  }))), [state.gladiators, automated, miniatures])
+  }))), [state.gladiators, tabletopControl, miniatures])
   const faceById = useMemo(() => {
     const map = new Map<string, [number, number] | null>()
     for (const g of state.gladiators) {
@@ -134,8 +151,17 @@ export function ArenaScene({
 
   /** Visual-only unified zones; rules/eligibility unchanged. */
   const deploymentZones = useMemo((): DeploymentZoneSpec[] => {
+    if (showAllColors) {
+      return state.gladiators
+        .filter((g) => !g.defeated)
+        .map((g) => ({
+          color: deploymentHighlightColor(g.team),
+          hexes: [g.position],
+          occupiedKeys: new Set([hexKey(g.position)]),
+          look: 'aura' as const,
+        }))
+    }
     if (state.phase === 'chooseTactic') {
-      // Lit occupied rim on the local player's fighter(s) — same neon as deploy.
       const team = teamForPlayer(localPlayer)
       const fighters = state.gladiators.filter(
         (g) => !g.defeated && g.team === team,
@@ -146,31 +172,100 @@ export function ArenaScene({
           color: deploymentHighlightColor(team),
           hexes: fighters.map((g) => g.position),
           occupiedKeys: new Set(fighters.map((g) => hexKey(g.position))),
+          look: 'aura' as const,
         },
       ]
     }
+    if (state.phase === 'activation' && state.activeGladiatorId) {
+      const active = state.gladiators.find(
+        (g) => g.id === state.activeGladiatorId && !g.defeated,
+      )
+      if (!active) return []
+      const zones: DeploymentZoneSpec[] = [
+        {
+          color: deploymentHighlightColor(active.team),
+          hexes: [active.position],
+          occupiedKeys: new Set([hexKey(active.position)]),
+          look: 'aura' as const,
+        },
+      ]
+      const byTeam = new Map<TeamId, HexCoord[]>()
+      for (const target of attackTargets(state, active.id)) {
+        const list = byTeam.get(target.team) ?? []
+        list.push(target.position)
+        byTeam.set(target.team, list)
+      }
+      for (const [team, hexes] of byTeam) {
+        zones.push({
+          color: deploymentHighlightColor(team),
+          hexes,
+          occupiedKeys: new Set(hexes.map(hexKey)),
+          strength: 0.9,
+          look: 'aura',
+        })
+      }
+      return zones
+    }
     if (state.phase !== 'deployment') return []
-    const teams = new Set(
-      state.gladiators.filter((g) => !g.defeated).map((g) => g.team),
-    )
+    const seated = seatedTeams(state.gladiators)
     const zones: DeploymentZoneSpec[] = []
-    for (const team of teams) {
-      if (isTeamDeploymentConfirmed(state, team)) continue
-      const hexes = deploymentHexes(team)
+    const west = seated.filter((_, index) => index % 2 === 0)
+    const east = seated.filter((_, index) => index % 2 === 1)
+    const pushGate = (sideTeams: TeamId[]) => {
+      const unlocked = sideTeams.filter((team) => !isTeamDeploymentConfirmed(state, team))
+      if (unlocked.length === 0) return
+      const lead = unlocked[0]!
+      const hexes = deploymentHexes(lead, undefined, undefined, seated)
       const zoneKeys = new Set(hexes.map(hexKey))
-      const occupiedKeys = new Set(
-        state.gladiators
-          .filter((g) => !g.defeated && g.team === team && zoneKeys.has(hexKey(g.position)))
-          .map((g) => hexKey(g.position)),
+      const occupants = state.gladiators.filter(
+        (g) =>
+          !g.defeated &&
+          sideTeams.includes(g.team) &&
+          zoneKeys.has(hexKey(g.position)),
       )
       zones.push({
-        color: deploymentHighlightColor(team),
+        color: deploymentHighlightColor(lead),
         hexes,
-        occupiedKeys,
+        occupiedKeys: new Set(occupants.map((g) => hexKey(g.position))),
+        look: 'zone',
       })
     }
+    pushGate(west)
+    pushGate(east)
     return zones
-  }, [state, localPlayer])
+  }, [state, localPlayer, showAllColors])
+
+  const attackMarks = useMemo(() => {
+    if (state.phase !== 'activation' || !state.activeGladiatorId) return null
+    const attacker = state.gladiators.find((g) => g.id === state.activeGladiatorId)
+    if (!attacker) return null
+    const hexes = attackTargets(state, attacker.id).map((g) => g.position)
+    if (hexes.length === 0) return null
+    return { hexes }
+  }, [state])
+
+  const moverId =
+    state.phase === 'activation' &&
+    state.activeGladiatorId &&
+    state.selectedId === state.activeGladiatorId &&
+    canMove(state, state.activeGladiatorId)
+      ? state.activeGladiatorId
+      : null
+  const moverHex = hexKey(
+    state.gladiators.find((g) => g.id === moverId)?.position ?? { q: 0, r: 0 },
+  )
+  const [moveTrail, setMoveTrail] = useState<HexCoord[]>([])
+  useEffect(() => {
+    setMoveTrail([])
+  }, [moverId, moverHex])
+  const onHexHover = useCallback(
+    (hex: HexCoord) => {
+      if (!moverId) return
+      const path = movePreviewPath(state, moverId, hex)
+      if (path) setMoveTrail(path)
+    },
+    [moverId, state],
+  )
 
   const closeCam =
     typeof window !== 'undefined' &&
@@ -258,6 +353,7 @@ export function ArenaScene({
                 : []
           }
           zones={deploymentZones}
+          onHexHover={moverId ? onHexHover : undefined}
           onHexClick={(hex) => {
             if (state.phase === 'deployment') {
               const id =
@@ -276,6 +372,17 @@ export function ArenaScene({
           }}
           unlit={stoneUnlit}
         />
+        {attackMarks && (
+          <AttackTargetMarks hexes={attackMarks.hexes} color={targetMarkColor} />
+        )}
+        <MovePathOverlay
+          hexes={moveTrail.slice(1)}
+          onClick={
+            onPathMove && moveTrail.length > 1
+              ? () => onPathMove(moveTrail[moveTrail.length - 1]!)
+              : undefined
+          }
+        />
       </Suspense>
       <Suspense fallback={null}><ArenaTerrain unlit={stoneUnlit} /></Suspense>
       {state.gladiators.map((g) => {
@@ -293,11 +400,11 @@ export function ArenaScene({
           selected={state.selectedId === g.id}
           onSelect={onSelect}
           onHover={onHoverGladiator}
-          motion={automated ? undefined : motion}
+          motion={tabletopControl ? motion : undefined}
           onPlace={onFreePlace}
-          worldPosition={automated ? undefined : g.tabletopPosition}
+          worldPosition={tabletopControl ? g.tabletopPosition : undefined}
           allowDrag={
-            !automated &&
+            tabletopControl &&
             !(
               state.phase === 'deployment' &&
               state.deploymentConfirmed.includes(g.team)
@@ -312,7 +419,7 @@ export function ArenaScene({
           mat cannot blank the others, and card sheets never remount limestone boards. */}
       <CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/>
       <Suspense fallback={null}><CombatTurnCards/></Suspense>
-      {!automated && (
+      {(!automated || state.phase === 'chooseTactic') && (
         <Suspense fallback={null}>
           <TacticsTableCards
             localPlayer={localPlayer}

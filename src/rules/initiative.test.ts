@@ -62,6 +62,9 @@ describe('tactic initiative', () => {
       [a.id]: { tacticId: 'tactic-haste', revealed: false },
       [b.id]: { tacticId: 'tactic-sprint', revealed: false },
     })
+    for (const g of state.gladiators) {
+      if (!g.tacticId) state = lock(state, g.id, 'tactic-walk', rng)
+    }
 
     const revealed = applyIntent(state, { type: 'revealInitiative' }, rng)
     expect(revealed.ok).toBe(true)
@@ -70,11 +73,9 @@ describe('tactic initiative', () => {
     expect(state.phase).toBe('chooseOrder')
     expect(state.diceEvent).toBeNull()
     expect(state.initiativeWinner).toBe('A')
-    expect(state.initiativeRolls?.map((r) => r.value)).toEqual([4, 3])
-    expect(tacticSelections(state)).toEqual({
-      [a.id]: { tacticId: 'tactic-haste', revealed: true },
-      [b.id]: { tacticId: 'tactic-sprint', revealed: true },
-    })
+    expect(state.initiativeRolls?.map((r) => r.value)).toEqual([4, 3, 0, 0, 0, 0, 0, 0, 0])
+    expect(tacticSelections(state)[a.id]).toEqual({ tacticId: 'tactic-haste', revealed: true })
+    expect(tacticSelections(state)[b.id]).toEqual({ tacticId: 'tactic-sprint', revealed: true })
 
     const order = applyIntent(
       state,
@@ -107,6 +108,9 @@ describe('activation flow', () => {
     const b = state.gladiators.find((g) => g.team === 'B')!
     state = lock(state, a.id, 'tactic-haste', rng)
     state = lock(state, b.id, 'tactic-footwork', rng)
+    for (const g of state.gladiators) {
+      if (!g.tacticId) state = lock(state, g.id, 'tactic-walk', rng)
+    }
     const revealed = applyIntent(state, { type: 'revealInitiative' }, rng)
     expect(revealed.ok).toBe(true)
     if (!revealed.ok) return
@@ -203,7 +207,7 @@ describe('activation flow', () => {
       hasMoved: false,
     }
 
-    for (const team of ['A', 'B'] as const) {
+    for (const team of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] as const) {
       state = { ...state, actingTeam: team }
       const id = state.gladiators.find(
         (g) => g.team === team && !state.activatedIds.includes(g.id),

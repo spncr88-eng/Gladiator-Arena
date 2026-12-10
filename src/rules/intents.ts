@@ -13,6 +13,7 @@ import {
   canConfirmDeployment,
   isDeploymentHex,
   isTeamDeploymentConfirmed,
+  seatedTeams,
 } from './deployment'
 import { hexEquals, inArena } from './hex'
 import {
@@ -124,7 +125,7 @@ export function applyIntent(
         if (isTeamDeploymentConfirmed(state, gladiator.team)) {
           return { ok: false, error: 'Deployment is locked for this team' }
         }
-        if (!isDeploymentHex(gladiator.team, intent.to)) {
+        if (!isDeploymentHex(gladiator.team, intent.to, undefined, seatedTeams(state.gladiators))) {
           return {
             ok: false,
             error: 'Place your gladiator in the highlighted deployment zone',

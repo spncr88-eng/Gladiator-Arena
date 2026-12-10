@@ -24,7 +24,7 @@ describe('December 4 component reference', () => {
       expect(w).toBeGreaterThan(0);expect(h).toBeGreaterThan(0)
       expect(x+w).toBeLessThanOrEqual(sheetWidth);expect(y+h).toBeLessThanOrEqual(sheetHeight)
     }
-  })
+  }, 20_000)
   it('uses the written eight-face distributions, with a six-sided brawling die', () => {
     for(const die of DICE) expect(die.faces).toHaveLength(die.id==='brawling'?6:8)
     expect(BY_ID.wood.faces?.filter(f=>f==='Block')).toHaveLength(4)

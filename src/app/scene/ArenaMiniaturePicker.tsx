@@ -1,5 +1,5 @@
 import { GLADIATOR_MODELS, type MiniatureId } from './gladiatorModels'
-import type { TeamId } from '../../data'
+import { TEAM_COLOR_NAMES, TEAM_IDS, type TeamId } from '../../data'
 
 export type ArenaMiniatures = Record<TeamId, MiniatureId>
 export function ArenaMiniaturePicker({ value, onChange }: {
@@ -7,8 +7,8 @@ export function ArenaMiniaturePicker({ value, onChange }: {
 }) {
   return <section className="panel"><h2>Arena miniatures</h2>
     <p>Appearance only; prototype stats stay unchanged.</p>
-    {(['A', 'B'] as const).map(team => <label key={team} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, margin: '10px 0' }}>
-      Player {team}<select aria-label={`Player ${team} miniature`} value={value[team]} onChange={event => onChange({ ...value, [team]: event.target.value as MiniatureId })}>
+    {TEAM_IDS.map(team => <label key={team} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, margin: '10px 0' }}>
+      {TEAM_COLOR_NAMES[team]}<select aria-label={`Player ${team} miniature`} value={value[team]} onChange={event => onChange({ ...value, [team]: event.target.value as MiniatureId })}>
         {Object.keys(GLADIATOR_MODELS).map(id => <option key={id} value={id}>{id[0].toUpperCase() + id.slice(1)}</option>)}
       </select>
     </label>)}

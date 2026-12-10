@@ -72,10 +72,10 @@ export function allActivated(state: GameState): boolean {
 
 /** Winning team if the other side has no survivors. */
 export function checkWinner(state: GameState): TeamId | null {
-  const a = survivingGladiators(state).some((g) => g.team === 'A')
-  const b = survivingGladiators(state).some((g) => g.team === 'B')
-  if (!a && b) return 'B'
-  if (!b && a) return 'A'
-  if (!a && !b) return 'A'
+  const teams = [
+    ...new Set(survivingGladiators(state).map((g) => g.team)),
+  ]
+  if (teams.length === 1) return teams[0]!
+  if (teams.length === 0) return 'A'
   return null
 }

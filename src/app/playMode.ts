@@ -1,4 +1,6 @@
-import { applyIntent, checkWinner, type GameState, type Intent, type Rng } from '../rules'
+import type { HexCoord } from '../data'
+import { appendLog } from '../rules/turn'
+import { applyIntent, checkWinner, eligibleActivators, type GameState, type Intent, type Rng } from '../rules'
 
 export type PlayMode = 'board' | 'automated'
 
@@ -6,7 +8,8 @@ export type PlayMode = 'board' | 'automated'
 export function resumeAutomation(state: GameState): GameState {
   const winner = checkWinner(state)
   if (winner) return { ...state, winner, phase: 'matchOver' }
-  if (state.phase === 'table' || state.phase === 'chooseTactic' || state.phase === 'matchOver') {
+  // Leave deployment and tactic choice alone. Those screens are how a match starts.
+  if (state.phase === 'table' || state.phase === 'matchOver') {
     return { ...state, phase: 'initiative', winner: null, activeGladiatorId: null,
       activatedIds: [], actingTeam: null, actingFirst: null, initiativeRolls: null,
       initiativeWinner: null, hasMoved: false, hasAttacked: false }
@@ -26,9 +29,94 @@ export function applyPlayIntent(state: GameState, mode: PlayMode, intent: Intent
     const result = applyIntent({ ...state, phase: 'table' }, intent, rng)
     return result.ok ? { ...result, state: { ...result.state, phase: state.phase } } : result
   }
-  const turnAction = ['revealInitiative', 'chooseInitiativeOrder', 'selectActivatingGladiator', 'move', 'attack', 'endActivation', 'beginNextRound'].includes(intent.type)
+  const turnAction = ['selectActivatingGladiator', 'move', 'attack', 'endActivation', 'beginNextRound'].includes(intent.type)
   if (mode === 'board' && turnAction) return { ok: false as const, error: 'Turn automation is paused in Board game mode.' }
   return applyIntent(state, intent, rng)
+}
+
+/** Start the next living fighter on the team whose turn it is. */
+function beginTeamActivation(state: GameState, rng: Rng) {
+  if (state.phase !== 'activation' || state.activeGladiatorId || !state.actingTeam) {
+    return { ok: true as const, state }
+  }
+  const next = eligibleActivators(state, state.actingTeam)[0]
+  if (!next) return { ok: true as const, state }
+  return applyIntent(state, { type: 'selectActivatingGladiator', gladiatorId: next.id }, rng)
+}
+
+/**
+ * Lock one side's initiation tactic. The phase stays open until every living
+ * gladiator has one. The last lock reveals both cards and leaves the higher
+ * initiative to choose whether that side acts first or second.
+ */
+export function lockInitiationTactic(
+  state: GameState,
+  gladiatorId: string,
+  tacticId: string,
+  rng: Rng,
+) {
+  if (state.phase !== 'chooseTactic') {
+    return { ok: false as const, error: 'Not choosing a tactic' }
+  }
+  const locked = applyIntent(state, { type: 'lockTactic', gladiatorId, tacticId }, rng)
+  if (!locked.ok) return locked
+  const waiting = locked.state.gladiators.filter((g) => !g.defeated && !g.tacticId)
+  if (waiting.length > 0) {
+    const names = waiting.map((g) => g.name).join(' and ')
+    return {
+      ok: true as const,
+      state: appendLog(
+        locked.state,
+        `${names} still needs a tactic. Switch Your color and choose for that side.`,
+      ),
+    }
+  }
+  return applyIntent(
+    { ...locked.state, phase: 'initiative' },
+    { type: 'revealInitiative' },
+    rng,
+  )
+}
+
+/** The initiative winner picks first or second. That side's turn starts, then the sides alternate. */
+export function chooseActivationOrder(state: GameState, actFirst: boolean, rng: Rng) {
+  const ordered = applyIntent(state, { type: 'chooseInitiativeOrder', actFirst }, rng)
+  if (!ordered.ok) return ordered
+  return beginTeamActivation(ordered.state, rng)
+}
+
+/** Step the acting gladiator onto a legal path hex. Works in either play mode. */
+export function moveActiveGladiator(state: GameState, to: HexCoord, rng: Rng) {
+  if (!state.activeGladiatorId) return { ok: false as const, error: 'No gladiator is acting' }
+  const moved = applyIntent(
+    state,
+    { type: 'move', gladiatorId: state.activeGladiatorId, to },
+    rng,
+  )
+  if (!moved.ok) return moved
+  const id = state.activeGladiatorId
+  return {
+    ok: true as const,
+    state: {
+      ...moved.state,
+      gladiators: moved.state.gladiators.map((g) =>
+        g.id === id ? { ...g, tabletopPosition: undefined } : g,
+      ),
+    },
+  }
+}
+
+/** Finish the current fighter. The other side activates next, until everyone has gone. */
+export function passActivation(state: GameState, rng: Rng) {
+  let current = state
+  if (!current.activeGladiatorId) {
+    const started = beginTeamActivation(current, rng)
+    if (!started.ok) return started
+    current = started.state
+  }
+  const ended = applyIntent(current, { type: 'endActivation' }, rng)
+  if (!ended.ok) return ended
+  return beginTeamActivation(ended.state, rng)
 }
 
 export function adjustManualResource(state: GameState, mode: PlayMode, id: string, resource: 'health' | 'stamina', value: number): GameState {

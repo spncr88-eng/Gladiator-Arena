@@ -11,7 +11,14 @@ export function tableSheets(input: unknown = {}): TableSheets {
   ])) as TableSheets
 }
 export function selectedTableSheets(sheets: TableSheets, miniatures?: ArenaMiniatures): TableSheets {
-  return { ...sheets, A: { ...sheets.A, gladiator: miniatures?.A ?? sheets.A.gladiator }, B: { ...sheets.B, gladiator: miniatures?.B ?? sheets.B.gladiator } }
+  if (!miniatures) return sheets
+  return {
+    ...sheets,
+    A: { ...sheets.A, gladiator: miniatures.A },
+    B: { ...sheets.B, gladiator: miniatures.B },
+    C: { ...sheets.C, gladiator: miniatures.C },
+    D: { ...sheets.D, gladiator: miniatures.D },
+  }
 }
 export function tableResourceCounts(sheets: TableSheets): ResourceCounts {
   return Object.fromEntries(Object.entries(sheets).map(([player, settings]) => [player, { stamina: characterSheet(settings).stamina.current, focus: settings.focusAvailable }])) as ResourceCounts

@@ -14,7 +14,7 @@ afterEach(() => { cleanup(); renderBoard.mockClear() })
 // SVG accepts the Three group tags without creating a WebGL context in jsdom.
 describe('player board render isolation', () => {
   it('skips unrelated parent updates but still updates changed miniature configurations', () => {
-    const miniatures: ArenaMiniatures = { A: 'felix', B: 'cassius' }
+    const miniatures: ArenaMiniatures = { A: 'felix', B: 'cassius', C: 'livia', D: 'brutus', E: 'talon', F: 'titus', G: 'decimus', H: 'varro', I: 'felix' }
     const onCards = vi.fn(), onInspect = vi.fn()
     const container = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     document.body.appendChild(container)

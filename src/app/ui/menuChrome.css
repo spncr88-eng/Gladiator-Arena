@@ -21,3 +21,55 @@
   border-color: #dfb66b;
   color: #fff0cf;
 }
+
+.target-mark-toggle,
+.all-colors-toggle {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: 120;
+  padding: 6px 12px;
+  border: 1px solid #76613d;
+  border-radius: 5px;
+  background: #211b15ed;
+  color: #e6c78a;
+  cursor: pointer;
+  font: 0.78rem Georgia, 'Segoe UI', serif;
+  letter-spacing: 0.04em;
+}
+
+.all-colors-toggle {
+  top: 44px;
+}
+
+.target-mark-toggle:hover,
+.all-colors-toggle:hover,
+.all-colors-toggle[aria-pressed='true'] {
+  border-color: #dfb66b;
+  color: #fff0cf;
+}
+
+.match-colors {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.match-color-swatch {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid #4a4034;
+  border-radius: 3px;
+  cursor: pointer;
+  opacity: 0.32;
+}
+
+.match-color-swatch[aria-pressed='true'] {
+  opacity: 1;
+  border-color: #dfb66b;
+}
+
+.match-color-swatch:hover {
+  border-color: #e6c78a;
+}

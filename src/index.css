@@ -161,6 +161,43 @@ body {
   position: relative;
 }
 
+.match-setup-banner {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  max-width: min(560px, 92%);
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #e0b45a;
+  border-radius: 8px;
+  background: rgba(18, 14, 11, 0.92);
+  color: #f4e2b4;
+  text-align: center;
+  pointer-events: none;
+  font-family: Cinzel, 'Palatino Linotype', Palatino, serif;
+}
+
+.match-setup-banner--actions {
+  pointer-events: auto;
+}
+
+.match-setup-banner--actions p {
+  margin: 0;
+}
+
+.match-setup-banner--actions button {
+  margin: 8px 6px 0;
+  padding: 6px 12px;
+  border: 1px solid #e0b45a;
+  border-radius: 6px;
+  background: #3a2a14;
+  color: #f4e2b4;
+  font: inherit;
+  cursor: pointer;
+}
+
 .side-col {
   flex: 0 0 300px;
   display: flex;

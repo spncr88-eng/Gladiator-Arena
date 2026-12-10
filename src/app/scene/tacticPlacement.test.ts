@@ -7,6 +7,7 @@ import {
   type GameState,
 } from '../../rules'
 import {
+  colorForTeam,
   playerGladiator,
   tacticDropWorld,
   tacticHexInFront,
@@ -24,9 +25,13 @@ function must(
 describe('tacticPlacement', () => {
   it('maps seat colors to combat teams', () => {
     expect(teamForPlayer('A')).toBe('A')
-    expect(teamForPlayer('D')).toBe('A')
     expect(teamForPlayer('B')).toBe('B')
-    expect(teamForPlayer('C')).toBe('B')
+    expect(teamForPlayer('C')).toBe('C')
+    expect(teamForPlayer('D')).toBe('D')
+    expect(colorForTeam('A')).toBe('red')
+    expect(colorForTeam('B')).toBe('blue')
+    expect(colorForTeam('C')).toBe('yellow')
+    expect(colorForTeam('D')).toBe('green')
   })
 
   it('drops a face-down hex in front of the fighter, never on a gladiator', () => {
@@ -57,6 +62,6 @@ describe('tacticPlacement', () => {
     expect(Number.isFinite(drop.z)).toBe(true)
 
     const owned = playerGladiator(state, 'D')
-    expect(owned?.id).toBe(a.id)
+    expect(owned?.id).toBe(state.gladiators.find((g) => g.team === 'D')!.id)
   })
 })

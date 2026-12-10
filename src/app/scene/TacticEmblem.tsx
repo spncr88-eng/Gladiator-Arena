@@ -11,6 +11,13 @@ import './tacticEmblem.css'
 const TEAM_FILL: Record<TeamId, string> = {
   A: '#6e2428',
   B: '#1c3f86',
+  C: '#8a6410',
+  D: '#146b34',
+  E: '#8a3d08',
+  F: '#5c248c',
+  G: '#0c6e86',
+  H: '#8a2458',
+  I: '#8a8a8a',
 }
 
 /** Sit just above a miniature. World units, parented to the moving piece. */

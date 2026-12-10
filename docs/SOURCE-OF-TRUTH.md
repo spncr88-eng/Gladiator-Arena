@@ -47,6 +47,7 @@ Gladiator Arena is the **first consumer** of a gradually reusable toolkit. Do no
 ## Ownership & process
 
 - Path ownership and Cursor/Codex charter: root [`AGENTS.md`](../AGENTS.md).
+- Gameplay hex overlays (zones, paths, target marks, aura): [`hex-overlay-conventions.md`](hex-overlay-conventions.md).
 - Local preview-first (primary on SpencerPC): [`LOCAL-DEV.md`](LOCAL-DEV.md).
 - Cloud multi-lane PR playbook (**fallback only**, not local iteration): [`multi-agent-workflow.md`](multi-agent-workflow.md).
 - Studio contracts: [`../src/ui-studio/README.md`](../src/ui-studio/README.md), Asset Studio collection registry.

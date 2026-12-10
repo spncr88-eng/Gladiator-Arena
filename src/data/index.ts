@@ -1,4 +1,4 @@
-export { GLADIATOR_DEFS, TEAM_COLORS, type GladiatorDef, type TeamId } from './gladiators'
+export { GLADIATOR_DEFS, TEAM_COLOR_NAMES, TEAM_COLORS, TEAM_IDS, type GladiatorDef, type TeamId } from './gladiators'
 export { STAMINA_CONFIG, type StaminaConfig } from './stamina'
 export { MOVE_ALLOWANCE } from './movement'
 export {
