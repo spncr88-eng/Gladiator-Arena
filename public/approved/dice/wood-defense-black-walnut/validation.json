@@ -1,0 +1,55 @@
+{
+  "version": "1.1",
+  "asset": "Approved Wood Defense Die \u2014 Black Walnut",
+  "source": "C:\\GameDevelopment\\Asset-Studio\\publish-preview\\shield-d8\\outputs\\gladiator-arena-shield-d8-recessed.glb",
+  "sourceSHA256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
+  "file": "C:\\GameDevelopment\\Asset-Studio\\publish-preview\\shield-d8\\outputs\\gladiator-arena-shield-d8-black-walnut-v1.1.glb",
+  "sha256": "dae98c8ec5c630f542c576c82efea6017f99ca424559bca02d13ae7375e5dc69",
+  "bytes": 307807880,
+  "selfContained": true,
+  "allOriginalBinaryBytesPreserved": true,
+  "geometryNormalsUVsAndTransformsUnchanged": true,
+  "shieldMaterialAndAllShieldTexturesUnchanged": true,
+  "bodyNormalAndMetalRoughnessTexturesUnchanged": true,
+  "onlyVisualChange": "Body base-color image, using the approved Lab shader in linear color space",
+  "finish": {
+    "luminance": [
+      0.2126,
+      0.7152,
+      0.0722
+    ],
+    "chroma": 0.3,
+    "RGBMultiplier": [
+      0.42,
+      0.36,
+      0.28
+    ]
+  },
+  "texture": {
+    "width": 4096,
+    "height": 4096,
+    "sha256": "6cb6a108a48938a4ce315612e0542f77f1d848e394ac341d31db8796cd29655c",
+    "maxSRGBQuantizationError": 0.0019607837331506728
+  },
+  "shieldFaces": [
+    0,
+    2,
+    5,
+    7
+  ],
+  "plainFaces": [
+    1,
+    3,
+    4,
+    6
+  ],
+  "sharedShieldEdges": 0,
+  "faces": {
+    "Block": 4,
+    "Blank": 4
+  },
+  "nominalProbabilities": {
+    "Block": 0.5,
+    "Blank": 0.5
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "id": "wood-defense-black-walnut",
+  "title": "Wood Defense Die — Approved",
+  "finish": "Black Walnut",
+  "version": "1.1",
+  "status": "approved",
+  "approved": true,
+  "locked": true,
+  "model": "/approved/dice/wood-defense-black-walnut/wood-defense-die.glb",
+  "sha256": "dae98c8ec5c630f542c576c82efea6017f99ca424559bca02d13ae7375e5dc69",
+  "bytes": 307807880,
+  "preview": "/approved/dice/wood-defense-black-walnut/preview.png",
+  "faceCheck": "/approved/dice/wood-defense-black-walnut/eight-face-check.png",
+  "validation": "/approved/dice/wood-defense-black-walnut/validation.json",
+  "faces": {
+    "Blank": 4,
+    "Block": 4
+  },
+  "nominalProbabilities": {
+    "Blank": 0.5,
+    "Block": 0.5
+  },
+  "majorShieldFaces": [
+    0,
+    2,
+    5,
+    7
+  ],
+  "majorPlainFaces": [
+    1,
+    3,
+    4,
+    6
+  ],
+  "sharedShieldEdges": 0,
+  "source": "Asset Studio Black Walnut v1.1 export: approved body color baked into the GLB; original geometry, buckler material and textures preserved",
+  "storage": "308 MB high-detail GLB remains local and gitignored. Approval records, recipe and PNG previews are tracked.",
+  "promotion": "Current approved wooden Defense asset in the Master Design Lab visual collection.",
+  "gameIntegration": "none",
+  "defaultSelectionChanged": false,
+  "entryPoint": "/player-board-lab.html?layout=hero",
+  "navigation": [
+    "Component library",
+    "Dice",
+    "Wood Defense Die — Approved",
+    "Compare approved and previous"
+  ],
+  "approval": {
+    "approvedBy": "Spencer",
+    "approvedOn": "2026-12-11",
+    "authorization": "ok this is the version of wood dice I want to go with. Lock them in and approve of them and ship them",
+    "selection": "Second-from-left finish in the six-die study: Black Walnut body, original round buckler and bright bronze center",
+    "scope": "Lock and release the approved asset; promote to Master Design Lab."
+  },
+  "manifest": "/approved/dice/wood-defense-black-walnut/manifest.json",
+  "previousVersion": {
+    "catalogId": "wood",
+    "title": "Wood defense · d8",
+    "preserved": true,
+    "stillUsedInGame": true
+  },
+  "previousRelease": {
+    "version": "1.0",
+    "manifest": "/approved/dice/wood-defense-recessed/manifest.json",
+    "sha256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
+    "preserved": true
+  },
+  "restoreSource": "C:/GameDevelopment/Asset-Studio/publish-preview/shield-d8/outputs/gladiator-arena-shield-d8-black-walnut-v1.1.glb",
+  "studioRelease": "http://127.0.0.1:5190/publish-preview/shield-d8/index.html"
+}

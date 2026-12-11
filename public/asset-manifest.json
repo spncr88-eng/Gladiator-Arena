@@ -1750,6 +1750,41 @@
       "path": "approved/dice/wood-defense-recessed/eight-face-check.png",
       "sha256": "d33e932c04a6fa985df510593966e63617076aaaf79944defc2cad5c974b365f",
       "bytes": 1762569
+    },
+    {
+      "path": "approved/dice/wood-defense-black-walnut/wood-defense-die.glb",
+      "sha256": "dae98c8ec5c630f542c576c82efea6017f99ca424559bca02d13ae7375e5dc69",
+      "bytes": 307807880
+    },
+    {
+      "path": "approved/dice/wood-defense-black-walnut/preview.png",
+      "sha256": "8344536104749005e2c215c231e9c470d6a0b6b4e8ea40eda3a8777d1d80e548",
+      "bytes": 1924621
+    },
+    {
+      "path": "approved/dice/wood-defense-black-walnut/eight-face-check.png",
+      "sha256": "e96ffb237f59f8f77e30cc0fa64dc5803d1fa301e1a2503e20e7de913459ce2a",
+      "bytes": 2774458
+    },
+    {
+      "path": "approved/dice/wood-defense-black-walnut/board-preview.jpg",
+      "sha256": "607b6e8674088ba0a45a8f4692975c8fbfccdf55bf312aeac6658310b2bba398",
+      "bytes": 87218
+    },
+    {
+      "path": "approved/dice/wood-defense-black-walnut/validation.json",
+      "sha256": "fe172a60ed94d81d89cedff9af46a0b7226233d1d13b40cf1eca803a6b39dfd7",
+      "bytes": 1522
+    },
+    {
+      "path": "approved/dice/wood-defense-black-walnut/manifest.json",
+      "sha256": "8e283f90500fa840cd7ded88a11e51922284c4ea54f4cca9d85123ad63379e21",
+      "bytes": 2625
+    },
+    {
+      "path": "approved/dice/wood-defense-black-walnut/README.md",
+      "sha256": "c198a27d9e2867fdb9998a34ac026ab24c8c8ee04eb5645955f6c1ccfccc2579",
+      "bytes": 2059
     }
   ],
   "approvedMiniatureDropSound": {
@@ -1777,16 +1812,19 @@
   },
   "reviewCandidates": [],
   "approvedWoodDefense": {
-    "id": "wood-defense-recessed",
+    "id": "wood-defense-black-walnut",
     "title": "Wood Defense Die — Approved",
+    "finish": "Black Walnut",
+    "version": "1.1",
     "status": "approved",
     "approved": true,
-    "reviewRequestedOn": "2026-12-11",
-    "model": "/approved/dice/wood-defense-recessed/wood-defense-die.glb",
-    "sha256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
-    "bytes": 298136944,
-    "preview": "/approved/dice/wood-defense-recessed/preview.png",
-    "faceCheck": "/approved/dice/wood-defense-recessed/eight-face-check.png",
+    "locked": true,
+    "model": "/approved/dice/wood-defense-black-walnut/wood-defense-die.glb",
+    "sha256": "dae98c8ec5c630f542c576c82efea6017f99ca424559bca02d13ae7375e5dc69",
+    "bytes": 307807880,
+    "preview": "/approved/dice/wood-defense-black-walnut/preview.png",
+    "faceCheck": "/approved/dice/wood-defense-black-walnut/eight-face-check.png",
+    "validation": "/approved/dice/wood-defense-black-walnut/validation.json",
     "faces": {
       "Blank": 4,
       "Block": 4
@@ -1808,9 +1846,9 @@
       6
     ],
     "sharedShieldEdges": 0,
-    "source": "Asset Studio recessed wooden shield D8 export; original mesh and texture data preserved",
-    "storage": "298 MB high-detail GLB stays local and gitignored under repository policy. Code, approval records and PNG previews are tracked.",
-    "promotion": "Approved for the Master Design Lab visual collection only.",
+    "source": "Asset Studio Black Walnut v1.1 export: approved body color baked into the GLB; original geometry, buckler material and textures preserved",
+    "storage": "308 MB high-detail GLB remains local and gitignored. Approval records, recipe and PNG previews are tracked.",
+    "promotion": "Current approved wooden Defense asset in the Master Design Lab visual collection.",
     "gameIntegration": "none",
     "defaultSelectionChanged": false,
     "entryPoint": "/player-board-lab.html?layout=hero",
@@ -1823,23 +1861,30 @@
     "approval": {
       "approvedBy": "Spencer",
       "approvedOn": "2026-12-11",
-      "authorization": "approve and push changes",
-      "scope": "Promote in Master Design Lab; keep the daily game unchanged."
+      "authorization": "ok this is the version of wood dice I want to go with. Lock them in and approve of them and ship them",
+      "selection": "Second-from-left finish in the six-die study: Black Walnut body, original round buckler and bright bronze center",
+      "scope": "Lock and release the approved asset; promote to Master Design Lab."
     },
-    "manifest": "/approved/dice/wood-defense-recessed/manifest.json",
+    "manifest": "/approved/dice/wood-defense-black-walnut/manifest.json",
     "previousVersion": {
       "catalogId": "wood",
       "title": "Wood defense · d8",
       "preserved": true,
       "stillUsedInGame": true
     },
-    "reviewSource": "/experiments/wood-defense-die-review/manifest.json",
-    "restoreSource": "C:/GameDevelopment/Asset-Studio/publish-preview/shield-d8/outputs/gladiator-arena-shield-d8-recessed.glb"
+    "previousRelease": {
+      "version": "1.0",
+      "manifest": "/approved/dice/wood-defense-recessed/manifest.json",
+      "sha256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
+      "preserved": true
+    },
+    "restoreSource": "C:/GameDevelopment/Asset-Studio/publish-preview/shield-d8/outputs/gladiator-arena-shield-d8-black-walnut-v1.1.glb",
+    "studioRelease": "http://127.0.0.1:5190/publish-preview/shield-d8/index.html"
   },
   "reviewHistory": [
     {
       "id": "wood-defense-review-candidate",
-      "title": "Wood Defense Die — Review Candidate",
+      "title": "Wood Defense Die â€” Review Candidate",
       "status": "promoted",
       "approved": true,
       "reviewRequestedOn": "2026-12-11",
@@ -1850,7 +1895,7 @@
       "faceCheck": "/experiments/wood-defense-die-review/eight-face-check.png",
       "approvedCounterpart": {
         "catalogId": "wood",
-        "title": "Wood defense · d8",
+        "title": "Wood defense Â· d8",
         "unchanged": true
       },
       "faces": {
@@ -1883,7 +1928,7 @@
       "navigation": [
         "Component library",
         "Dice",
-        "Wood Defense Die — Review Candidate",
+        "Wood Defense Die â€” Review Candidate",
         "Compare approved and candidate"
       ],
       "approval": {
@@ -1894,6 +1939,68 @@
       },
       "promotedTo": "/approved/dice/wood-defense-recessed/manifest.json",
       "manifest": "/experiments/wood-defense-die-review/manifest.json"
+    }
+  ],
+  "approvedWoodDefenseHistory": [
+    {
+      "id": "wood-defense-recessed",
+      "title": "Wood Defense Die â€” Approved",
+      "status": "approved",
+      "approved": true,
+      "reviewRequestedOn": "2026-12-11",
+      "model": "/approved/dice/wood-defense-recessed/wood-defense-die.glb",
+      "sha256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
+      "bytes": 298136944,
+      "preview": "/approved/dice/wood-defense-recessed/preview.png",
+      "faceCheck": "/approved/dice/wood-defense-recessed/eight-face-check.png",
+      "faces": {
+        "Blank": 4,
+        "Block": 4
+      },
+      "nominalProbabilities": {
+        "Blank": 0.5,
+        "Block": 0.5
+      },
+      "majorShieldFaces": [
+        0,
+        2,
+        5,
+        7
+      ],
+      "majorPlainFaces": [
+        1,
+        3,
+        4,
+        6
+      ],
+      "sharedShieldEdges": 0,
+      "source": "Asset Studio recessed wooden shield D8 export; original mesh and texture data preserved",
+      "storage": "298 MB high-detail GLB stays local and gitignored under repository policy. Code, approval records and PNG previews are tracked.",
+      "promotion": "Approved for the Master Design Lab visual collection only.",
+      "gameIntegration": "none",
+      "defaultSelectionChanged": false,
+      "entryPoint": "/player-board-lab.html?layout=hero",
+      "navigation": [
+        "Component library",
+        "Dice",
+        "Wood Defense Die â€” Approved",
+        "Compare approved and previous"
+      ],
+      "approval": {
+        "approvedBy": "Spencer",
+        "approvedOn": "2026-12-11",
+        "authorization": "approve and push changes",
+        "scope": "Promote in Master Design Lab; keep the daily game unchanged."
+      },
+      "manifest": "/approved/dice/wood-defense-recessed/manifest.json",
+      "previousVersion": {
+        "catalogId": "wood",
+        "title": "Wood defense Â· d8",
+        "preserved": true,
+        "stillUsedInGame": true
+      },
+      "reviewSource": "/experiments/wood-defense-die-review/manifest.json",
+      "restoreSource": "C:/GameDevelopment/Asset-Studio/publish-preview/shield-d8/outputs/gladiator-arena-shield-d8-recessed.glb"
     }
   ]
 }

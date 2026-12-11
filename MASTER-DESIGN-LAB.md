@@ -89,3 +89,10 @@ The approved model, thumbnail, eight-face sheet and approval record are under `p
 The original experiment under `public/experiments/wood-defense-die-review/` remains intact, with its manifest marked promoted and linked to the approved record. Its old validation describes the earlier unapproved review. The previous die and all existing assets remain preserved.
 
 Approval applies only to the Master Design Lab collection. The shared catalog, board inventory, default selections, game renderer and daily game are unchanged. Four Block and four Blank outcomes (50% each) and all game rules are unchanged. Daily-game integration requires a separate request.
+
+
+## Black Walnut wood Defense release — December 11, 2026
+
+Spencer approved and requested shipment of the second-from-left finish in the six-die study. **Wood Defense Die — Approved** now uses Black Walnut v1.1 from `public/approved/dice/wood-defense-black-walnut/`: the dark walnut body with the original round buckler and bright bronze center. The color is embedded in the portable GLB. Geometry, mounts, UVs, shield textures, size convention, and four Block/four Blank outcomes remain unchanged.
+
+The original recessed v1.0 folder and procedural wood die remain intact. `public/asset-manifest.json` records the new current selection and previous approved manifest in `approvedWoodDefenseHistory`. The oversized GLB remains local and gitignored, with a restore path, hash, bake recipe and validation in its tracked release folder. This promotes the approved visual asset; it does not change daily-game presentation or rules.
