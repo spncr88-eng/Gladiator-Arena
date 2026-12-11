@@ -1,0 +1,19 @@
+.wood-review-badge{display:inline-block;padding:4px 9px;border:1px solid #be944a;border-radius:5px;background:#4b371e;color:#ffe1a1;font-size:11px;line-height:1.4}
+.wood-review-badge.approved{border-color:#668563;background:#293b2b;color:#d0e6c8}
+.wood-review-tools{margin:0 0 18px;padding:14px;border:1px solid #695432;border-radius:7px;background:#2e271d}
+.wood-review-tools p{font-size:13px;line-height:1.6;margin:10px 0 12px;color:#e0d1b7}
+.wood-review-tools button{font-size:12px}
+.wood-review-downloads{display:flex;flex-direction:column;gap:10px;margin:16px 0;font-size:13px}
+.wood-defense-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.wood-defense-comparison article{min-width:0}
+.wood-defense-comparison h3{font-size:16px;line-height:1.45;min-height:46px;margin:10px 0}
+.wood-defense-comparison .piece-preview{height:360px}
+.wood-review-loading{display:block;min-width:190px;text-align:center;padding:12px;background:#211d17e8;border-radius:6px;color:#f6dfb8;font-size:12px}
+.wood-review-canvas>span{padding:0 8px}
+.component-library.wood-review-comparing{width:min(1680px,98vw)}
+.wood-review-comparing .collection-body{grid-template-columns:210px minmax(0,1fr)}
+.wood-review-comparing .collection-grid{grid-template-columns:1fr;padding:12px;gap:12px}
+.wood-review-comparing .collection-grid img{height:130px}
+@media(max-width:1000px){.wood-review-comparing .collection-body{grid-template-columns:155px minmax(0,1fr)}.wood-defense-comparison{grid-template-columns:1fr}.wood-defense-comparison h3{min-height:0}.wood-review-comparing .collection-detail{padding:14px}}
+
+.wood-review-loading-overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}

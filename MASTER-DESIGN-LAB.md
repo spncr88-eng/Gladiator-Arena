@@ -78,3 +78,12 @@ Keep the host PC awake and connected. The temporary public URL changes when its 
 Validation: production build; HTTP integration tests for duplicate joins, seat limits, authentication, private drafts, concurrent updates and all six draft rounds; two browser tabs completed the draft and retained the red seat after refresh.
 
 Portable multiplayer launch/stop scripts are tracked in tools/multiplayer/. The project-root copies remain convenience launchers.
+
+
+## Unapproved wooden Defense die review — December 11, 2026
+
+**Wood Defense Die — Review Candidate** is an unapproved visual alternative in **Component library → Dice**, directly beside **Wood defense · d8 (Current approved)**. Select either wood entry and choose **Compare approved and candidate** for side-by-side 3D inspection. The candidate can be orbited to inspect all eight faces.
+
+The model, thumbnail, face inspection sheet and explicit unapproved record are under `public/experiments/wood-defense-die-review/`; `public/asset-manifest.json` registers it in `reviewCandidates`. The 298 MB model is a local, gitignored high-detail source, with its original location and SHA-256 recorded in the experiment README and manifest.
+
+Only the library registers this candidate. It is excluded from the shared dice catalog, board inventory, defaults and gameplay. The approved wooden die and all existing assets remain intact. Four Block and four Blank outcomes (50% each) are unchanged. This review is not daily-game integration or approval, and the previous Asset Studio export approval does not promote it here. **Wait for Spencer’s explicit approval before promoting this candidate.**

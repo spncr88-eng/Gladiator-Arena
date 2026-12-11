@@ -1759,5 +1759,58 @@
     "title": "Combat Turn",
     "placement": "One copy to the left of each player board",
     "approved": "2026-12-05"
-  }
+  },
+  "reviewCandidates": [
+    {
+      "id": "wood-defense-review-candidate",
+      "title": "Wood Defense Die — Review Candidate",
+      "status": "unapproved",
+      "approved": false,
+      "reviewRequestedOn": "2026-12-11",
+      "model": "/experiments/wood-defense-die-review/wood-defense-die-review-candidate.glb",
+      "sha256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
+      "bytes": 298136944,
+      "preview": "/experiments/wood-defense-die-review/preview.png",
+      "faceCheck": "/experiments/wood-defense-die-review/eight-face-check.png",
+      "approvedCounterpart": {
+        "catalogId": "wood",
+        "title": "Wood defense · d8",
+        "unchanged": true
+      },
+      "faces": {
+        "Blank": 4,
+        "Block": 4
+      },
+      "nominalProbabilities": {
+        "Blank": 0.5,
+        "Block": 0.5
+      },
+      "majorShieldFaces": [
+        0,
+        2,
+        5,
+        7
+      ],
+      "majorPlainFaces": [
+        1,
+        3,
+        4,
+        6
+      ],
+      "sharedShieldEdges": 0,
+      "source": "Asset Studio recessed wooden shield D8 export; original mesh and texture data preserved",
+      "storage": "High-detail GLB is local and gitignored; source remains in Asset Studio publish-preview/shield-d8/outputs.",
+      "promotion": "Requires explicit user approval. Library browsing and comparison never promote this candidate.",
+      "gameIntegration": "none",
+      "defaultSelectionChanged": false,
+      "entryPoint": "/player-board-lab.html?layout=hero",
+      "navigation": [
+        "Component library",
+        "Dice",
+        "Wood Defense Die — Review Candidate",
+        "Compare approved and candidate"
+      ],
+      "manifest": "/experiments/wood-defense-die-review/manifest.json"
+    }
+  ]
 }
