@@ -1,13 +1,13 @@
 # Local development
 
-One checkout, one game, several chats.
+One checkout, one game, several chats. Cursor and Codex are interchangeable agents on this folder — see root [`AGENTS.md`](../AGENTS.md).
 
 ## Daily use
 
 1. Double-click **Start Gladiator Arena**. The shortcut is unchanged. It starts the game at http://127.0.0.1:5174 and opens that tab.
-2. Open this folder in one Cursor window: `C:\GameDevelopment\Gladiator-Arena`, branch `local/play`.
-3. Use the Agents Window for more than one local chat. Each chat works in this same folder. Edits show up in the open game through hot reload. No publish and no commit is required to see them.
-4. When a feature looks right, say **save it**. That chat commits only its own files and backs up `local/play` to GitHub `backup/local-play`.
+2. Open this folder: `C:\GameDevelopment\Gladiator-Arena`, branch `local/play`.
+3. Use multiple Cursor chats and/or Codex sessions in this same folder. Edits show up in the open game through hot reload. No publish and no commit is required to see them.
+4. When a feature looks right, say **save it**. That session commits only its own files and backs up `local/play` to GitHub `backup/local-play`.
 
 The desktop shortcut runs `C:\GameDevelopment\Start-Gladiator-Arena.cmd`, which calls `tools/local/start-playable.ps1`.
 
@@ -25,11 +25,11 @@ Old lane ports 5175, 5181, 5182, and 5183 are not started. To start them again:
 pwsh -File C:\GameDevelopment\Gladiator-Arena\tools\local\start-playable.ps1 -WithLanes
 ```
 
-## Several chats
+## Several chats / agents
 
-- New chats belong on this folder, not on a lane worktree and not in a Cursor worktree.
-- Worktrees are available with `/worktree` when two features must rewrite the same file, or for a risky experiment. Apply the result back here to see it in the game.
-- `docs/archive/` describes the old lane system. Do not follow it.
+- New Cursor chats and Codex sessions belong on this folder, not on a lane worktree and not in a separate worktree by default.
+- Worktrees are available when two features must rewrite the same file, or for a risky experiment. Apply the result back here to see it in the game.
+- `docs/archive/` describes the old lane system and retired Cursor-vs-Codex branch ownership. Do not follow it.
 
 ## Save and known-good
 

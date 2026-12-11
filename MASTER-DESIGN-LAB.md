@@ -1,6 +1,6 @@
 # Master Design Lab — shared project destination
 
-Spencer designated one Master Design Lab on December 5, 2026. This is the current destination for approved visual assets across ALL chats in this project.
+Spencer designated one Master Design Lab on December 5, 2026. This is the current destination for approved visual assets across ALL chats and agents (Cursor and Codex) working on the lab. Daily play remains `local/play` at http://127.0.0.1:5174 — see root [`AGENTS.md`](AGENTS.md).
 
 - Canonical folder: C:/Users/spncr/OneDrive/Documents/ChatGPT/Gladiator Arena/Master-Design-Lab
 - Branch: codex/master-design-lab

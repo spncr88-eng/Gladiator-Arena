@@ -1,9 +1,11 @@
 ---
-description: Shared local workspace — one game on port 5174, several chats, save on request
+description: Shared local workspace — one game on port 5174, Cursor and Codex, save on request
 alwaysApply: true
 ---
 
 # Shared workspace
+
+Follow root [`AGENTS.md`](../../AGENTS.md). Cursor and Codex are interchangeable agents on this checkout.
 
 Edit this checkout, `C:\GameDevelopment\Gladiator-Arena`, on `local/play`. The game Spencer watches is http://127.0.0.1:5174. Hot reload is the preview. Do not sync a lane, publish, or open another port for ordinary work.
 
@@ -11,14 +13,14 @@ Edit this checkout, `C:\GameDevelopment\Gladiator-Arena`, on `local/play`. The g
 
 ## While editing
 
-- Read a file immediately before changing it. Keep edits you did not make.
+- Read a file immediately before changing it. Keep edits you did not make (including from the other agent product).
 - Prefer a new module and a thin hook over a rewrite of `src/app/App.tsx`, `src/rules/intents.ts`, or `src/app/scene/ArenaScene.tsx`.
 - Do not run `git restore .`, `git reset --hard`, `git clean`, `git stash`, or any other whole-tree discard.
 - Stay in this working directory. Cursor worktrees are opt-in. Use one only when Spencer asks, or when two current tasks must rewrite the same file. Say so first. Isolated files do not appear in the game until they are applied back here.
 
 ## When Spencer says "save it"
 
-1. Run `git status` and `git diff`. Stage only the approved feature's paths. Do not stage another chat's unfinished files.
+1. Run `git status` and `git diff`. Stage only the approved feature's paths. Do not stage another chat's or agent's unfinished files.
 2. If one file mixes another agent's unfinished work, do not stage that whole file. Commit the paths that are only the approved feature, and say what you left unstaged.
 3. Read the staged diff, then commit.
 4. Run a targeted test for a narrow change. Run `npm test`, `npm run lint`, and `npm run build` when the change is broad or crosses rules and presentation.
@@ -26,4 +28,4 @@ Edit this checkout, `C:\GameDevelopment\Gladiator-Arena`, on `local/play`. The g
 6. Back up with `pwsh -File tools/local/push-backup-local-play.ps1 -Playable C:\GameDevelopment\Gladiator-Arena`.
 7. Fast-forward `known-good` to that commit only when the working tree has no other unfinished work and test, lint, and build have passed. Never force-push it.
 
-Gameplay, Components, Arena, UI, Cards, and Multiplayer are areas of the code, not assignments. One chat may implement a whole feature across them. Keep `src/rules/**` free of React and Three.
+Gameplay, Components, Arena, UI, Cards, and Multiplayer are areas of the code, not assignments. One session may implement a whole feature across them. Keep `src/rules/**` free of React and Three.
