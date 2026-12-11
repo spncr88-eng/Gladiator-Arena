@@ -13,6 +13,7 @@ import {
   DeploymentZoneOverlay,
   type DeploymentZoneSpec,
 } from './DeploymentZoneOverlay'
+import { SEAM_DISC_RADIUS } from './arenaSandRing'
 import { hexesInRadius, hexKey, hexToWorld } from './hexMath'
 import {
   STONE_TEST_CLUSTER,
@@ -246,8 +247,6 @@ export function HexBoard({ legalHexes, onHexClick, onHexHover, zones = [], unlit
     })
   }, [baseGeometry])
 
-  const floorR = ARENA_CONFIG.radius * ARENA_CONFIG.hexSize * 2.2
-
   return (
     <group>
       <mesh
@@ -255,8 +254,8 @@ export function HexBoard({ legalHexes, onHexClick, onHexHover, zones = [], unlit
         position={[0, -0.001, 0]}
         receiveShadow
       >
-        <circleGeometry args={[floorR, 48]} />
-        {/* Warm dark fill in seams — avoids heavy gray outlining */}
+        <circleGeometry args={[SEAM_DISC_RADIUS, 48]} />
+        {/* Warm dark fill in the tile seams. It stops inside the wall. */}
         <meshStandardMaterial color="#5a4330" roughness={1} metalness={0} />
       </mesh>
 

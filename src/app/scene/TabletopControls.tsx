@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { wheelFacingDelta } from './facingTurn'
 
 type Orbit = { enabled: boolean; target: THREE.Vector3; update: () => void; saveState: () => void; reset: () => void }
 const typing = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || !!target.closest('input, textarea, select, [role="textbox"], [role="dialog"]'))
@@ -38,7 +39,7 @@ export function TabletopControls({ onFineRotate, onCancel }: { onFineRotate?: (a
       if (!event.shiftKey) return
       event.preventDefault()
       event.stopImmediatePropagation()
-      if (event.deltaY) onFineRotate?.(-Math.sign(event.deltaY) * Math.PI / 36)
+      if (event.deltaY) onFineRotate?.(wheelFacingDelta(event.deltaY))
     }
     const canvas = gl.domElement
     window.addEventListener('keydown', down)

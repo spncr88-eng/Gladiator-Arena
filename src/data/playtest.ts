@@ -28,6 +28,10 @@ export type PlaytestSettings = {
    * Steel defense dice (0–8). Color id remains `gold` for roll wiring.
    */
   goldDiceCount: number
+  /** Jump-menu movement practice. Not a match rule. */
+  freeMovement?: boolean
+  /** Combat practice: free movement plus an adjacent-enemy attack. */
+  combatPractice?: boolean
 }
 
 /**

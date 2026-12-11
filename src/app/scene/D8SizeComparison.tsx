@@ -35,9 +35,12 @@ export function NumberedReferenceD8({diameter, x=0,z=0,color='#eee5cc',floor=0}:
   useEffect(()=>()=>{shape.geometry.dispose();materials.forEach(m=>{m.map?.dispose();m.dispose()})},[shape,materials])
   return <TabletopPiece position={[x,floor,z]}><mesh userData={{rollNormals:shape.faceNormals}} name="Numbered_D8_size_reference" position={[0,diameter/(2*Math.sqrt(3))+.003,0]} quaternion={q} scale={diameter/.84} geometry={shape.geometry} material={materials} castShadow receiveShadow/></TabletopPiece>
 }
+/** South of the red board's tray, along the same table edge. */
+export const DICE_SIZE_REFERENCE_POS = { x: -10.8, z: 8.6 } as const
+
 export function DiceSizeReference() {
   const samples=[{name:'Player board',tip:BOARD_D8_TIP_WORLD,x:-4,color:'#97b890'},{name:'Standard reference',tip:STANDARD_D8_TIP_WORLD,x:0,color:'#eee5cc'},{name:'Roll box',tip:TRAY_D8_TIP_WORLD,x:4,color:'#dc8164'}]
-  return <group name="D8_size_comparison" position={[-10.8,TABLE.topY+.012,4.6]} rotation={[0,-Math.PI/2,0]} scale={ARENA_BOARD_SCALE}>
+  return <group name="D8_size_comparison" position={[DICE_SIZE_REFERENCE_POS.x,TABLE.topY+.012,DICE_SIZE_REFERENCE_POS.z]} rotation={[0,-Math.PI/2,0]} scale={ARENA_BOARD_SCALE}>
     <mesh position={[0,-.025,0]} receiveShadow><boxGeometry args={[12,.05,5.4]}/><meshStandardMaterial color="#25221b" roughness={.85}/></mesh>
     <Label lines={['D8 SIZE COMPARISON']} z={-2.05} width={8}/>
     {samples.map(s=><group key={s.name}><NumberedReferenceD8 x={s.x} z={-.25} diameter={s.tip/ARENA_BOARD_SCALE} color={s.color}/><Label x={s.x} z={1.4} lines={[s.name,tipToFaceMm(s.tip).toFixed(1)+' mm face-to-face']} width={3.6}/></group>)}

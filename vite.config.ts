@@ -1,3 +1,4 @@
+import { createModelFrontHandler } from './tools/local/modelFrontHandler.ts'
 import { createRoomHandler } from './tools/multiplayer/rooms.ts'
 import { createVersionHandler } from './tools/playtest/version.ts'
 import react from '@vitejs/plugin-react'
@@ -24,6 +25,7 @@ export default defineConfig({
         })
         server.middlewares.use(createVersionHandler())
         server.middlewares.use(createRoomHandler())
+        server.middlewares.use(createModelFrontHandler())
       },
     },
   ],

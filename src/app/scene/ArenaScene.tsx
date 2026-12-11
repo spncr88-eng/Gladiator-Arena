@@ -1,5 +1,5 @@
 import { DiceBoxProvider } from './DiceBoxContext'
-import { MovableDiceBox } from './MovableDiceBox'
+import { PlayerTableTrays } from './PlayerTableTrays.tsx'
 import type { Player } from './tabletopEquipment'
 import { TabletopPieces } from './TabletopPieces'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
@@ -9,11 +9,13 @@ import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord, type TeamId } from '../../data'
 import {
   attackTargets,
+  attackTargetsAt,
   canMove,
   deploymentHexes,
   deploymentHighlightColor,
   seatedTeams,
   hexKey,
+  hexEquals,
   legalMoves,
   movePreviewPath,
   tacticSelections,
@@ -28,19 +30,23 @@ import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
 import { TabletopMotion, type TablePositions } from './tabletopMotion'
 import { GladiatorMesh } from './GladiatorMesh'
+import { FrontLineup } from './FrontLineupView'
 import { TacticEmblem } from './TacticEmblem'
-import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius } from './gladiatorModels'
+import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius, type MiniatureId } from './gladiatorModels'
 import type { ArenaMiniatures } from './ArenaMiniaturePicker'
 import type { CardPreview } from './playerBoardLab/LabScene'
 import { hexToWorld } from './hexMath'
+import type { YawArrival } from './gladiatorFacing'
 import { TabletopControls } from './TabletopControls'
 import { TableSurface } from './TableSurface'
-import { DiceSizeReference } from './D8SizeComparison'
+import { DICE_SIZE_REFERENCE_POS, DiceSizeReference } from './D8SizeComparison'
+import { gladiatorsAreAdjacent, isCombatPractice } from './combatPractice'
 import { CharacterMats } from './CharacterMats'
 import { CombatTurnCards } from './CombatTurnCards'
 import { TacticsTableCards } from './TacticsTableCards'
 import { teamForPlayer } from './tacticPlacement'
 import { DeferredMount } from './DeferredMount'
+import { AttackFloatingTray } from './AttackFloatingTray'
 import {
   TableDiceStation,
   type DiceStationState,
@@ -66,9 +72,13 @@ type Props = {
   onPlace: (id: string, hex: HexCoord) => void
   /** Click the white path: step onto its bright destination hex. */
   onPathMove?: (hex: HexCoord) => void
+  /** Left-click an enemy beside the aimed hex: step there and aim the attack. */
+  onApproachAttack?: (hex: HexCoord, defenderId: string) => void
   onFreePlace: (id: string, position: { x: number; z: number }, resolved?: TablePositions) => void
   /** Playtest yaw offsets (radians) keyed by gladiator id. */
   yawOffsets: Record<string, number>
+  /** Step facing to show before a smooth turn onto an adjacent enemy. */
+  yawArrivals?: Record<string, YawArrival>
   /** Stone-top diagnostic: base-color only (no lighting on tiles). */
   stoneUnlit?: boolean
   /** Live dice tray + controls on the table beside the arena. */
@@ -79,8 +89,19 @@ type Props = {
   targetMarkColor?: TargetMarkColor
   /** Legal attack target the player has left-clicked. That hex's marks turn red. */
   aimedDefenderId?: string | null
+  /** Miniature under the pointer. A move preview shows white marks only while this enemy is hovered. */
+  hoveredGladiatorId?: string | null
+  /** Attacker who pressed Attack. The floating tray waits for this. */
+  attackTrayAttackerId?: string | null
+  /** End attack is carrying the tray back to its board. */
+  attackTrayReturning?: boolean
+  onAttackTrayReturned?: () => void
+  /** Tray rotation setup keeps the tray on the table so its stops can be posed. */
+  trayRotationSetup?: boolean
   /** Light every gladiator's hex in their color, whatever the turn is. */
   showAllColors?: boolean
+  /** Sculpt-front lineup. Match miniatures stay off while this is set. */
+  frontLineup?: Partial<Record<MiniatureId, number>> | null
 }
 
 export function ArenaScene({
@@ -98,14 +119,22 @@ export function ArenaScene({
   onClearSelection,
   onPlace,
   onPathMove,
+  onApproachAttack,
   onFreePlace,
   yawOffsets,
+  yawArrivals,
   stoneUnlit = false,
   diceStation = null,
   onTacticLocked,
   targetMarkColor = 'white',
   aimedDefenderId = null,
+  hoveredGladiatorId = null,
+  attackTrayAttackerId = null,
+  attackTrayReturning = false,
+  onAttackTrayReturned,
+  trayRotationSetup = false,
   showAllColors = false,
+  frontLineup = null,
 }: Props) {
   // Deployment is physical placement. Automated combat must not freeze those pieces.
   const tabletopControl = !automated || state.phase === 'deployment'
@@ -263,12 +292,30 @@ export function ArenaScene({
       aimed: aimed ? [aimed.position] : [],
     }
   }, [state, aimedDefenderId])
+  const attackTray = (() => {
+    const trayId = attackTrayAttackerId
+      ?? (trayRotationSetup
+        ? state.activeGladiatorId ?? state.gladiators.find((g) => !g.defeated)?.id ?? null
+        : null)
+    if (!trayId) return null
+    const attacker = state.gladiators.find((g) => g.id === trayId)
+    if (!attacker) return null
+    const [hexX, , hexZ] = hexToWorld(attacker.position, ARENA_CONFIG.hexSize)
+    return {
+      id: attacker.id,
+      team: attacker.team,
+      x: attacker.tabletopPosition?.x ?? hexX,
+      z: attacker.tabletopPosition?.z ?? hexZ,
+    }
+  })()
   const attackableIds = useMemo(() => {
     if (state.phase !== 'activation' || !state.activeGladiatorId) return new Set<string>()
     return new Set(attackTargets(state, state.activeGladiatorId).map((g) => g.id))
   }, [state])
 
+  const hideMovementHexes = isCombatPractice(state) && gladiatorsAreAdjacent(state)
   const moverId =
+    !hideMovementHexes &&
     state.phase === 'activation' &&
     state.activeGladiatorId &&
     state.selectedId === state.activeGladiatorId &&
@@ -285,11 +332,51 @@ export function ArenaScene({
   const onHexHover = useCallback(
     (hex: HexCoord) => {
       if (!moverId) return
+      const mover = state.gladiators.find((g) => g.id === moverId)
+      const hovered = state.gladiators.find((g) => g.id === hoveredGladiatorId)
+      if (mover && hovered && !hovered.defeated && hovered.team !== mover.team) return
       const path = movePreviewPath(state, moverId, hex)
       if (path) setMoveTrail(path)
     },
-    [moverId, state],
+    [hoveredGladiatorId, moverId, state],
   )
+  const previewTargets = useMemo(() => {
+    if (!moverId || moveTrail.length < 2) return []
+    const destination = moveTrail[moveTrail.length - 1]!
+    const mover = state.gladiators.find((g) => g.id === moverId)
+    if (!mover || hexEquals(mover.position, destination)) return []
+    const standing = new Set(attackTargets(state, moverId).map((g) => g.id))
+    return attackTargetsAt(state, moverId, destination).filter((g) => !standing.has(g.id))
+  }, [moverId, moveTrail, state])
+  const shownZones = useMemo(() => {
+    if (previewTargets.length === 0) return deploymentZones
+    const byTeam = new Map<TeamId, HexCoord[]>()
+    for (const target of previewTargets) {
+      const list = byTeam.get(target.team) ?? []
+      list.push(target.position)
+      byTeam.set(target.team, list)
+    }
+    const extra: DeploymentZoneSpec[] = []
+    for (const [team, hexes] of byTeam) {
+      extra.push({
+        color: deploymentHighlightColor(team),
+        hexes,
+        occupiedKeys: new Set(hexes.map(hexKey)),
+        strength: 0.9,
+        look: 'aura',
+      })
+    }
+    return [...deploymentZones, ...extra]
+  }, [deploymentZones, previewTargets])
+  const hoveredPreview = previewTargets.find((g) => g.id === hoveredGladiatorId) ?? null
+  const selectGladiator = useCallback((id: string) => {
+    const destination = moveTrail[moveTrail.length - 1]
+    if (destination && onApproachAttack && previewTargets.some((g) => g.id === id)) {
+      onApproachAttack(destination, id)
+      return
+    }
+    onSelect(id)
+  }, [moveTrail, onApproachAttack, onSelect, previewTargets])
 
   const closeCam =
     typeof window !== 'undefined' &&
@@ -317,7 +404,7 @@ export function ArenaScene({
       // Cap DPR — full devicePixelRatio × walls/shadows is a sustained playtest killer.
       dpr={[1, 1.5]}
       camera={{
-        position: diceSizeView ? [-18, 11, 3] : tableView ? [0, 33, 23] : sheetEnd ? [0, 5.6, 15 * sheetEnd] : sheetSide ? [15 * sheetSide, 5.6, -0.8] : gateSide ? [1.4 * gateSide, 3.9, 3 * gateSide] : wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [20, 35, 25],
+        position: diceSizeView ? [DICE_SIZE_REFERENCE_POS.x - 7.2, 11, DICE_SIZE_REFERENCE_POS.z + 0.8] : tableView ? [0, 33, 23] : sheetEnd ? [0, 5.6, 15 * sheetEnd] : sheetSide ? [15 * sheetSide, 5.6, -0.8] : gateSide ? [1.4 * gateSide, 3.9, 3 * gateSide] : wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [20, 35, 25],
         fov: wallOverview ? 45 : closeCam ? 35 : 40,
         near: 0.1,
         far: 100,
@@ -370,13 +457,13 @@ export function ArenaScene({
       <Suspense fallback={null}>
         <HexBoard
           legalHexes={
-            state.phase === 'deployment'
+            state.phase === 'deployment' || state.playtest.freeMovement
               ? []
               : automated && state.activeGladiatorId
                 ? legalMoves(state, state.activeGladiatorId)
                 : []
           }
-          zones={deploymentZones}
+          zones={shownZones}
           onHexHover={moverId ? onHexHover : undefined}
           onHexClick={(hex) => {
             if (state.phase === 'deployment') {
@@ -390,7 +477,7 @@ export function ArenaScene({
               if (id) onPlace(id, hex)
               return
             }
-            if (automated && state.activeGladiatorId) {
+            if ((state.playtest.freeMovement || automated) && state.activeGladiatorId) {
               onPlace(state.activeGladiatorId, hex)
             }
           }}
@@ -402,8 +489,12 @@ export function ArenaScene({
         {attackMarks && attackMarks.aimed.length > 0 && (
           <AttackTargetMarks hexes={attackMarks.aimed} color="red" />
         )}
+        {hoveredPreview && (
+          <AttackTargetMarks hexes={[hoveredPreview.position]} color={targetMarkColor} />
+        )}
         <MovePathOverlay
-          hexes={moveTrail.slice(1)}
+          hexes={hideMovementHexes ? [] : moveTrail.slice(1)}
+          onHover={moverId ? onHexHover : undefined}
           onClick={
             onPathMove && moveTrail.length > 1
               ? () => onPathMove(moveTrail[moveTrail.length - 1]!)
@@ -412,7 +503,10 @@ export function ArenaScene({
         />
       </Suspense>
       <Suspense fallback={null}><ArenaTerrain unlit={stoneUnlit} /></Suspense>
-      {state.gladiators.map((g) => {
+      {frontLineup && (
+        <FrontLineup yaw={frontLineup} onHover={onHoverGladiator ?? (() => {})} />
+      )}
+      {!frontLineup && state.gladiators.map((g) => {
         const tacticEmblem = tacticEmblemById.get(g.id)
         return (
         <GladiatorMesh
@@ -425,14 +519,16 @@ export function ArenaScene({
           }
           miniature={miniatures?.[g.team]}
           selected={state.selectedId === g.id}
-          onSelect={onSelect}
+          onSelect={selectGladiator}
           onHover={onHoverGladiator}
           motion={tabletopControl ? motion : undefined}
           onPlace={onFreePlace}
           worldPosition={tabletopControl ? g.tabletopPosition : undefined}
           allowDrag={
             tabletopControl &&
+            !state.playtest.freeMovement &&
             !attackableIds.has(g.id) &&
+            !previewTargets.some((target) => target.id === g.id) &&
             !(
               state.phase === 'activation' &&
               g.id === state.activeGladiatorId &&
@@ -445,6 +541,7 @@ export function ArenaScene({
           }
           faceWorld={automated ? faceById.get(g.id) ?? null : null}
           yawOffset={yawOffsets[g.id] ?? 0}
+          yawArrival={yawArrivals?.[g.id] ?? null}
         />
         )
       })}
@@ -452,7 +549,7 @@ export function ArenaScene({
           mat cannot blank the others, and card sheets never remount limestone boards. */}
       <CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/>
       <Suspense fallback={null}><CombatTurnCards/></Suspense>
-      {(!automated || state.phase === 'chooseTactic') && (
+      {(!automated || state.phase === 'chooseTactic') && !state.playtest.freeMovement && (
         <Suspense fallback={null}>
           <TacticsTableCards
             localPlayer={localPlayer}
@@ -461,7 +558,19 @@ export function ArenaScene({
           />
         </Suspense>
       )}
-      <Suspense fallback={null}>{automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}</Suspense>
+      {attackTray && (
+        <AttackFloatingTray
+          key={attackTray.id}
+          fromAttack={attackTrayAttackerId != null}
+          returning={attackTrayReturning}
+          onReturned={onAttackTrayReturned}
+          team={attackTray.team}
+          gladiatorX={attackTray.x}
+          gladiatorZ={attackTray.z}
+        />
+      )}
+      <PlayerTableTrays awayTeam={attackTrayAttackerId != null ? attackTray?.team ?? null : null} />
+      <Suspense fallback={null}>{automated && diceStation && <TableDiceStation station={diceStation} />}</Suspense>
       <DiceSizeReference/>
       {/*
         Perimeter GLB is preloaded at module import. Two-frame DeferredMount lets
@@ -489,7 +598,7 @@ export function ArenaScene({
         maxPolarAngle={Math.PI / 2.4}
         minDistance={closeCam || wallCam || wallOverview || wallJoint || gateSide || sheetSide || sheetEnd ? 1.2 : 6}
         maxDistance={50}
-        target={diceSizeView ? [-10.8, 0, 2.2] : tableView ? [0, 0, 0] : sheetEnd ? [0, 0, 10.8 * sheetEnd] : sheetSide ? [10.8 * sheetSide, 0, -0.8] : gateSide ? [8.1 * gateSide, 1, 0] : wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
+        target={diceSizeView ? [DICE_SIZE_REFERENCE_POS.x, 0, DICE_SIZE_REFERENCE_POS.z] : tableView ? [0, 0, 0] : sheetEnd ? [0, 0, 10.8 * sheetEnd] : sheetSide ? [10.8 * sheetSide, 0, -0.8] : gateSide ? [8.1 * gateSide, 1, 0] : wallJoint ? [-6.3, 0.65, -5.2] : wallOverview ? [-5.3, 0.4, -5.3] : wallCam ? [-5.63, 0.55, -5.63] : closeCam ? [1.2, 0.05, 0] : [0, 0, 0]}
       />
       </TabletopPieces></DiceBoxProvider>
     </Canvas>

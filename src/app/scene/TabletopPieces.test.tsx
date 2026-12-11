@@ -135,6 +135,16 @@ it('lets a piece claim the press before empty-space selection, regardless of can
   expect(playCardActionSound).toHaveBeenCalledTimes(1)
  } finally {canvas.removeEventListener('pointerdown',pieceDown)}
 })
+it('does not draw a selection box when the press is already claimed',()=>{
+  setup()
+  const down=new MouseEvent('pointerdown',{bubbles:true,cancelable:true,button:0,clientX:120,clientY:140})
+  Object.defineProperty(down,'pointerId',{value:1})
+  down.preventDefault()
+  canvas.dispatchEvent(down)
+  pointer('pointermove',240,280)
+  expect(document.body.querySelector<HTMLElement>('div[style*="9999"]')?.style.display).toBe('none')
+  expect(view.controls.enabled).toBe(true)
+})
 it('shows only the hovered card while Alt is held, switches cards, and clears on release or blur',()=>{
  const drawImage=vi.fn(),context=vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue({drawImage} as unknown as CanvasRenderingContext2D)
  try {

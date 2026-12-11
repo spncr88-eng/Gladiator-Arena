@@ -3,6 +3,7 @@ import { MOVE_ALLOWANCE, type HexCoord } from '../data'
 import { applyIntent } from './intents'
 import { hexKey } from './hex'
 import { legalMoves, movePath, movePreviewPath, movementAllowance } from './movement'
+import { attackTargets, attackTargetsAt } from './queries'
 import { createInitialState, createMatchRng } from './state'
 import type { GameState, GladiatorState } from './types'
 
@@ -176,6 +177,18 @@ describe('legalMoves', () => {
     )
   })
 
+  it('keeps the last preview when the pointer is on an enemy', () => {
+    const parked = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const state = {
+      ...parked,
+      gladiators: parked.gladiators.map((g) =>
+        g.id === 'gla-b1' ? { ...g, position: { q: 2, r: 0 } } : g,
+      ),
+    }
+    expect(movePreviewPath(state, 'gla-a1', { q: 2, r: 0 })).toBeNull()
+    expect(movePreviewPath(state, 'gla-a1', { q: 1, r: 0 })?.at(-1)).toEqual({ q: 1, r: 0 })
+  })
+
   it('stops at 3 hexes', () => {
     const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
     const moves = legalMoves(state, 'gla-a1')
@@ -187,6 +200,19 @@ describe('legalMoves', () => {
     }
     expect(keys(moves).has('4,0')).toBe(false)
     expect(keys(moves).has('3,0')).toBe(true)
+  })
+
+  it('names an enemy beside a hex the mover has not stepped onto', () => {
+    const parked = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const state = {
+      ...parked,
+      gladiators: parked.gladiators.map((g) =>
+        g.id === 'gla-b1' ? { ...g, position: { q: 2, r: 0 } } : g,
+      ),
+    }
+    expect(attackTargets(state, 'gla-a1')).toEqual([])
+    expect(attackTargetsAt(state, 'gla-a1', { q: 1, r: 0 }).map((g) => g.id)).toEqual(['gla-b1'])
+    expect(attackTargetsAt(state, 'gla-a1', { q: 0, r: -1 })).toEqual([])
   })
 })
 

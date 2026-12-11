@@ -1,0 +1,54 @@
+{
+  "role": "Premium gaming-table surfaces. Presentation only. Displacement is never loaded.",
+  "license": "CC0-1.0",
+  "resolution": "1k jpg",
+  "finishes": [
+    {
+      "id": "espresso",
+      "source": "https://polyhaven.com/a/dark_wood",
+      "name": "Dark Wood",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Rico Cilliers": "Tiling",
+        "Dario Barresi": "Baking"
+      },
+      "maps": ["dark-wood-diff.jpg", "dark-wood-normal.jpg", "dark-wood-rough.jpg"],
+      "runtimePeriod": 0.8
+    },
+    {
+      "id": "walnut",
+      "source": "https://polyhaven.com/a/black_walnut_veneer_02",
+      "name": "Black Walnut Veneer 02",
+      "authors": { "Jenelle van Heerden": "All" },
+      "maps": ["walnut-diff.jpg", "walnut-normal.jpg", "walnut-rough.jpg"],
+      "runtimePeriod": 0.7
+    },
+    {
+      "id": "leather",
+      "source": "https://polyhaven.com/a/brown_leather",
+      "name": "Brown Leather",
+      "authors": { "Rob Tuytel": "All" },
+      "maps": ["leather-diff.jpg", "leather-normal.jpg", "leather-rough.jpg"],
+      "runtimePeriod": 0.45
+    },
+    {
+      "id": "velvet",
+      "source": "https://polyhaven.com/a/velour_velvet",
+      "name": "Velour Velvet",
+      "authors": {
+        "colormass": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "maps": ["velvet-diff.jpg", "velvet-normal.jpg", "velvet-rough.jpg"],
+      "runtimePeriod": 0.5
+    },
+    {
+      "id": "slate",
+      "source": "https://polyhaven.com/a/grey_cartago_03",
+      "name": "Grey Cartago 03",
+      "authors": { "Lucas Sánchez Ros": "All" },
+      "maps": ["slate-diff.jpg", "slate-normal.jpg", "slate-rough.jpg"],
+      "runtimePeriod": 2.2
+    }
+  ]
+}

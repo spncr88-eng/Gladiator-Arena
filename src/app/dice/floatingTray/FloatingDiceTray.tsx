@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, type Ref } from 'react'
 import * as THREE from 'three'
 import { createFloatingTrayGeometry } from './createFloatingTrayGeometry'
 import {
@@ -14,6 +14,8 @@ export type FloatingDiceTrayProps = {
   position?: [number, number, number]
   /** Show soft ground catch-light under the float. */
   showGroundCatch?: boolean
+  /** Body group, so a caller can ease it down onto the ground plane. */
+  bodyRef?: Ref<THREE.Group>
 }
 
 function softGlowTexture(): THREE.CanvasTexture {
@@ -49,6 +51,7 @@ export function FloatingDiceTray({
   params: overrides,
   position = [0, 0, 0],
   showGroundCatch = true,
+  bodyRef,
 }: FloatingDiceTrayProps) {
   const params = useMemo(
     () => ({ ...DEFAULT_FLOATING_TRAY, ...overrides }),
@@ -158,7 +161,7 @@ export function FloatingDiceTray({
 
   return (
     <group position={position}>
-      <group position={[0, trayY, 0]}>
+      <group ref={bodyRef} position={[0, trayY, 0]}>
         <mesh
           geometry={geometry.walls}
           material={bodyMat}

@@ -4,7 +4,7 @@ import type { TablePositions } from './scene/tabletopMotion'
 import { appendLog, concludeActivation } from '../rules/turn'
 import { applyIntent, checkWinner, eligibleActivators, hexEquals, type GameState, type Intent, type Rng } from '../rules'
 
-export type PlayMode = 'board' | 'automated'
+export type PlayMode = 'board' | 'automated' | 'combat'
 
 /** A manual interlude preserves the suspended turn and all physical positions. */
 export function resumeAutomation(state: GameState): GameState {

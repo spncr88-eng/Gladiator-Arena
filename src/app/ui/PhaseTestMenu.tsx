@@ -1,12 +1,13 @@
 import { boardPlaytestUrl } from '../multiplayer/client'
 import './PhaseTestMenu.css'
 
-export type PhaseJumpTarget = 'draft' | 'deployment' | 'initiation'
+export type PhaseJumpTarget = 'draft' | 'deployment' | 'initiation' | 'movement'
 
 const PHASES: { id: PhaseJumpTarget; label: string }[] = [
   { id: 'draft', label: 'Draft' },
   { id: 'deployment', label: 'Deployment' },
   { id: 'initiation', label: 'Initiation' },
+  { id: 'movement', label: 'Movement' },
 ]
 
 type Props = {
@@ -17,7 +18,7 @@ type Props = {
    * Draft always navigates to `/?setup=draft`.
    * When omitted (opening draft page), deployment/initiation navigate to the board.
    */
-  onBoardPhase?: (phase: 'deployment' | 'initiation') => void
+  onBoardPhase?: (phase: 'deployment' | 'initiation' | 'movement') => void
 }
 
 function draftUrl(): string {
@@ -27,6 +28,7 @@ function draftUrl(): string {
   params.set('setup', 'draft')
   params.delete('deployment')
   params.delete('initiation')
+  params.delete('movement')
   params.delete('test')
   params.delete('skipDraft')
   const query = params.toString()
@@ -39,7 +41,7 @@ function onDraftPage(): boolean {
 }
 
 /**
- * Top-bar playtest jump menu — Draft / Deployment / Initiation.
+ * Top-bar playtest jump menu — Draft / Deployment / Initiation / Movement.
  * Lets you skip ahead without walking the full match flow.
  */
 export function PhaseTestMenu({ active, onBoardPhase }: Props) {
@@ -57,6 +59,7 @@ export function PhaseTestMenu({ active, onBoardPhase }: Props) {
       location.href = boardPlaytestUrl(location.search, {
         deployment: target === 'deployment' ? '1' : '',
         initiation: target === 'initiation' ? '1' : '',
+        movement: target === 'movement' ? '1' : '',
         test: '',
       })
       return

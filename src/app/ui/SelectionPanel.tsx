@@ -1,5 +1,6 @@
 import { TEAM_COLORS, WEAPON_DEFS } from '../../data'
 import type { GladiatorState } from '../../rules'
+import { keyFacingDelta } from '../scene/facingTurn'
 
 type Props = {
   manualFacing?: boolean
@@ -10,8 +11,6 @@ type Props = {
   onRotate?: (deltaRad: number) => void
   onResetRotation?: () => void
 }
-
-const ROTATE_STEP = Math.PI / 3 // 60°
 
 export function SelectionPanel({
   selected,
@@ -104,16 +103,16 @@ export function SelectionPanel({
               <button
                 type="button"
                 className="chip"
-                onClick={() => onRotate(-ROTATE_STEP)}
+                onClick={() => onRotate(keyFacingDelta('q'))}
               >
-                ↺ 60° (Q)
+                ↺ 45° (Q)
               </button>
               <button
                 type="button"
                 className="chip"
-                onClick={() => onRotate(ROTATE_STEP)}
+                onClick={() => onRotate(keyFacingDelta('e'))}
               >
-                ↻ 60° (E)
+                ↻ 45° (E)
               </button>
               {onResetRotation && (
                 <button
@@ -127,7 +126,7 @@ export function SelectionPanel({
             </span>
           </div>
           <p className="muted tiny">
-            {manualFacing ? 'Hover a miniature · Q / E: turn 60° · Shift + wheel: fine turn (no click).' : 'Auto-faces nearest enemy; buttons add a playtest offset.'}
+            {manualFacing ? 'Hover a miniature · Q / E: turn 45° · Shift + wheel: fine turn (no click).' : 'Auto-faces nearest enemy; buttons add a playtest offset.'}
           </p>
         </>
       )}

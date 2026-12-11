@@ -339,8 +339,8 @@ function ZoneHex({
         geometry={fillGeo}
         onClick={handle}
         onPointerOver={(e) => {
-          if (!interactive) return
           e.stopPropagation()
+          if (!interactive) return
           document.body.style.cursor = 'pointer'
         }}
         onPointerOut={() => {

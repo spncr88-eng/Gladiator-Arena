@@ -19,7 +19,10 @@ import {
 } from './deploymentDragHover'
 import { playMiniatureSetDownSound, prepareTabletopAudio } from '../dice/diceSound'
 import type { TabletopMotion, TablePositions } from './tabletopMotion'
-import { GLADIATOR_MODELS, gladiatorModelUrl, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
+import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureId, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
+import { yawToward, type YawArrival } from './gladiatorFacing'
+import { useSmoothYaw } from './smoothYaw'
+import { modelFrontYaw } from './modelFrontYaw'
 
 type Props = {
   allowDrag?: boolean
@@ -36,28 +39,14 @@ type Props = {
   faceWorld: [number, number] | null
   /** Extra yaw in radians (playtest rotate). */
   yawOffset: number
+  /** Landing facing, then the enemy the piece turns toward. */
+  yawArrival?: YawArrival | null
   miniature?: MiniatureId
   /** Gameplay overlay. Parented here so it follows a drag, not only the hex. */
   emblem?: ReactNode
 }
 
 
-
-/**
- * Yaw so model +Z aims at (targetX, targetZ) from (fromX, fromZ).
- * Three.js Y-up: after rotY(θ), local +Z → (sin θ, 0, cos θ).
- */
-export function yawToward(
-  fromX: number,
-  fromZ: number,
-  targetX: number,
-  targetZ: number,
-): number {
-  const dx = targetX - fromX
-  const dz = targetZ - fromZ
-  if (dx * dx + dz * dz < 1e-8) return 0
-  return Math.atan2(dx, dz)
-}
 
 export const GladiatorModel = memo(function GladiatorModel({
   url,
@@ -144,9 +133,10 @@ const typing = (target: EventTarget | null) => target instanceof HTMLElement && 
 
 export function GladiatorMesh({
   gladiator, allowDrag = true, selected, onSelect, onHover, onPlace,
-  worldPosition, motion, faceWorld, yawOffset, miniature, emblem,
+  worldPosition, motion, faceWorld, yawOffset, yawArrival = null, miniature, emblem,
 }: Props) {
   const group = useRef<THREE.Group>(null)
+  const facing = useRef<THREE.Group>(null)
   const shadow = useRef<THREE.Group>(null)
   const { camera, gl, controls, scene, invalidate } = useThree()
   const playDropRef = useRef(playMiniatureSetDownSound)
@@ -171,7 +161,20 @@ export function GladiatorMesh({
   const rest = useRef({ x, z, groundY })
   rest.current = { x, z, groundY }
   const baseYaw = faceWorld ? yawToward(x, z, faceWorld[0], faceWorld[1]) : 0
-  const yaw = baseYaw + yawOffset
+  const frontId = miniature ?? miniatureId(gladiator.name)
+  const frontYaw = modelFrontYaw(frontId)
+  const yaw = baseYaw + frontYaw + yawOffset
+  useSmoothYaw(
+    facing,
+    yaw,
+    !faceWorld && yawArrival
+      ? {
+          land: baseYaw + frontYaw + yawArrival.land,
+          settle: baseYaw + frontYaw + yawArrival.settle,
+          token: yawArrival.token,
+        }
+      : null,
+  )
 
   const pointerRay = (clientX: number, clientY: number) => {
     const rect = gl.domElement.getBoundingClientRect()
@@ -341,7 +344,7 @@ export function GladiatorMesh({
         onHover?.(null)
         if (!drag.current) document.body.style.cursor = 'auto'
       }}>
-      <group rotation={[0, yaw, 0]}>
+      <group ref={facing}>
         {/* Per-miniature Suspense: one slow hero.glb must not blank the whole arena. */}
         <Suspense fallback={<GladiatorPlaceholder opacity={opacity} />}>
           <GladiatorModel url={modelUrl} opacity={opacity} />

@@ -1,5 +1,5 @@
 import { MOVE_ALLOWANCE, type HexCoord } from '../data'
-import { hexDistance, hexKey, hexNeighbors, inArena } from './hex'
+import { hexDistance, hexEquals, hexKey, hexNeighbors, inArena } from './hex'
 import { canMove } from './queries'
 import type { GameState, GladiatorId } from './types'
 
@@ -130,9 +130,9 @@ export function movePath(
 
 /**
  * Path to draw under the pointer.
- * A reachable hex uses the exact walk. A hex past movement range uses the
- * reachable hex closest to the pointer, so the preview follows the mouse
- * without offering a step the gladiator cannot take.
+ * A reachable empty hex uses the exact walk. A hex past movement range uses the
+ * reachable hex closest to the pointer. A hex with a gladiator on it does not
+ * retarget the preview — the last path stays until the pointer is over open ground.
  * Null only when there is nothing to aim at, which keeps the last preview.
  */
 export function movePreviewPath(
@@ -145,6 +145,10 @@ export function movePreviewPath(
 
   const gladiator = state.gladiators.find((g) => g.id === id)
   if (!gladiator || !canMove(state, id) || !inArena(to)) return null
+  const occupied = state.gladiators.some(
+    (g) => g.id !== id && !g.defeated && hexEquals(g.position, to),
+  )
+  if (occupied) return null
 
   const reachable = legalMoves(state, id)
   let best: HexCoord | null = null

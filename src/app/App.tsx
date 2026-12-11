@@ -1,7 +1,10 @@
 import {useSharedState} from './multiplayer/client'
+import { keyFacingDelta } from './scene/facingTurn'
+import { attackFaceUpdate, useBoardGladiatorFacing, type YawArrival } from './scene/gladiatorFacing'
+import { useFrontLineup } from './scene/useFrontLineup'
 import { colorForTeam, playerGladiator, teamForPlayer } from './scene/tacticPlacement'
 import { PLAYER_COLORS, playerForColor, type PlayerColor } from './scene/tabletopEquipment'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import './App.css'
 import { applyPlayIntent, attackAimedGladiator, chooseActivationOrder, commitFreePlacement, lockInitiationTactic, moveActiveGladiator, resumeAutomation, adjustManualResource, type PlayMode } from './playMode'
 import type { TablePositions } from './scene/tabletopMotion'
@@ -28,7 +31,22 @@ import {
   type Intent,
   type Rng,
 } from '../rules'
+import { useActivationMoveSound } from './ui/activationMoveSound'
 import { PhaseTestMenu } from './ui/PhaseTestMenu'
+import { createMovementSandboxState, isMovementSandbox, moveInSandbox, selectMovementGladiator } from './scene/movementSandbox'
+import { createCombatPracticeState, isCombatPractice, moveInCombat, selectCombatGladiator } from './scene/combatPractice'
+
+/** Step the acting gladiator onto a hex. The same state comes back when the step is illegal. */
+function stepActiveGladiator(state: GameState, hex: HexCoord, rng: Rng): GameState {
+  if (isCombatPractice(state) && state.activeGladiatorId) {
+    return moveInCombat(state, state.activeGladiatorId, hex)
+  }
+  if (isMovementSandbox(state) && state.activeGladiatorId) {
+    return moveInSandbox(state, state.activeGladiatorId, hex)
+  }
+  const moved = moveActiveGladiator(state, hex, rng)
+  return moved.ok ? moved.state : state
+}
 
 const PLAYER_COUNT_KEY = 'arena-player-count-v1'
 const MATCH_TEAMS_KEY = 'arena-match-teams-v1'
@@ -79,6 +97,9 @@ function rememberMatchTeams(teams: readonly TeamId[]): TeamId[] {
 function matchForTeams(teams: readonly TeamId[], playtest?: GameState['playtest']): GameState {
   const seated = rememberMatchTeams(teams)
   const params = new URLSearchParams(window.location.search)
+  if (params.get('movement') === '1' || params.get('test') === 'movement') {
+    return createMovementSandboxState(playtest, seated.length, seated)
+  }
   if (
     params.get('initiation') === '1' ||
     params.get('test') === 'initiation' ||
@@ -113,11 +134,17 @@ import { DiceTray } from './ui/DiceTray'
 import { PlaytestPanel } from './ui/PlaytestPanel'
 import { DeploymentPanel } from './ui/DeploymentPanel'
 import { AttackCommitChrome } from './ui/gameChrome/AttackCommitChrome'
+import { TrayGlidePanel } from './ui/TrayGlidePanel'
+import { TrayRotationPanel } from './ui/TrayRotationPanel'
+import { TableFinishPanel } from './ui/TableFinishPanel'
+import { clearAttackTrayPlace } from './scene/attackTrayMemory'
+import { isTraySetupOpen, subscribeTrayRotation } from './scene/trayRotation'
 import { DeployConfirmChrome } from './ui/gameChrome/DeployConfirmChrome'
 import { PowerDiceBox } from './ui/PowerDiceBox'
 import { BackgroundMusic } from './ui/BackgroundMusic'
 import { DropSoundPicker } from './ui/DropSoundPicker'
 import { CardSoundPicker } from './ui/CardSoundPicker'
+import { TraySoundPanel } from './ui/TraySoundPanel'
 
 import { tableSheets, selectedTableSheets, type TableSheets } from './scene/tableCharacterSheets'
 import { CharacterSheet } from './scene/playerBoardLab/CharacterSheetPanel'
@@ -209,6 +236,9 @@ export default function App() {
   const [state, setState] = useSharedState<GameState>('game',() => {
     const seated = readMatchTeams()
     const params = new URLSearchParams(window.location.search)
+    if (params.get('movement') === '1' || params.get('test') === 'movement') {
+      return createMovementSandboxState(undefined, seated.length, seated)
+    }
     if (
       params.get('initiation') === '1' ||
       params.get('test') === 'initiation' ||
@@ -225,11 +255,40 @@ export default function App() {
   const [boardSelectedId, setBoardSelectedId] = useState<string | null>(null)
   /** Legal attack target whose corner marks are red. */
   const [aimedDefenderId, setAimedDefenderId] = useState<string | null>(null)
+  /** Attacker whose floating tray is out. Set when Attack is pressed, not when a target is clicked. */
+  const [attackTrayAttackerId, setAttackTrayAttackerId] = useState<string | null>(null)
+  const [attackTrayReturning, setAttackTrayReturning] = useState(false)
+  const dismissAttackTray = () => {
+    setAttackTrayReturning(false)
+    setAttackTrayAttackerId(null)
+    setAimedDefenderId(null)
+  }
+  const trayRotationSetup = useSyncExternalStore(subscribeTrayRotation, isTraySetupOpen)
+  const attackTrayPhase = useRef<GameState['phase'] | null>(null)
+  useEffect(() => {
+    if (!attackTrayAttackerId) {
+      attackTrayPhase.current = null
+      return
+    }
+    if (attackTrayPhase.current == null) {
+      attackTrayPhase.current = state.phase
+      return
+    }
+    if (state.phase !== attackTrayPhase.current) setAttackTrayAttackerId(null)
+  }, [state.phase, attackTrayAttackerId])
   /** Pointer-over miniature for Q/E and Shift+wheel rotate (hover wins; no click). */
   const hoveredGladiatorId = useRef<string | null>(null)
-  const onHoverGladiator = useCallback((id: string | null) => { hoveredGladiatorId.current = id }, [])
+  const [hoveredGladiator, setHoveredGladiator] = useState<string | null>(null)
+  const onHoverGladiator = useCallback((id: string | null) => {
+    hoveredGladiatorId.current = id
+    setHoveredGladiator((current) => (current === id ? current : id))
+  }, [])
+  const { open: frontsOpen, setOpen: setFrontsOpen, draft: frontDraft, note: frontNote, lock: lockFronts, turnFront } = useFrontLineup(hoveredGladiatorId)
   /** Playtest miniature yaw offsets (radians) by gladiator id. */
   const [yawOffsets, setYawOffsets] = useSharedState<Record<string, number>>('yaw',{})
+  useBoardGladiatorFacing(state, mode === 'board' || mode === 'combat', yawOffsets, setYawOffsets)
+  const [attackArrivals, setAttackArrivals] = useState<Record<string, YawArrival>>({})
+  const attackTurn = useRef(0)
   const [diceStation, setDiceStation] = useState<DiceStationState | null>(null)
   const onDiceStationChange = useCallback((station: DiceStationState) => {
     setDiceStation(station)
@@ -247,12 +306,33 @@ export default function App() {
   }, [mode])
 
   const onSelect = useCallback((id: string) => {
+    if (isCombatPractice(state)) {
+      if (
+        !attackTrayAttackerId &&
+        state.activeGladiatorId &&
+        attackTargets(state, state.activeGladiatorId).some((g) => g.id === id)
+      ) {
+        setAimedDefenderId(id)
+        return
+      }
+      if (attackTrayAttackerId) return
+      setAimedDefenderId(null)
+      setBoardSelectedId(id)
+      setState((s) => selectCombatGladiator(s, id))
+      return
+    }
+    if (state.playtest.freeMovement) {
+      setBoardSelectedId(id)
+      setState((s) => selectMovementGladiator(s, id))
+      return
+    }
     if (
       state.phase === 'activation' &&
       state.activeGladiatorId &&
       attackTargets(state, state.activeGladiatorId).some((g) => g.id === id)
     ) {
       setAimedDefenderId(id)
+      setAttackTrayAttackerId(null)
       return
     }
     const gladiator = state.gladiators.find((g) => g.id === id)
@@ -260,11 +340,22 @@ export default function App() {
     if (seat) chooseColor(seat)
     if (mode === 'board') { setBoardSelectedId(id); return }
     setState(s => s.selectedId === id ? s : { ...s, selectedId: id })
-  }, [mode, state])
+  }, [mode, state, attackTrayAttackerId])
   const onClearSelection = useCallback(() => {
+    setAimedDefenderId(null)
+    if (isCombatPractice(state)) {
+      setBoardSelectedId(null)
+      setState((s) => (isCombatPractice(s) ? { ...s, selectedId: null, activeGladiatorId: null } : s))
+      return
+    }
+    if (state.playtest.freeMovement) {
+      setBoardSelectedId(null)
+      setState((s) => (isMovementSandbox(s) ? { ...s, selectedId: null, activeGladiatorId: null } : s))
+      return
+    }
     if (mode === 'board') { setBoardSelectedId(null); return }
     dispatch({ type: 'select', id: null })
-  }, [mode, dispatch])
+  }, [mode, dispatch, state.playtest.freeMovement, state])
   const viewState = mode === 'board' ? { ...state, selectedId: boardSelectedId } : state
   const aimedTargetId =
     state.phase === 'activation' &&
@@ -274,6 +365,9 @@ export default function App() {
       : null
   const aimedAttacker = aimedTargetId
     ? state.gladiators.find((g) => g.id === state.activeGladiatorId) ?? null
+    : null
+  const combatTrayGladiator = attackTrayAttackerId
+    ? state.gladiators.find((g) => g.id === attackTrayAttackerId) ?? null
     : null
 
   // Stable playtest count handlers — PowerDiceBox publishes a table station
@@ -316,13 +410,42 @@ export default function App() {
     [dispatch],
   )
 
+  const markActivationMoveSound = useActivationMoveSound()
+
+  const onApproachAttack = useCallback((hex: HexCoord, defenderId: string) => {
+    setState((current) => {
+      const next = stepActiveGladiator(current, hex, rngRef.current)
+      if (next === current) return current
+      const attackerId = next.activeGladiatorId
+      if (attackerId && attackTargets(next, attackerId).some((g) => g.id === defenderId)) {
+        setAimedDefenderId(defenderId)
+      }
+      markActivationMoveSound()
+      return next
+    })
+  }, [markActivationMoveSound])
+
   const onPlace = useCallback((id: string, hex: HexCoord) => {
     setState((s) => {
+      if (isCombatPractice(s)) {
+        const moved = moveInCombat(s, id, hex)
+        if (moved !== s) {
+          markActivationMoveSound()
+          setAimedDefenderId(null)
+        }
+        return moved
+      }
+      if (isMovementSandbox(s)) {
+        const moved = moveInSandbox(s, id, hex)
+        if (moved !== s) markActivationMoveSound()
+        return moved
+      }
       // Deployment is a drag-or-click placement, including while automated combat is on.
       const intentType = mode === 'board' || s.phase === 'deployment' ? 'place' : 'move'
       const result = applyPlayIntent(s, mode, { type: intentType, gladiatorId: id, to: hex }, rngRef.current)
       if (!result.ok) return s
       if (intentType !== 'move') return result.state
+      markActivationMoveSound()
       return {
         ...result.state,
         gladiators: result.state.gladiators.map((g) =>
@@ -330,7 +453,7 @@ export default function App() {
         ),
       }
     })
-  }, [mode])
+  }, [mode, markActivationMoveSound])
 
   const onFreePlace = useCallback((id: string, position: { x: number; z: number }, resolved?: TablePositions) => {
     // Free drag always uses tabletop placement — including during deployment —
@@ -343,27 +466,34 @@ export default function App() {
 
   useEffect(() => {
     const rotate = (event: KeyboardEvent) => {
-      if (mode !== 'board' || inspectCard || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return
-      const direction = event.key.toLowerCase() === 'q' ? -1 : event.key.toLowerCase() === 'e' ? 1 : 0
-      if (!direction) return
+      if (event.key === 'Escape') {
+        onClearSelection()
+        return
+      }
+      if (mode !== 'board' || inspectCard) return
+      if (event.defaultPrevented) return
+      const delta = keyFacingDelta(event.key)
+      if (!delta) return
       const id = hoveredGladiatorId.current
       if (!id) return
       event.preventDefault()
-      // Match SelectionPanel ↺/↻ step (60°).
-      setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + direction * Math.PI / 3 }))
+      // Q turns left, E turns right. Same step as the facing buttons.
+      setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + delta }))
     }
     window.addEventListener('keydown', rotate)
     return () => window.removeEventListener('keydown', rotate)
-  }, [mode, inspectCard])
+  }, [mode, inspectCard, onClearSelection])
 
   const fineRotate = useCallback((angle: number) => {
-    if (mode !== 'board' || inspectCard) return
+    if (inspectCard || turnFront(angle)) return
+    if (mode !== 'board') return
     const id = hoveredGladiatorId.current
     if (!id) return
     setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + angle }))
-  }, [mode, inspectCard])
+  }, [mode, inspectCard, turnFront])
   const cancelAction = useCallback(() => { setInspectCard(null); onClearSelection() }, [onClearSelection])
 
   const tableState = { ...viewState, gladiators: viewState.gladiators.map(g => {
@@ -382,37 +512,44 @@ export default function App() {
       <header id="match-menu" className={collapsed ? 'top-bar menu-chrome-collapsed' : 'top-bar'} hidden={collapsed}>
         <h1>Gladiator Arena</h1>
         <p className="subtitle">
-          {`${mode === 'board' ? 'Board game' : 'Automated'} · Playing as ${playerColor[0].toUpperCase()+playerColor.slice(1)}`}
+          {`${mode === 'board' ? 'Board game' : mode === 'combat' ? 'Combat' : 'Automated'} · Playing as ${playerColor[0].toUpperCase()+playerColor.slice(1)}`}
         </p>
         <PhaseTestMenu
           active={
-            state.phase === 'deployment'
+            state.playtest.combatPractice
+              ? null
+              : state.playtest.freeMovement
+              ? 'movement'
+              : state.phase === 'deployment'
               ? 'deployment'
               : state.phase === 'chooseTactic'
                 ? 'initiation'
                 : null
           }
           onBoardPhase={(phase) => {
-            const playtest = state.playtest
+            dismissAttackTray()
+            clearAttackTrayPlace()
+            const playtest = { ...state.playtest, freeMovement: undefined }
             rngRef.current = createMatchRng(Date.now() % 1_000_000)
             setBoardSelectedId(null)
             const seated = readMatchTeams()
             setState(
               phase === 'deployment'
                 ? createDeploymentState(playtest, seated.length, seated)
-                : createChooseTacticState(playtest, seated.length, seated),
+                : phase === 'movement'
+                  ? createMovementSandboxState(playtest, seated.length, seated)
+                  : createChooseTacticState(playtest, seated.length, seated),
             )
             // Keep the URL in sync so a refresh lands on the same jump target.
             const params = new URLSearchParams(location.search)
             params.set('setup', 'multiplayer')
-            if (phase === 'deployment') {
-              params.set('deployment', '1')
-              params.delete('initiation')
-            } else {
-              params.set('initiation', '1')
-              params.delete('deployment')
-            }
+            params.delete('deployment')
+            params.delete('initiation')
+            params.delete('movement')
             params.delete('test')
+            if (phase === 'deployment') params.set('deployment', '1')
+            if (phase === 'initiation') params.set('initiation', '1')
+            if (phase === 'movement') params.set('movement', '1')
             history.replaceState(null, '', `/?${params.toString()}`)
           }}
         />
@@ -423,6 +560,7 @@ export default function App() {
               const seated = TEAM_IDS.slice(0, count)
               setBoardSelectedId(null)
               rngRef.current = createMatchRng(Date.now() % 1_000_000)
+              clearAttackTrayPlace()
               setState((current) => {
                 const next = matchForTeams(seated, current.playtest)
                 return mode === 'automated' && next.phase === 'table' ? { ...next, phase: 'initiative' } : next
@@ -453,6 +591,7 @@ export default function App() {
                     if (orderedTeams(next).length < 2) return
                     setBoardSelectedId(null)
                     rngRef.current = createMatchRng(Date.now() % 1_000_000)
+                    clearAttackTrayPlace()
                     setState((game) => {
                       const match = matchForTeams(next, game.playtest)
                       return mode === 'automated' && match.phase === 'table' ? { ...match, phase: 'initiative' } : match
@@ -468,10 +607,37 @@ export default function App() {
             </select>
           </label>
           <div className="play-mode-switch" role="group" aria-label="Play style">
-            {(['board', 'automated'] as const).map(value => <button key={value} aria-pressed={mode === value} onClick={() => {
-              if (value === 'automated') setState(resumeAutomation)
+            {([
+              ['board', 'Board game'],
+              ['combat', 'Combat'],
+              ['automated', 'Automated (experimental)'],
+            ] as const).map(([value, label]) => <button key={value} aria-pressed={mode === value} onClick={() => {
+              if (value === mode) return
+              dismissAttackTray()
+              if (value === 'combat') {
+                clearAttackTrayPlace()
+                setBoardSelectedId(null)
+                const seated = orderedTeams(state.gladiators.map((g) => g.team))
+                setState(createCombatPracticeState(state.playtest, seated.length, seated))
+                setMode('combat')
+                return
+              }
+              if (state.playtest.combatPractice) {
+                setBoardSelectedId(null)
+                setState((current) => ({
+                  ...current,
+                  phase: value === 'automated' ? 'initiative' : 'table',
+                  activeGladiatorId: null,
+                  selectedId: null,
+                  hasMoved: false,
+                  hasAttacked: false,
+                  playtest: { ...current.playtest, combatPractice: undefined, freeMovement: undefined },
+                }))
+              } else if (value === 'automated') {
+                setState(resumeAutomation)
+              }
               setMode(value)
-            }}>{value === 'board' ? 'Board game' : 'Automated (experimental)'}</button>)}
+            }}>{label}</button>)}
             <button type="button" disabled>Free-for-all · later</button>
           </div>
           <a href="/player-board-lab.html?layout=hero" target="_blank" rel="noreferrer">Design lab &amp; all components</a>
@@ -480,14 +646,21 @@ export default function App() {
           <BackgroundMusic />
           <DropSoundPicker />
           <CardSoundPicker />
+          <TraySoundPanel />
           <button
             type="button"
             className="reset-link"
             onClick={() => {
               const playtest = state.playtest
+              dismissAttackTray()
+              clearAttackTrayPlace()
               rngRef.current = createMatchRng(Date.now() % 1_000_000)
               const seated = readMatchTeams()
-              setState({ ...createInitialState(seated.length, seated), phase: mode === 'automated' ? 'initiative' : 'table', playtest: { ...playtest } })
+              if (mode === 'combat') {
+                setState(createCombatPracticeState({ ...playtest, combatPractice: undefined, freeMovement: undefined }, seated.length, seated))
+                return
+              }
+              setState({ ...createInitialState(seated.length, seated), phase: mode === 'automated' ? 'initiative' : 'table', playtest: { ...playtest, combatPractice: undefined } })
             }}
           >
             Reset table
@@ -518,10 +691,33 @@ export default function App() {
           >
             {showAllColors ? 'All colors: On' : 'All colors: Off'}
           </button>
+          <button
+            type="button"
+            className="front-lineup-toggle"
+            aria-pressed={frontsOpen}
+            onClick={() => setFrontsOpen((open) => !open)}
+          >
+            {frontsOpen ? 'Fronts: lining up' : 'Line up fronts'}
+          </button>
+          {frontsOpen && (
+            <div className="front-lineup-panel">
+              <p>The red target is forward. Hover a gladiator, then turn with Q / E or Shift+wheel until their face looks at it.</p>
+              <button type="button" onClick={() => { void lockFronts() }}>Lock fronts</button>
+              {frontNote && <p>{frontNote}</p>}
+            </div>
+          )}
           <LoadingStatus/>
+          <TableFinishPanel />
+          <TrayRotationPanel />
+          <TrayGlidePanel />
           <ArenaScene sheets={liveSheets} localPlayer={playerForColor(playerColor)} miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
             targetMarkColor={targetMarkColor}
             aimedDefenderId={aimedTargetId}
+            hoveredGladiatorId={hoveredGladiator}
+            attackTrayAttackerId={attackTrayAttackerId}
+            attackTrayReturning={attackTrayReturning}
+            onAttackTrayReturned={dismissAttackTray}
+            trayRotationSetup={trayRotationSetup}
             showAllColors={showAllColors}
             state={viewState}
             automated={mode === 'automated'}
@@ -529,9 +725,24 @@ export default function App() {
             onHoverGladiator={onHoverGladiator}
             onClearSelection={onClearSelection}
             onPlace={onPlace}
+            onApproachAttack={onApproachAttack}
             onPathMove={(hex) => {
               setState((s) => {
+                if (isCombatPractice(s) && s.activeGladiatorId) {
+                  const stepped = moveInCombat(s, s.activeGladiatorId, hex)
+                  if (stepped !== s) {
+                    markActivationMoveSound()
+                    setAimedDefenderId(null)
+                  }
+                  return stepped
+                }
+                if (isMovementSandbox(s) && s.activeGladiatorId) {
+                  const stepped = moveInSandbox(s, s.activeGladiatorId, hex)
+                  if (stepped !== s) markActivationMoveSound()
+                  return stepped
+                }
                 const moved = moveActiveGladiator(s, hex, rngRef.current)
+                if (moved.ok) markActivationMoveSound()
                 return moved.ok ? moved.state : s
               })
             }}
@@ -539,6 +750,8 @@ export default function App() {
             onFineRotate={fineRotate}
             onCancel={cancelAction}
             yawOffsets={yawOffsets}
+            yawArrivals={attackArrivals}
+            frontLineup={frontsOpen ? frontDraft : null}
             stoneUnlit={stoneUnlit}
             diceStation={diceStation}
             onTacticLocked={(tacticId) => {
@@ -551,6 +764,15 @@ export default function App() {
               })
             }}
           />
+          {state.playtest.combatPractice ? (
+            <p className="match-setup-banner" role="status">
+              Left-click a gladiator, then a lit hex to move. Left-click an enemy in range of that hex to step in and attack.
+            </p>
+          ) : state.playtest.freeMovement && (
+            <p className="match-setup-banner" role="status">
+              Left-click a gladiator, then left-click a lit hex. Move the same one again whenever you want.
+            </p>
+          )}
           {state.phase === 'deployment' && (
             <DeployConfirmChrome
               state={viewState}
@@ -558,15 +780,46 @@ export default function App() {
               onState={setState}
             />
           )}
-          {aimedAttacker && aimedTargetId && (
+          {mode === 'combat' && aimedAttacker && aimedTargetId && !attackTrayAttackerId && (
             <AttackCommitChrome
               dice={attackPool(aimedAttacker, state.playtest)}
               onAttack={() => {
                 const defenderId = aimedTargetId
-                setState((s) => {
-                  const struck = attackAimedGladiator(s, defenderId, rngRef.current)
-                  return struck.ok ? struck.state : s
-                })
+                const attackerId = aimedAttacker.id
+                const update = attackFaceUpdate(state.gladiators, attackerId, defenderId, attackTurn.current + 1)
+                if (update) {
+                  attackTurn.current += 1
+                  setYawOffsets((current) => ({ ...current, ...update.yaws }))
+                  setAttackArrivals((current) => ({ ...current, ...update.arrivals }))
+                }
+                setAttackTrayReturning(false)
+                setAttackTrayAttackerId(attackerId)
+              }}
+            />
+          )}
+          {mode === 'combat' && combatTrayGladiator && !attackTrayReturning && (
+            <AttackCommitChrome
+              dice={attackPool(combatTrayGladiator, state.playtest)}
+              action="end"
+              onAttack={() => setAttackTrayReturning(true)}
+            />
+          )}
+          {mode !== 'combat' && aimedAttacker && aimedTargetId && (
+            <AttackCommitChrome
+              dice={attackPool(aimedAttacker, state.playtest)}
+              onAttack={() => {
+                const defenderId = aimedTargetId
+                const attackerId = aimedAttacker.id
+                const struck = attackAimedGladiator(state, defenderId, rngRef.current)
+                if (!struck.ok) return
+                const update = attackFaceUpdate(state.gladiators, attackerId, defenderId, attackTurn.current + 1)
+                if (update) {
+                  attackTurn.current += 1
+                  setYawOffsets((current) => ({ ...current, ...update.yaws }))
+                  setAttackArrivals((current) => ({ ...current, ...update.arrivals }))
+                }
+                setAttackTrayAttackerId(attackerId)
+                setState(struck.state)
               }}
             />
           )}
@@ -614,9 +867,9 @@ export default function App() {
               <p>Right-click card: equip to your selected color</p>
               <p>Drop near a matching slot on your selected board to snap into place</p>
               <p>Hold Z while dragging: lower to the board</p>
-              <p>Hover miniature · Q / E: turn 60° · Shift + wheel: turn 5° (no click)</p>
+              <p>Hover miniature · Q / E: turn 45° · Shift + wheel: turn 5° (no click)</p>
               <p>Right drag: orbit · Middle drag / WASD: pan</p>
-              <p>Wheel: zoom · Space: reset view · Escape: cancel</p>
+              <p>Wheel: zoom · Space: reset view · Escape: unselect gladiator</p>
             </div></details>
             <ArenaMiniaturePicker value={miniatures} onChange={chooseMiniatures}/>
           <section className="panel">
@@ -627,7 +880,7 @@ export default function App() {
           </section>
             <RosterPanel gladiators={viewState.gladiators} selectedId={viewState.selectedId} onSelect={onSelect}/>
           </div>
-          {mode === 'automated' && <TurnPanel state={state} mode={mode} onIntent={dispatch} />}
+          {mode === 'automated' && !state.playtest.freeMovement && <TurnPanel state={state} mode={mode} onIntent={dispatch} />}
           {selected && (
             <>
               {mode === 'board' && (

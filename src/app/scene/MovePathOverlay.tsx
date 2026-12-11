@@ -54,12 +54,14 @@ function HexRing({
   hex,
   destination,
   onClick,
+  onHover,
   color,
   destinationColor,
 }: {
   hex: HexCoord
   destination: boolean
   onClick?: () => void
+  onHover?: (hex: HexCoord) => void
   color: string
   destinationColor: string
 }) {
@@ -97,6 +99,7 @@ function HexRing({
           onPointerOver={(event) => {
             event.stopPropagation()
             document.body.style.cursor = 'pointer'
+            onHover?.(hex)
           }}
           onPointerOut={() => {
             document.body.style.cursor = 'auto'
@@ -114,11 +117,14 @@ function HexRing({
 export function MovePathOverlay({
   hexes,
   onClick,
+  onHover,
   color = HEX_PATH_OVERLAY.stepColor,
   destinationColor = HEX_PATH_OVERLAY.destinationColor,
 }: {
   hexes: HexCoord[]
   onClick?: () => void
+  /** The hex under the pointer, including one already lit, so the path can shorten. */
+  onHover?: (hex: HexCoord) => void
   /** Step-ring color. Default is the approved off-white path. */
   color?: string
   /** Last-hex color. Default is the approved white destination. */
@@ -134,6 +140,7 @@ export function MovePathOverlay({
           hex={hex}
           destination={i === last}
           onClick={onClick}
+          onHover={onHover}
           color={color}
           destinationColor={destinationColor}
         />

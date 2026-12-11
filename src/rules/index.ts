@@ -56,6 +56,7 @@ export {
   canMove,
   canAttack,
   attackTargets,
+  attackTargetsAt,
   isAttackTarget,
   eligibleActivators,
   isActivated,

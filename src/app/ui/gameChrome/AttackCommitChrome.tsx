@@ -22,9 +22,12 @@ function SwordMark() {
 export function AttackCommitChrome({
   dice,
   onAttack,
+  action = 'attack',
 }: {
   dice: readonly PoolDie[]
   onAttack: () => void
+  /** End attack sends the tray back to its board. */
+  action?: 'attack' | 'end'
 }) {
   const faces = dice.flatMap((entry) =>
     Array.from({ length: entry.count }, () => entry.color),
@@ -33,7 +36,7 @@ export function AttackCommitChrome({
   const countLabel = `${count} ${count === 1 ? 'die' : 'dice'}`
 
   return (
-    <div className="attack-commit" role="region" aria-label="Attack">
+    <div className="attack-commit" role="region" aria-label={action === 'end' ? 'End attack' : 'Attack'}>
       <div className="attack-commit__frame">
         <div className="attack-commit__inner">
           <div className="attack-commit__pool">
@@ -49,11 +52,13 @@ export function AttackCommitChrome({
                 </span>
               ))}
             </div>
-            <p className="attack-commit__note">{countLabel} · Target confirmed</p>
+            <p className="attack-commit__note">
+              {action === 'end' ? 'Send the tray home' : `${countLabel} · Target confirmed`}
+            </p>
           </div>
           <button type="button" className="attack-commit__strike" onClick={onAttack}>
             <SwordMark />
-            Attack
+            {action === 'end' ? 'End attack' : 'Attack'}
           </button>
         </div>
       </div>

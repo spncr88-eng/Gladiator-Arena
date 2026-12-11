@@ -1,4 +1,5 @@
 import type { TeamId } from '../data'
+import type { HexCoord } from '../data'
 import { hexDistance } from './hex'
 import type { GameState, GladiatorId, GladiatorState } from './types'
 
@@ -50,11 +51,22 @@ export function attackTargets(
   if (!canAttack(state, attackerId)) return []
   const attacker = state.gladiators.find((g) => g.id === attackerId)
   if (!attacker) return []
+  return attackTargetsAt(state, attackerId, attacker.position)
+}
+
+/** Living enemies standing on a hex that touches `from`, wherever the attacker is now. */
+export function attackTargetsAt(
+  state: GameState,
+  attackerId: GladiatorId,
+  from: HexCoord,
+): GladiatorState[] {
+  const attacker = state.gladiators.find((g) => g.id === attackerId)
+  if (!attacker || attacker.defeated) return []
   return survivingGladiators(state).filter(
     (g) =>
       g.id !== attackerId &&
       g.team !== attacker.team &&
-      hexDistance(attacker.position, g.position) === 1,
+      hexDistance(from, g.position) === 1,
   )
 }
 

@@ -7,10 +7,12 @@ import './index.css'
 import App from './app/App.tsx'
 import OpeningGame from './app/openingDraft/OpeningGame'
 import { applyPreviewLabel } from './previewLabel'
+import { installButtonClickSound } from './app/ui/buttonClickSound'
 // setup=draft → opening draft. setup=multiplayer (or skipDraft=1) → board table for lag/playtests.
 const openingDraft=new URLSearchParams(window.location.search).get('setup')==='draft'
 
 applyPreviewLabel()
+installButtonClickSound()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
