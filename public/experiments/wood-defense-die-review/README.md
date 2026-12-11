@@ -1,6 +1,6 @@
 # Wood Defense Die — Review Candidate
 
-**Unapproved. Awaiting explicit user approval before any promotion.**
+**Promoted after explicit approval on December 11, 2026.** This directory preserves the original review files. The current approved record is `../../approved/dice/wood-defense-recessed/manifest.json`. The notes below describe the original unapproved review; they are historical, not its current status.
 
 Open http://127.0.0.1:5200/player-board-lab.html?layout=hero, then **Component library → Dice**. The existing **Wood defense · d8** remains labeled **Current approved**. The adjacent **Wood Defense Die — Review Candidate** has an **Unapproved** badge, an orbitable 3D preview, a GLB download, and an eight-face inspection sheet. **Compare approved and candidate** shows both in 3D side by side.
 

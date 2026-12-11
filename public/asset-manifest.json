@@ -59,7 +59,7 @@
     }
   ],
   "pendingTraining": [],
-  "note": "Inventory includes preserved alternatives. Current selections are defined by componentCatalog.ts, heroAssets.ts and tanWoodDice.ts; historical files are not automatically approved.",
+  "note": "Inventory includes preserved alternatives. Current selections are defined by componentCatalog.ts, heroAssets.ts and tanWoodDice.ts; historical files are not automatically approved. The library-only approved wooden Defense model is recorded in approvedWoodDefense; gameplay retains its previous model.",
   "files": [
     {
       "path": "approved/training/axe-mastery-training-v7.png",
@@ -1735,6 +1735,21 @@
       "path": "approved/rules/combat-turn-v2.png",
       "sha256": "a4d07127bfd15ceec7d5bf009ab61010ace4b96f11ea2721d4d3b8aeb3ff25ec",
       "bytes": 2770203
+    },
+    {
+      "path": "approved/dice/wood-defense-recessed/wood-defense-die.glb",
+      "sha256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
+      "bytes": 298136944
+    },
+    {
+      "path": "approved/dice/wood-defense-recessed/preview.png",
+      "sha256": "e843460cdf71dc2fb4d06d21e6d6061ad727d972d9837167f591ab624aa44d5c",
+      "bytes": 1981825
+    },
+    {
+      "path": "approved/dice/wood-defense-recessed/eight-face-check.png",
+      "sha256": "d33e932c04a6fa985df510593966e63617076aaaf79944defc2cad5c974b365f",
+      "bytes": 1762569
     }
   ],
   "approvedMiniatureDropSound": {
@@ -1760,12 +1775,73 @@
     "placement": "One copy to the left of each player board",
     "approved": "2026-12-05"
   },
-  "reviewCandidates": [
+  "reviewCandidates": [],
+  "approvedWoodDefense": {
+    "id": "wood-defense-recessed",
+    "title": "Wood Defense Die — Approved",
+    "status": "approved",
+    "approved": true,
+    "reviewRequestedOn": "2026-12-11",
+    "model": "/approved/dice/wood-defense-recessed/wood-defense-die.glb",
+    "sha256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
+    "bytes": 298136944,
+    "preview": "/approved/dice/wood-defense-recessed/preview.png",
+    "faceCheck": "/approved/dice/wood-defense-recessed/eight-face-check.png",
+    "faces": {
+      "Blank": 4,
+      "Block": 4
+    },
+    "nominalProbabilities": {
+      "Blank": 0.5,
+      "Block": 0.5
+    },
+    "majorShieldFaces": [
+      0,
+      2,
+      5,
+      7
+    ],
+    "majorPlainFaces": [
+      1,
+      3,
+      4,
+      6
+    ],
+    "sharedShieldEdges": 0,
+    "source": "Asset Studio recessed wooden shield D8 export; original mesh and texture data preserved",
+    "storage": "298 MB high-detail GLB stays local and gitignored under repository policy. Code, approval records and PNG previews are tracked.",
+    "promotion": "Approved for the Master Design Lab visual collection only.",
+    "gameIntegration": "none",
+    "defaultSelectionChanged": false,
+    "entryPoint": "/player-board-lab.html?layout=hero",
+    "navigation": [
+      "Component library",
+      "Dice",
+      "Wood Defense Die — Approved",
+      "Compare approved and previous"
+    ],
+    "approval": {
+      "approvedBy": "Spencer",
+      "approvedOn": "2026-12-11",
+      "authorization": "approve and push changes",
+      "scope": "Promote in Master Design Lab; keep the daily game unchanged."
+    },
+    "manifest": "/approved/dice/wood-defense-recessed/manifest.json",
+    "previousVersion": {
+      "catalogId": "wood",
+      "title": "Wood defense · d8",
+      "preserved": true,
+      "stillUsedInGame": true
+    },
+    "reviewSource": "/experiments/wood-defense-die-review/manifest.json",
+    "restoreSource": "C:/GameDevelopment/Asset-Studio/publish-preview/shield-d8/outputs/gladiator-arena-shield-d8-recessed.glb"
+  },
+  "reviewHistory": [
     {
       "id": "wood-defense-review-candidate",
       "title": "Wood Defense Die — Review Candidate",
-      "status": "unapproved",
-      "approved": false,
+      "status": "promoted",
+      "approved": true,
       "reviewRequestedOn": "2026-12-11",
       "model": "/experiments/wood-defense-die-review/wood-defense-die-review-candidate.glb",
       "sha256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
@@ -1800,7 +1876,7 @@
       "sharedShieldEdges": 0,
       "source": "Asset Studio recessed wooden shield D8 export; original mesh and texture data preserved",
       "storage": "High-detail GLB is local and gitignored; source remains in Asset Studio publish-preview/shield-d8/outputs.",
-      "promotion": "Requires explicit user approval. Library browsing and comparison never promote this candidate.",
+      "promotion": "Promoted to the Master Design Lab approved collection; original review files preserved.",
       "gameIntegration": "none",
       "defaultSelectionChanged": false,
       "entryPoint": "/player-board-lab.html?layout=hero",
@@ -1810,6 +1886,13 @@
         "Wood Defense Die — Review Candidate",
         "Compare approved and candidate"
       ],
+      "approval": {
+        "approvedBy": "Spencer",
+        "approvedOn": "2026-12-11",
+        "authorization": "approve and push changes",
+        "scope": "Promote in Master Design Lab; keep the daily game unchanged."
+      },
+      "promotedTo": "/approved/dice/wood-defense-recessed/manifest.json",
       "manifest": "/experiments/wood-defense-die-review/manifest.json"
     }
   ]

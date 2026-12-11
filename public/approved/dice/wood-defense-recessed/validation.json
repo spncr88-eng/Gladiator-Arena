@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-11",
+  "status": "approved",
+  "approval": {
+    "approvedBy": "Spencer",
+    "approvedOn": "2026-12-11",
+    "authorization": "approve and push changes",
+    "scope": "Promote in Master Design Lab; keep the daily game unchanged."
+  },
+  "tests": {
+    "filesPassed": 52,
+    "testsPassed": 198
+  },
+  "productionBuild": "passed",
+  "browser": {
+    "url": "http://127.0.0.1:5200/player-board-lab.html?layout=hero",
+    "approvedModel": "rendered from the approved location",
+    "comparison": "approved and previous models rendered with correct labels",
+    "consoleErrorsAfterReload": 0,
+    "defaultLibrarySelection": "Varro (unchanged)",
+    "defaultDiceSelection": "Strength · d8 (unchanged)"
+  },
+  "model": {
+    "url": "/approved/dice/wood-defense-recessed/wood-defense-die.glb",
+    "sha256": "5702ee582e397c03619c39919014aa1c4c59e49faf6c759ef26cd4c809501fb0",
+    "bytes": 298136944,
+    "identicalToReviewedModelAndSource": true,
+    "httpStatus": 200,
+    "selfContained": true,
+    "embeddedImages": 6
+  },
+  "originalInventoryFilesPreserved": true,
+  "preservedFileHashes": {
+    "src/app/scene/playerBoardLab/componentCatalog.ts": "bd99ba2e51ad388a3f05d473bc02ed4cf34275db70237ab7fa18886fb1063f48",
+    "src/app/scene/playerBoardLab/ComponentPieces.tsx": "efcc3e282784c96a6593bc7d07dfd21754c9eb164b3340b5e3526aa64a410e0d",
+    "src/app/scene/playerBoardLab/tanWoodDice.ts": "d2eeaf8255dba0c287ad8548d47f27ea93e1a29f7232fbc62eda9f120b5e7736",
+    "src/app/scene/playerBoardLab/layout.ts": "1a76c239a2cfd6e5d43762cc61d711f7a651b0e9598631c43a96ba4fd7123dc2",
+    "src/app/scene/playerBoardLab/DesignLab.tsx": "d35e3e1606ef4fe581e50b49f0a5902aaee517335ad7d665962ec0d9014c708c",
+    "src/app/scene/playerBoardLab/HeroBoard.tsx": "d2f9a20db92e82e28fd1c5dc6f289508a2e0a29fde3d9c040b0f88f883b4419e",
+    "src/app/scene/playerBoardLab/BoardToken.tsx": "05b410b5d0ff6ad217988a4c358fa55dac21f1ddf283be1585bbd41d96f80503",
+    "src/data/dice.ts": "12552e0af5291989d3f6a51a31e138f15dbb198652b48fb398c29478123c1299",
+    "src/rules/diceRoll.ts": "2d11a484d808a951b3321792b78165a71d2eb99a64fc94297d820d8bdbeac905",
+    "public/models/props/player-board-lab/hero/components/armor-shield-matched.png": "9c57ef0572f40833f0818f9adb6202b99214d522e535837494c327b47a140ec2"
+  },
+  "gameIntegration": "none",
+  "defaultSelectionChanged": false
+}

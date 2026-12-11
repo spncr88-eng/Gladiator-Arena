@@ -80,10 +80,12 @@ Validation: production build; HTTP integration tests for duplicate joins, seat l
 Portable multiplayer launch/stop scripts are tracked in tools/multiplayer/. The project-root copies remain convenience launchers.
 
 
-## Unapproved wooden Defense die review — December 11, 2026
+## Approved wooden Defense die — December 11, 2026
 
-**Wood Defense Die — Review Candidate** is an unapproved visual alternative in **Component library → Dice**, directly beside **Wood defense · d8 (Current approved)**. Select either wood entry and choose **Compare approved and candidate** for side-by-side 3D inspection. The candidate can be orbited to inspect all eight faces.
+Spencer explicitly approved promotion and GitHub sync with “approve and push changes”. **Wood Defense Die — Approved** is now the current wooden Defense model in the **Master Design Lab visual collection**, under **Component library → Dice**. Select it and choose **Compare approved and previous** to inspect it beside **Wood defense · d8 (Previous approved · In game)**.
 
-The model, thumbnail, face inspection sheet and explicit unapproved record are under `public/experiments/wood-defense-die-review/`; `public/asset-manifest.json` registers it in `reviewCandidates`. The 298 MB model is a local, gitignored high-detail source, with its original location and SHA-256 recorded in the experiment README and manifest.
+The approved model, thumbnail, eight-face sheet and approval record are under `public/approved/dice/wood-defense-recessed/`; `public/asset-manifest.json` records `approvedWoodDefense` and hashes. The 298 MB source GLB stays local and gitignored under the repository's oversized-source policy. Its source location and exact SHA-256 are recorded in the approved README and manifest. Code, records and preview images are tracked. A fresh clone requires restoring the local GLB.
 
-Only the library registers this candidate. It is excluded from the shared dice catalog, board inventory, defaults and gameplay. The approved wooden die and all existing assets remain intact. Four Block and four Blank outcomes (50% each) are unchanged. This review is not daily-game integration or approval, and the previous Asset Studio export approval does not promote it here. **Wait for Spencer’s explicit approval before promoting this candidate.**
+The original experiment under `public/experiments/wood-defense-die-review/` remains intact, with its manifest marked promoted and linked to the approved record. Its old validation describes the earlier unapproved review. The previous die and all existing assets remain preserved.
+
+Approval applies only to the Master Design Lab collection. The shared catalog, board inventory, default selections, game renderer and daily game are unchanged. Four Block and four Blank outcomes (50% each) and all game rules are unchanged. Daily-game integration requires a separate request.
