@@ -1,3 +1,4 @@
+import { gladiatorCardHealth } from './gladiatorCardHealth'
 import type { GoldDistributionId, RedDistributionId } from './dice'
 
 /** Tunable combat experiment knobs (UI + rules). */
@@ -94,8 +95,8 @@ export const DEFAULT_PLAYTEST: PlaytestSettings = {
 }
 
 export const HEALTH_DEFAULTS = {
-  max: 6,
-  start: 6,
+  max: gladiatorCardHealth(),
+  start: gladiatorCardHealth(),
 } as const
 
 export function clampDiceCount(n: number, max = 8): number {

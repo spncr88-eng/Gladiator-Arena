@@ -1,3 +1,4 @@
+import { gladiatorCardHealth } from '../../../data/gladiatorCardHealth'
 /** Supplied December 4 prototype references. Presentation data only, not combat rules. */
 import { TACTICS } from './tacticsCards'
 import { ARMOR, ARMOR_SHEETS } from './armorCards'
@@ -10,7 +11,7 @@ const WEAPON_SIZES = [[1070,1470],[1070,1470],[1070,1470],[1070,1470],[1070,1470
 const REACTION_SHEETS = ['reaction-dodge-1-portrait', 'reaction-dodge-2-portrait', 'reaction-block-portrait', 'reaction-heavy-block-portrait', 'reaction-brace-portrait', 'reaction-counterblow-portrait'] as const
 export const SHEETS = [...WEAPON_SHEETS, ...REACTION_SHEETS, 'reactions', 'dice', ...GLADIATOR_SHEETS, ...ARMOR_SHEETS, 'rules', 'tactics'] as const
 export type Category = 'Gladiators' | 'Weapons' | 'Armor' | 'Reactions' | 'Tactics' | 'Tokens' | 'Dice' | 'Resources' | 'Rules' | 'Training' | 'Conditioning' | 'Gold'
-export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string; imageUrl?: string; baseStamina?: number; staminaBonus?: number }
+export type ComponentSpec = { id: string; title: string; category: Category; text: string[]; sheet?: typeof SHEETS[number]; rect?: readonly number[]; color?: string; faces?: string[]; note?: string; imageUrl?: string; baseStamina?: number; baseHealth?: number; staminaBonus?: number }
 const weaponRows = [
   ['gladius','Gladius','Main Hand: 3 black dice. Offhand: 1 black die.','Pierce — Ignore one successful enemy Defense Die.'],
   ['mace','Mace','Main Hand: 1 black and 2 red dice. Offhand: 1 red die.','Concuss — The target loses 1 Stamina.'],
@@ -22,14 +23,14 @@ const weaponRows = [
   ['trident','Trident','Two hands: 3 black dice. Range 2.','Weapon Bind — The target cannot use Mastery Dice on their next attack.'],
 ]
 const rosterRows = [
-  ['varro','Varro','HP 6 · Stamina 4 · Move 3','Flurry · 7 Focus','Perform a second attack only with Weapon Dice.'],
-  ['felix','Felix','HP 6 · Stamina 4 · Move 3','Ensnare · 4 Focus','Target loses 2 Move during their next activation.'],
-  ['decimus','Decimus','HP 6 · Stamina 4 · Move 3','Perfect Defense · 5 Focus','The attacker rerolls any number of attack dice chosen by the defender.'],
-  ['titus','Titus','HP 6 · Stamina 4 · Move 3','Second Wind · 5 Focus','Completely restore your Stamina. Can also be used during an opponent’s activation before choosing a Reaction.'],
-  ['cassius','Cassius','HP 6 · Stamina 4 · Move 3','Blood Feast · 6 Focus','During this activation, heal for half the damage you deal, rounded up.'],
-  ['livia','Livia','HP 6 · Stamina 4 · Move 3','Haste · 5 Focus','Play after initiative is revealed. Choose whether to go first or second. Gain 2 Move this round.'],
-  ['brutus','Brutus','HP 6 · Stamina 4 · Move 3','Exhaust · 4 Focus','If your attack deals damage, drain 2 Stamina from the opponent. Excess drain causes Knockdown.'],
-  ['talon','Talon','HP 6 · Stamina 4 · Move 3','Reversal · 5 Focus','Before rolling Defense Dice, activate Reversal. If you take damage, return half the damage to the attacker, rounded down, to a minimum of 1.'],
+  ['varro','Varro','Stamina 4 · Move 3','Flurry · 7 Focus','Perform a second attack only with Weapon Dice.'],
+  ['felix','Felix','Stamina 4 · Move 3','Ensnare · 4 Focus','Target loses 2 Move during their next activation.'],
+  ['decimus','Decimus','Stamina 4 · Move 3','Perfect Defense · 5 Focus','The attacker rerolls any number of attack dice chosen by the defender.'],
+  ['titus','Titus','Stamina 4 · Move 3','Second Wind · 5 Focus','Completely restore your Stamina. Can also be used during an opponent’s activation before choosing a Reaction.'],
+  ['cassius','Cassius','Stamina 4 · Move 3','Blood Feast · 6 Focus','During this activation, heal for half the damage you deal, rounded up.'],
+  ['livia','Livia','Stamina 4 · Move 3','Haste · 5 Focus','Play after initiative is revealed. Choose whether to go first or second. Gain 2 Move this round.'],
+  ['brutus','Brutus','Stamina 4 · Move 3','Exhaust · 4 Focus','If your attack deals damage, drain 2 Stamina from the opponent. Excess drain causes Knockdown.'],
+  ['talon','Talon','Stamina 4 · Move 3','Reversal · 5 Focus','Before rolling Defense Dice, activate Reversal. If you take damage, return half the damage to the attacker, rounded down, to a minimum of 1.'],
 ]
 export const ENSNARE_NOTE = 'Reference difference: Octavia says −2 movement on the next activation; the Ensnared token says movement becomes 0. These are preserved as supplied, pending a rules decision.'
 const reactions = [
@@ -66,7 +67,7 @@ export const CATALOG: ComponentSpec[] = [
 {"id":"training-strength","title":"Strength","category":"Conditioning","text":["Approved card artwork.","Add 1 Power die to your character."],"imageUrl":"/approved/training/strength-conditioning-v2.png"},
 {"id":"training-focus","title":"Focus","category":"Conditioning","text":["Approved card artwork.","Add 1 Focus die to your character."],"imageUrl":"/approved/training/focus-conditioning-v3.png"},
 
-  ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',baseStamina:4,text,sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
+  ...rosterRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Gladiators',baseStamina:4,baseHealth:gladiatorCardHealth(id),text:['HP '+gladiatorCardHealth(id)+' · '+text[0],...text.slice(1)],sheet:GLADIATOR_SHEETS[i],rect:[0,0,...GLADIATOR_SIZES[i]]})),
   ...weaponRows.map(([id,title,...text],i): ComponentSpec => ({id,title,category:'Weapons',text:[...text, `Value: ${WEAPON_VALUES[i]}`],sheet:WEAPON_SHEETS[i],rect:[0,0,...WEAPON_SIZES[i]]})),
   ...ARMOR,
   ...reactions.map(([id,title,cost,rule],i): ComponentSpec => ({id,title,category:'Reactions',text:[`Cost: ${cost} Stamina`,rule],sheet:REACTION_SHEETS[i],rect:[68,80,984,1244]})),

@@ -68,7 +68,7 @@ function View({seat}:{seat:number}){const {camera,controls}=useThree();useEffect
 function DraftBoard({draft,index}:{draft:DraftState<ComponentSpec>;index:number}){
  const player=index===0?'D':'A',cards=useEquipmentCards(),finished=draft.finalized.every(Boolean)
  const gladiator=cards.find(c=>c.player===player&&c.slot==='gladiator')?.component??draft.gladiators[index]?.id??'varro'
- const loadout=draftLoadout(cards,player,BY_ID[gladiator]?.baseStamina??4)
+ const loadout=draftLoadout(cards,player,BY_ID[gladiator]?.baseStamina??4,gladiator)
  const settings={...defaults('hero'),populated:finished,gladiator,theme:colors[index],focusAvailable:0}
  return <><group position={[-2,.01,-.5]} scale={.42}><HeroBoard player={player} settings={settings} loadout={finished?loadout:undefined} onInspect={noop} onCards={noop} resourceCubes={finished}/></group>{finished&&<Label text={'Health '+loadout.health+' · Stamina '+loadout.stamina.current+'/'+loadout.stamina.max+' · Gold '+loadout.gold+' · Block '+loadout.blockCost} x={-2} z={-2.7} size={.17}/>}</>
 }

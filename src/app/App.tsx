@@ -1,3 +1,4 @@
+import { applySelectedCardHealth } from '../rules/cardHealth'
 import {useSharedState} from './multiplayer/client'
 import { keyFacingDelta } from './scene/facingTurn'
 import { attackFaceUpdate, useBoardGladiatorFacing, type YawArrival } from './scene/gladiatorFacing'
@@ -251,6 +252,9 @@ export default function App() {
     }
     return createInitialState(seated.length, seated)
   })
+  useEffect(() => {
+    if (applySelectedCardHealth(state, miniatures) !== state) setState(previous => applySelectedCardHealth(previous, miniatures))
+  }, [miniatures, state, setState])
   /** Board-mode selection stays local so grabbing a miniature does not POST the full game cell. */
   const [boardSelectedId, setBoardSelectedId] = useState<string | null>(null)
   /** Legal attack target whose corner marks are red. */

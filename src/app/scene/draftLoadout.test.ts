@@ -4,7 +4,7 @@ import {EquipmentTable,type CardPlacement} from './tabletopEquipment'
 const card=(component:string,slot='loose',key=component):CardPlacement=>({key,component,slot,player:'D'})
 it('starts at full character stamina with no bonuses from loose cards',()=>{
  const s=draftLoadout([card('training-max-stamina'),card('cuirass'),card('gladius')],'D')
- expect(s.stamina).toEqual({max:4,current:4});expect(s.health).toBe(6);expect(s.dice).toEqual([])
+ expect(s.stamina).toEqual({max:4,current:4});expect(s.health).toBe(10);expect(s.dice).toEqual([])
 })
 it('counts each equipped physical training card and gold once, and removes unequipped bonuses',()=>{
  const table=new EquipmentTable()
@@ -21,5 +21,5 @@ it('updates weapon dice, armor health and shield block costs',()=>{
  const s=draftLoadout([card('gladius','weapon'),card('shield','shield'),card('cuirass','cuirass'),card('leather-cap','helmet')],'D')
  expect(s.dice.filter(d=>d.track==='attack')).toHaveLength(3)
  expect(s.dice.filter(d=>d.track==='defense')).toHaveLength(2)
- expect(s.health).toBe(8);expect(s.blockCost).toBe(2)
+ expect(s.health).toBe(12);expect(s.blockCost).toBe(2)
 })

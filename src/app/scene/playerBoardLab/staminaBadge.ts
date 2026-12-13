@@ -1,3 +1,4 @@
+import { applyHealthBadge } from './healthBadge'
 /** Shared by game cards, standalone previews, and downloadable card renders. */
 export function renderGladiatorCard(source: HTMLImageElement, id: string) {
   const canvas = document.createElement('canvas')
@@ -10,6 +11,7 @@ export function renderGladiatorCard(source: HTMLImageElement, id: string) {
 
 /** Match the stamina resource color in the rendered card, retaining the original artwork. */
 export function applyStaminaBadgeColor(canvas: HTMLCanvasElement, id: string, sourceWidth: number, sourceHeight: number) {
+  applyHealthBadge(canvas, id, sourceWidth, sourceHeight)
   const ctx = canvas.getContext('2d')!
   const scale = Math.min(canvas.width / sourceWidth, canvas.height / sourceHeight)
   const offsetX = (canvas.width - sourceWidth * scale) / 2
