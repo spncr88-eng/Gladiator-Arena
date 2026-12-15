@@ -1,4 +1,5 @@
 import { ATTACK_TRAY_FLIGHT_SECONDS, ATTACK_TRAY_TRAVEL_START } from './attackTrayFlight'
+import { whooshPeakPlayback, whooshPeakSeconds } from './trayWhooshSync'
 
 /** Low boom as the attack tray starts to lift off its board. */
 export const TRAY_LIFT_OFF_URL = '/audio/tray/lift-off.mp3'
@@ -205,6 +206,10 @@ export function reverseAudioChannels(channels: Float32Array[]): void {
 let audioContext: AudioContext | null = null
 let reversedWhoosh: AudioBuffer | null = null
 let reversedLoading: Promise<AudioBuffer | null> | null = null
+let reversedPeak = 0
+let incomingWhoosh: AudioBuffer | null = null
+let incomingLoading: Promise<AudioBuffer | null> | null = null
+let incomingPeak = 0
 
 function trayAudioContext(): AudioContext | null {
   const Ctx = typeof AudioContext !== 'undefined' ? AudioContext : null
@@ -222,12 +227,84 @@ function loadReversedWhoosh(context: AudioContext): Promise<AudioBuffer | null> 
       .then((decoded) => {
         const channels = Array.from({ length: decoded.numberOfChannels }, (_, index) => decoded.getChannelData(index))
         reverseAudioChannels(channels)
+        reversedPeak = whooshPeakSeconds(channels, decoded.sampleRate)
         reversedWhoosh = decoded
         return decoded
       })
       .catch(() => null)
   }
   return reversedLoading
+}
+
+function loadIncomingWhoosh(context: AudioContext): Promise<AudioBuffer | null> {
+  if (incomingWhoosh) return Promise.resolve(incomingWhoosh)
+  if (!incomingLoading) {
+    incomingLoading = fetch(TRAY_FLY_IN_URL)
+      .then(response => response.arrayBuffer())
+      .then(data => context.decodeAudioData(data.slice(0)))
+      .then(decoded => {
+        const channels = Array.from({ length: decoded.numberOfChannels }, (_, index) => decoded.getChannelData(index))
+        incomingPeak = whooshPeakSeconds(channels, decoded.sampleRate)
+        incomingWhoosh = decoded
+        return decoded
+      })
+      .catch(() => null)
+  }
+  return incomingLoading
+}
+
+/** Prepare the forward clip independently; the approved return stays reversed. */
+export function prepareTrayIncomingSound(): void {
+  const context = trayAudioContext()
+  if (context) void loadIncomingWhoosh(context)
+}
+
+/** Prepare the return clip while the trays are still loading dice. No playback. */
+export function prepareTrayReturnSound(): void {
+  const context = trayAudioContext()
+  if (context) void loadReversedWhoosh(context)
+}
+
+/** Match the return swish's audible peak to the tray's fastest movement. */
+export function playTrayReturnSoundSynced(secondsUntilPeak: number): () => void {
+  return playTrayWhooshSynced(secondsUntilPeak, true)
+}
+
+/** Match the incoming swish to the forward zoom after the lift finishes. */
+export function playTrayIncomingSoundSynced(secondsUntilPeak: number): () => void {
+  return playTrayWhooshSynced(secondsUntilPeak, false)
+}
+
+function playTrayWhooshSynced(secondsUntilPeak: number, reversed: boolean): () => void {
+  let canceled = false, source: AudioBufferSourceNode | null = null
+  const cancel = () => { canceled = true; source?.stop() }
+  const volume = settings.flyVolume
+  if (volume <= 0 || secondsUntilPeak < 0) return cancel
+  const now = performance.now()
+  const played = reversed ? flyBackPlayed : flyInPlayed
+  if (now - played.at < 400) return cancel
+  played.at = now
+  const deadline = now / 1000 + secondsUntilPeak
+  const context = trayAudioContext()
+  if (!context) return cancel
+  void (async () => {
+    if (context.state === 'suspended') await context.resume()
+    const buffer = await (reversed ? loadReversedWhoosh(context) : loadIncomingWhoosh(context))
+    if (!buffer || canceled) return
+    const remaining = deadline - performance.now() / 1000
+    if (remaining < 0) return // A suspended/background tab must not play a stale swish.
+    const peak = reversed ? reversedPeak : incomingPeak
+    const trim = reversed ? returnWhooshOffset(buffer.duration, settings.flyBackTrim) : 0
+    const playback = whooshPeakPlayback(peak, remaining, trim)
+    if (playback.offset >= buffer.duration) return
+    source = context.createBufferSource()
+    source.buffer = buffer
+    const gain = context.createGain()
+    gain.gain.value = volume
+    source.connect(gain).connect(context.destination)
+    source.start(context.currentTime + playback.delay, playback.offset)
+  })().catch(() => { /* Audio is optional. */ })
+  return cancel
 }
 
 function playReversedWhoosh(volume: number): void {

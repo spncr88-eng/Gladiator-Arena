@@ -6,6 +6,9 @@ import {
   ATTACK_TRAY_WALL_CLEARANCE,
   attackArrivalPose,
   attackTrayFlightFrame,
+  combatTrayArrivalFrame,
+  COMBAT_TRAY_LOCK_START,
+  COMBAT_TRAY_LOCK_END,
   flightClearsWalls,
   homeTrayFlightPose,
 } from './attackTrayFlight'
@@ -15,6 +18,31 @@ import { ARENA_CONFIG } from '../../data'
 const tileY = tileSurfaceY(ARENA_CONFIG.hexSize)
 
 describe('attack tray flight', () => {
+  it('catches before joining, then locks level without crossing the shared seam', () => {
+    for (const yaw of [0, Math.PI / 4, Math.PI / 2, Math.PI]) for (const side of [1, -1]) {
+      const home = homeTrayFlightPose(side === 1 ? 'A' : 'B', tileY)!
+      const goal = attackArrivalPose({ x: side * Math.sin(yaw) * 1.28, z: side * Math.cos(yaw) * 1.28, yaw })
+      const frame = (t: number) => combatTrayArrivalFrame(home, goal, t, tileY, side)
+      const caught = frame(0.83), ready = frame(COMBAT_TRAY_LOCK_START)
+      expect(caught.x).toBeCloseTo(ready.x)
+      expect(caught.z).toBeCloseTo(ready.z)
+      let previousGap = Infinity
+      for (let step = 0; step <= 20; step++) {
+        const pose = frame(COMBAT_TRAY_LOCK_START + step / 20 * (COMBAT_TRAY_LOCK_END - COMBAT_TRAY_LOCK_START))
+        const gap = ((pose.x - goal.x) * Math.sin(yaw) + (pose.z - goal.z) * Math.cos(yaw)) * side
+        expect(gap).toBeGreaterThanOrEqual(-1e-7)
+        expect(gap).toBeLessThanOrEqual(previousGap + 1e-7)
+        expect(pose.bodyY).toBe(goal.bodyY)
+        expect(Math.cos(pose.yaw - yaw)).toBeCloseTo(1)
+        previousGap = gap
+      }
+      expect(frame(COMBAT_TRAY_LOCK_END).x).toBeCloseTo(goal.x)
+      expect(frame(COMBAT_TRAY_LOCK_END).z).toBeCloseTo(goal.z)
+      expect(frame(1).x).toBeCloseTo(goal.x)
+      expect(frame(1).z).toBeCloseTo(goal.z)
+    }
+  })
+
   it('leaves the board tray and arrives at the hover spot', () => {
     const home = homeTrayFlightPose('B', tileY)
     const anchor = attackTrayAnchor('B', 1.2, -0.4)

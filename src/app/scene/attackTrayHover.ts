@@ -3,6 +3,8 @@ import { DEFAULT_FLOATING_TRAY, glowHexForGladiator, type FloatingTrayParams } f
 import { TILE_METRICS, tileSurfaceY } from './beveledHexGeometry'
 import { CHARACTER_MAT_PLACEMENTS, type MatPlayer } from './characterMatLayout'
 import { TABLE } from './TableSurface'
+import { ATTACK_TRAY_SCALE } from '../../data/tabletopDimensions'
+export { ATTACK_TRAY_SCALE } from '../../data/tabletopDimensions'
 
 /**
  * The preview tray sits just above a bare floor. Over the arena it needs
@@ -12,9 +14,6 @@ export const ATTACK_TRAY_FLOAT_HEIGHT = 2.15
 
 /** How the attack tray sits once X has set it on the stone. */
 export const ATTACK_TRAY_REST = 0.02
-
-/** A little smaller than the preview tray, walls included. */
-export const ATTACK_TRAY_SCALE = 0.8
 
 /** Gentle vertical drift so the tray keeps hovering while the target is aimed. */
 export const ATTACK_TRAY_BOB = 0.07

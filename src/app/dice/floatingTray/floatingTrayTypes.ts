@@ -1,3 +1,5 @@
+import { FLOATING_TRAY_WIDTH, FLOATING_TRAY_DEPTH } from '../../../data/tabletopDimensions'
+
 /**
  * Adjustable visual + interior contract for the floating dice tray.
  * Independent of combat rules — Gameplay can read interior bounds later.
@@ -38,8 +40,8 @@ export type FloatingTrayParams = {
 }
 
 export const DEFAULT_FLOATING_TRAY: FloatingTrayParams = {
-  width: 4.4,
-  depth: 3.2,
+  width: FLOATING_TRAY_WIDTH,
+  depth: FLOATING_TRAY_DEPTH,
   wallHeight: 0.42,
   wallThickness: 0.22,
   cornerChamfer: 0.38,

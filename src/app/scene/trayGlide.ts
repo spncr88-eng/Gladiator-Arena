@@ -1,3 +1,6 @@
+import type { TrayGlidePlan } from '../../data/trayGlideMotion'
+export { glideDecelProgress, trayGlidePoint, type TrayGlidePlan } from '../../data/trayGlideMotion'
+
 const STORAGE_KEY = 'arena-tray-momentum-v1'
 
 /** How much of the drag is kept so a continuous push can be measured. Velocity still uses `sampleWindow`. */
@@ -81,18 +84,6 @@ export type GlideSample = {
   time: number
 }
 
-export type TrayGlidePlan = {
-  originX: number
-  originZ: number
-  dirX: number
-  dirZ: number
-  distance: number
-  duration: number
-  startedAt: number
-  /** Velocity decay power used to spread `distance` across `duration`. */
-  exponent: number
-}
-
 function clampNumber(value: unknown, fallback: number, min: number, max: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
   return Math.min(max, Math.max(min, value))
@@ -118,16 +109,6 @@ export function sanitizeTrayMomentum(raw: Partial<TrayMomentumTuning> | null | u
 export function cubicEaseOut(u: number): number {
   const t = Math.min(1, Math.max(0, u))
   return 1 - (1 - t) ** 3
-}
-
-/**
- * Fraction of the coast distance covered at normalized time `u`.
- * `exponent` is the velocity power: 2 cubic, 1.5 hybrid, 1 constant deceleration.
- * The same distance is spread differently. A lower power keeps more speed into the middle.
- */
-export function glideDecelProgress(u: number, exponent: number): number {
-  const t = Math.min(1, Math.max(0, u))
-  return 1 - (1 - t) ** (exponent + 1)
 }
 
 /**
@@ -269,17 +250,6 @@ export function planFloatingRelease(
   if (tuning.snapDirections) velocity = snapGlideToTray(velocity, yaw)
   const duration = glideDurationForRelease(baseSpeed, tuning)
   return planTrayGlide(origin, velocity, duration, now, tuning.decelExponent)
-}
-
-/** Where the coast is at `now`. Done means it has settled. */
-export function trayGlidePoint(plan: TrayGlidePlan, now: number): { x: number; z: number; done: boolean } {
-  const u = plan.duration <= 0 ? 1 : Math.min(1, Math.max(0, (now - plan.startedAt) / plan.duration))
-  const eased = glideDecelProgress(u, plan.exponent)
-  return {
-    x: plan.originX + plan.dirX * plan.distance * eased,
-    z: plan.originZ + plan.dirZ * plan.distance * eased,
-    done: u >= 1,
-  }
 }
 
 /** Stay inside the table. Hitting the edge stops the coast instead of sliding along it. */

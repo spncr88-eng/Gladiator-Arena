@@ -1,4 +1,5 @@
 import type { TeamId } from '../../data'
+import { clearLinkedTrayPlaces } from './linkedTrayMemory'
 
 const STORAGE_KEY = 'arena-attack-tray-place-v1'
 
@@ -91,6 +92,7 @@ export function trayPlaceToRemember(team: TeamId, shown: AttackTrayPlace): Attac
 
 /** A new match starts from the default floating spot again. */
 export function clearAttackTrayPlace(): void {
+  clearLinkedTrayPlaces()
   try {
     sessionStorage.removeItem(STORAGE_KEY)
   } catch { /* The next attack still starts from the default spot. */ }

@@ -19,6 +19,12 @@ export const ATTACK_TRAY_FLIGHT_SECONDS = 1.6
 
 /** Share of the flight spent rising in place before the tray slides inward. */
 export const ATTACK_TRAY_TRAVEL_START = 0.36
+export const ATTACK_TRAY_TRAVEL_DURATION = 0.46
+
+/** A short catch, then a firm draw into the shared seam at the end of arrival. */
+export const COMBAT_TRAY_LOCK_START = 0.86
+export const COMBAT_TRAY_LOCK_END = 0.94
+const COMBAT_TRAY_LOCK_GAP = 0.18
 
 /** Share of a low flight spent before the tray starts down onto the board. */
 export const ATTACK_TRAY_LOW_DESCENT_START = 0.84
@@ -75,7 +81,7 @@ export function attackTrayFlightFrame(
 ): TrayFlightPose {
   const elapsed = clamp01(t)
   const rise = smooth(elapsed / ATTACK_TRAY_TRAVEL_START)
-  const travel = smooth((elapsed - ATTACK_TRAY_TRAVEL_START) / 0.46)
+  const travel = smooth((elapsed - ATTACK_TRAY_TRAVEL_START) / ATTACK_TRAY_TRAVEL_DURATION)
   const floorY = ARENA_WALL_TOP + ATTACK_TRAY_WALL_CLEARANCE - tileY
   // A low landing waits until the tray is past the parapet, then sets down.
   const settle = to.bodyY < floorY
@@ -88,6 +94,31 @@ export function attackTrayFlightFrame(
     z: lerp(from.z, to.z, travel),
     bodyY: lerp(lifted, to.bodyY, settle),
     yaw: lerpAngle(from.yaw, to.yaw, smooth(elapsed)),
+  }
+}
+
+/** Approach level and square, catch just apart, then draw firmly into the lock. */
+export function combatTrayArrivalFrame(
+  from: TrayFlightPose,
+  to: TrayFlightPose,
+  t: number,
+  tileY: number,
+  side: number,
+): TrayFlightPose {
+  const alignedAt = ATTACK_TRAY_TRAVEL_START + ATTACK_TRAY_TRAVEL_DURATION / 2
+  const gapX = Math.sin(to.yaw) * side * COMBAT_TRAY_LOCK_GAP
+  const gapZ = Math.cos(to.yaw) * side * COMBAT_TRAY_LOCK_GAP
+  const staged = { ...to, x: to.x + gapX, z: to.z + gapZ }
+  const approach = attackTrayFlightFrame(from, staged, t, tileY)
+  const lock = clamp01((t - COMBAT_TRAY_LOCK_START) / (COMBAT_TRAY_LOCK_END - COMBAT_TRAY_LOCK_START))
+  // Accelerate into a firm stop without bouncing or overlapping the other tray.
+  const draw = lock * lock
+  return {
+    ...approach,
+    x: approach.x - gapX * draw,
+    z: approach.z - gapZ * draw,
+    bodyY: lerp(from.bodyY, to.bodyY, smooth(t / ATTACK_TRAY_TRAVEL_START)),
+    yaw: lerpAngle(from.yaw, to.yaw, smooth(t / alignedAt)),
   }
 }
 
