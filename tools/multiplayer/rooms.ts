@@ -57,6 +57,9 @@ export function createRoomHandler() {
         if(entries.length>500||entries.some(([key])=>!/^piece:[-\w:.]{1,174}$/.test(key)))return send(400,{error:'Invalid pieces'})
         if(Object.keys(room.cells).length+entries.filter(([key])=>!room.cells[key]).length>5000)return send(413,{error:'Table capacity reached'})
         for(const [key,value]of entries)room.cells[key]={revision:(room.cells[key]?.revision??0)+1,value}
+        // Ack only — full room snapshots stay on GET poll / state / draft so drag
+        // traffic does not re-serialize every cell on each pose write.
+        return send(200,{ok:true})
       } else if(action==='state') {
         const {key,revision,value}=body
         if(typeof key!=='string'||!/^[-\w:.]{1,180}$/.test(key)) return send(400,{error:'Invalid state key'})

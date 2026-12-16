@@ -14,8 +14,32 @@ export const WEAPONS: Record<WeaponId, { title: string; sheet: number; side: num
 }
 export type HeroCardAsset = { map: THREE.CanvasTexture; url: string; title: string; sample: boolean; aspect: number; backMap?: THREE.CanvasTexture; backUrl?: string }
 
+export type CreateComponentAssetsOptions = {
+  /** Only build these component ids (board slots). Omit for full catalog. */
+  onlyIds?: ReadonlySet<string>
+  /** Emit PNG data URLs for the 2D inspect UI. Expensive — default false for arena mount. */
+  dataUrls?: boolean
+}
+
+/** Lazily encode a card face for inspect UI; board meshes only need the CanvasTexture. */
+export function ensureCardDataUrl(card: HeroCardAsset): string {
+  if (card.url) return card.url
+  const canvas = card.map.image as HTMLCanvasElement
+  card.url = canvas.toDataURL()
+  return card.url
+}
+
 /** Runtime atlas extraction only: the four original source sheets remain byte-identical. */
-function atlasCard(source: HTMLImageElement, rect: readonly number[], title: string, sample = false, aspect?: number, rounded = false, size?: readonly [number, number]): HeroCardAsset {
+function atlasCard(
+  source: HTMLImageElement,
+  rect: readonly number[],
+  title: string,
+  sample = false,
+  aspect?: number,
+  rounded = false,
+  size?: readonly [number, number],
+  dataUrls = false,
+): HeroCardAsset {
   const [x, y, w, h] = rect
   const canvas = document.createElement('canvas'); canvas.width = size?.[0] ?? (aspect ? 630 : w); canvas.height = size?.[1] ?? (aspect ? 880 : h)
   const ctx = canvas.getContext('2d')!
@@ -26,32 +50,48 @@ function atlasCard(source: HTMLImageElement, rect: readonly number[], title: str
   else ctx.drawImage(source, x, y, w, h, (canvas.width-w*scale)/2, (canvas.height-h*scale)/2, w*scale, h*scale)
   if (rounded) applyCardSilhouette(canvas)
   const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16
-  return { map, url: canvas.toDataURL(), title, sample, aspect: canvas.width / canvas.height }
+  return { map, url: dataUrls ? canvas.toDataURL() : '', title, sample, aspect: canvas.width / canvas.height }
 }
 
-/** Approved component artwork, including the compact portrait reaction set. */
-export function createComponentAssets(sheets: Record<string, HTMLImageElement>): Record<string, HeroCardAsset> {
-  return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect).map(c => {
-    const asset = c.category === 'Weapons' ? weaponCard(sheets[c.sheet!], c) : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined, ['Gladiators', 'Armor', 'Reactions', 'Tactics'].includes(c.category), c.category === 'Armor' ? [1070, 1470] : undefined)
+/** Approved component artwork, including the compact portrait reaction set.
+ * Missing sheet images are skipped so callers can load a priority subset first.
+ */
+export function createComponentAssets(
+  sheets: Record<string, HTMLImageElement>,
+  options: CreateComponentAssetsOptions = {},
+): Record<string, HeroCardAsset> {
+  const dataUrls = options.dataUrls === true
+  const onlyIds = options.onlyIds
+  return Object.fromEntries(CATALOG.filter(c => {
+    if (!c.sheet || !c.rect || !sheets[c.sheet]) return false
+    if (onlyIds && !onlyIds.has(c.id)) return false
+    return true
+  }).map(c => {
+    const asset = c.category === 'Weapons'
+      ? weaponCard(sheets[c.sheet!], c, dataUrls)
+      : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined, ['Gladiators', 'Armor', 'Reactions', 'Tactics'].includes(c.category), c.category === 'Armor' ? [1070, 1470] : undefined, dataUrls)
     if (c.category === 'Gladiators') {
       const canvas = asset.map.image as HTMLCanvasElement
       applyStaminaBadgeColor(canvas, c.id, c.rect![2], c.rect![3])
       asset.map.needsUpdate = true
-      asset.url = canvas.toDataURL()
+      if (dataUrls) asset.url = canvas.toDataURL()
     }
     if (c.category === 'Armor') {
-      const canvas = asset.map.image as HTMLCanvasElement
-      applyEquipmentLaurels(canvas, sheets['weapon-gladius-matched'], c.title)
-      asset.map.needsUpdate = true
-      asset.url = canvas.toDataURL()
+      const laurelSource = sheets['weapon-gladius-matched']
+      if (laurelSource) {
+        const canvas = asset.map.image as HTMLCanvasElement
+        applyEquipmentLaurels(canvas, laurelSource, c.title)
+        asset.map.needsUpdate = true
+        if (dataUrls) asset.url = canvas.toDataURL()
+      }
     }
     return [c.id, asset]
   }))
 }
 
 /** Preserve the approved card artwork, typography, rules and hand icons intact. */
-export function weaponCard(source: HTMLImageElement, spec: ComponentSpec): HeroCardAsset {
-  return atlasCard(source, spec.rect!, spec.title, false, undefined, true)
+export function weaponCard(source: HTMLImageElement, spec: ComponentSpec, dataUrls = false): HeroCardAsset {
+  return atlasCard(source, spec.rect!, spec.title, false, undefined, true, undefined, dataUrls)
 }
 
 export function createHeroCards(concept: HTMLImageElement, weaponSheets: HTMLImageElement[]): Record<string, HeroCardAsset> {

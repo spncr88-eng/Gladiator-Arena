@@ -5,7 +5,11 @@ import { ARENA_CONFIG } from '../../data'
 import { RomanWallDetails } from './RomanWallDetails'
 import { ModularWallTest } from './ModularWallTest'
 import { modularWallTestEnabled, trimOriginalWall } from './modularWallGeometry'
-import { CompleteArenaPerimeter } from './CompleteArenaPerimeter'
+import { CompleteArenaPerimeter, PERIMETER_MODEL } from './CompleteArenaPerimeter'
+
+// Warm the approved kit as soon as this module loads (ArenaScene import), not
+// when DeferredMount finally mounts the Suspense tree.
+useGLTF.preload(PERIMETER_MODEL)
 
 const MODEL = '/models/arena/perimeter/circular-perimeter.glb'
 const MAPS = ['color', 'normal', 'roughness'].map((channel) =>

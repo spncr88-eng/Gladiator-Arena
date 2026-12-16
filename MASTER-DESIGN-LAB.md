@@ -71,6 +71,8 @@ The opening setup is now included in the production game at /?setup=draft, linke
 
 Two-player browser rooms are available from **Host online game**. Opening drafts assign green/red seats, keep opponent packs private on the server, wait for both humans, and pass six rounds before each player discards two. The shared manual table synchronizes registered piece positions, flips, equipment assignments, dice inventory/results and initiative hands. Cameras and hand previews stay local. Combat resolution remains manual tabletop play.
 
+**Skip draft (lag / table playtests):** open `/?setup=multiplayer` (alias `/?skipDraft=1`), click **Host online game**, then **Copy invite link**. Both seats land on the shared board immediately without the opening draft. Normal hosting from `/` or `/?setup=draft` still starts the draft.
+
 Run the project-root OPEN-MULTIPLAYER.ps1 for internet play. The Master remains on reserved port 5200. A separate public gateway on loopback 5201 serves the compiled Master build and an in-memory room server; Cloudflare tunnels only that gateway. It never serves Vite source or the working directory. Both players must use the public HTTPS address, then the host clicks Host online game and sends Copy invite link. Local 5200 and public rooms use separate server memory.
 
 Keep the host PC awake and connected. The temporary public URL changes when its tunnel restarts. Reloading the same browser tab keeps its seat; closing the tab or clearing session storage can lose the seat. Rooms expire after 24 hours without activity and are lost when the gateway restarts. Use STOP-MULTIPLAYER.ps1 to stop the gateway/tunnel without touching the Master. This is a trusted-friends playtest, not ranked/anti-cheat multiplayer; table pieces remain cooperative.

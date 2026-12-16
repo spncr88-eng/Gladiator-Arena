@@ -23,6 +23,7 @@ import { DiceSizeReference } from './D8SizeComparison'
 import { CharacterMats } from './CharacterMats'
 import { CombatTurnCards } from './CombatTurnCards'
 import { TacticsTableCards } from './TacticsTableCards'
+import { DeferredMount } from './DeferredMount'
 import {
   TableDiceStation,
   type DiceStationState,
@@ -42,6 +43,8 @@ type Props = {
   onBoardCards?: (cards: CardPreview[]) => void
   onInspectCard?: (id: string) => void
   onSelect: (id: string) => void
+  /** Hovered miniature id for rotate shortcuts (no click required). */
+  onHoverGladiator?: (id: string | null) => void
   onClearSelection: () => void
   onPlace: (id: string, hex: HexCoord) => void
   onFreePlace: (id: string, position: { x: number; z: number }, resolved?: TablePositions) => void
@@ -64,6 +67,7 @@ export function ArenaScene({
   onBoardCards,
   onInspectCard,
   onSelect,
+  onHoverGladiator,
   onClearSelection,
   onPlace,
   onFreePlace,
@@ -126,6 +130,8 @@ export function ArenaScene({
   return (
     <Canvas
       shadows
+      // Cap DPR — full devicePixelRatio × walls/shadows is a sustained playtest killer.
+      dpr={[1, 1.5]}
       camera={{
         position: diceSizeView ? [-18, 11, 3] : tableView ? [0, 33, 23] : sheetEnd ? [0, 5.6, 15 * sheetEnd] : sheetSide ? [15 * sheetSide, 5.6, -0.8] : gateSide ? [1.4 * gateSide, 3.9, 3 * gateSide] : wallJoint ? [-2, 2.5, -4.9] : wallOverview ? [0, 10, 0] : wallCam ? [-1.4, 3, -1.4] : closeCam ? [2.2, 2.4, 2.8] : [20, 35, 25],
         fov: wallOverview ? 45 : closeCam ? 35 : 40,
@@ -138,6 +144,7 @@ export function ArenaScene({
         toneMapping: THREE.ACESFilmicToneMapping,
         // Slightly dimmer overall presentation; preserve the warm light rig.
         toneMappingExposure: 0.98,
+        powerPreference: 'high-performance',
       }}
     >
       <color attach="background" args={['#2a241c']} />
@@ -148,8 +155,8 @@ export function ArenaScene({
         position={[10, 18, 7]}
         intensity={stoneUnlit ? 0 : 1.7}
         color="#ffd9a3"
-        // 36 world units at 3072 preserves the approved 24/2048 texel density.
-        shadow-mapSize={[3072, 3072]}
+        // 2048 keeps playtest shadow quality; 3072 × wall casters crushed frame time.
+        shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.00015}
         shadow-normalBias={0.025}
       >
@@ -171,34 +178,47 @@ export function ArenaScene({
 
       <DiceBoxProvider enabled={!automated}><TabletopPieces enabled={!automated} localPlayer={localPlayer}>
       <TableSurface />
-      <DiceSizeReference/>
-      <Suspense fallback={null}><CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/></Suspense>
-      <Suspense fallback={null}><CombatTurnCards/></Suspense>
-      {!automated&&<Suspense fallback={null}><TacticsTableCards localPlayer={localPlayer}/></Suspense>}
-
+      {/*
+        Critical path starts immediately: hex floor + miniatures (per-model Suspense
+        inside GladiatorMesh). Do NOT timer-defer mats/dice — that made TTI feel worse
+        by adding empty wait and stacking bandwidth fights after artificial delays.
+      */}
       <Suspense fallback={null}>
-
         <HexBoard legalHexes={automated && state.activeGladiatorId ? legalMoves(state, state.activeGladiatorId) : []}
           onHexClick={hex => { if (automated && state.activeGladiatorId) onPlace(state.activeGladiatorId, hex) }} unlit={stoneUnlit} />
-        <ArenaPerimeter unlit={stoneUnlit} />
-        <ArenaTerrain unlit={stoneUnlit} />
-        {state.gladiators.map((g) => (
-          <GladiatorMesh
-            key={g.id}
-            gladiator={g}
-            miniature={miniatures?.[g.team]}
-            selected={state.selectedId === g.id}
-            onSelect={onSelect}
-            motion={automated ? undefined : motion}
-            onPlace={onFreePlace}
-            worldPosition={automated ? undefined : g.tabletopPosition}
-            allowDrag={!automated}
-            faceWorld={automated ? faceById.get(g.id) ?? null : null}
-            yawOffset={yawOffsets[g.id] ?? 0}
-          />
-        ))}
-        {automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}
       </Suspense>
+      <Suspense fallback={null}><ArenaTerrain unlit={stoneUnlit} /></Suspense>
+      {state.gladiators.map((g) => (
+        <GladiatorMesh
+          key={g.id}
+          gladiator={g}
+          miniature={miniatures?.[g.team]}
+          selected={state.selectedId === g.id}
+          onSelect={onSelect}
+          onHover={onHoverGladiator}
+          motion={automated ? undefined : motion}
+          onPlace={onFreePlace}
+          worldPosition={automated ? undefined : g.tabletopPosition}
+          allowDrag={!automated}
+          faceWorld={automated ? faceById.get(g.id) ?? null : null}
+          yawOffset={yawOffsets[g.id] ?? 0}
+        />
+      ))}
+      {/* No Suspense here — CharacterMats isolates per-board shell Suspense so one
+          mat cannot blank the others, and card sheets never remount limestone boards. */}
+      <CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/>
+      <Suspense fallback={null}><CombatTurnCards/></Suspense>
+      {!automated && <Suspense fallback={null}><TacticsTableCards localPlayer={localPlayer}/></Suspense>}
+      <Suspense fallback={null}>{automated ? diceStation && <TableDiceStation station={diceStation} /> : <MovableDiceBox/>}</Suspense>
+      <DiceSizeReference/>
+      {/*
+        Perimeter GLB is preloaded at module import. Two-frame DeferredMount lets
+        hex/board claim first paint; far ring mounts warm. Near detail attaches
+        only when the camera approaches (see CompleteArenaPerimeter).
+      */}
+      <DeferredMount delayMs={0}>
+        <Suspense fallback={null}><ArenaPerimeter unlit={stoneUnlit} /></Suspense>
+      </DeferredMount>
 
       <TabletopControls onFineRotate={onFineRotate} onCancel={onCancel}/>
       <OrbitControls

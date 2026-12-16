@@ -71,6 +71,11 @@ export default function App() {
   const [mode, setMode] = useSharedState<PlayMode>('mode','board')
   const rngRef = useRef<Rng>(createMatchRng(42))
   const [state, setState] = useSharedState<GameState>('game',() => createInitialState())
+  /** Board-mode selection stays local so grabbing a miniature does not POST the full game cell. */
+  const [boardSelectedId, setBoardSelectedId] = useState<string | null>(null)
+  /** Pointer-over miniature for Q/E and Shift+wheel rotate (hover wins; no click). */
+  const hoveredGladiatorId = useRef<string | null>(null)
+  const onHoverGladiator = useCallback((id: string | null) => { hoveredGladiatorId.current = id }, [])
   /** Playtest miniature yaw offsets (radians) by gladiator id. */
   const [yawOffsets, setYawOffsets] = useSharedState<Record<string, number>>('yaw',{})
   const [diceStation, setDiceStation] = useState<DiceStationState | null>(null)
@@ -89,14 +94,15 @@ export default function App() {
     })
   }, [mode])
 
-  const onSelect = useCallback(
-    (id: string) => setState(s => s.selectedId === id ? s : { ...s, selectedId: id }),
-    [],
-  )
-  const onClearSelection = useCallback(
-    () => dispatch({ type: 'select', id: null }),
-    [dispatch],
-  )
+  const onSelect = useCallback((id: string) => {
+    if (mode === 'board') { setBoardSelectedId(id); return }
+    setState(s => s.selectedId === id ? s : { ...s, selectedId: id })
+  }, [mode])
+  const onClearSelection = useCallback(() => {
+    if (mode === 'board') { setBoardSelectedId(null); return }
+    dispatch({ type: 'select', id: null })
+  }, [mode, dispatch])
+  const viewState = mode === 'board' ? { ...state, selectedId: boardSelectedId } : state
 
   // Stable playtest count handlers — PowerDiceBox publishes a table station
   // into App state; inline lambdas here previously caused an update loop.
@@ -144,31 +150,34 @@ export default function App() {
 
   useEffect(() => {
     const rotate = (event: KeyboardEvent) => {
-      if (mode !== 'board' || !state.selectedId || inspectCard || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      if (mode !== 'board' || inspectCard || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return
       const direction = event.key.toLowerCase() === 'q' ? -1 : event.key.toLowerCase() === 'e' ? 1 : 0
       if (!direction) return
+      const id = hoveredGladiatorId.current
+      if (!id) return
       event.preventDefault()
-      const id = state.selectedId
+      // Match SelectionPanel ↺/↻ step (60°).
       setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + direction * Math.PI / 3 }))
     }
     window.addEventListener('keydown', rotate)
     return () => window.removeEventListener('keydown', rotate)
-  }, [mode, state.selectedId, inspectCard])
+  }, [mode, inspectCard])
 
   const fineRotate = useCallback((angle: number) => {
-    if (mode !== 'board' || !state.selectedId || inspectCard) return
-    const id = state.selectedId
+    if (mode !== 'board' || inspectCard) return
+    const id = hoveredGladiatorId.current
+    if (!id) return
     setYawOffsets(previous => ({ ...previous, [id]: (previous[id] ?? 0) + angle }))
-  }, [mode, state.selectedId, inspectCard])
+  }, [mode, inspectCard])
   const cancelAction = useCallback(() => { setInspectCard(null); onClearSelection() }, [onClearSelection])
 
-  const tableState = { ...state, gladiators: state.gladiators.map(g => {
+  const tableState = { ...viewState, gladiators: viewState.gladiators.map(g => {
     const sheet = characterSheet(liveSheets[g.team])
     return { ...g, name: sheet.character.title, stamina: sheet.stamina.current, staminaMax: sheet.stamina.max }
   }) }
-  const selected = getSelectedGladiator(mode === 'board' ? tableState : state)
+  const selected = getSelectedGladiator(mode === 'board' ? tableState : viewState)
 
   return (
     <div className="app-shell">
@@ -217,9 +226,10 @@ export default function App() {
         <div className="scene-wrap">
           <LoadingStatus/>
           <ArenaScene sheets={liveSheets} localPlayer={playerForColor(playerColor)} miniatures={miniatures} onBoardCards={setBoardCards} onInspectCard={setInspectCard}
-            state={state}
+            state={viewState}
             automated={mode === 'automated'}
             onSelect={onSelect}
+            onHoverGladiator={onHoverGladiator}
             onClearSelection={onClearSelection}
             onPlace={onPlace}
             onFreePlace={onFreePlace}
@@ -240,7 +250,7 @@ export default function App() {
               <p>Right-click card: equip to your selected color</p>
               <p>Drop near a matching slot on your selected board to snap into place</p>
               <p>Hold Z while dragging: lower to the board</p>
-              <p>Q / E: turn 60° · Shift + wheel: turn 5°</p>
+              <p>Hover miniature · Q / E: turn 60° · Shift + wheel: turn 5° (no click)</p>
               <p>Right drag: orbit · Middle drag / WASD: pan</p>
               <p>Wheel: zoom · Space: reset view · Escape: cancel</p>
             </div></details>
@@ -251,7 +261,7 @@ export default function App() {
             {(['weapon', 'offhand'] as const).map(slot => <label key={slot} style={{display:'block',margin:'8px 0'}}>{slot === 'weapon' ? 'Main hand' : 'Offhand'} <select aria-label={slot === 'weapon' ? 'Main hand' : 'Offhand'} value={liveSheets[sheetPlayer][slot]} onChange={e => changeSheet({[slot]: e.target.value})}>{CATALOG.filter(c => c.category === 'Weapons' || (slot === 'offhand' && c.id === 'shield')).map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>)}
             <CharacterSheet settings={liveSheets[sheetPlayer]} onChange={changeSheet}/>
           </section>
-            <RosterPanel gladiators={state.gladiators} selectedId={state.selectedId} onSelect={onSelect}/>
+            <RosterPanel gladiators={viewState.gladiators} selectedId={viewState.selectedId} onSelect={onSelect}/>
           </div>
           {mode === 'automated' && <TurnPanel state={state} mode={mode} onIntent={dispatch} />}
           {mode === 'board' && selected && <aside className="panel">
