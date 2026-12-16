@@ -22,4 +22,6 @@ it('provides matching card and reaction slots and exact green world transforms',
  expect(compatibleSlots('livia')).toEqual(['gladiator']);expect(compatibleSlots('helmet')).toEqual(['helmet']);expect(compatibleSlots('brace')).toHaveLength(4)
  const slot=boardSlot('D','weapon')!;expect(slot.yaw).toBe(0);expect(slot.z).toBeGreaterThan(10.8)
  expect(boardSlot('D','die:attack:9')).toBeDefined();expect(boardSlot('D','die:attack:10')).toBeUndefined()
+ expect(boardSlot('D','training-max-stamina:0')).toBeDefined()
+ expect(boardSlot('A','gold-2:1')).toBeDefined()
 })

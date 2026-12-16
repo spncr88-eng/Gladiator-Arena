@@ -6,7 +6,7 @@ import { CharacterMats } from './CharacterMats'
 import type { ArenaMiniatures } from './ArenaMiniaturePicker'
 
 const renderBoard = vi.hoisted(() => vi.fn())
-vi.mock('./playerBoardLab/HeroBoard', () => ({ HeroBoard: (props: unknown) => { renderBoard(props); return null } }))
+vi.mock('./blackPlayerBoard/BlackPlayerBoard', () => ({ BlackPlayerBoard: (props: unknown) => { renderBoard(props); return null } }))
 vi.mock('./ResourceCubes', () => ({ ResourceCubes: () => null }))
 afterEach(() => { cleanup(); renderBoard.mockClear() })
 

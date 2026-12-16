@@ -18,8 +18,7 @@ export function draftReducer<T>(state:DraftState<T>, action:DraftAction):DraftSt
   if(action.type==='discard') {
     const p=action.player
     if(!state.complete || (p!==0&&p!==1) || state.finalized[p] || !state.kept[p][action.index])return state
-    const chosen=state.discardChoices[p].includes(action.index)?state.discardChoices[p].filter(i=>i!==action.index):[...state.discardChoices[p],action.index]
-    if(chosen.length<2)return {...state,discardChoices:state.discardChoices.map((c,i)=>i===p?chosen:c)}
+    const chosen=[action.index]
     return {...state, kept:state.kept.map((c,i)=>i===p?c.filter((_,j)=>!chosen.includes(j)):c), discarded:state.discarded.map((c,i)=>i===p?[...c,...state.kept[p].filter((_,j)=>chosen.includes(j))]:c), discardChoices:state.discardChoices.map((c,i)=>i===p?[]:c), finalized:state.finalized.map((v,i)=>i===p?true:v)}
   }
   if(state.complete) return state

@@ -1,3 +1,4 @@
+import { DigitalCardMaterial, CardBody } from './cardRendering/cardRendering'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Mesh, Plane, Raycaster, Vector2, Vector3, type Texture } from 'three'
@@ -32,6 +33,6 @@ export function CarriedTactic({map,width,yaw,start,onPlace,onCancel}:{map:Textur
     return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerdown',down,true);window.removeEventListener('keydown',key)}
   })
   return <mesh ref={mesh} name="CarriedFaceDownTactic" userData={{tabletopPiece:true}} rotation={[-Math.PI/2,0,yaw]} raycast={()=>{}}>
-    <planeGeometry args={[width,width*1.45]}/><meshStandardMaterial map={map} transparent alphaTest={.1} roughness={.9}/>
+    <planeGeometry args={[width,width*1.45]}/><CardBody width={(width)} height={(width*1.45)} thickness={.001} /><DigitalCardMaterial map={map} />
   </mesh>
 }

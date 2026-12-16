@@ -80,9 +80,9 @@ describe('defense distributions', () => {
     expect(count(IRON_DEFENSE_DISTRIBUTION, 'shield')).toBe(6)
     expect(avg(IRON_DEFENSE_DISTRIBUTION)).toBe(0.75)
 
-    expect(count(STEEL_DEFENSE_DISTRIBUTION, 'blank')).toBe(1)
-    expect(count(STEEL_DEFENSE_DISTRIBUTION, 'shield')).toBe(6)
-    expect(count(STEEL_DEFENSE_DISTRIBUTION, 'doubleShield')).toBe(1)
+    expect(count(STEEL_DEFENSE_DISTRIBUTION, 'blank')).toBe(2)
+    expect(count(STEEL_DEFENSE_DISTRIBUTION, 'shield')).toBe(4)
+    expect(count(STEEL_DEFENSE_DISTRIBUTION, 'doubleShield')).toBe(2)
     expect(avg(STEEL_DEFENSE_DISTRIBUTION)).toBe(1)
 
     expect(facesForColor('wood')).toBe(WOOD_DEFENSE_DISTRIBUTION)

@@ -92,7 +92,7 @@ export function PlaytestPanel({
         Green Mastery: 2 Reroll · 2 Lock · 2 Commit · 1 Special · 1 Wild
       </p>
       <p className="muted tiny">
-        Wood 4/4/0 · Bronze 3/5/0 · Iron 2/6/0 · Steel 1/6/1
+        Wood 4/4/0 · Bronze 3/5/0 · Iron 2/6/0 · Steel 2/4/2
       </p>
 
       <div className="muted tiny" style={{ marginTop: '0.35rem' }}>

@@ -1,4 +1,5 @@
 import { boardPlaytestUrl } from '../multiplayer/client'
+import { AttackSoundTester } from './AttackSoundTester'
 import './PhaseTestMenu.css'
 
 export type PhaseJumpTarget = 'draft' | 'deployment' | 'initiation' | 'movement'
@@ -12,7 +13,9 @@ const PHASES: { id: PhaseJumpTarget; label: string }[] = [
 
 type Props = {
   /** Which phase button should look selected. */
-  active: PhaseJumpTarget | null
+  active: PhaseJumpTarget | 'combat' | null
+  /** Combat practice uses the board app's existing mode switch. */
+  onCombat?: () => void
   /**
    * Board-app handler for deployment / initiation (same document).
    * Draft always navigates to `/?setup=draft`.
@@ -29,6 +32,7 @@ function draftUrl(): string {
   params.delete('deployment')
   params.delete('initiation')
   params.delete('movement')
+  params.delete('combat')
   params.delete('test')
   params.delete('skipDraft')
   const query = params.toString()
@@ -44,7 +48,7 @@ function onDraftPage(): boolean {
  * Top-bar playtest jump menu — Draft / Deployment / Initiation / Movement.
  * Lets you skip ahead without walking the full match flow.
  */
-export function PhaseTestMenu({ active, onBoardPhase }: Props) {
+export function PhaseTestMenu({ active, onBoardPhase, onCombat }: Props) {
   const jump = (target: PhaseJumpTarget) => {
     if (target === 'draft') {
       if (onDraftPage() && active === 'draft') {
@@ -55,11 +59,12 @@ export function PhaseTestMenu({ active, onBoardPhase }: Props) {
       return
     }
 
-    if (onDraftPage() || !onBoardPhase) {
+    if (!onBoardPhase) {
       location.href = boardPlaytestUrl(location.search, {
         deployment: target === 'deployment' ? '1' : '',
         initiation: target === 'initiation' ? '1' : '',
         movement: target === 'movement' ? '1' : '',
+        combat: '',
         test: '',
       })
       return
@@ -83,7 +88,14 @@ export function PhaseTestMenu({ active, onBoardPhase }: Props) {
             {phase.label}
           </button>
         ))}
+        {(
+          <button type="button" className="phase-test-menu__btn"
+            aria-pressed={active === 'combat'} onClick={onCombat ?? (() => { location.href = boardPlaytestUrl(location.search, { combat: '1', deployment: '', initiation: '', movement: '', test: '' }) })}>
+            Combat
+          </button>
+        )}
       </div>
+      <AttackSoundTester />
     </nav>
   )
 }

@@ -3,9 +3,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, render, fireEvent } from '@testing-library/react'
 import * as THREE from 'three'
 import { TabletopPieces, useTabletopPieces } from './TabletopPieces'
+import { blackCards } from './blackPlayerBoard/layout'
+import { ARENA_BOARD_SCALE, CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import type { ThreeEvent } from '@react-three/fiber'
 import { playMiniatureSetDownSound } from '../dice/diceSound'
 import { playCardActionSound } from '../dice/cardSound'
+import { dieBottomWorld } from './diePlacement'
 vi.mock('../dice/cardSound',()=>({prepareCardSound:vi.fn(),playCardActionSound:vi.fn()}))
 let frame: (_: unknown, delta: number) => void
 vi.mock('@react-three/fiber',()=>({useThree:()=>view,useFrame:(fn:typeof frame)=>{frame=fn}}))
@@ -76,7 +79,8 @@ it('equips a card from a rotated parent into the green world slot',()=>{
   const assigned=api!.equipment.snapshot().find(c=>c.key==='remote-gladius')!
   expect(assigned.player).toBe('D');expect(assigned.slot).toBe('weapon')
   const world=root.getWorldPosition(new THREE.Vector3())
-  expect(world.x).toBeCloseTo(.58*.42);expect(world.z).toBeCloseTo(10.8+.35*.42)
+  const weapon = blackCards.find(card => card.id === 'weapon')!
+  expect(world.x).toBeCloseTo(weapon.x*ARENA_BOARD_SCALE);expect(world.z).toBeCloseTo(CHARACTER_MAT_PLACEMENTS.D.z+weapon.z*ARENA_BOARD_SCALE)
   expect(new THREE.Vector3(0,0,1).applyQuaternion(root.getWorldQuaternion(new THREE.Quaternion())).z).toBeCloseTo(1)
   unregister()
 })
@@ -175,4 +179,42 @@ it('equips an owned loose hammer instead of targeting its staging location',()=>
  const unregister=api!.register(piece);api!.equip(piece)
  expect(api!.equipment.snapshot().find(c=>c.key==='draft-hammer')?.slot).toBe('weapon')
  unregister()
+})
+
+it.each(['selected', 'held', 'group'])('R rolls %s dice and keeps their hulls above the table', mode => {
+ setup()
+ const items = Array.from({length: mode === 'group' ? 2 : 1}, (_, i) => {
+  const root = new THREE.Group(), face = new THREE.Group(), mesh = new THREE.Mesh(new THREE.OctahedronGeometry(.2))
+  root.add(face); face.add(mesh); root.position.set(i * .7, 0, 0); root.userData.tabletopPiece = true
+  mesh.position.y = .02; mesh.userData.rollNormals = [new THREE.Vector3(1, 1, 1).normalize()]
+  view.scene.add(root)
+  return {root, face, mesh, flippable:false, dieTrack:'attack'}
+ })
+ const unregister = items.map(p => api!.register(p))
+ try {
+  if (mode === 'group') {
+   const e = new MouseEvent('pointerdown', {bubbles:true, button:0, clientX:350, clientY:250})
+   Object.defineProperty(e, 'pointerId', {value:1}); canvas.dispatchEvent(e)
+   pointer('pointermove', 470, 350); pointer('pointerup', 470, 350)
+  } else {
+   api!.start({button:0,pointerId:1,clientX:400,clientY:300,stopPropagation:vi.fn()} as unknown as ThreeEvent<PointerEvent>, items[0])
+   if (mode === 'selected') {
+    pointer('pointerup', 460, 320)
+    expect(dieBottomWorld(items[0].root)).toBeCloseTo(-.012)
+   } else pointer('pointermove', 460, 320)
+  }
+  fireEvent.keyDown(window, {key:'r'}); frame(null, 2)
+  for (const p of items) {
+   expect(dieBottomWorld(p.root)).toBeCloseTo(-.012)
+   expect(p.mesh.userData.rollNormals[0].clone().applyQuaternion(p.mesh.quaternion).y).toBeCloseTo(1)
+  }
+  expect(view.controls.enabled).toBe(true)
+  const landed = items.map(p => p.root.position.clone())
+  fireEvent.keyDown(window, {key:'r',repeat:true}); frame(null, 2)
+  items.forEach((p,i) => expect(p.root.position.toArray()).toEqual(landed[i].toArray()))
+  fireEvent.keyDown(window, {key:'R'}); frame(null, 2)
+  items.forEach((p,i) => expect(p.root.position.distanceTo(landed[i])).toBeGreaterThan(.3))
+ } finally {
+  unregister.forEach(f => f()); items.forEach(p => {view.scene.remove(p.root);p.mesh.geometry.dispose()})
+ }
 })

@@ -24,7 +24,11 @@ export default defineConfig({
           next()
         })
         server.middlewares.use(createVersionHandler())
-        server.middlewares.use(createRoomHandler())
+        server.middlewares.use(createRoomHandler(async () => {
+          // Hot-reload shared combat timing along with the tray animation.
+          const combat = await server.ssrLoadModule('/src/app/multiplayer/combatServer.ts')
+          return { advance: combat.advance, command: combat.command }
+        }))
         server.middlewares.use(createModelFrontHandler())
       },
     },

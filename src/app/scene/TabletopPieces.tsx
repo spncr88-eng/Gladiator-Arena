@@ -10,6 +10,7 @@ import * as THREE from 'three'
 import { TABLE } from './TableSurface'
 import { pieceOutline } from './pieceOutline'
 import { dropSurfaceY } from './dropSurface'
+import { groundedPieceY, rememberDieSeats, restoreDieSeats } from './diePlacement'
 import { prepareCardSound, playCardActionSound } from '../dice/cardSound'
 import { prepareTabletopAudio, playMiniatureSetDownSound } from '../dice/diceSound'
 
@@ -25,7 +26,7 @@ const emptySubscribe=()=>()=>{}
 export function useEquipmentCards(){const api=useTabletopPieces();return useSyncExternalStore(api?.equipment.subscribe??emptySubscribe,api?.equipment.snapshot??emptySnapshot)}
 
 /** One pointer/keyboard controller for all loose pieces. Dragging updates Three directly. */
-export function TabletopPieces({ enabled, localPlayer = 'D', children, resolveSlot=boardSlot, tableHalf=12.5 }: { enabled: boolean; localPlayer?:Player; children: ReactNode; resolveSlot?:typeof boardSlot; tableHalf?:number }) {
+export function TabletopPieces({ enabled, localPlayer = 'D', children, resolveSlot=boardSlot, tableHalf=TABLE.width / 2 - .5 }: { enabled: boolean; localPlayer?:Player; children: ReactNode; resolveSlot?:typeof boardSlot; tableHalf?:number }) {
   const { camera, gl, controls, scene } = useThree()
   const equipment=useMemo(()=>new EquipmentTable(),[])
   useEffect(()=>connectEquipment(equipment),[equipment])
@@ -85,7 +86,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children, resolveSl
       displaced.forEach((key)=>{const other=registered.current.get(key);if(other){
         // Leave replaced cards face-up in a visible staging area beside green's board.
         const mat=CHARACTER_MAT_PLACEMENTS[localPlayer],c=Math.cos(mat.yaw),s=Math.sin(mat.yaw)
-        const positions=Array.from({length:16},(_,i)=>{const x=-3.7-(i%4)*.95,z=.9-Math.floor(i/4)*1.15;return new THREE.Vector3(mat.x+c*x+s*z,TABLE.topY+.008,mat.z-s*x+c*z)}).filter(p=>Math.abs(p.x)<12.5&&Math.abs(p.z)<12.5)
+        const positions=Array.from({length:16},(_,i)=>{const x=-3.7-(i%4)*.95,z=.9-Math.floor(i/4)*1.15;return new THREE.Vector3(mat.x+c*x+s*z,TABLE.topY+.008,mat.z-s*x+c*z)}).filter(p=>Math.abs(p.x)<tableHalf&&Math.abs(p.z)<tableHalf)
         const spot=positions.find(p=>![...registered.current.values()].some(c=>c.card&&c.root!==other.root&&c.root.getWorldPosition(new THREE.Vector3()).distanceTo(p)<.85))??positions[0]
         place(other,spot)
       }})
@@ -101,7 +102,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children, resolveSl
       }else if(piece.dieTrack){
         const targets=Array.from({length:10},(_,i)=>resolveSlot(localPlayer,`die:${piece.dieTrack}:${i}`)!).filter(Boolean)
         const target=targets.filter(t=>Math.hypot(world.x-t.x,world.z-t.z)<=t.radius).find(t=>![...registered.current.values()].some(other=>other.root!==piece.root&&other.dieTrack&&other.root.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(t.x,t.y,t.z))<.06))
-        if(target){align(piece,target);return true}
+        if(target){restoreDieSeats(piece.root);align(piece,target);return true}
       }
       return false
     }
@@ -120,7 +121,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children, resolveSl
         const world=piece.root.getWorldPosition(new THREE.Vector3())
         if(piece.onDrop){const result=piece.onDrop(world,d.members.length>1,localPlayer);if(result)place(piece,result);else piece.root.position.copy(member.start)}
         else if(d.members.length>1||!snap(piece,world)){
-          world.y=dropSurfaceY(scene,world.x,world.z)+.008
+          world.y=groundedPieceY(piece.root,dropSurfaceY(scene,world.x,world.z))
           place(piece,world)
           if(d.members.length>1&&piece.card)equipment.equip(piece.card.key,null,null)
         }
@@ -156,6 +157,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children, resolveSl
         e.stopPropagation(); piece.root.userData.networkRemote=false; selected.current=piece; prepareTabletopAudio()
         if(piece.card||piece.flippable)prepareCardSound()
         if(!groupSelection.current.has(piece.root))choose([piece])
+        for(const p of groupSelection.current.values())if(p.dieTrack)rememberDieSeats(p.root)
         for(const p of groupSelection.current.values())if(!p.onRoll)p.root.traverse(o=>{if(o instanceof THREE.Mesh){const toss=tosses.current.get(o);if(toss)advanceDieToss(toss,toss.duration);tosses.current.delete(o)}})
         const members=[...groupSelection.current.values()].map(p=>({piece:p,start:p.root.position.clone(),world:p.root.getWorldPosition(new THREE.Vector3())}))
 
@@ -205,6 +207,7 @@ export function TabletopPieces({ enabled, localPlayer = 'D', children, resolveSl
       if(e.key==='Escape'){cancel();deselect()}
       if(enabled&&e.key.toLowerCase()==='r'&&!e.repeat){
         e.preventDefault();if(drag.current)api.release(false);prepareTabletopAudio()
+        for(const p of groupSelection.current.values())if(p.dieTrack)rememberDieSeats(p.root)
         for(const p of groupSelection.current.values())if(p.onRoll)p.onRoll();else p.root.traverse(o=>{if(o instanceof THREE.Mesh&&!tosses.current.has(o)){const toss=startDieToss(o,Math.random,p.root,(x,z)=>dropSurfaceY(scene,x,z));if(toss)tosses.current.set(o,toss)}})
       }
       const target=drag.current?.piece??hovered.current??selected.current

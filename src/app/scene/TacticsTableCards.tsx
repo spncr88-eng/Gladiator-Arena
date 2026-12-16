@@ -1,7 +1,8 @@
+import { DigitalCardMaterial, CardBody } from './cardRendering/cardRendering'
 import { useSharedState } from '../multiplayer/client'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Html, Line, Text, useTexture } from '@react-three/drei'
-import { CanvasTexture, SRGBColorSpace } from 'three'
+import { originalCardArtwork } from './cardRendering/cardArtwork'
 import { ARENA_CONFIG } from '../../data'
 import type { GameState } from '../../rules'
 import { CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
@@ -99,20 +100,7 @@ export function TacticsTableCards({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [restingId, setRestingId] = useState<string | null>(null)
   const source = useTexture(COMPONENT_ROOT + 'tactics.png')
-  const cards = useMemo(() => {
-    return TACTICS.map((spec) => {
-      const [x, y, w, h] = spec.rect!
-      const canvas = document.createElement('canvas')
-      canvas.width = w
-      canvas.height = h
-      canvas.getContext('2d')!.drawImage(source.image as HTMLImageElement, x, y, w, h, 0, 0, w, h)
-      const map = new CanvasTexture(canvas)
-      map.colorSpace = SRGBColorSpace
-      map.anisotropy = 8
-      return { spec, map, url: canvas.toDataURL(), aspect: w / h }
-    })
-  }, [source])
-  useEffect(() => () => cards.forEach((c) => c.map.dispose()), [cards])
+  const cards = useMemo(() => TACTICS.map(spec => ({spec,...originalCardArtwork(source.image as HTMLImageElement,spec)})), [source])
   const [hands, setHands] = useSharedState('tactics-hands', emptyTacticsHands)
   const [open, setOpen] = useState(false)
   const [hover, setHover] = useState<string | null>(null)
@@ -360,8 +348,8 @@ export function TacticsTableCards({
                       }
                     }}
                   >
-                    <planeGeometry args={[0.504, 0.504 / c.aspect]} />
-                    <meshStandardMaterial map={c.map} roughness={0.9} />
+                    <planeGeometry args={[0.504, 0.504 / c.aspect]} /><CardBody width={(0.504)} height={( 0.504 / c.aspect)} thickness={.001} />
+                    <DigitalCardMaterial map={c.map} />
                   </mesh>
                 )
               }
@@ -385,8 +373,8 @@ export function TacticsTableCards({
                     }
                   }}
                 >
-                  <planeGeometry args={[stackW, stackH]} />
-                  <meshStandardMaterial map={back} transparent alphaTest={0.1} roughness={0.85} />
+                  <planeGeometry args={[stackW, stackH]} /><CardBody width={(stackW)} height={( stackH)} thickness={.001} />
+                  <DigitalCardMaterial map={back} />
                 </mesh>
               )
             })}
@@ -417,17 +405,12 @@ export function TacticsTableCards({
               >
                 <group name={`PlacedTactic_${owner}`} rotation={[0, 0, Math.PI]}>
                   <mesh position={[0, -0.001, 0]} rotation={[Math.PI / 2, 0, Math.PI]}>
-                    <planeGeometry args={[stacked ? 0.504 : stackW, (stacked ? 0.504 : stackW) * 1.45]} />
-                    <meshStandardMaterial map={back} transparent alphaTest={0.1} roughness={0.8} />
+                    <planeGeometry args={[stacked ? 0.504 : stackW, (stacked ? 0.504 : stackW) * 1.45]} /><CardBody width={(stacked ? 0.504 : stackW)} height={( (stacked ? 0.504 : stackW) * 1.45)} thickness={.001} />
+                    <DigitalCardMaterial map={back} />
                   </mesh>
                   <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-                    <planeGeometry args={[stacked ? 0.504 : stackW, (stacked ? 0.504 : stackW) * 1.45]} />
-                    <meshStandardMaterial
-                      map={cards.find((c) => c.spec.id === played[owner as Player])!.map}
-                      transparent
-                      alphaTest={0.1}
-                      roughness={0.8}
-                    />
+                    <planeGeometry args={[stacked ? 0.504 : stackW, (stacked ? 0.504 : stackW) * 1.45]} /><CardBody width={(stacked ? 0.504 : stackW)} height={( (stacked ? 0.504 : stackW) * 1.45)} thickness={.001} />
+                    <DigitalCardMaterial map={cards.find((c) => c.spec.id === played[owner as Player])!.map} />
                   </mesh>
                 </group>
               </TabletopPiece>
@@ -446,8 +429,8 @@ export function TacticsTableCards({
         return (
           <group key={`world-drop-${owner}`} position={[drop.x, cardY, drop.z]} name={`TacticDrop_${owner}`}>
             <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-              <planeGeometry args={[stackW, stackH]} />
-              <meshStandardMaterial map={back} transparent alphaTest={0.1} roughness={0.85} />
+              <planeGeometry args={[stackW, stackH]} /><CardBody width={(stackW)} height={( stackH)} thickness={.001} />
+              <DigitalCardMaterial map={back} />
             </mesh>
           </group>
         )

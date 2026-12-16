@@ -1,0 +1,248 @@
+{
+  "black": {
+    "source": "tripo-board/attack-dice/black.glb",
+    "sourceSHA256": "97f642749fba76ffc89856c1e34714dfbba4ec0eff008bae9c34c35cad6178f3",
+    "preview": "black.glb",
+    "previewSHA256": "ac932b42cab5656fd09f085aa56ede6575c84d3ccac81d0ea5c530f104947af2",
+    "bytes": 77728676,
+    "meshes": [
+      {
+        "mesh": 0,
+        "originalTriangles": 100000,
+        "previewTriangles": 20000,
+        "error": 0.0005980057176202536,
+        "vertices": 11729
+      },
+      {
+        "mesh": 1,
+        "originalTriangles": 99996,
+        "previewTriangles": 20000,
+        "error": 0.0009474302642047405,
+        "vertices": 11531
+      },
+      {
+        "mesh": 2,
+        "originalTriangles": 100000,
+        "previewTriangles": 20000,
+        "error": 0.0011470025638118386,
+        "vertices": 11830
+      },
+      {
+        "mesh": 3,
+        "originalTriangles": 100000,
+        "previewTriangles": 23350,
+        "error": 0.001496533746831119,
+        "vertices": 14064
+      }
+    ],
+    "imageHashes": [
+      "40c57b00a538ad7bf6215e7d79ea16e752ee4600c566101a5f0c59f02bcf8475",
+      "96efa319222635978e09ba58fa0ba70600abd4ed7458fb7734f675bd94fbf38c",
+      "cf7628628ec02bc79855a23d102442ddb5952534f5b392b2164096a63b7703f3",
+      "0328e0440edb72edd4d0316ae36f5fb79346d8734693e8f95507482df91c5a9d",
+      "d77dbc3b9ac7dda9245a40b3dfa5b705db069ab0f72a09c7fac46016951a12b5",
+      "ce624fe6e2ddc92fd53ffb5cad233e5a3ea397e9395d7d7582476ce09ae0b9ae",
+      "0e5b523a58fd90118f8cf44d53a77b1ec24e3cfccc7c06263248c424ca4a7e71",
+      "14a8f2e3469a209ddb1e9dbb57b2b1d62f2ce0dc051709d64c1dc587b8c32aa5",
+      "d6b70a6c36a76609aaea7734b741d6ee4da537cf4164d4640125e4a0ab7d3525",
+      "d09fa3a2706f41e489252a8e7d08519355f752bb22ac28083d520eaa5fb3dee4",
+      "601babe7cb0adec08048727936fd4954e2bce7d2dda11e3d83911dada406a6e1",
+      "39e720ac8bcb07328805d797df5b5ecf0be86dbd816bdad53a8436f33ffef6f7"
+    ],
+    "materialsUnchanged": true,
+    "nodesUnchanged": true
+  },
+  "red": {
+    "source": "tripo-board/red-attack-dice/red-v2.glb",
+    "sourceSHA256": "c4d2cd14905e333201d0f574bc723a6b2531c95bf799108b2d085bbd0de4b189",
+    "preview": "red.glb",
+    "previewSHA256": "80a40efda339cc7c54fa58c07168e8420e902ca5c21f5332bcb2e8ae4ed61666",
+    "bytes": 76091936,
+    "meshes": [
+      {
+        "mesh": 0,
+        "originalTriangles": 100000,
+        "previewTriangles": 20000,
+        "error": 0.0006204175879247487,
+        "vertices": 11447
+      },
+      {
+        "mesh": 1,
+        "originalTriangles": 99996,
+        "previewTriangles": 20000,
+        "error": 0.0009474302642047405,
+        "vertices": 11531
+      },
+      {
+        "mesh": 2,
+        "originalTriangles": 100000,
+        "previewTriangles": 20000,
+        "error": 0.0011470025638118386,
+        "vertices": 11830
+      },
+      {
+        "mesh": 3,
+        "originalTriangles": 100000,
+        "previewTriangles": 23350,
+        "error": 0.001496533746831119,
+        "vertices": 14064
+      }
+    ],
+    "imageHashes": [
+      "ef8208b3397a786565c01c52f80e31fc5d877505d0b5958cf93321f99d551ccb",
+      "6ddefd1f95db2a1a045c720755861e0f5ff14a6cea97c94674b40b7b0ed46e91",
+      "7aecfbebf6fbea6d437e1a0796292f3b75388156e1fe8d869c4ba380ee8d779a",
+      "0328e0440edb72edd4d0316ae36f5fb79346d8734693e8f95507482df91c5a9d",
+      "d77dbc3b9ac7dda9245a40b3dfa5b705db069ab0f72a09c7fac46016951a12b5",
+      "ce624fe6e2ddc92fd53ffb5cad233e5a3ea397e9395d7d7582476ce09ae0b9ae",
+      "0e5b523a58fd90118f8cf44d53a77b1ec24e3cfccc7c06263248c424ca4a7e71",
+      "14a8f2e3469a209ddb1e9dbb57b2b1d62f2ce0dc051709d64c1dc587b8c32aa5",
+      "d6b70a6c36a76609aaea7734b741d6ee4da537cf4164d4640125e4a0ab7d3525",
+      "d09fa3a2706f41e489252a8e7d08519355f752bb22ac28083d520eaa5fb3dee4",
+      "601babe7cb0adec08048727936fd4954e2bce7d2dda11e3d83911dada406a6e1",
+      "39e720ac8bcb07328805d797df5b5ecf0be86dbd816bdad53a8436f33ffef6f7"
+    ],
+    "materialsUnchanged": true,
+    "nodesUnchanged": true
+  },
+  "wood": {
+    "source": "tripo-board/armor-dice/wood.glb",
+    "sourceSHA256": "7dd906ae0389637eaddbd0228042f50e1a11a24448ff74c4735e373a051069a3",
+    "preview": "wood.glb",
+    "previewSHA256": "12d9c0d5e4596e742f6d28418cc91149b081708c1e68ae8a2ef1c3176a0d5b91",
+    "bytes": 27198532,
+    "meshes": [
+      {
+        "mesh": 0,
+        "originalTriangles": 100000,
+        "previewTriangles": 20000,
+        "error": 0.0006741340039297938,
+        "vertices": 11587
+      },
+      {
+        "mesh": 1,
+        "originalTriangles": 100000,
+        "previewTriangles": 21180,
+        "error": 0.0014963530702516437,
+        "vertices": 13119
+      }
+    ],
+    "imageHashes": [
+      "6cb6a108a48938a4ce315612e0542f77f1d848e394ac341d31db8796cd29655c",
+      "88ea71d3c48307c864ec8d6c421ee919b2290dc99071cea8dd0dc66171780aa0",
+      "721ac6799934c851c28a9e3315728cc5cf743c76120fad104ddd9051a5a98d34",
+      "8cf8fae20ef82b8d5b7a3b5e0fac33366e9ebb6b67026a14f77f1015cbf2cfa6",
+      "396b37307d3e8fb7cba000c2ee93490e1be9239cff9827a6ba1bd728f9577373",
+      "27cc8bac4fd97635d6d71fd1568b4c4bf6f486ab89a629f2e04d352d139add50"
+    ],
+    "materialsUnchanged": true,
+    "nodesUnchanged": true
+  },
+  "bronze": {
+    "source": "tripo-board/armor-dice/bronze.glb",
+    "sourceSHA256": "37721931fcc75d8d4c62e913c0692b42294e4239991ed64892a5fdfa923193ee",
+    "preview": "bronze.glb",
+    "previewSHA256": "6672594abe60c4721e25aa99f9f2d08a1e02a5ffa8c2a68a27eac02ee4deb200",
+    "bytes": 32377324,
+    "meshes": [
+      {
+        "mesh": 0,
+        "originalTriangles": 100000,
+        "previewTriangles": 20000,
+        "error": 0.00061024323804304,
+        "vertices": 11615
+      },
+      {
+        "mesh": 1,
+        "originalTriangles": 99996,
+        "previewTriangles": 39488,
+        "error": 0.0014959686668589711,
+        "vertices": 24812
+      }
+    ],
+    "imageHashes": [
+      "c32d97d0d4aeb0ffc5ab3cca0922a862db42e0ecd6f78d47e872c07fce5c1943",
+      "b65106530409b8ed5596bcdf99be861f04cb90acee839e654c660498680b7c61",
+      "ac7f286dd96fdbf59365d26c58fe170211472430b6bc8b1f913e88585cf48a71",
+      "00a0d4a8f8122e73f889abc9d7aa248fb58d4b41eb3f65a9b7eea9fbf4d87918",
+      "f7e9f6c7450c7e0341abba068526b1bd1e2546409858afa9438363a1887d2acf",
+      "0247d68c19806e7d2114e4427881fe797b970757dcf992a99f8f953fe7c23cc3"
+    ],
+    "materialsUnchanged": true,
+    "nodesUnchanged": true
+  },
+  "iron": {
+    "source": "tripo-board/armor-dice/iron.glb",
+    "sourceSHA256": "ad969217d03b7d07a4c103d14169cb29ee31bcb37dee0c23fe74ff7cc0ddb5f4",
+    "preview": "iron.glb",
+    "previewSHA256": "f2b17c50a08cd10b757e7f5a04ba340a01da6aba476529bdb8378f8555f26347",
+    "bytes": 32436416,
+    "meshes": [
+      {
+        "mesh": 0,
+        "originalTriangles": 100000,
+        "previewTriangles": 20000,
+        "error": 0.0005021743709221482,
+        "vertices": 12019
+      },
+      {
+        "mesh": 1,
+        "originalTriangles": 100000,
+        "previewTriangles": 44646,
+        "error": 0.0014899397501721978,
+        "vertices": 27224
+      }
+    ],
+    "imageHashes": [
+      "6c33ba4e6a79d4229ea7d2c819e2744605804c4744d18fd734070a89dfdc8e44",
+      "32434ab1d7236d16f3737c56fe04536a72e3d6452b1acf8ed463001531b67cbf",
+      "fc7aa0c5aa4f5ccd3819ed834c15a6cfe17ecf4b1a6a94ff89b3cd72c8b8ac58",
+      "753de34b2b4b8698dcf6e559978306f671f8a2644fd95baca87e427408d8eb6e",
+      "19ae7e4ccd736efda8ad029b2e36f6c24995fd5b05e1fb919beb36771ca8f5f8",
+      "dd40d8d367f596f1856c956fc7566394cd6447e7034bcd1d82eb0c34c95306f1"
+    ],
+    "materialsUnchanged": true,
+    "nodesUnchanged": true
+  },
+  "steel": {
+    "source": "tripo-board/armor-dice/steel-gunmetal.glb",
+    "sourceSHA256": "9a49bb278c2f9dd93ef247e9e7d165a923ea6b8c1ec4818c1098ec13d9f32c51",
+    "preview": "steel.glb",
+    "previewSHA256": "ce3a26a686cac2691b59c11d83df3f1d83880cd7caf0fbcc48f97cd691fc47d1",
+    "bytes": 26849740,
+    "meshes": [
+      {
+        "mesh": 0,
+        "originalTriangles": 100000,
+        "previewTriangles": 20000,
+        "error": 0.0008453013142570853,
+        "vertices": 11980
+      },
+      {
+        "mesh": 1,
+        "originalTriangles": 100000,
+        "previewTriangles": 67180,
+        "error": 0.0014907604781910777,
+        "vertices": 39485
+      }
+    ],
+    "imageHashes": [
+      "b9619aa4069330a63fd225aa7633183aaaf0ba10138943bd85130a429d6f8d16",
+      "688cb3f6b4ef4904d76a1eee3a9cda0949c21969fc84479faa0c2687e9b00b10",
+      "137da3926bb6d7fcb16cc91d0add3fb6be0986e377850b6a5c9ce63b8ced0161",
+      "c9225843c201ba6bcfa354f2333dee97a1dabc008478e58be919f5cbc5592e5d",
+      "fa30ae95e7db3720c06863c92040a6b8cb97776fbd8ccdf2e36a5926bb2a196c"
+    ],
+    "materialsUnchanged": true,
+    "nodesUnchanged": true
+  },
+  "white": {
+    "source": "dice-standard-2026-12-13/models/white.glb",
+    "sourceSHA256": "c3d223ff18a3a6fd3ad9c6866872495d235ce43a3ad96b87d1edb1cce88840da",
+    "preview": "white.glb",
+    "previewSHA256": "c3d223ff18a3a6fd3ad9c6866872495d235ce43a3ad96b87d1edb1cce88840da",
+    "bytes": 42712752,
+    "materialsUnchanged": true,
+    "nodesUnchanged": true
+  }
+}

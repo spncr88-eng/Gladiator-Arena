@@ -1,7 +1,6 @@
-import { applyStaminaBadgeColor } from './staminaBadge'
+import { originalCardArtwork, type CardArtwork } from '../cardRendering/cardArtwork'
 import * as THREE from 'three'
 import { applyCardSilhouette } from './cardSilhouette'
-import { applyEquipmentLaurels } from './equipmentLaurels'
 import type { WeaponId } from './layout'
 import { CATALOG, type ComponentSpec } from './componentCatalog'
 
@@ -12,7 +11,7 @@ export const WEAPONS: Record<WeaponId, { title: string; sheet: number; side: num
   greatsword: { title: 'Greatsword', sheet: 2, side: 0 }, 'war-hammer': { title: 'War Hammer', sheet: 2, side: 1 },
   spear: { title: 'Spear', sheet: 3, side: 0 }, trident: { title: 'Trident', sheet: 3, side: 1 },
 }
-export type HeroCardAsset = { map: THREE.CanvasTexture; url: string; title: string; sample: boolean; aspect: number; backMap?: THREE.CanvasTexture; backUrl?: string }
+export type HeroCardAsset = CardArtwork
 
 export type CreateComponentAssetsOptions = {
   /** Only build these component ids (board slots). Omit for full catalog. */
@@ -56,42 +55,14 @@ function atlasCard(
 /** Approved component artwork, including the compact portrait reaction set.
  * Missing sheet images are skipped so callers can load a priority subset first.
  */
-export function createComponentAssets(
-  sheets: Record<string, HTMLImageElement>,
-  options: CreateComponentAssetsOptions = {},
-): Record<string, HeroCardAsset> {
-  const dataUrls = options.dataUrls === true
-  const onlyIds = options.onlyIds
-  return Object.fromEntries(CATALOG.filter(c => {
-    if (!c.sheet || !c.rect || !sheets[c.sheet]) return false
-    if (onlyIds && !onlyIds.has(c.id)) return false
-    return true
-  }).map(c => {
-    const asset = c.category === 'Weapons'
-      ? weaponCard(sheets[c.sheet!], c, dataUrls)
-      : atlasCard(sheets[c.sheet!], c.rect!, c.title, false, c.category === 'Gladiators' ? 63/88 : undefined, ['Gladiators', 'Armor', 'Reactions', 'Tactics'].includes(c.category), c.category === 'Armor' ? [1070, 1470] : undefined, dataUrls)
-    if (c.category === 'Gladiators') {
-      const canvas = asset.map.image as HTMLCanvasElement
-      applyStaminaBadgeColor(canvas, c.id, c.rect![2], c.rect![3])
-      asset.map.needsUpdate = true
-      if (dataUrls) asset.url = canvas.toDataURL()
-    }
-    if (c.category === 'Armor') {
-      const laurelSource = sheets['weapon-gladius-matched']
-      if (laurelSource) {
-        const canvas = asset.map.image as HTMLCanvasElement
-        applyEquipmentLaurels(canvas, laurelSource, c.title)
-        asset.map.needsUpdate = true
-        if (dataUrls) asset.url = canvas.toDataURL()
-      }
-    }
-    return [c.id, asset]
-  }))
+export function createComponentAssets(sheets: Record<string, HTMLImageElement>, options: { onlyIds?: ReadonlySet<string>; dataUrls?: boolean } = {}): Record<string, HeroCardAsset> {
+  return Object.fromEntries(CATALOG.filter(c => c.sheet && c.rect && sheets[c.sheet] && (!options.onlyIds || options.onlyIds.has(c.id)))
+    .map(c => [c.id, originalCardArtwork(sheets[c.sheet!], c)]))
 }
 
 /** Preserve the approved card artwork, typography, rules and hand icons intact. */
-export function weaponCard(source: HTMLImageElement, spec: ComponentSpec, dataUrls = false): HeroCardAsset {
-  return atlasCard(source, spec.rect!, spec.title, false, undefined, true, undefined, dataUrls)
+export function weaponCard(source: HTMLImageElement, spec: ComponentSpec, _dataUrls = false): HeroCardAsset {
+  return originalCardArtwork(source, spec)
 }
 
 export function createHeroCards(concept: HTMLImageElement, weaponSheets: HTMLImageElement[]): Record<string, HeroCardAsset> {

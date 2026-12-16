@@ -1,0 +1,20 @@
+.perfect-guard__cost { color:#d7a4f5; }
+.perfect-guard__pass { pointer-events:auto; padding:6px 10px; border:1px solid #b99565; border-radius:5px; color:#f6e8ce; background:#17120ed9; cursor:pointer; }
+.perfect-guard__response { position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%); display:flex; justify-content:center; font:12px Georgia,serif; pointer-events:auto; }
+.perfect-guard__response button, .perfect-guard__cancel { border:1px solid #b99565; border-radius:5px; background:#17120ed9; color:#f6e8ce; padding:6px 10px; cursor:pointer; }
+.perfect-guard__waiting { position:absolute; bottom:80px; left:50%; transform:translateX(-50%); max-width:80vw; color:#f6e8ce; background:#17120ed9; padding:10px 14px; border:1px solid #b99565; border-radius:7px; font:14px Georgia,serif; z-index:16; }
+.perfect-guard__cancel { position:absolute; bottom:14px; left:calc(50% + 85px); z-index:16; }
+.perfect-guard__cancel:has(~ .weapon-attacks) { left:calc(50% + 220px); }
+@media (min-width:861px) {
+  .perfect-guard__cancel:has(~ .weapon-attacks .weapon-ability:nth-child(4)) { left:calc(50% + 296px); }
+}
+@media (max-width:860px) {
+  .perfect-guard__cancel:has(~ .weapon-attacks .weapon-ability:nth-child(4)) { left:50%; transform:translateX(-50%); bottom:calc(185px + env(safe-area-inset-bottom,0px)); }
+}
+@media (max-width:720px) {
+  .perfect-guard__cancel:has(~ .weapon-attacks) { left:50%; transform:translateX(-50%); bottom:calc(185px + env(safe-area-inset-bottom,0px)); }
+}
+.perfect-guard__timing { min-width:0; padding-right:10px; }
+.perfect-guard__timing-detail { display:flex; align-items:center; gap:7px; margin-top:8px; font:13px/1.35 Georgia,serif; }
+.perfect-guard__timing-icon { flex-shrink:0; width:28px; height:28px; color:#d08bf5; }
+.perfect-guard__ready { position:absolute; bottom:calc(100% + 5px); left:50%; transform:translateX(-50%); color:#d7a4f5; font:700 12px Georgia,serif; white-space:nowrap; text-shadow:0 1px 3px #000,0 0 5px #000; pointer-events:none; }

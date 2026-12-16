@@ -1,3 +1,4 @@
+import { COMBAT_TRAY_LIFT_MS } from '../../rules/combatTrayLift'
 import { ATTACK_TRAY_FLIGHT_SECONDS, ATTACK_TRAY_TRAVEL_START } from './attackTrayFlight'
 import { whooshPeakPlayback, whooshPeakSeconds } from './trayWhooshSync'
 
@@ -158,19 +159,32 @@ export function setTraySoundSettings(patch: Partial<TraySoundSettings>): TraySou
   return getTraySoundSettings()
 }
 
+type TrayClipCue = { at: number; channel?: { active?: HTMLAudioElement } }
+
 /**
  * Play one flight clip at its saved volume. A second call for that same clip
  * in the same moment is ignored so a remounted flight does not double it.
  */
-function playTrayClip(url: string, volume: number, played: { at: number }, startAt = 0): void {
+function playTrayClip(url: string, volume: number, played: TrayClipCue, startAt = 0, playbackRate = 1): void {
   if (volume <= 0) return
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
   if (now - played.at < 400) return
   played.at = now
   try {
     const audio = new Audio(url)
+    const { channel } = played
+    if (channel) {
+      // A slowed clip can outlast several tray movements. Only one vertical cue may play.
+      channel.active?.pause()
+      channel.active = audio
+      // Let the pitch follow the speed to avoid time-stretch artifacts on short transients.
+      audio.preservesPitch = false
+    }
     audio.volume = volume
+    audio.playbackRate = playbackRate
     const start = () => {
+      // An older clip may finish seeking after the next motion has started.
+      if (channel && channel.active !== audio) return
       void audio.play().catch(() => { /* A blocked clip stays silent. */ })
     }
     if (startAt <= 0) {
@@ -178,6 +192,7 @@ function playTrayClip(url: string, volume: number, played: { at: number }, start
       return
     }
     const seek = () => {
+      if (channel && channel.active !== audio) return
       const duration = audio.duration
       const at = Number.isFinite(duration) ? Math.min(startAt, Math.max(0, duration - 0.02)) : startAt
       if (at <= 0) {
@@ -192,11 +207,12 @@ function playTrayClip(url: string, volume: number, played: { at: number }, start
   } catch { /* Audio is optional. */ }
 }
 
-const liftOffPlayed = { at: 0 }
+const verticalWhoosh = {}
+const liftOffPlayed = { at: 0, channel: verticalWhoosh }
+const landPlayed = { at: 0, channel: verticalWhoosh }
+const xPlayed = { at: 0, channel: verticalWhoosh }
 const flyInPlayed = { at: 0 }
 const flyBackPlayed = { at: 0 }
-const landPlayed = { at: 0 }
-const xPlayed = { at: 0 }
 
 /** Reverse each channel in place. The return whoosh is the inbound clip played backwards. */
 export function reverseAudioChannels(channels: Float32Array[]): void {
@@ -325,22 +341,30 @@ function playReversedWhoosh(volume: number): void {
   })
 }
 
+// Keep vertical cues independent of the horizontal flight sounds.
+const TRAY_ARRIVAL_WHOOSH_RATE = 0.825
+
 /** Flight lift-off uses the selected X whoosh and that whoosh's trim. */
 export function playTrayLiftOffSound(): void {
   const clip = settings.xClip
-  playTrayClip(X_MOTION_CLIPS[clip], settings.liftVolume, liftOffPlayed, xMotionOffset(clip, settings.xTrim[clip] ?? 0))
+  playTrayClip(X_MOTION_CLIPS[clip], settings.liftVolume, liftOffPlayed, xMotionOffset(clip, settings.xTrim[clip] ?? 0), TRAY_ARRIVAL_WHOOSH_RATE)
+}
+
+function landingWhooshRate(durationMs?: number): number {
+  return durationMs ? TRAY_ARRIVAL_WHOOSH_RATE * COMBAT_TRAY_LIFT_MS / durationMs : 1
 }
 
 /** Home landing uses the same X whoosh and trim. The inward and return whooshes stay separate. */
-export function playTrayLandSound(): void {
+export function playTrayLandSound(durationMs?: number): void {
   const clip = settings.xClip
-  playTrayClip(X_MOTION_CLIPS[clip], settings.landVolume, landPlayed, xMotionOffset(clip, settings.xTrim[clip] ?? 0))
+  playTrayClip(X_MOTION_CLIPS[clip], settings.landVolume, landPlayed, xMotionOffset(clip, settings.xTrim[clip] ?? 0), landingWhooshRate(durationMs))
 }
 
-/** The whoosh being tried for X. Same clip on the way up and the way down. */
-export function playTrayXSound(): void {
+/** Stretch the whoosh with the incoming descent. Manual moves and the return rise use normal speed. */
+export function playTrayXSound(durationMs?: number): void {
   const clip = settings.xClip
-  playTrayClip(X_MOTION_CLIPS[clip], settings.xVolume, xPlayed, xMotionOffset(clip, settings.xTrim[clip] ?? 0))
+  const playbackRate = landingWhooshRate(durationMs)
+  playTrayClip(X_MOTION_CLIPS[clip], settings.xVolume, xPlayed, xMotionOffset(clip, settings.xTrim[clip] ?? 0), playbackRate)
 }
 
 /** `reversed` is the trip back to the board. The clip itself is unchanged. */

@@ -49,15 +49,16 @@ export type TrayMomentumTuning = {
   swipeReach: number
 }
 
+/** Approved live tuning, captured before removing the tray controls (December 15, 2026). */
 export const DEFAULT_TRAY_MOMENTUM: TrayMomentumTuning = {
   sampleWindow: 0.09,
-  velocityMultiplier: 0.43,
-  glideDuration: 1.55,
-  minReleaseSpeed: 0.6,
+  velocityMultiplier: 0.62,
+  glideDuration: 1.9,
+  minReleaseSpeed: 0.95,
   maxReleaseSpeed: 24,
   snapDirections: true,
-  decelExponent: 2,
-  throwResponse: 1,
+  decelExponent: 1.5,
+  throwResponse: 1.5,
   swipeEnabled: false,
   swipeBonus: 0.2,
   swipeReach: 4,

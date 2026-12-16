@@ -41,7 +41,7 @@ describe('manual resource cube placement', () => {
     const parkedCube = { ...cube, position: parked }
     expect(resourceCubeDrop(cubes[1], -11, 6, [parkedCube, cubes[1]])).toBeNull()
     const [trayX, , trayZ] = DICE_STATION_FRAME.origin
-    for (const [x, z] of [[0, 0], [8.8, 0], [13, 6], [-6, -13], [trayX, trayZ], [NaN, 4]]) {
+    for (const [x, z] of [[0, 0], [8.8, 0], [TABLE.width / 2, 6], [-6, -TABLE.depth / 2], [trayX, trayZ], [NaN, 4]]) {
       expect(resourceCubeDrop(cube, x, z, cubes)).toBeNull()
     }
   })

@@ -24,6 +24,31 @@ function setup(yaw = 0, count = 4) {
 }
 
 describe('attack dice loading', () => {
+  it('borrows only the requested red dice and supplements only missing ability slots', () => {
+    const { scene, board, sources, body } = setup(0, 6)
+    const extras = [0, 1, 2].map(() => {
+      const die = new Group()
+      die.userData.attackTrayDie = { team: 'D', track: 'ability', color: 'red' }
+      die.add(new Mesh(new BoxGeometry(.7, .7, .7)))
+      board.add(die)
+      return die
+    })
+    const borrow = (count: number) => attackDiceSources(scene, 'D', [{ color: 'red', count }], false, extras)
+    expect(borrow(2)).toEqual([sources[1], sources[3]])
+    expect(borrow(3)).toEqual([sources[1], sources[3], sources[5]])
+    board.remove(sources[5])
+    const mixed = borrow(3)
+    expect(mixed).toEqual([sources[1], sources[3], extras[2]])
+    const trip = new AttackDiceLoading(mixed, body, interior, 0)
+    expect(sources[0].visible).toBe(true)
+    expect(mixed.every(die => !die.visible)).toBe(true)
+    trip.advance(3)
+    trip.beginReturn(5)
+    expect(trip.advanceReturn(7)).toBe(true)
+    expect(mixed.every(die => die.visible)).toBe(true)
+    trip.dispose()
+  })
+
   it.each([0, Math.PI / 2, Math.PI, -.7])('carries speed and forward spin through impact at tray yaw %s', yaw => {
     const { body, sources } = setup(0, 1)
     const home = { x: body.position.x, z: body.position.z, yaw: body.rotation.y, bodyY: body.position.y }

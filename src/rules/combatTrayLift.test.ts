@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { combatTrayArrivalReadyAt, combatTrayLiftFraction, combatTrayReturnRiseMs, COMBAT_TRAY_LIFT_MS, openingCombatTrayLift, toggleCombatTrayLift } from './combatTrayLift'
+import { combatTrayArrivalReadyAt, combatTrayLiftFraction, combatTrayReturnRiseMs, COMBAT_TRAY_LANDING_MS, COMBAT_TRAY_LIFT_MS, openingCombatTrayLift, toggleCombatTrayLift } from './combatTrayLift'
 
 it('finishes flight and attachment before lowering to a remembered ground position', () => {
   const startedAt = 1000
@@ -16,7 +16,10 @@ it('finishes flight and attachment before lowering to a remembered ground positi
   expect(grounded!.at).toBe(loweringAt)
   expect(combatTrayLiftFraction(grounded, loweringAt + 150)).toBeLessThan(1)
   const landingComplete = combatTrayArrivalReadyAt(true, startedAt)
-  expect(landingComplete).toBe(loweringAt + COMBAT_TRAY_LIFT_MS)
+  const manual = toggleCombatTrayLift(undefined, loweringAt)
+  expect(combatTrayLiftFraction(grounded, loweringAt + 150)).toBeGreaterThan(combatTrayLiftFraction(manual, loweringAt + 150))
+  expect(landingComplete).toBe(loweringAt + COMBAT_TRAY_LANDING_MS)
+  expect(combatTrayReturnRiseMs(grounded, landingComplete)).toBe(COMBAT_TRAY_LIFT_MS)
   expect(combatTrayLiftFraction(grounded, landingComplete)).toBe(0)
 })
 

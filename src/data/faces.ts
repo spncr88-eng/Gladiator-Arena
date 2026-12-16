@@ -20,6 +20,8 @@ export function facesForColor(
   _goldDistribution: GoldDistributionId = 'doubleHeavy',
 ): readonly DieFace[] {
   switch (color) {
+    case 'white':
+      return Array.from({ length: 8 }, (_, i) => ({ symbol: i < 4 ? 'blank' : 'hit', damage: i < 4 ? 0 : 1 }))
     case 'red':
       return RED_DISTRIBUTIONS[redDistribution]
     case 'blue':

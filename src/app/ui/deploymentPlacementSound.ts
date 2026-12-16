@@ -3,10 +3,10 @@ import { playMiniatureSetDownSound } from '../dice/diceSound'
 
 /**
  * The same set-down tick pieces use when they are dropped.
- * Call the returned function when an activation step succeeds. The sound
+ * Call the returned function when a deployment click-placement succeeds. The sound
  * plays once after that render, so a retried state update does not double it.
  */
-export function useActivationMoveSound(): () => void {
+export function useDeploymentPlacementSound(): () => void {
   const pending = useRef(false)
   useEffect(() => {
     if (!pending.current) return

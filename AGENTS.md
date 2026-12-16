@@ -1,5 +1,12 @@
 # Gladiator Arena
 
+## Permanent card rendering standard — December 12, 2026
+
+**Physical presence without sacrificing digital visual quality.** All existing and future card categories, fronts and backs, use the approved Padded Vest technique: original artwork, unlit white faces, sRGB, tone mapping/fog disabled, mipmaps and device-maximum anisotropy, independent lit bodies. Reuse the shared `src/app/scene/cardRendering/` components rather than adding local card materials. See [docs/card-rendering.md](docs/card-rendering.md) for implementation, privacy, export/import and validation requirements. Both Cursor and Codex follow this standard.
+
+Current ecosystem: daily playable game is `C:/GameDevelopment/Gladiator-Arena` on `local/play` at :5174; Master Design Lab at :5200 is visual review. Asset Studio at :5190 owns documents and exports. These current boundaries supersede historical role/branch/port instructions below. Spencer authorized bringing the approved improvements into the daily game on December 12, 2026. The shared card renderer, approved attack/armor dice and health/stamina/focus display are now integrated on `local/play`; steel uses four single blocks, two double blocks and two blanks. See [docs/approved-visual-integration.md](docs/approved-visual-integration.md). Future promotions still require Spencer’s request. No automatic commit or unrelated artwork/rules change is implied.
+
+
 Gladiator Arena is a digital tabletop board game. Pieces, dice, and cards should feel like they sit on a physical table — premium sculpted miniatures, crafted terrain, and a board-game atmosphere, not a video-game HUD on unrelated art.
 
 This file is the shared agent charter for **Cursor and Codex**. Both are interchangeable development agents. Do not assume permanent role splits (for example “Codex = visuals only” or “Cursor = gameplay only”). Older lane / dual-worktree charters in `docs/archive/` are retired.

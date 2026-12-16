@@ -47,7 +47,7 @@ export const DICE: ComponentSpec[] = [
   { id:'wood',title:'Wood defense · d8',color:'#92704b',faces:[...repeat('Blank',4),...repeat('Block',4)],text:['Basic carved wooden defense die. Four blank and four shield faces from the new visual reference.'] },
   { id:'bronze',title:'Bronze defense · d8',color:'#a5662c',faces:[...repeat('Blank',3),...repeat('Block',5)] },
   { id:'iron',title:'Iron defense · d8',color:'#454b50',faces:[...repeat('Blank',2),...repeat('Block',6)] },
-  { id:'steel',title:'Steel defense · d8',color:'#929da6',faces:['Blank',...repeat('Block',6),'Double block'] },
+  { id:'steel',title:'Steel defense · d8',color:'#929da6',faces:[...repeat('Blank',2),...repeat('Block',4),...repeat('Double block',2)] },
   { id:'endurance',title:'Endurance · d8',color:'#244a99',faces:[...repeat('Stamina +1',6),'Stamina +2','Blank'] },
   { id:'concentration',title:'Focus · d8',color:'#e87524',faces:[...repeat('Focus +2',6),...repeat('Focus +1',2)] },
   { id:'adrenaline',title:'Adrenaline · d8',color:'#244a99',faces:[...repeat('Focus +3',2),...repeat('Stamina +2',2),...repeat('Red dice +2',2),...repeat('Move +2',2)],text:['Once per fight. Extra red dice and movement last for this turn.'] },

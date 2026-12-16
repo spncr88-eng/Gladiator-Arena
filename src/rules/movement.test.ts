@@ -166,6 +166,112 @@ describe('legalMoves', () => {
     expect(path!.length).toBeLessThanOrEqual(4)
   })
 
+  it('keeps the hex before the destination when the pointer steps onto a hex it still touches', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const aimed = movePreviewPath(state, 'gla-a1', { q: 2, r: -2 })
+    expect(aimed?.map(hexKey)).toEqual(['0,0', '1,-1', '2,-2'])
+    // (2,-1) is the hex below that destination. A fresh shortest walk goes
+    // through (1,0) and drops (1,-1), even though (1,-1) still borders it.
+    const below = movePreviewPath(state, 'gla-a1', { q: 2, r: -1 }, aimed)
+    expect(below?.map(hexKey)).toEqual(['0,0', '1,-1', '2,-1'])
+    expect(movePath(state, 'gla-a1', { q: 2, r: -1 })?.map(hexKey)).toEqual([
+      '0,0',
+      '1,0',
+      '2,-1',
+    ])
+  })
+
+  it('extends the same walk when the pointer steps past the destination', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const aimed = movePreviewPath(state, 'gla-a1', { q: 2, r: -2 })
+    const further = movePreviewPath(state, 'gla-a1', { q: 3, r: -3 }, aimed)
+    expect(further?.map(hexKey)).toEqual(['0,0', '1,-1', '2,-2', '3,-3'])
+  })
+
+  it('keeps the approach when the pointer steps below a full-length walk', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const aimed = movePreviewPath(state, 'gla-a1', { q: 3, r: -3 })
+    expect(aimed?.map(hexKey)).toEqual(['0,0', '1,-1', '2,-2', '3,-3'])
+    const below = movePreviewPath(state, 'gla-a1', { q: 3, r: -2 }, aimed)
+    expect(below?.map(hexKey)).toEqual(['0,0', '1,-1', '2,-2', '3,-2'])
+  })
+
+  it('shortens back to a hex already on the walk', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const aimed = movePreviewPath(state, 'gla-a1', { q: 2, r: -2 })
+    expect(movePreviewPath(state, 'gla-a1', { q: 1, r: -1 }, aimed)?.map(hexKey)).toEqual([
+      '0,0',
+      '1,-1',
+    ])
+    expect(movePreviewPath(state, 'gla-a1', { q: 0, r: 0 }, aimed)?.map(hexKey)).toEqual(['0,0'])
+  })
+
+  it('drops a curve when the hovered hex is one step away', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const curved = [
+      { q: 0, r: 0 },
+      { q: 1, r: -1 },
+      { q: 1, r: 0 },
+      { q: 0, r: 1 },
+    ]
+    expect(movePreviewPath(state, 'gla-a1', { q: 0, r: 1 }, curved)?.map(hexKey)).toEqual([
+      '0,0',
+      '0,1',
+    ])
+  })
+
+  it('drops a curve when two steps would reach the hovered hex', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const curved = [
+      { q: 0, r: 0 },
+      { q: 0, r: -1 },
+      { q: 1, r: -1 },
+      { q: 2, r: -1 },
+    ]
+    expect(movePreviewPath(state, 'gla-a1', { q: 2, r: -1 }, curved)?.map(hexKey)).toEqual([
+      '0,0',
+      '1,-1',
+      '2,-1',
+    ])
+    expect(movePreviewPath(state, 'gla-a1', { q: 2, r: -1 }, curved)).toHaveLength(3)
+  })
+
+  it('redraws a 3-step walk along the old path instead of the far side', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const drawn = [
+      { q: 0, r: 0 },
+      { q: 1, r: -1 },
+      { q: 2, r: -2 },
+      { q: 3, r: -3 },
+    ]
+    expect(movePath(state, 'gla-a1', { q: 3, r: -1 })?.map(hexKey)).toEqual([
+      '0,0',
+      '1,0',
+      '2,0',
+      '3,-1',
+    ])
+    expect(movePreviewPath(state, 'gla-a1', { q: 3, r: -1 }, drawn)?.map(hexKey)).toEqual([
+      '0,0',
+      '1,-1',
+      '2,-1',
+      '3,-1',
+    ])
+  })
+
+  it('draws a fresh walk when the new hex does not touch the previous one', () => {
+    const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
+    const aimed = movePreviewPath(state, 'gla-a1', { q: 2, r: -2 })
+    expect(movePreviewPath(state, 'gla-a1', { q: 0, r: 2 }, aimed)?.map(hexKey)).toEqual(
+      movePath(state, 'gla-a1', { q: 0, r: 2 })?.map(hexKey),
+    )
+    const stale = [{ q: 3, r: -3 }, { q: 2, r: -2 }]
+    expect(movePreviewPath(state, 'gla-a1', { q: 2, r: -1 }, stale)?.map(hexKey)).toEqual([
+      '0,0',
+      '1,0',
+      '2,-1',
+    ])
+  })
+
   it('aims the preview at the closest reachable hex when the pointer is past move range', () => {
     const state = aloneAt('gla-a1', { q: 0, r: 0 }, 0)
     const alongFile = movePreviewPath(state, 'gla-a1', { q: 4, r: 0 })

@@ -78,7 +78,7 @@ export function DesignLab() {
   }
   return <div className={`lab-app ${focused || compareSand ? 'board-focused' : ''}`}>
     <header className="lab-header"><div><span className="eyebrow">Gladiator Arena · Shared collection</span><h1>Master Design Lab</h1></div>
-      <div className="header-actions">{hero && <button className="primary" onClick={()=>setLibraryOpen(true)}>Component library</button>}<span className="status-pill">{hero ? 'Approved hero design' : 'Earlier layout study'}</span><button onClick={() => setFocused(!focused)}>{focused ? 'Show controls' : 'Focus board'}</button><a href="/master-design-lab.html">Collection home</a><a href="/experiments.html">Experiments &amp; archive</a></div></header>
+      <div className="header-actions">{hero && <button className="primary" onClick={()=>setLibraryOpen(true)}>Component library</button>}<span className="status-pill">{hero ? 'Approved hero design' : 'Earlier layout study'}</span><button onClick={() => setFocused(!focused)}>{focused ? 'Show controls' : 'Focus board'}</button><a href="/player-board-lab.html?craft=1">Concept C craft study</a><a href="/master-design-lab.html">Collection home</a><a href="/experiments.html">Experiments &amp; archive</a></div></header>
     {!hero && <nav className="layout-tabs" aria-label="Board layouts">{ids.map((id, index) => <button key={id} aria-pressed={layout === id} className={layout === id ? 'active' : ''} onClick={() => { setLayout(id); setInspect(null) }}>
       <span className="layout-number">0{index + 1}</span><span><strong>{PRESETS[id].name}</strong><small>{PRESETS[id].subtitle}</small></span>
     </button>)}</nav>}

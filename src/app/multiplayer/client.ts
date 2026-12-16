@@ -148,6 +148,11 @@ export function writeShared<T>(key:string,update:SetStateAction<T>,fallback:T){
   }).catch(error=>{message=error.message;connected=false;emitRoom()})
   return queue
 }
+export function sendCombat(command: import('../../rules/combatExchange').CombatCommand): Promise<void> {
+  const operation = queue.then(async () => accept((await request(`/${roomId}/combat`, { command })).data))
+  queue = operation.catch(error => { message = error.message; emitRoom() })
+  return operation
+}
 export function sendDraft(action:DraftAction|{initial:DraftState<any>}){
   queue=queue.then(async()=>accept((await request(`/${roomId}/draft`,'initial' in action?action:{action})).data)).catch(error=>{message=error.message;emitRoom()})
 }

@@ -68,6 +68,26 @@ it('faces forward off the adjacent hex behind a longer move', () => {
   ).toBeCloseTo(stepFacingYaw(behind, to))
 })
 
+it('faces the path that was shown when another shortest walk enters from a different hex', () => {
+  const from = { q: 0, r: 0 }
+  const to = { q: 2, r: -1 }
+  const bfsApproach = { q: 1, r: 0 }
+  const shownApproach = { q: 1, r: -1 }
+  expect(previousAdjacentHex(from, to)).toEqual(bfsApproach)
+  expect(
+    facingForHexChange({
+      phase: 'activation',
+      previousPhase: 'activation',
+      team: 'A',
+      seated: ['A', 'B'],
+      from,
+      to,
+      enteredFrom: shownApproach,
+    }),
+  ).toBeCloseTo(stepFacingYaw(shownApproach, to))
+  expect(stepFacingYaw(shownApproach, to)).not.toBeCloseTo(stepFacingYaw(bfsApproach, to))
+})
+
 it('faces the step when a move lands on a new hex', () => {
   const from = { q: 0, r: 0 }
   const to = { q: 1, r: -1 }

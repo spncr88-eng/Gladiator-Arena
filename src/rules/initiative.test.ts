@@ -87,16 +87,16 @@ describe('tactic initiative', () => {
     expect(order.state.actingTeam).toBe('A')
   })
 
-  it('refuses a tie instead of rolling again', () => {
+  it('resolves an exact tie with a random winner', () => {
     const rng = createMatchRng(1)
     let state: GameState = { ...createInitialState(), phase: 'initiative' }
     for (const g of state.gladiators) {
       state = lock(state, g.id, 'tactic-walk', rng)
     }
     const revealed = applyIntent(state, { type: 'revealInitiative' }, rng)
-    expect(revealed.ok).toBe(false)
-    if (revealed.ok) return
-    expect(revealed.error).toMatch(/tied/i)
+    expect(revealed.ok).toBe(true)
+    if (!revealed.ok) return
+    expect(state.gladiators.map(g => g.team)).toContain(revealed.state.initiativeWinner)
   })
 })
 
@@ -327,12 +327,12 @@ describe('activation flow', () => {
     }
     const movedAway = applyIntent(
       facing,
-      { type: 'move', gladiatorId: 'gla-a1', to: { q: -1, r: 0 } },
+      { type: 'move', gladiatorId: 'gla-a1', to: { q: -3, r: 0 } },
       rng,
     )
     expect(movedAway.ok).toBe(true)
     if (!movedAway.ok) return
-    expect(movedAway.state.gladiators.find((g) => g.id === 'gla-a1')!.position).toEqual({ q: -1, r: 0 })
+    expect(movedAway.state.gladiators.find((g) => g.id === 'gla-a1')!.position).toEqual({ q: -3, r: 0 })
     expect(movedAway.state.activatedIds).toContain('gla-a1')
     expect(movedAway.state.actingTeam).toBe('B')
     expect(movedAway.state.activeGladiatorId).toBe('gla-b1')

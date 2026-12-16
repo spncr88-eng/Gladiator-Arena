@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { Line } from '@react-three/drei'
-import type { ThreeEvent } from '@react-three/fiber'
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord } from '../../data'
 import { flatTopCorners } from './deploymentZoneGeometry'
@@ -22,26 +22,33 @@ function GlowLine({
   lineWidth,
   opacity,
   additive = false,
+  strength = 1,
 }: {
   points: [number, number, number][]
   color: string
   lineWidth: number
   opacity: number
   additive?: boolean
+  strength?: number | (() => number)
 }) {
+  const material = useRef<THREE.Material | null>(null)
+  useFrame(() => {
+    if (material.current) material.current.opacity = opacity * (typeof strength === 'function' ? strength() : strength)
+  })
   return (
     <Line
       points={points}
       color={color}
       lineWidth={lineWidth}
       transparent
-      opacity={opacity}
+      opacity={opacity * (typeof strength === 'function' ? strength() : strength)}
       depthWrite={false}
       toneMapped={false}
       raycast={() => null}
       onUpdate={(obj: THREE.Object3D) => {
         const mat = (obj as THREE.Object3D & { material?: THREE.Material }).material
         if (!mat) return
+        material.current = mat
         mat.depthWrite = false
         mat.transparent = true
         if (additive) mat.blending = THREE.AdditiveBlending
@@ -57,6 +64,7 @@ function HexRing({
   onHover,
   color,
   destinationColor,
+  strength,
 }: {
   hex: HexCoord
   destination: boolean
@@ -64,6 +72,7 @@ function HexRing({
   onHover?: (hex: HexCoord) => void
   color: string
   destinationColor: string
+  strength: number | (() => number)
 }) {
   const core = useMemo(() => outline(hex, PATH_Y), [hex])
   const halo = useMemo(() => outline(hex, PATH_Y - HEX_OVERLAY_LIFT.pathHaloBelow), [hex])
@@ -82,6 +91,7 @@ function HexRing({
           color={HEX_PATH_OVERLAY.glowColor}
           lineWidth={layer.width}
           opacity={layer.opacity}
+          strength={strength}
           additive
         />
       ))}
@@ -90,6 +100,7 @@ function HexRing({
         color={destination ? destinationColor : color}
         lineWidth={destination ? HEX_PATH_OVERLAY.destinationWidth : HEX_PATH_OVERLAY.stepWidth}
         opacity={destination ? HEX_PATH_OVERLAY.destinationOpacity : HEX_PATH_OVERLAY.stepOpacity}
+        strength={strength}
       />
       {onClick && (
         <mesh
@@ -120,8 +131,13 @@ export function MovePathOverlay({
   onHover,
   color = HEX_PATH_OVERLAY.stepColor,
   destinationColor = HEX_PATH_OVERLAY.destinationColor,
+  strength = 1,
+  strengthAt,
 }: {
-  hexes: HexCoord[]
+  hexes: readonly HexCoord[]
+  strength?: number
+  /** Animated passage uses the same approved rings without making them interactive. */
+  strengthAt?: (index: number) => number
   onClick?: () => void
   /** The hex under the pointer, including one already lit, so the path can shorten. */
   onHover?: (hex: HexCoord) => void
@@ -143,6 +159,7 @@ export function MovePathOverlay({
           onHover={onHover}
           color={color}
           destinationColor={destinationColor}
+          strength={strengthAt ? () => strength * strengthAt(i) : strength}
         />
       ))}
     </group>

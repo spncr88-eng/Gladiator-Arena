@@ -1,5 +1,6 @@
 import { TEAM_IDS, tacticTitle, tacticValue, type TeamId } from '../data'
 import type { GameState, InitiativeRoll } from './types'
+import type { Rng } from './rng'
 
 function teamValues(rolls: InitiativeRoll[], team: TeamId): number[] {
   return rolls.filter((r) => r.team === team).map((r) => r.value)
@@ -27,10 +28,11 @@ export function compareTeamInitiative(
 
 /**
  * Initiative is the printed number on each living fighter's locked tactic.
- * No dice are rolled. A tie is left unresolved.
+ * Ties use current stamina, then an equal random choice among the remaining teams.
  */
 export function resolveTacticInitiative(
   state: GameState,
+  rng: Rng,
 ): { ok: true; rolls: InitiativeRoll[]; winner: TeamId } | { ok: false; error: string } {
   const living = state.gladiators.filter((g) => !g.defeated)
   if (living.length === 0) return { ok: false, error: 'No gladiators left to compare' }
@@ -50,11 +52,14 @@ export function resolveTacticInitiative(
     })
   }
 
-  const cmp = compareTeamInitiative(rolls)
-  if (cmp === 0) {
-    return { ok: false, error: 'Initiative is tied. The tie rule is not set yet.' }
-  }
-  return { ok: true, rolls, winner: cmp > 0 ? 'A' : 'B' }
+  const teams = [...new Set(living.map(g => g.team))]
+  const ranked = [...teams].sort((a, b) => compareTeamInitiative(rolls, b, a))
+  const tied = ranked.filter(team => compareTeamInitiative(rolls, team, ranked[0]) === 0)
+  const stamina = (team: TeamId) => living.filter(g => g.team === team).reduce((sum, g) => sum + g.stamina, 0)
+  const mostStamina = Math.max(...tied.map(stamina))
+  const finalists = tied.filter(team => stamina(team) === mostStamina)
+  const winner = finalists.length === 1 ? finalists[0] : finalists[rng.int(0, finalists.length - 1)]
+  return { ok: true, rolls, winner }
 }
 
 const TEAM_RING: readonly TeamId[] = TEAM_IDS

@@ -1,0 +1,67 @@
+{
+  "release": "tray-satin-2026-12-12",
+  "status": "approved",
+  "baseRelease": "dice-tray-2026-12-12",
+  "baseCommit": "52f473f",
+  "reviewedModel": {
+    "path": "publish-preview/tripo-board/source/all-sockets.glb",
+    "sha256": "16c74165f1d9f80a936b38d452565b53976ea1048da5b3aa5ba68a9c6a1edeab",
+    "fit": {
+      "scale": 18,
+      "rotation": [
+        -1.4343494585119587,
+        0,
+        0
+      ],
+      "position": [
+        0,
+        0.025520145408809185,
+        4.425702542066574
+      ]
+    }
+  },
+  "previewWiring": [
+    {
+      "path": "publish-preview/tripo-board/TripoBoard.tsx",
+      "beforeSHA256": "b18801f6b55ddc6eee8c62d412dd2f3ecc804cc3e2df55c11c61043dd0652120",
+      "approvedSHA256": "a92f061b6205f3e0b4a9dd9b55c2685dd57df0728117f0adc746e079d34a862a"
+    },
+    {
+      "path": "publish-preview/tripo-board/CraftStudy.tsx",
+      "beforeSHA256": "b7348cab1af288848c15f48a36e4308b5fd1eaf0840dbd27baba241626e80dae",
+      "approvedSHA256": "4de575345178358645f5f5b69bf698b9790521da908c902d95e58354cff9ba98"
+    }
+  ],
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3542,
+      "sha256": "0fdfca63851f49f9d2c16573d1baaf29afae18dc89f21abae870a88e2d091e0b"
+    },
+    {
+      "path": "REVIEW.md",
+      "bytes": 2506,
+      "sha256": "ef5d1e668ea68db98edeeffeac8923b864861766d2c671688f296175cfd98a7d"
+    },
+    {
+      "path": "approval.json",
+      "bytes": 692,
+      "sha256": "5416c796ab4f59e0a6382ec7715574b299ea142577127309310ee317847a38af"
+    },
+    {
+      "path": "preview-wiring.patch",
+      "bytes": 5744,
+      "sha256": "7a927b375e08b1584359d3608ce09e6f450ead6396d94a15c2cd238a247f01b2"
+    },
+    {
+      "path": "source/outerRimFinish.ts",
+      "bytes": 3324,
+      "sha256": "2151f874f9cf9f152c4c0bf3e41c1c5b153263713aac1f2570394e544d6c5c2e"
+    }
+  ]
+}

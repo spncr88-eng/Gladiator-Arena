@@ -77,6 +77,7 @@ const DEFENSE_BODY = {
 } as const satisfies Record<string, BodySpec>
 
 const BODY: Record<DieColor, BodySpec> = {
+  white: { base: '#eee7d9', vein: '#c4bda9', highlight: '#fff9ee' },
   // LOCKED red palette — do not retune
   red: {
     base: '#6e1518',

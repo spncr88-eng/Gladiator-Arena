@@ -1,0 +1,8 @@
+{
+  "revision": "outer-rim-bronze-satin-v4",
+  "source": "C:/GameDevelopment/Asset-Studio/publish-preview/tripo-board/outerRimFinish.ts",
+  "sha256": "1418ea13ce4885b48c41c6565d405a93c7cb8e45458b661413d870db25d9f271",
+  "baseRelease": "tray-satin-2026-12-12",
+  "authorization": "Spencer requested: theres a small update to the gladiator board. Add it please",
+  "scope": "Extend only the nameplate-side black satin boundary from z=-3.85 to -3.60."
+}

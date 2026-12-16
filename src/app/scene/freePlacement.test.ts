@@ -1,10 +1,35 @@
 import { describe, expect, it } from 'vitest'
 import { ARENA_CONFIG } from '../../data'
-import { createDeploymentState, createInitialState } from '../../rules'
+import { createChooseTacticState, createDeploymentState, createInitialState, type GameState } from '../../rules'
 import { hexToWorld } from './hexMath'
-import { placeMiniature } from './freePlacement'
+import { canLiftGladiator, placeMiniature } from './freePlacement'
 
 describe('free miniature placement', () => {
+  it('locks a confirmed team while the other team can still deploy', () => {
+    const state = createDeploymentState(undefined, 2, ['A', 'B'])
+    const [locked, waiting] = state.gladiators
+    state.deploymentConfirmed = [locked.team]
+    expect(canLiftGladiator(state, locked.id)).toBe(false)
+    expect(canLiftGladiator(state, waiting.id)).toBe(true)
+    expect(placeMiniature(state, locked.id, { x: 0, z: 0 })).toBe(state)
+    const next = placeMiniature(state, waiting.id, { x: 2, z: 0 }, {
+      [locked.id]: { x: 1, z: 1 },
+      [waiting.id]: { x: 2, z: 0 },
+    })
+    expect(next.gladiators[0]).toBe(locked)
+    expect(next.gladiators[1].tabletopPosition).toEqual({ x: 2, z: 0 })
+  })
+
+  it.each<GameState['phase']>(['chooseTactic', 'initiative', 'chooseOrder', 'activation', 'betweenRound', 'matchOver'])(
+    'keeps lifting disabled during %s after deployment', (phase) => {
+      const state = { ...createChooseTacticState(undefined, 2), phase }
+      for (const gladiator of state.gladiators) {
+        expect(canLiftGladiator(state, gladiator.id)).toBe(false)
+        expect(placeMiniature(state, gladiator.id, { x: 0, z: 0 })).toBe(state)
+      }
+    },
+  )
+
   it('preserves sub-hex drop coordinates when bases have room', () => {
     let state = createInitialState()
     const [a, b] = state.gladiators

@@ -1,3 +1,6 @@
+import { CardVisual } from '../cardRendering/cardRendering'
+import { BoardVitals } from '../digitalVitals/BoardVitals'
+import type { Resources } from '../digitalVitals/resource'
 import { useDiceBox } from '../DiceBoxContext'
 import { boardTrackDice } from '../boardDiceInventory'
 import { characterSheet, STAMINA_YELLOW } from './characterSheet'
@@ -39,18 +42,19 @@ const boardCardCache = new WeakMap<HTMLImageElement, Record<string, HeroCardAsse
 /** Only one board runs the full-catalog fill + inspect URL encoding. */
 let catalogFill: Promise<void> | null = null
 
-function reactionIdsFor(settings: Settings) {
+type CardSelection = Pick<Settings, 'gladiator' | 'offhand' | 'weapon' | 'reactionSet'>
+function reactionIdsFor(settings: CardSelection) {
   return settings.reactionSet === 'advanced'
     ? ['heavy-block', 'brace', 'counterblow', 'dodge-2']
     : ['dodge-1', 'dodge-2', 'block', 'brace']
 }
 
 /** Cards that sit on a populated hero board (not the full library). */
-export function boardCardIds(settings: Settings): string[] {
+export function boardCardIds(settings: CardSelection): string[] {
   return [
     'helmet', 'cuirass', 'greaves', settings.offhand, settings.weapon, settings.gladiator,
     ...reactionIdsFor(settings),
-  ]
+  ].filter(Boolean)
 }
 
 function yieldFrame() {
@@ -61,7 +65,7 @@ function yieldFrame() {
 
 function previewFromCards(
   cards: Record<string, HeroCardAsset>,
-  settings: Settings,
+  settings: CardSelection,
   { encodeUrls = false, includeCatalog = false }: { encodeUrls?: boolean; includeCatalog?: boolean } = {},
 ): CardPreview[] {
   const ids: Record<string, string> = {
@@ -69,7 +73,7 @@ function previewFromCards(
     shield: settings.offhand, weapon: settings.weapon, gladiator: settings.gladiator,
     reaction: settings.reactionSet === 'advanced' ? 'heavy-block' : 'dodge-1',
   }
-  const slotPreviews = Object.entries(ids).map(([id, componentId]) => {
+  const slotPreviews = Object.entries(ids).filter(([, componentId]) => componentId).map(([id, componentId]) => {
     const card = cards[componentId]
     return {
       id, componentId, title: card?.title ?? componentId,
@@ -106,15 +110,14 @@ export function HeroEnvironment() {
 }
 
 export function Card({ slot, asset, onInspect, inspectionId = slot.id, player, cardSlot = slot.id, cardKey }: {
-  slot: Slot; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']; player?:Player; cardSlot?:string; cardKey?:string
+  slot: Slot & { y?: number }; asset: HeroCardAsset; onInspect: (id: CardPreview['id']) => void; inspectionId?: CardPreview['id']; player?:Player; cardSlot?:string; cardKey?:string
 }) {
   const width = slot.width, depth = slot.depth
   const h = Math.min(depth, width / asset.aspect), w = h * asset.aspect
-  return <TabletopPiece preview={{front:asset.map,back:asset.backMap,title:asset.title}} position={[slot.x, HERO.cardFloorY, slot.z]} flippable flipWidth={w} card={player?{key:cardKey??`${player}:${cardSlot}`,component:String(inspectionId).replace("component:",""),player,slot:cardSlot}:undefined} onInspect={() => onInspect(inspectionId)}>
-    {asset.backMap && <mesh position={[0, -0.001, 0]} rotation={[Math.PI / 2, 0, Math.PI]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.backMap} transparent alphaTest={0.1} roughness={0.8} /></mesh>}
-    <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[w, h]} /><meshStandardMaterial map={asset.map} transparent alphaTest={0.1} roughness={0.80} metalness={0} />
-    </mesh>
+  return <TabletopPiece preview={{front:asset.map,back:asset.backMap,title:asset.title}} position={[slot.x, slot.y ?? HERO.cardFloorY, slot.z]} flippable flipWidth={w} card={player?{key:cardKey??`${player}:${cardSlot}`,component:String(inspectionId).replace("component:",""),player,slot:cardSlot}:undefined} onInspect={() => onInspect(inspectionId)}>
+    <group position={[0, .001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <CardVisual width={w} height={h} thickness={.002} front={asset.map} back={asset.backMap} />
+    </group>
   </TabletopPiece>
 }
 
@@ -220,7 +223,7 @@ function loadShellTextures(surface: string) {
  * Loads sheet PNGs without Suspense, then builds only on-board cards.
  * The parent limestone shell stays mounted the whole time — no appear/disappear flash.
  */
-function HeroBoardCards({
+export function HeroBoardCards({
   settings: s,
   back,
   player,
@@ -228,6 +231,7 @@ function HeroBoardCards({
   onInspect,
   onCards,
   layout,
+  reactionPositions,
 }: {
   settings: Settings
   back: THREE.Texture
@@ -236,11 +240,16 @@ function HeroBoardCards({
   onInspect: (id: CardPreview['id']) => void
   onCards: (cards: CardPreview[]) => void
   layout: ReturnType<typeof createHeroLayout>
+  reactionPositions?: (Slot & { y?: number })[]
 }) {
   const [cards, setCards] = useState<Record<string, HeroCardAsset> | null>(null)
+  const { gladiator, offhand, weapon, reactionSet } = s
+  // Publishing previews updates App. Depend only on card choices so that
+  // copied match/settings objects cannot restart this effect indefinitely.
+  const selection = useMemo(() => ({ gladiator, offhand, weapon, reactionSet }), [gladiator, offhand, weapon, reactionSet])
   const neededIds = useMemo(
-    () => new Set(boardCardIds(s)),
-    [s.gladiator, s.offhand, s.weapon, s.reactionSet],
+    () => new Set(boardCardIds(selection)),
+    [selection],
   )
 
   useEffect(() => {
@@ -269,7 +278,7 @@ function HeroBoardCards({
 
       const boardCards = Object.fromEntries([...neededIds].map(id => [id, cache![id]!]).filter(([, c]) => c))
       startTransition(() => { if (!cancelled) setCards(boardCards) })
-      onCards(previewFromCards(boardCards, s, { encodeUrls: false, includeCatalog: false }))
+      onCards(previewFromCards(boardCards, selection, { encodeUrls: false, includeCatalog: false }))
 
       // Phase 2: one shared catalog fill — 1 card / frame so it does not collide
       // with walls stream or board GPU upload.
@@ -291,12 +300,12 @@ function HeroBoardCards({
       }
       await catalogFill
       if (cancelled) return
-      onCards(previewFromCards(cache!, s, { encodeUrls: true, includeCatalog: true }))
+      onCards(previewFromCards(cache!, selection, { encodeUrls: true, includeCatalog: true }))
     }
 
     void run()
     return () => { cancelled = true }
-  }, [back, neededIds, s, onCards])
+  }, [back, neededIds, selection, onCards])
 
   if (!cards) return null
 
@@ -311,7 +320,7 @@ function HeroBoardCards({
       if (!s.populated || loadout || !asset) return null
       return <Card key={slot.id} player={player} slot={slot} asset={asset} inspectionId={'component:' + shownIds[slot.id]} onInspect={onInspect} />
     })}
-    {reactionSlots(layout.reactions).map((slot, i) => {
+    {(reactionPositions ?? reactionSlots(layout.reactions)).map((slot, i) => {
       const asset = cards[reactionIds[i]!]
       if (!s.populated || loadout || !(i < 2 || s.progression === 'full') || !asset) return null
       return <Card key={`reaction-${i}`} player={player} cardSlot={`reaction-${i}`} slot={slot} asset={asset}
@@ -320,7 +329,8 @@ function HeroBoardCards({
   </>
 }
 
-export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples', resourceCubes = true, player, loadout }: {
+export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples', resourceCubes = true, player, loadout, resources }: {
+  resources?: Resources;
   loadout?: {stamina:{max:number;current:number};dice:import('../boardDiceInventory').BoardDie[]};
   player?:Player;
   resourceCubes?: boolean; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; surface?: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'
@@ -333,10 +343,11 @@ export function HeroBoard({ settings: s, onInspect, onCards, surface = 'ripples'
   }, [surface])
   // Stay mounted as an empty group until shell images arrive — no Suspense blanking.
   if (!shell) return <group name="Approved_Ornate_Player_Board" />
-  return <HeroBoardShell settings={s} onInspect={onInspect} onCards={onCards} surface={surface} resourceCubes={resourceCubes} player={player} loadout={loadout} shell={shell} />
+  return <HeroBoardShell settings={s} onInspect={onInspect} onCards={onCards} surface={surface} resourceCubes={resourceCubes} player={player} loadout={loadout} shell={shell} resources={resources} />
 }
 
-function HeroBoardShell({ settings: s, onInspect, onCards, surface, resourceCubes, player, loadout, shell }: {
+function HeroBoardShell({ settings: s, onInspect, onCards, surface, resourceCubes, player, loadout, shell, resources }: {
+  resources?: Resources;
   loadout?: {stamina:{max:number;current:number};dice:import('../boardDiceInventory').BoardDie[]};
   player?:Player;
   resourceCubes: boolean; settings: Settings; onInspect: (id: CardPreview['id']) => void; onCards: (cards: CardPreview[]) => void; surface: 'parchment' | 'sand' | 'dunes' | 'ripples' | 'ridges'
@@ -395,7 +406,8 @@ function HeroBoardShell({ settings: s, onInspect, onCards, surface, resourceCube
     {layout.cards.map(slot => <group key={slot.id}>
       <OrnatePocket source={approved} id={slot.id} theme={s.theme} rect={{ ...slot, width: slot.width + HERO.cardClearance, depth: slot.depth + HERO.cardClearance }} floorY={HERO.cardFloorY - 0.002} />
     </group>)}
-    {layout.tracks.map(track => <group key={track.id}>
+    {resources && <BoardVitals resources={resources}/>}
+    {layout.tracks.filter(track => !resources || track.kind === 'dice').map(track => <group key={track.id}>
       <OrnatePocket source={approved} id={track.id === 'gladiator' ? 'gladiator-dice' : track.id} theme={s.theme} rect={track} wells />
       {player && diceBox && track.kind==='dice' && <mesh name={'Load_'+player+'_'+track.id+'_dice'} position={[track.x,HERO.topY+.022,track.z-.48]} rotation={[-Math.PI/2,0,0]}
         onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();diceBox.load(player,track.id,(loadout?loadout.dice.filter(d=>d.track===track.id).slice(0,10):boardTrackDice(track,s,suppliedDice,player)).map(d=>d.color))}}

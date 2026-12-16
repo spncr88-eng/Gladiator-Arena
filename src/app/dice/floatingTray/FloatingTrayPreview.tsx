@@ -15,6 +15,8 @@ import {
   type GladiatorGlowId,
 } from './playerGlowColors'
 import { PreviewDiceInTray } from './PreviewDice'
+import { requestedTrayVisual, type FloatingTrayVisual } from './tripoTrayVisual'
+import { TrayPreviewCamera, TrayPreviewGuides, type TrayPreviewView } from './TrayPreviewGuides'
 
 type SliderDef = {
   key: keyof FloatingTrayParams
@@ -42,10 +44,13 @@ const SLIDERS: SliderDef[] = [
 
 function PreviewScene({
   params,
-  showDice,
+  showDice, visual, showGuides, view,
 }: {
   params: FloatingTrayParams
   showDice: boolean
+  visual: FloatingTrayVisual
+  showGuides: boolean
+  view: TrayPreviewView
 }) {
   const interior = useMemo(() => floatingTrayInterior(params), [params])
   const floorY = params.floatHeight + interior.floorY
@@ -63,7 +68,9 @@ function PreviewScene({
       <directionalLight position={[-3, 4, -2]} intensity={0.35} />
       <Environment preset="city" environmentIntensity={0.28} />
 
-      <FloatingDiceTray params={params} />
+      <TrayPreviewCamera view={view} />
+      <FloatingDiceTray params={params} visual={visual} />
+      {showGuides && <TrayPreviewGuides params={params} />}
       <group position={[0, 0, 0]}>
         <PreviewDiceInTray
           interior={interior}
@@ -85,10 +92,11 @@ function PreviewScene({
       </mesh>
 
       <OrbitControls
+        key={view}
         makeDefault
         target={[0, params.floatHeight * 0.55, 0]}
         minDistance={2.5}
-        maxDistance={14}
+        maxDistance={30}
         maxPolarAngle={Math.PI * 0.49}
       />
     </>
@@ -96,6 +104,9 @@ function PreviewScene({
 }
 
 function App() {
+  const [visual, setVisual] = useState<FloatingTrayVisual>(() => requestedTrayVisual(window.location.search))
+  const [view, setView] = useState<TrayPreviewView>('perspective')
+  const [showGuides, setShowGuides] = useState(false)
   const [gladiatorColor, setGladiatorColor] = useState<GladiatorGlowId>('B')
   const [showDice, setShowDice] = useState(true)
   const [showBounds, setShowBounds] = useState(true)
@@ -122,7 +133,7 @@ function App() {
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'minmax(260px, 320px) 1fr',
+        gridTemplateColumns: 'minmax(230px, 280px) minmax(0, 1fr)',
         height: '100vh',
         background: '#0a0b0e',
         color: '#d8d0c4',
@@ -141,9 +152,34 @@ function App() {
           Floating dice tray
         </h1>
         <p style={{ margin: '0 0 16px', color: '#8a929c', fontSize: 13, lineHeight: 1.45 }}>
-          Visual study only — not wired into combat. Orbit to inspect.
+          Compare tray models. Drag to orbit and scroll to zoom.
         </p>
 
+        <label style={{ display: 'block', marginBottom: 12 }}>
+          Tray model
+          <select aria-label="Tray model" value={visual} onChange={e => setVisual(e.target.value as FloatingTrayVisual)}
+            style={{ display: 'block', width: '100%', padding: 8, marginTop: 5, background: '#202630', color: '#eee', border: '1px solid #556' }}>
+            <option value="original">Original tray</option>
+            <option value="wooden">Wooden tray</option>
+            <option value="tripo">Tripo — experimental</option>
+          </select>
+        </label>
+        {visual !== 'original' && <p style={{ fontSize: 12, color: '#c7bd9e', lineHeight: 1.45 }}>
+          Uses the original tray’s rolling area.
+          <br /><a href={`/?tray=${visual}`} target="_blank" rel="noreferrer" style={{ color: '#a8c9ff' }}>Try this tray in game</a>
+        </p>}
+        <label style={{ display: 'block', marginBottom: 12 }}>
+          Inspection view
+          <select aria-label="Inspection view" value={view} onChange={e => setView(e.target.value as TrayPreviewView)}
+            style={{ display: 'block', width: '100%', padding: 6, marginTop: 5 }}>
+            <option value="perspective">Perspective</option>
+            <option value="top">Top — footprint</option>
+            <option value="front">Front — level floor</option>
+          </select>
+        </label>
+        <label style={{ display: 'block', fontSize: 13, marginBottom: 14 }}>
+          <input type="checkbox" checked={showGuides} onChange={e => setShowGuides(e.target.checked)} /> Show gameplay bounds
+        </label>
         <div style={{ marginBottom: 14 }}>
           <div style={{ fontSize: 12, color: '#8a929c', marginBottom: 6 }}>
             Gladiator glow
@@ -207,7 +243,7 @@ function App() {
           Show interior bounds readout
         </label>
 
-        {SLIDERS.map((s) => (
+        {SLIDERS.filter(s => visual === 'original' || ['width', 'depth', 'wallHeight', 'glowIntensity', 'underglowIntensity', 'floatHeight', 'rimSize'].includes(s.key)).map((s) => (
           <label
             key={s.key}
             style={{ display: 'block', marginBottom: 10, fontSize: 12 }}
@@ -289,14 +325,14 @@ outerHalfD: ${interior.outerHalfD.toFixed(3)}`}
         )}
       </aside>
 
-      <div style={{ position: 'relative' }}>
+      <div style={{ position: 'relative', minWidth: 0, height: '100vh' }}>
         <Canvas
           shadows
           dpr={[1, 1.75]}
           camera={{ position: [3.6, 3.2, 4.8], fov: 35, near: 0.1, far: 80 }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
         >
-          <PreviewScene params={params} showDice={showDice} />
+          <PreviewScene params={params} showDice={showDice} visual={visual} showGuides={showGuides} view={view} />
         </Canvas>
         <div
           style={{
@@ -308,7 +344,7 @@ outerHalfD: ${interior.outerHalfD.toFixed(3)}`}
             pointerEvents: 'none',
           }}
         >
-          Drag to orbit · Scroll to zoom · Components lane preview
+          Drag to orbit · Scroll to zoom · Experimental comparison
         </div>
       </div>
     </div>

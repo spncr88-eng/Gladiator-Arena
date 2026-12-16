@@ -1,5 +1,10 @@
 # 3D asset sync — local optimize helpers ↔ game tip
 
+## Card artwork workflow (current)
+
+Follow [card-rendering.md](card-rendering.md). Asset Studio exports original high-resolution PNGs and v2 rendering metadata; the game consumes them through the shared card renderer. Review in Master before daily-game promotion. Card faces are unlit digital artwork on separately lit physical bodies, including backs and all future categories. No generated 3D replacement for printed artwork.
+
+
 **Current daily tip:** branch `local/play` on `C:\GameDevelopment\Gladiator-Arena` (http://127.0.0.1:5174). Cursor and Codex are interchangeable agents — see root [`AGENTS.md`](../AGENTS.md). The branch ownership table below is **historical** packaging guidance; do not open parallel visual/gameplay tips for ordinary work.
 
 ## Problem

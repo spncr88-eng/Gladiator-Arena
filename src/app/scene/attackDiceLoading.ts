@@ -27,19 +27,26 @@ const smooth = (value: number) => {
   return t * t * (3 - 2 * t)
 }
 
-/** Only physical offensive dice travel; training markers and defensive rows stay put. */
-export function attackDiceSources(scene: Object3D, team: string, pool?: readonly { color: string; count: number }[], defense = false): Object3D[] {
+/** Borrow matching board dice first. Fixed abilities may supply missing dice by pool slot. */
+export function attackDiceSources(scene: Object3D, team: string, pool?: readonly { color: string; count: number }[],
+  defense = false, abilityDice?: readonly Object3D[]): Object3D[] {
   const sources: Object3D[] = []
   scene.traverse(object => {
     const die = object.userData.attackTrayDie
     if (die?.team === team && (defense ? die.track === 'defense' : ['attack', 'power'].includes(die.track) && ['black', 'white', 'red'].includes(die.color)) && object.visible) sources.push(object)
   })
   if (!pool) return sources
-  const remaining = [...sources]
-  return pool.flatMap(entry => Array.from({ length: entry.count }, () => {
-    const index = remaining.findIndex(source => source.userData.attackTrayDie.color === ({ silver: 'iron', gold: 'steel' } as Record<string,string>)[entry.color] || source.userData.attackTrayDie.color === entry.color)
-    return index >= 0 ? remaining.splice(index, 1) : []
-  }).flat())
+  const colors = pool.flatMap(entry => Array<string>(entry.count).fill(entry.color))
+  return colors.flatMap((color, slot) => {
+    const physical = color === 'silver' ? 'iron' : color === 'gold' ? 'steel' : color
+    const index = sources.findIndex(source => {
+      const id = source.userData.attackTrayDie.color
+      return id === physical || id === color
+    })
+    if (index >= 0) return sources.splice(index, 1)
+    const extra = abilityDice?.[slot]
+    return extra?.userData.attackTrayDie.color === color ? [extra] : []
+  })
 }
 
 /** The normal trip lifts in place, floats across the rim, then lowers into place. */

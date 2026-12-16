@@ -1,0 +1,26 @@
+.tray-preview-tools {
+  position: absolute;
+  z-index: 120;
+  left: 12px;
+  top: 12px;
+  display: grid;
+  gap: 6px;
+  width: min(320px, calc(100% - 24px));
+}
+.tray-test-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tray-test-button {
+  flex: 1 1 auto;
+  font: inherit;
+  color: #f3e6c4;
+  background: #2a2118;
+  border: 1px solid #8a6430;
+  border-radius: 4px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.tray-test-button:hover:not(:disabled) { background: #3c2c1c; border-color: #e2c27a; }
+.tray-test-button:disabled { opacity: .55; cursor: default; }

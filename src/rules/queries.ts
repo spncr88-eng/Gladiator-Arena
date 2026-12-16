@@ -31,13 +31,15 @@ export function canActivate(state: GameState, id: GladiatorId): boolean {
 }
 
 export function canMove(state: GameState, id: GladiatorId): boolean {
+  if (state.pendingAttack || state.attackDeclaration) return false
   if (state.phase !== 'activation') return false
   if (state.activeGladiatorId !== id) return false
-  if (state.hasMoved) return false
+  if (state.hasMoved && !state.playtest.combatPractice) return false
   return true
 }
 
 export function canAttack(state: GameState, id: GladiatorId): boolean {
+  if (state.pendingAttack) return false
   if (state.phase !== 'activation') return false
   if (state.activeGladiatorId !== id) return false
   if (state.hasAttacked) return false

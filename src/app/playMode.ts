@@ -1,8 +1,8 @@
 import type { HexCoord } from '../data'
 import { placeMiniature } from './scene/freePlacement'
 import type { TablePositions } from './scene/tabletopMotion'
-import { appendLog, concludeActivation } from '../rules/turn'
-import { applyIntent, checkWinner, eligibleActivators, hexEquals, type GameState, type Intent, type Rng } from '../rules'
+import { appendLog } from '../rules/turn'
+import { applyIntent, checkWinner, eligibleActivators, type GameState, type Intent, type Rng } from '../rules'
 
 export type PlayMode = 'board' | 'automated' | 'combat'
 
@@ -27,12 +27,13 @@ export function applyPlayIntent(state: GameState, mode: PlayMode, intent: Intent
     if (state.phase === 'deployment') {
       return applyIntent(state, intent, rng)
     }
+    if (state.phase !== 'table' && state.phase !== 'equipment') return { ok: false as const, error: 'Use legal movement during the match.' }
     if (mode !== 'board') return { ok: false as const, error: 'Switch to Board game mode for free placement.' }
     const result = applyIntent({ ...state, phase: 'table' }, intent, rng)
     return result.ok ? { ...result, state: { ...result.state, phase: state.phase } } : result
   }
   const turnAction = ['selectActivatingGladiator', 'move', 'attack', 'endActivation', 'beginNextRound'].includes(intent.type)
-  if (mode === 'board' && turnAction) return { ok: false as const, error: 'Turn automation is paused in Board game mode.' }
+  if (mode === 'board' && turnAction && state.phase !== 'activation' && state.phase !== 'betweenRound') return { ok: false as const, error: 'Start initiation before taking a turn.' }
   return applyIntent(state, intent, rng)
 }
 
@@ -87,25 +88,14 @@ export function chooseActivationOrder(state: GameState, actFirst: boolean, rng: 
   return beginTeamActivation(ordered.state, rng)
 }
 
-/**
- * Board drag. A hex change by the fighter who is acting spends their move,
- * then the turn passes when they cannot attack either.
- */
+/** Free board placement is limited to setup and unlocked deployment. */
 export function commitFreePlacement(
   state: GameState,
   id: string,
   position: { x: number; z: number },
   resolved?: TablePositions,
 ): GameState {
-  const placed = placeMiniature(state, id, position, resolved)
-  if (placed === state) return placed
-  if (state.phase !== 'activation' || state.activeGladiatorId !== id || state.hasMoved) {
-    return placed
-  }
-  const before = state.gladiators.find((g) => g.id === id)
-  const after = placed.gladiators.find((g) => g.id === id)
-  if (!before || !after || hexEquals(before.position, after.position)) return placed
-  return concludeActivation({ ...placed, hasMoved: true })
+  return placeMiniature(state, id, position, resolved)
 }
 
 /** Roll the acting fighter's attack against a chosen defender. Works in either play mode. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createChooseTacticState, createDeploymentState, createInitialState, createMatchRng, legalDeploymentHexes, legalMoves, type GameState, type Intent } from '../rules'
+import { createChooseTacticState, createDeploymentState, createInitialState, createMatchRng, legalDeploymentHexes, type GameState, type Intent } from '../rules'
 import { ARENA_CONFIG } from '../data'
 import { hexToWorld } from './scene/hexMath'
 import { adjustManualResource, applyPlayIntent, attackAimedGladiator, chooseActivationOrder, commitFreePlacement, lockInitiationTactic, moveActiveGladiator, passActivation, resumeAutomation, type PlayMode } from './playMode'
@@ -34,17 +34,11 @@ describe('play style switching', () => {
     expect(automated.gladiators).toBe(s.gladiators)
     expect(automated.playtest).toBe(s.playtest)
   })
-  it('pauses turns, permits manual repositioning, and resumes spent movement intact', () => {
-    let s = activated()
-    const id = s.activeGladiatorId!
-    s = act(s, 'automated', { type: 'move', gladiatorId: id, to: legalMoves(s, id)[0] })
-    expect(applyPlayIntent(s, 'board', { type: 'endActivation' }, rng).ok).toBe(false)
-    s = act(s, 'board', { type: 'place', gladiatorId: id, to: { q: 0, r: -3 } })
-    const resumed = resumeAutomation(s)
-    expect(resumed.activeGladiatorId).toBe(id)
-    expect(resumed.hasMoved).toBe(true)
-    expect(legalMoves(resumed, id)).toEqual([])
-    expect(resumed.gladiators.find(g => g.id === id)!.position).toEqual({ q: 0, r: -3 })
+  it('continues legal turns in board mode and rejects free teleporting during combat', () => {
+    const s = activated(), id = s.activeGladiatorId!
+    expect(applyPlayIntent(s, 'board', { type: 'endActivation' }, rng).ok).toBe(true)
+    expect(applyPlayIntent(s, 'board', { type: 'place', gladiatorId: id, to: { q: 0, r: -3 } }, rng).ok).toBe(false)
+    expect(resumeAutomation(s)).toBe(s)
   })
   it('lets the initiative winner choose first or second, then alternates turns', () => {
     let s = createChooseTacticState()
@@ -132,7 +126,7 @@ describe('play style switching', () => {
     expect(moved.state.hasMoved).toBe(true)
     expect(moveActiveGladiator(moved.state, dest, rng).ok).toBe(false)
   })
-  it('passes the turn when a drag spends the move and nobody is in reach', () => {
+  it('rejects free dragging during combat without spending movement or passing the turn', () => {
     const base = createInitialState(2, ['A', 'B'])
     const s: GameState = {
       ...base,
@@ -148,13 +142,10 @@ describe('play style switching', () => {
     }
     const [x, , z] = hexToWorld({ q: -1, r: 0 }, ARENA_CONFIG.hexSize)
     const away = commitFreePlacement(s, 'gla-a1', { x, z })
-    expect(away.gladiators.find((g) => g.id === 'gla-a1')!.position).toEqual({ q: -1, r: 0 })
-    expect(away.activeGladiatorId).toBe('gla-b1')
-    expect(away.hasMoved).toBe(false)
+    expect(away).toBe(s)
     const [nx, , nz] = hexToWorld({ q: 1, r: -1 }, ARENA_CONFIG.hexSize)
     const beside = commitFreePlacement(s, 'gla-a1', { x: nx, z: nz })
-    expect(beside.activeGladiatorId).toBe('gla-a1')
-    expect(beside.hasMoved).toBe(true)
+    expect(beside).toBe(s)
   })
   it('lets the board attack an aimed defender', () => {
     const base = createInitialState(2, ['A', 'B'])
@@ -177,7 +168,7 @@ describe('play style switching', () => {
         g.id === 'gla-a1' ? { ...g, position: { q: 0, r: 0 } } : { ...g, position: { q: 1, r: 0 } },
       ),
     }
-    expect(applyPlayIntent(s, 'board', { type: 'attack', attackerId: 'gla-a1', defenderId: 'gla-b1' }, rng).ok).toBe(false)
+    expect(applyPlayIntent(s, 'board', { type: 'attack', attackerId: 'gla-a1', defenderId: 'gla-b1' }, rng).ok).toBe(true)
     const struck = attackAimedGladiator(s, 'gla-b1', rng)
     expect(struck.ok).toBe(true)
     if (!struck.ok) return

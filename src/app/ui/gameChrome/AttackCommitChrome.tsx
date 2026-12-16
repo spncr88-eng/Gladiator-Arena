@@ -1,5 +1,6 @@
 import type { DieColor } from '../../../data'
 import './AttackCommitChrome.css'
+import { prepareAttackDiceLoadingSound } from '../../scene/attackDiceLoadingSound'
 
 type PoolDie = { color: DieColor; count: number }
 
@@ -56,7 +57,10 @@ export function AttackCommitChrome({
               {action === 'end' ? 'Send the tray home' : `${countLabel} · Target confirmed`}
             </p>
           </div>
-          <button type="button" className="attack-commit__strike" onClick={onAttack}>
+          <button type="button" className="attack-commit__strike" onClick={() => {
+            if (action === 'attack') void prepareAttackDiceLoadingSound()
+            onAttack()
+          }}>
             <SwordMark />
             {action === 'end' ? 'End attack' : 'Attack'}
           </button>

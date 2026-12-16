@@ -8,6 +8,10 @@ import {
   type TeamId,
 } from '../data'
 import { formatCombatResult, resolveWeaponAttack } from './combat'
+import { commitWeaponAttack, rollWeaponAttack, resolveCommittedAttack, finishWeaponAttack } from './weaponAttacks'
+import { PERFECT_GUARD } from '../data/perfectGuard'
+import { attackResponseUnavailable } from './attackDeclaration'
+import { applyCombatFocus, awardCombatFocus } from './focus'
 import {
   allDeploymentsConfirmed,
   canConfirmDeployment,
@@ -16,8 +20,10 @@ import {
   seatedTeams,
 } from './deployment'
 import { hexEquals, inArena } from './hex'
+import { readyForPhase } from './phaseFlow'
 import {
   formatTacticInitiative,
+  teamsInOrder,
   otherTeam,
   resolveTacticInitiative,
 } from './initiative'
@@ -38,6 +44,9 @@ import {
 import type { DiceTrayEvent, GameState, GladiatorId } from './types'
 
 export type Intent =
+  | { type: 'readyForDeployment' | 'readyForInitiation'; team: TeamId }
+  | { type: 'commitWeaponAttack'; attackerId: GladiatorId; defenderId: GladiatorId; abilityId: string }
+  | { type: 'rollWeaponAttack' | 'resolveCommittedAttack' | 'finishWeaponAttack'; attackId: number }
   | { type: 'select'; id: GladiatorId | null }
   /** Free tabletop placement (TTS-style) onto any empty arena hex. */
   | { type: 'place'; gladiatorId: GladiatorId; to: HexCoord }
@@ -94,7 +103,22 @@ export function applyIntent(
   intent: Intent,
   rng: Rng,
 ): IntentResult {
+  if (state.pendingAttack && ['attack', 'move', 'place', 'endActivation', 'beginNextRound', 'selectActivatingGladiator'].includes(intent.type)) {
+    return { ok: false, error: 'Finish the committed attack first.' }
+  }
   switch (intent.type) {
+    case 'readyForDeployment':
+      return readyForPhase(state, intent.team, 'equipment')
+    case 'readyForInitiation':
+      return readyForPhase(state, intent.team, 'deployed')
+    case 'commitWeaponAttack':
+      return commitWeaponAttack(state, intent.attackerId, intent.defenderId, intent.abilityId)
+    case 'rollWeaponAttack':
+      return rollWeaponAttack(state, intent.attackId, rng)
+    case 'resolveCommittedAttack':
+      return resolveCommittedAttack(state, intent.attackId, rng)
+    case 'finishWeaponAttack':
+      return finishWeaponAttack(state, intent.attackId)
     case 'select': {
       if (intent.id === null) {
         return { ok: true, state: { ...state, selectedId: null } }
@@ -187,12 +211,13 @@ export function applyIntent(
       if (allDeploymentsConfirmed(next)) {
         next = {
           ...next,
-          phase: 'chooseTactic',
+          phase: 'deployed',
+          phaseReady: [],
           selectedId: null,
         }
         next = appendLog(
           next,
-          'Deployment complete — choose your initiation tactic.',
+          'Deployment complete — explore the table, then both players press Ready for initiation.',
         )
       }
       return { ok: true, state: next }
@@ -377,7 +402,7 @@ export function applyIntent(
       if (state.phase !== 'initiative') {
         return { ok: false, error: 'Not in initiative phase' }
       }
-      const revealed = resolveTacticInitiative(state)
+      const revealed = resolveTacticInitiative(state, rng)
       if (!revealed.ok) return revealed
       const { rolls, winner } = revealed
       let next: GameState = {
@@ -412,7 +437,7 @@ export function applyIntent(
       const winner = state.initiativeWinner
       const actingFirst: TeamId = intent.actFirst
         ? winner
-        : otherTeam(winner)
+        : [otherTeam(winner), ...teamsInOrder(winner).slice(1)].find(team => state.gladiators.some(g => !g.defeated && g.team === team)) ?? winner
       let next: GameState = {
         ...state,
         phase: 'activation',
@@ -488,6 +513,8 @@ export function applyIntent(
       if (!isAttackTarget(state, intent.attackerId, intent.defenderId)) {
         return { ok: false, error: 'Illegal attack target' }
       }
+      const responseError = attackResponseUnavailable(state, intent.attackerId, intent.defenderId)
+      if (responseError) return { ok: false, error: responseError }
 
       const result = resolveWeaponAttack(
         attacker,
@@ -496,20 +523,31 @@ export function applyIntent(
         rng,
       )
 
-      const gladiators = state.gladiators.map((g) => {
+      // The legacy instant path has reveal and resolution in the same transaction.
+      const revealed = result.perfectGuard ? applyCombatFocus(state, state.nextDiceEventId, 'reveal', [
+        { gladiatorId: defender.id, reason: 'ability-cost', abilityId: PERFECT_GUARD.id, amount: -PERFECT_GUARD.focusCost },
+      ]) : state
+      const focused = awardCombatFocus(revealed, state.nextDiceEventId, attacker.id, defender.id)
+      result.focusChanges = [
+        ...(result.perfectGuard ? revealed.focusEvent!.changes : []),
+        ...focused.focusEvent!.changes,
+      ]
+      const gladiators = focused.gladiators.map((g) => {
         if (g.id !== defender.id) return g
         return {
           ...g,
           health: result.defenderHealthAfter,
           defeated: result.defeated,
+          ...(result.perfectGuard ? { perfectGuard: false } : {}),
         }
       })
 
       let next: GameState = {
-        ...state,
+        ...focused,
         gladiators,
         hasAttacked: true,
         lastCombat: result,
+        attackDeclaration: null,
         selectedId: intent.attackerId,
       }
 
@@ -539,6 +577,7 @@ export function applyIntent(
       }
       next = pushDiceEvent(next, {
         kind: 'combat',
+        focusChanges: result.focusChanges,
         totalDamage: result.totalDamage,
         criticals: result.criticals,
         precision: result.precision,

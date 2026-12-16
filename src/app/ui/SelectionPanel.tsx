@@ -1,6 +1,7 @@
 import { TEAM_COLORS, WEAPON_DEFS } from '../../data'
 import type { GladiatorState } from '../../rules'
 import { keyFacingDelta } from '../scene/facingTurn'
+import { equippedAttackPool } from '../../rules/weaponAttacks'
 
 type Props = {
   manualFacing?: boolean
@@ -70,7 +71,7 @@ export function SelectionPanel({
       <div className="stat-row">
         <span className="label die-red">Attack dice</span>
         <span className="value">
-          {redDiceCount} red · {blueDiceCount} blue
+          {weapon?.hands ? equippedAttackPool(selected).map(entry => `${entry.count} ${entry.color}`).join(' · ') : `${redDiceCount} red · ${blueDiceCount} blue`}
         </span>
       </div>
       <div className="stat-row">

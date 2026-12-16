@@ -1,17 +1,34 @@
 import type { TeamId } from '../../data'
 import type { HexCoord } from '../../data'
-import { attackTargets, hexDistance, hexEquals, isLegalMove, type GameState } from '../../rules'
+import { hexDistance, hexEquals, isLegalMove, type GameState } from '../../rules'
+import { weaponTargets } from '../../rules/weaponTargeting'
 import { appendLog } from '../../rules/turn'
 import { createMovementSandboxState } from './movementSandbox'
+import { FOCUS_CONFIG } from '../../data/focus'
+import type { TableSheets } from './tableCharacterSheets'
+import { resetAttackResources } from '../weaponAttackAdapter'
+
+const practiceGear = [
+  { weapon: 'war-hammer', offhand: '' },
+  { weapon: 'gladius', offhand: 'shield' },
+] as const
+
+/** Follow the player hotkeys even when the selected teams aren't A and B. */
+export function combatPracticeSheets(saved: TableSheets, game: GameState): TableSheets {
+  const sheets = resetAttackResources(saved, FOCUS_CONFIG.playtestStart)
+  practiceGear.forEach((gear, index) => {
+    const team = game.gladiators[index]?.team
+    if (!team || !(team in sheets)) return
+    const player = team as keyof TableSheets
+    sheets[player] = { ...sheets[player], ...gear, populated: true }
+  })
+  return sheets
+}
 
 export function isCombatPractice(state: GameState): boolean {
   return state.playtest.combatPractice === true
 }
 
-/**
- * Fighters on their gates. Anyone can walk, and an adjacent enemy can be
- * attacked. The attack does not spend a turn or resolve dice.
- */
 export function createCombatPracticeState(
   playtest?: GameState['playtest'],
   playerCount?: number,
@@ -20,12 +37,17 @@ export function createCombatPracticeState(
   const sandbox = createMovementSandboxState(playtest, playerCount, teams)
   return {
     ...sandbox,
+    gladiators: sandbox.gladiators.map((g, index) => {
+      const gear = practiceGear[index]
+      return { ...g, focus: FOCUS_CONFIG.playtestStart,
+        ...(gear && { weaponId: gear.weapon, offhandWeaponId: gear.offhand || null }) }
+    }),
     hasAttacked: false,
     playtest: { ...sandbox.playtest, freeMovement: true, combatPractice: true },
     log: [
       {
         id: 0,
-        text: 'Combat — move a gladiator, then left-click an enemy beside them to attack.',
+        text: 'Combat — move a gladiator, then left-click an enemy in range to attack.',
       },
     ],
     nextLogId: 1,
@@ -34,22 +56,24 @@ export function createCombatPracticeState(
 
 /** Choose who walks next. Attacks stay available. */
 export function selectCombatGladiator(state: GameState, id: string): GameState {
+  if (state.pendingAttack) return state
   if (!isCombatPractice(state)) return state
   const gladiator = state.gladiators.find((g) => g.id === id)
   if (!gladiator || gladiator.defeated) return state
-  if (state.activeGladiatorId === id && state.selectedId === id && !state.hasMoved) return state
+  if (state.activeGladiatorId === id && state.selectedId === id) return state
   return {
     ...state,
     phase: 'activation',
     activeGladiatorId: id,
     selectedId: id,
-    hasMoved: false,
+    hasMoved: state.activeGladiatorId === id && state.hasMoved,
     hasAttacked: false,
   }
 }
 
 /** Step onto a lit hex and leave that gladiator free to move or attack. */
 export function moveInCombat(state: GameState, id: string, to: HexCoord): GameState {
+  if (state.pendingAttack) return state
   if (!isCombatPractice(state) || state.activeGladiatorId !== id) return state
   const gladiator = state.gladiators.find((g) => g.id === id)
   if (!gladiator || gladiator.defeated) return state
@@ -63,7 +87,7 @@ export function moveInCombat(state: GameState, id: string, to: HexCoord): GameSt
       gladiators,
       selectedId: id,
       activeGladiatorId: id,
-      hasMoved: false,
+      hasMoved: true,
       hasAttacked: false,
     },
     `${gladiator.name} moves to (${to.q}, ${to.r}).`,
@@ -81,8 +105,7 @@ export function gladiatorsAreAdjacent(state: GameState): boolean {
   return false
 }
 
-/** Enemies standing on a hex that touches the acting gladiator. */
 export function combatAttackTargets(state: GameState) {
   if (!isCombatPractice(state) || !state.activeGladiatorId) return []
-  return attackTargets(state, state.activeGladiatorId)
+  return weaponTargets(state, state.activeGladiatorId)
 }

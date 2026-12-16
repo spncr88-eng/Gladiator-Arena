@@ -1,0 +1,17 @@
+{
+  "title": "Character tray satin black and bronze outer frame",
+  "status": "approved",
+  "revision": "outer-rim-bronze-satin-v3",
+  "approved_by": "Spencer",
+  "approved_on": "2026-12-12",
+  "approval": "go ahead and approve it and push it in asset studio or whatever the process is to do that",
+  "scope": [
+    "Black outer frame including inner lip and rounded corners",
+    "Bronze nameplate and perimeter trim"
+  ],
+  "roughnessFloor": 0.58,
+  "source": "source/outerRimFinish.ts",
+  "sha256": "2151f874f9cf9f152c4c0bf3e41c1c5b153263713aac1f2570394e544d6c5c2e",
+  "delivery": "Runtime material shader plus preview integration patch; not baked into GLB",
+  "gameIntegration": "none"
+}

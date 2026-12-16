@@ -1,0 +1,24 @@
+{
+  "source": "tripo-board/source/all-sockets.glb",
+  "sourceSHA256": "16c74165f1d9f80a936b38d452565b53976ea1048da5b3aa5ba68a9c6a1edeab",
+  "preview": "board.glb",
+  "previewSHA256": "da92b8d8c31b68f992f057d797e29bed07ca80a595ea4e82a9e096369c668cbf",
+  "bytes": 60227496,
+  "meshes": [
+    {
+      "mesh": 0,
+      "originalTriangles": 4998536,
+      "previewTriangles": 799998,
+      "error": 0.00012553854321595281,
+      "vertices": 430524
+    }
+  ],
+  "imageHashes": [
+    "acce0ccabf7db556777823966eee6681301128fc40af608e9a9b7827a8cebd78",
+    "5ce6adeebcb2b435b69cc2a9a37ae51cd117796059adabf1f63827569a94867e",
+    "a4b827b8c1af9d676665de0ce71e5bb26d3613ae13f03c46b81ab19511eeadd1"
+  ],
+  "materialsUnchanged": true,
+  "nodesUnchanged": true,
+  "sourceRelease": "C:/GameDevelopment/Asset-Studio/releases/dice-tray-2026-12-12"
+}

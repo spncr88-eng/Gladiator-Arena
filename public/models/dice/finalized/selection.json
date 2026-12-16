@@ -1,0 +1,67 @@
+{
+  "title": "Attack and Armor Tray",
+  "totalDice": 12,
+  "models": [
+    {
+      "id": "black",
+      "count": 2,
+      "status": "approved",
+      "approvalRecord": "black-attack-d8/manifest.json",
+      "selectedSource": "black-attack-d8/outputs/gladiator-arena-black-attack-d8.glb",
+      "sourceSHA256": "9b0547d056f9b9b6ee50d98091e9d607b34f2aa89707a698480646e81f0b5320",
+      "preview": "attack-dice/black.glb",
+      "previewSHA256": "97f642749fba76ffc89856c1e34714dfbba4ec0eff008bae9c34c35cad6178f3"
+    },
+    {
+      "id": "red",
+      "count": 2,
+      "status": "approved",
+      "assetRecord": "red-attack-d8/manifest.json",
+      "selectedSource": "red-attack-d8/outputs/gladiator-arena-red-attack-d8-v2.glb",
+      "sourceSHA256": "16e087e7d765522ca311f2e4fa1864c18cb9be97f55303fd350a9d1c784ab2d9",
+      "preview": "red-attack-dice/red-v2.glb",
+      "previewSHA256": "c4d2cd14905e333201d0f574bc723a6b2531c95bf799108b2d085bbd0de4b189",
+      "approvalRecord": "red-attack-d8/manifest.json"
+    },
+    {
+      "id": "wood",
+      "count": 2,
+      "status": "approved",
+      "approvalRecord": "shield-d8/release-v1.1.json",
+      "selectedSource": "shield-d8/outputs/gladiator-arena-shield-d8-black-walnut-v1.1.glb",
+      "sourceSHA256": "dae98c8ec5c630f542c576c82efea6017f99ca424559bca02d13ae7375e5dc69",
+      "preview": "armor-dice/wood.glb",
+      "previewSHA256": "7dd906ae0389637eaddbd0228042f50e1a11a24448ff74c4735e373a051069a3"
+    },
+    {
+      "id": "bronze",
+      "count": 2,
+      "status": "approved",
+      "approvalRecord": "bronze-shield-d8/manifest.json",
+      "selectedSource": "bronze-shield-d8/outputs/gladiator-arena-bronze-shield-d8.glb",
+      "sourceSHA256": "a0339df1b5d1bf394a23e66388025a8b7d2ba03d7cfee779bd728a2448981ea0",
+      "preview": "armor-dice/bronze.glb",
+      "previewSHA256": "37721931fcc75d8d4c62e913c0692b42294e4239991ed64892a5fdfa923193ee"
+    },
+    {
+      "id": "iron",
+      "count": 2,
+      "status": "approved",
+      "approvalRecord": "iron-shield-d8/manifest.json",
+      "selectedSource": "iron-shield-d8/outputs/gladiator-arena-iron-shield-d8.glb",
+      "sourceSHA256": "d83a9a4ec23e6c9a497d01f5cd76052e861549a02f04e39279f774cb065d6053",
+      "preview": "armor-dice/iron.glb",
+      "previewSHA256": "ad969217d03b7d07a4c103d14169cb29ee31bcb37dee0c23fe74ff7cc0ddb5f4"
+    },
+    {
+      "id": "steel",
+      "count": 2,
+      "status": "approved",
+      "approvalRecord": "steel-armor-d8/manifest.json",
+      "selectedSource": "steel-armor-d8/outputs/gladiator-arena-steel-armor-d8-gunmetal.glb",
+      "sourceSHA256": "c568f48d4d64432cd44cb8939df107ec860e6b72441e0a332f85759de9ed4098",
+      "preview": "armor-dice/steel-gunmetal.glb",
+      "previewSHA256": "9a49bb278c2f9dd93ef247e9e7d165a923ea6b8c1ec4818c1098ec13d9f32c51"
+    }
+  ]
+}

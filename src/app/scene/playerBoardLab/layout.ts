@@ -1,6 +1,7 @@
 import { TRAINING_CHOICES, characterSheet } from './characterSheet'
 import type { MatAccent } from '../characterMatMaterial'
 import { createHeroLayout, HERO } from './heroLayout'
+import { FOCUS_CONFIG } from '../../../data/focus'
 
 export type WeaponId = 'gladius' | 'axe' | 'mace' | 'dagger' | 'greatsword' | 'war-hammer' | 'spear' | 'trident'
 export type Progression = 'starting' | 'developed' | 'full'
@@ -19,12 +20,12 @@ export type Settings = {
   elevation: number; azimuth: number; distance: number; targetX: number; targetZ: number
   training: string[]; staminaSpent: number; focusAvailable: number;
   gladiator: string; reactionSet: 'defensive' | 'advanced'; blueDie: 'endurance' | 'concentration' | 'adrenaline' | 'brawling';
-  theme: MatAccent; populated: boolean; weapon: WeaponId; offhand: WeaponId | 'shield'; progression: Progression
+  theme: MatAccent; populated: boolean; weapon: WeaponId; offhand: WeaponId | 'shield' | ''; progression: Progression
 }
 export function defaults(id: LayoutId): Settings {
   return { width: PRESETS[id].width, depth: PRESETS[id].depth, cardWidth: 1.2, cardRatio: 1.5,
     spacing: 0.18, elevation: id === 'hero' ? 58 : 64, azimuth: 0, distance: id === 'imperial' ? 18 : 20,
-    targetX: 0, targetZ: 0, training: [], staminaSpent: 0, focusAvailable: 0, gladiator: 'varro', reactionSet: 'defensive', blueDie: 'endurance', theme: 'red', populated: true, weapon: 'gladius', offhand: 'dagger', progression: 'starting',
+    targetX: 0, targetZ: 0, training: [], staminaSpent: 0, focusAvailable: FOCUS_CONFIG.matchStart, gladiator: 'varro', reactionSet: 'defensive', blueDie: 'endurance', theme: 'red', populated: true, weapon: 'gladius', offhand: 'dagger', progression: 'starting',
     ...(id === 'hero' ? { cardRatio: HERO.equipmentMm.height / HERO.equipmentMm.width } : {}) }
 }
 export const LIMITS = {
@@ -44,7 +45,7 @@ export function sanitizeSettings(id: LayoutId, input: unknown): Settings {
   if (typeof data.populated === 'boolean') settings.populated = data.populated
   const weapons: WeaponId[] = ['gladius', 'axe', 'mace', 'dagger', 'greatsword', 'war-hammer', 'spear', 'trident']
   if (weapons.includes(data.weapon as WeaponId)) settings.weapon = data.weapon as WeaponId
-  if (data.offhand === 'shield' || weapons.includes(data.offhand as WeaponId)) settings.offhand = data.offhand as Settings['offhand']
+  if (data.offhand === '' || data.offhand === 'shield' || weapons.includes(data.offhand as WeaponId)) settings.offhand = data.offhand as Settings['offhand']
   if (['starting', 'developed', 'full'].includes(String(data.progression))) settings.progression = data.progression as Progression
   if (['varro','felix','decimus','titus','cassius','livia','brutus','talon'].includes(String(data.gladiator))) settings.gladiator = String(data.gladiator)
   if (data.reactionSet === 'advanced') settings.reactionSet = 'advanced'
@@ -52,7 +53,7 @@ export function sanitizeSettings(id: LayoutId, input: unknown): Settings {
   const training = data.training
   if (Array.isArray(training)) settings.training = TRAINING_CHOICES.filter(c => training.includes(c.id)).map(c => c.id)
   if (typeof data.staminaSpent === 'number' && Number.isFinite(data.staminaSpent)) settings.staminaSpent = Math.max(0, Math.min(characterSheet(settings).stamina.max, Math.floor(data.staminaSpent)))
-  if (typeof data.focusAvailable === 'number' && Number.isFinite(data.focusAvailable)) settings.focusAvailable = Math.max(0, Math.min(10, Math.floor(data.focusAvailable)))
+  if (typeof data.focusAvailable === 'number' && Number.isFinite(data.focusAvailable)) settings.focusAvailable = Math.max(0, Math.min(FOCUS_CONFIG.maximum, Math.floor(data.focusAvailable)))
   if (id === 'hero') {
     settings.width = PRESETS.hero.width; settings.depth = PRESETS.hero.depth
     settings.cardWidth = 1.2; settings.cardRatio = HERO.equipmentMm.height / HERO.equipmentMm.width; settings.spacing = 0.18

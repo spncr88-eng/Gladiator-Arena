@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { TABLE } from './TableSurface'
 export function formationDelta(points:readonly THREE.Vector3[],dx:number,dz:number,half=12.5){
  return new THREE.Vector3(THREE.MathUtils.clamp(dx,-half-Math.min(...points.map(p=>p.x)),half-Math.max(...points.map(p=>p.x))),0,THREE.MathUtils.clamp(dz,-half-Math.min(...points.map(p=>p.z)),half-Math.max(...points.map(p=>p.z))))
 }
@@ -18,12 +19,18 @@ export function startDieToss(mesh:THREE.Mesh,random= Math.random,mover:THREE.Obj
  const origin=mover.position.clone(),world=mover.getWorldPosition(new THREE.Vector3())
  const angle=random()*Math.PI*2,distance=.35+random()*.5
  const destination=world.clone().add(new THREE.Vector3(Math.cos(angle)*distance,0,Math.sin(angle)*distance))
- destination.x=THREE.MathUtils.clamp(destination.x,-12.3,12.3);destination.z=THREE.MathUtils.clamp(destination.z,-12.3,12.3)
+ destination.x=THREE.MathUtils.clamp(destination.x,-TABLE.width/2+.7,TABLE.width/2-.7);destination.z=THREE.MathUtils.clamp(destination.z,-TABLE.depth/2+.7,TABLE.depth/2-.7)
  const travel=mover.parent!.worldToLocal(destination.clone()).sub(origin)
- const floor=mesh.position.y+bottom(mesh),floors:number[]=[]
+ const floors:number[]=[]
  // Sample the short landing path once, never raycast the scene every animation frame.
- const contact=mesh.getWorldPosition(new THREE.Vector3()),base=surface?.(contact.x,contact.z)??0
- for(let i=0;i<=8;i++)floors.push(floor+(surface?(surface(contact.x+(destination.x-world.x)*i/8,contact.z+(destination.z-world.z)*i/8)-base)/scale:0))
+ const contact=mesh.getWorldPosition(new THREE.Vector3())
+ for(let i=0;i<=8;i++){
+  const x=contact.x+(destination.x-world.x)*i/8,z=contact.z+(destination.z-world.z)*i/8
+  // A socket pose is intentionally recessed. Rolls land on the real surface,
+  // not at that old embedded height. Convert world contact into mesh-parent space.
+  floors.push(surface?mesh.parent!.worldToLocal(new THREE.Vector3(x,surface(x,z)+.008,z)).y:mesh.position.y+bottom(mesh))
+ }
+ const floor=floors[0]
  return {mesh,mover,origin,travel,floors,elapsed:0,start:mesh.quaternion.clone(),target,spin:new THREE.Vector3(2+random()*3,2+random()*3,2+random()*3),floor,height:(.55+random()*.25)/scale,duration:1.1+random()*.25}
 }
 export function advanceDieToss(t:DieToss,delta:number){

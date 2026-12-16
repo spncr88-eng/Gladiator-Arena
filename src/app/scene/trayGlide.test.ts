@@ -45,15 +45,15 @@ describe('floating tray momentum', () => {
     expect(sampleReleaseVelocity(gesture.samples, DEFAULT_TRAY_MOMENTUM, gesture.now)).toEqual({ x: 0, z: 0 })
   })
 
-  it('inherits a fraction of the release speed', () => {
+  it('inherits a fraction of the release speed with a linear throw response', () => {
     const gesture = sweep(10)
-    const velocity = sampleReleaseVelocity(gesture.samples, DEFAULT_TRAY_MOMENTUM, gesture.now)
+    const velocity = sampleReleaseVelocity(gesture.samples, { ...DEFAULT_TRAY_MOMENTUM, throwResponse: 1 }, gesture.now)
     expect(velocity.z).toBeCloseTo(0)
     expect(velocity.x).toBeCloseTo(10 * DEFAULT_TRAY_MOMENTUM.velocityMultiplier)
   })
 
   it('sends a faster release farther and longer than a gentler one', () => {
-    const tuning = DEFAULT_TRAY_MOMENTUM
+    const tuning = { ...DEFAULT_TRAY_MOMENTUM, throwResponse: 1 }
     const gentleVelocity = sampleReleaseVelocity(sweep(3).samples, tuning, sweep(3).now)
     const flickVelocity = sampleReleaseVelocity(sweep(18).samples, tuning, sweep(18).now)
     const gentleDuration = glideDurationForRelease(Math.hypot(gentleVelocity.x, gentleVelocity.z), tuning)
@@ -154,14 +154,14 @@ function line(x0: number, x1: number, t0: number, t1: number, steps = 6): GlideS
 }
 
 describe('experimental tray glide', () => {
-  it('keeps a saved coast on the current glide when the new fields are missing', () => {
-    expect(sanitizeTrayMomentum({ sampleWindow: 0.09, velocityMultiplier: 0.43 })).toMatchObject(CURRENT_GLIDE_FEEL)
+  it('fills missing saved fields with the approved hybrid glide', () => {
+    expect(sanitizeTrayMomentum({ sampleWindow: 0.09, velocityMultiplier: 0.43 })).toMatchObject(EXPERIMENT_GLIDE_FEEL)
     expect(sanitizeTrayMomentum({ sampleWindow: 0.09 }).swipeEnabled).toBe(false)
   })
 
   it('matches the current coast when the experiment controls are at their baseline', () => {
     const gesture = sweep(10)
-    const tuning = DEFAULT_TRAY_MOMENTUM
+    const tuning = { ...DEFAULT_TRAY_MOMENTUM, ...CURRENT_GLIDE_FEEL }
     const velocity = sampleReleaseVelocity(gesture.samples, tuning, gesture.now)
     const duration = glideDurationForRelease(Math.hypot(velocity.x, velocity.z), tuning)
     const legacy = planTrayGlide({ x: 0, z: 0 }, velocity, duration, gesture.now)

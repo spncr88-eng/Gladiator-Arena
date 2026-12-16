@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "revision": "fc58c6a4-322a-46db-8931-aa2daf1bb196",
+  "savedAt": "2026-12-12T06:53:11.274Z",
+  "settings": {
+    "cardDepthsMm": {
+      "equipment": 2.25,
+      "gladiator": 5.5,
+      "reaction": 0
+    },
+    "cardFloorHeightsMm": {
+      "equipment": 0,
+      "gladiator": 10,
+      "reaction": 10
+    },
+    "equipmentSlotSettings": {
+      "helmet": {
+        "floor": 8.75,
+        "left": -2.7,
+        "right": -4.6
+      },
+      "offhand": {
+        "floor": 0,
+        "left": 0,
+        "right": 0
+      },
+      "cuirass": {
+        "floor": 0,
+        "left": -0.5,
+        "right": -1
+      },
+      "mainhand": {
+        "floor": 0,
+        "left": 0,
+        "right": 0
+      },
+      "greaves": {
+        "floor": 0,
+        "left": -2.8,
+        "right": -3.4
+      }
+    },
+    "reactionSlotEdges": {
+      "dodge-1": {
+        "left": -7.9,
+        "right": -6.1
+      },
+      "dodge-2": {
+        "left": -6.6,
+        "right": -5.5
+      },
+      "block": {
+        "left": -7.4,
+        "right": -5.5
+      },
+      "brace": {
+        "left": -5.9,
+        "right": -6.3
+      }
+    },
+    "cardPositionsMm": {
+      "helmet": {
+        "horizontal": 1.4,
+        "vertical": 0
+      },
+      "offhand": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "cuirass": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "mainhand": {
+        "horizontal": -1.8,
+        "vertical": 0
+      },
+      "greaves": {
+        "horizontal": 1.2,
+        "vertical": 0
+      },
+      "gladiator": {
+        "horizontal": 0,
+        "vertical": -0.7
+      },
+      "dodge-1": {
+        "horizontal": 5.1,
+        "vertical": 1.8
+      },
+      "dodge-2": {
+        "horizontal": 4.4,
+        "vertical": 2
+      },
+      "block": {
+        "horizontal": 4.3,
+        "vertical": 1.8
+      },
+      "brace": {
+        "horizontal": 3.4,
+        "vertical": 1.4
+      }
+    },
+    "dieSeatingHeightMm": -1.7,
+    "woodSeatingHeightMm": -2.1
+  }
+}

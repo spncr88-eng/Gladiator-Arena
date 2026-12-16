@@ -1,7 +1,36 @@
 import { expect, it } from 'vitest'
 import { createInitialState } from '../../rules/state'
-import { clearLinkedTrayPlace, linkedTrayPlaceClear, openingLinkedTrayPlace } from './linkedTrayPlacement'
+import { besideFightersTrayPlace, clearLinkedTrayPlace, linkedTrayPlaceClear, openingLinkedTrayPlace } from './linkedTrayPlacement'
+import { WALL_INNER_RADIUS } from './arenaSandRing'
 import { linkedTrayPairKey } from '../../rules/combatTrayGlide'
+
+it('aligns the pair with the attack line, one hex from the near rim, even when the attacker swaps', () => {
+  const game = createInitialState(2), [a, b] = game.gladiators
+  a.tabletopPosition = { x: .6, z: .8 }
+  b.tabletopPosition = { x: -.6, z: -.8 }
+  for (const side of [1, -1]) {
+    const place = besideFightersTrayPlace(game, side === 1 ? a.id : b.id, side === 1 ? b.id : a.id)!
+    const yaw = place.yaw - side * Math.PI / 2
+    expect(Math.sin(yaw)).toBeCloseTo(side * .6)
+    expect(Math.cos(yaw)).toBeCloseTo(side * .8)
+    expect(place.x).toBeCloseTo(-side * .8 * (1.76 + Math.sqrt(3)))
+    expect(place.z).toBeCloseTo(side * .6 * (1.76 + Math.sqrt(3)))
+    expect(place.lowered).toBe(true)
+  }
+})
+
+it('switches sides for a third miniature and shifts inward if both ideal spots hit the wall', () => {
+  const game = createInitialState(3), [a, b, c] = game.gladiators
+  a.tabletopPosition = { x: 0, z: 1 }
+  b.tabletopPosition = { x: 0, z: -1 }
+  c.tabletopPosition = { x: -3.5, z: 0 }
+  expect(besideFightersTrayPlace(game, a.id, b.id)!.x).toBeCloseTo(1.76 + Math.sqrt(3))
+  a.tabletopPosition.z = 6.5
+  b.tabletopPosition.z = 4.75
+  const place = besideFightersTrayPlace(game, a.id, b.id)!
+  expect(Math.hypot(Math.abs(place.x) + 1.76, Math.abs(place.z) + 2.56)).toBeLessThan(WALL_INNER_RADIUS)
+  expect(linkedTrayPlaceClear(place, -Math.PI / 2, game.gladiators.map(g => ({ ...g.tabletopPosition!, radius: .5 })))).toBe(true)
+})
 
 it('checks both trays, the seam and rounded clearance at the corners, including rotation', () => {
   const pose = { x: 0, z: 0, yaw: 0 }

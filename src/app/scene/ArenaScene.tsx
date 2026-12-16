@@ -1,15 +1,21 @@
+import { ConnectedCombatTrays } from './ConnectedCombatTrays'
+import type { TraySlam } from './traySlam'
+import type { CombatCommand } from '../../rules/combatExchange'
+import { weaponTargets as attackTargets } from '../../rules/weaponTargeting'
 import { DiceBoxProvider } from './DiceBoxContext'
+import { ScenePerformanceProbe } from './ScenePerformanceProbe'
+import { TableLighting } from './lighting/TableLighting'
 import { PlayerTableTrays } from './PlayerTableTrays.tsx'
 import type { Player } from './tabletopEquipment'
 import { TabletopPieces } from './TabletopPieces'
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { CombatEquipmentObserver } from './CombatEquipmentObserver'
+import type { CardPlacement } from './tabletopEquipment'
+import { Suspense, useCallback, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { ARENA_CONFIG, type HexCoord, type TeamId } from '../../data'
 import {
-  attackTargets,
-  attackTargetsAt,
   canMove,
   deploymentHexes,
   deploymentHighlightColor,
@@ -17,7 +23,6 @@ import {
   hexKey,
   hexEquals,
   legalMoves,
-  movePreviewPath,
   tacticSelections,
   type GameState,
 } from '../../rules'
@@ -26,10 +31,16 @@ import type { DeploymentZoneSpec } from './HexBoard'
 import { HexBoard } from './HexBoard'
 import { AttackTargetMarks, type TargetMarkColor } from './AttackTargetMarks'
 import { MovePathOverlay } from './MovePathOverlay'
+import { MovementPassageOverlay } from './MovementPassageOverlay'
+import { MOVEMENT_ANIMATION } from './movementAnimationTuning'
 import { ArenaPerimeter } from './ArenaPerimeter'
 import { ArenaTerrain } from './ArenaTerrain'
 import { TabletopMotion, type TablePositions } from './tabletopMotion'
 import { GladiatorMesh } from './GladiatorMesh'
+import type { HammerImpact } from './hammerImpact'
+import { canLiftGladiator } from './freePlacement'
+import { useGladiatorSlides } from './useGladiatorSlides'
+import { useMovementPreview } from './useMovementPreview'
 import { FrontLineup } from './FrontLineupView'
 import { TacticEmblem } from './TacticEmblem'
 import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius, type MiniatureId } from './gladiatorModels'
@@ -47,6 +58,7 @@ import { TacticsTableCards } from './TacticsTableCards'
 import { teamForPlayer } from './tacticPlacement'
 import { DeferredMount } from './DeferredMount'
 import { AttackFloatingTray } from './AttackFloatingTray'
+import type { AttackTrayRollState } from './attackTrayRoll'
 import {
   TableDiceStation,
   type DiceStationState,
@@ -54,8 +66,18 @@ import {
 
 
 import type { TableSheets } from './tableCharacterSheets'
+import type { DraftInventory } from '../openingDraft/draftHandoff'
 
 type Props = {
+  inventory?: DraftInventory
+  hammerImpact?: HammerImpact
+  trayPreviewState?: GameState | null
+  previewSlam?: TraySlam | null
+  onTrayPreviewCommand?: (command: CombatCommand) => void
+  onCombatCommand?: (command: CombatCommand) => void
+  combatActor?: string | null
+  onEquipmentChange?: (cards: readonly CardPlacement[]) => void
+  boardResourceState?: GameState
   sheets?: TableSheets
   localPlayer?:Player
   onFineRotate: (angle: number) => void
@@ -70,10 +92,10 @@ type Props = {
   onHoverGladiator?: (id: string | null) => void
   onClearSelection: () => void
   onPlace: (id: string, hex: HexCoord) => void
-  /** Click the white path: step onto its bright destination hex. */
-  onPathMove?: (hex: HexCoord) => void
+  /** Click the white path: step onto its bright destination, from the hex before it. */
+  onPathMove?: (hex: HexCoord, enteredFrom: HexCoord) => void
   /** Left-click an enemy beside the aimed hex: step there and aim the attack. */
-  onApproachAttack?: (hex: HexCoord, defenderId: string) => void
+  onApproachAttack?: (hex: HexCoord, defenderId: string, enteredFrom: HexCoord) => void
   onFreePlace: (id: string, position: { x: number; z: number }, resolved?: TablePositions) => void
   /** Playtest yaw offsets (radians) keyed by gladiator id. */
   yawOffsets: Record<string, number>
@@ -96,6 +118,7 @@ type Props = {
   /** End attack is carrying the tray back to its board. */
   attackTrayReturning?: boolean
   onAttackTrayReturned?: () => void
+  onAttackTrayRollState?: (state: AttackTrayRollState | null) => void
   /** Tray rotation setup keeps the tray on the table so its stops can be posed. */
   trayRotationSetup?: boolean
   /** Light every gladiator's hex in their color, whatever the turn is. */
@@ -105,6 +128,12 @@ type Props = {
 }
 
 export function ArenaScene({
+  inventory,
+  hammerImpact,
+  trayPreviewState, previewSlam, onTrayPreviewCommand,
+  onCombatCommand, combatActor,
+  onEquipmentChange,
+  boardResourceState,
   state,
   onFineRotate,
   onCancel,
@@ -132,12 +161,14 @@ export function ArenaScene({
   attackTrayAttackerId = null,
   attackTrayReturning = false,
   onAttackTrayReturned,
+  onAttackTrayRollState,
   trayRotationSetup = false,
   showAllColors = false,
   frontLineup = null,
 }: Props) {
   // Deployment is physical placement. Automated combat must not freeze those pieces.
   const tabletopControl = !automated || state.phase === 'deployment'
+  const { slides, rememberPath, isTraveling, traveling } = useGladiatorSlides(state)
   const motion = useMemo(() => new TabletopMotion(Object.fromEntries(state.gladiators.map(g => {
     const [x, , z] = hexToWorld(g.position, ARENA_CONFIG.hexSize)
     return [g.id, tabletopControl ? g.tabletopPosition ?? { x, z } : { x, z }]
@@ -292,6 +323,8 @@ export function ArenaScene({
       aimed: aimed ? [aimed.position] : [],
     }
   }, [state, aimedDefenderId])
+  const combatTrayState = state.pendingAttack ? state : trayPreviewState ?? state
+  const previewingTrays = !!trayPreviewState && !state.pendingAttack
   const attackTray = (() => {
     const trayId = attackTrayAttackerId
       ?? (trayRotationSetup
@@ -315,30 +348,25 @@ export function ArenaScene({
 
   const hideMovementHexes = isCombatPractice(state) && gladiatorsAreAdjacent(state)
   const moverId =
+    !traveling &&
     !hideMovementHexes &&
     state.phase === 'activation' &&
     state.activeGladiatorId &&
-    state.selectedId === state.activeGladiatorId &&
+    (state.selectedId === state.activeGladiatorId || !state.playtest.freeMovement) &&
+    (state.playtest.combatPractice || state.playtest.freeMovement || state.actingTeam === localPlayer) &&
     canMove(state, state.activeGladiatorId)
       ? state.activeGladiatorId
       : null
-  const moverHex = hexKey(
-    state.gladiators.find((g) => g.id === moverId)?.position ?? { q: 0, r: 0 },
-  )
-  const [moveTrail, setMoveTrail] = useState<HexCoord[]>([])
-  useEffect(() => {
-    setMoveTrail([])
-  }, [moverId, moverHex])
+  const { moveTrail, hoverHex, pathForClick, isTracing } = useMovementPreview(state, moverId)
   const onHexHover = useCallback(
     (hex: HexCoord) => {
       if (!moverId) return
       const mover = state.gladiators.find((g) => g.id === moverId)
       const hovered = state.gladiators.find((g) => g.id === hoveredGladiatorId)
       if (mover && hovered && !hovered.defeated && hovered.team !== mover.team) return
-      const path = movePreviewPath(state, moverId, hex)
-      if (path) setMoveTrail(path)
+      hoverHex(hex)
     },
-    [hoveredGladiatorId, moverId, state],
+    [hoveredGladiatorId, moverId, state, hoverHex],
   )
   const previewTargets = useMemo(() => {
     if (!moverId || moveTrail.length < 2) return []
@@ -346,7 +374,7 @@ export function ArenaScene({
     const mover = state.gladiators.find((g) => g.id === moverId)
     if (!mover || hexEquals(mover.position, destination)) return []
     const standing = new Set(attackTargets(state, moverId).map((g) => g.id))
-    return attackTargetsAt(state, moverId, destination).filter((g) => !standing.has(g.id))
+    return attackTargets(state, moverId, destination).filter((g) => !standing.has(g.id))
   }, [moverId, moveTrail, state])
   const shownZones = useMemo(() => {
     if (previewTargets.length === 0) return deploymentZones
@@ -371,12 +399,14 @@ export function ArenaScene({
   const hoveredPreview = previewTargets.find((g) => g.id === hoveredGladiatorId) ?? null
   const selectGladiator = useCallback((id: string) => {
     const destination = moveTrail[moveTrail.length - 1]
-    if (destination && onApproachAttack && previewTargets.some((g) => g.id === id)) {
-      onApproachAttack(destination, id)
+    const enteredFrom = moveTrail[moveTrail.length - 2]
+    if (destination && enteredFrom && onApproachAttack && previewTargets.some((g) => g.id === id)) {
+      if (!moverId || !rememberPath(moverId, moveTrail)) return
+      onApproachAttack(destination, id, enteredFrom)
       return
     }
     onSelect(id)
-  }, [moveTrail, onApproachAttack, onSelect, previewTargets])
+  }, [moveTrail, moverId, onApproachAttack, onSelect, previewTargets, rememberPath])
 
   const closeCam =
     typeof window !== 'undefined' &&
@@ -418,36 +448,13 @@ export function ArenaScene({
         powerPreference: 'high-performance',
       }}
     >
+      {new URLSearchParams(window.location.search).get('perf') === '1' && <ScenePerformanceProbe/>}
       <color attach="background" args={['#2a241c']} />
       {/* Warm sun + neutral fill — maps stay white-tint */}
-      <ambientLight intensity={stoneUnlit ? 0 : 0.8} color="#f4f0e8" />
-      <directionalLight
-        castShadow={!stoneUnlit}
-        position={[10, 18, 7]}
-        intensity={stoneUnlit ? 0 : 1.7}
-        color="#ffd9a3"
-        // 2048 keeps playtest shadow quality; 3072 × wall casters crushed frame time.
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.00015}
-        shadow-normalBias={0.025}
-      >
-        <orthographicCamera
-          attach="shadow-camera"
-          args={[-18, 18, 18, -18, 0.5, 50]}
-        />
-      </directionalLight>
-      <hemisphereLight
-        args={['#edf1f7', '#7a6a56', stoneUnlit ? 0 : 0.5]}
-      />
-      {!stoneUnlit && (
-        <directionalLight
-          position={[-7, 9, -5]}
-          intensity={0.35}
-          color="#e4eaf2"
-        />
-      )}
+      <TableLighting stoneUnlit={stoneUnlit}/>
 
-      <DiceBoxProvider enabled={!automated}><TabletopPieces enabled={!automated} localPlayer={localPlayer}>
+      <DiceBoxProvider enabled={!automated}><TabletopPieces enabled={!automated && !state.pendingAttack && !previewingTrays} localPlayer={localPlayer}>
+      <CombatEquipmentObserver onChange={onEquipmentChange}/>
       <TableSurface />
       {/*
         Critical path starts immediately: hex floor + miniatures (per-model Suspense
@@ -457,7 +464,7 @@ export function ArenaScene({
       <Suspense fallback={null}>
         <HexBoard
           legalHexes={
-            state.phase === 'deployment' || state.playtest.freeMovement
+            traveling || state.phase === 'deployment' || state.playtest.freeMovement
               ? []
               : automated && state.activeGladiatorId
                 ? legalMoves(state, state.activeGladiatorId)
@@ -477,8 +484,16 @@ export function ArenaScene({
               if (id) onPlace(id, hex)
               return
             }
-            if ((state.playtest.freeMovement || automated) && state.activeGladiatorId) {
-              onPlace(state.activeGladiatorId, hex)
+            if (state.phase === 'activation' && state.activeGladiatorId && moverId) {
+              if (isTraveling(state.activeGladiatorId)) return
+              const path = pathForClick(state.activeGladiatorId, hex)
+              if (isTracing() && (!path || path.length < 2)) return
+              if (path && path.length > 1 && !rememberPath(state.activeGladiatorId, path)) return
+              if (onPathMove && path && path.length > 1 && hexEquals(path[path.length - 1]!, hex)) {
+                onPathMove(hex, path[path.length - 2]!)
+              } else {
+                onPlace(state.activeGladiatorId, hex)
+              }
             }
           }}
           unlit={stoneUnlit}
@@ -493,14 +508,22 @@ export function ArenaScene({
           <AttackTargetMarks hexes={[hoveredPreview.position]} color={targetMarkColor} />
         )}
         <MovePathOverlay
-          hexes={hideMovementHexes ? [] : moveTrail.slice(1)}
+          hexes={hideMovementHexes || traveling ? [] : moveTrail.slice(1)}
+          strength={MOVEMENT_ANIMATION.previewStrength}
           onHover={moverId ? onHexHover : undefined}
           onClick={
-            onPathMove && moveTrail.length > 1
-              ? () => onPathMove(moveTrail[moveTrail.length - 1]!)
+            !traveling && onPathMove && moveTrail.length > 1
+              ? () => {
+                if (!moverId || !rememberPath(moverId, moveTrail)) return
+                onPathMove(moveTrail[moveTrail.length - 1]!, moveTrail[moveTrail.length - 2]!)
+              }
               : undefined
           }
         />
+        {Object.entries(slides).map(([id, slide]) => (
+          <MovementPassageOverlay key={`${id}:${slide.token}`} slide={slide}
+            previewHexes={moverId ? moveTrail : []} />
+        ))}
       </Suspense>
       <Suspense fallback={null}><ArenaTerrain unlit={stoneUnlit} /></Suspense>
       {frontLineup && (
@@ -512,6 +535,8 @@ export function ArenaScene({
         <GladiatorMesh
           key={g.id}
           gladiator={g}
+          hammerImpact={hammerImpact}
+          slide={slides[g.id]}
           emblem={
             tacticEmblem && !g.defeated ? (
               <TacticEmblem emblem={tacticEmblem} team={g.team} />
@@ -521,11 +546,12 @@ export function ArenaScene({
           selected={state.selectedId === g.id}
           onSelect={selectGladiator}
           onHover={onHoverGladiator}
-          motion={tabletopControl ? motion : undefined}
+          motion={tabletopControl && canLiftGladiator(state, g.id) ? motion : undefined}
           onPlace={onFreePlace}
           worldPosition={tabletopControl ? g.tabletopPosition : undefined}
           allowDrag={
             tabletopControl &&
+            canLiftGladiator(state, g.id) &&
             !state.playtest.freeMovement &&
             !attackableIds.has(g.id) &&
             !previewTargets.some((target) => target.id === g.id) &&
@@ -533,10 +559,6 @@ export function ArenaScene({
               state.phase === 'activation' &&
               g.id === state.activeGladiatorId &&
               state.hasMoved
-            ) &&
-            !(
-              state.phase === 'deployment' &&
-              state.deploymentConfirmed.includes(g.team)
             )
           }
           faceWorld={automated ? faceById.get(g.id) ?? null : null}
@@ -547,7 +569,7 @@ export function ArenaScene({
       })}
       {/* No Suspense here — CharacterMats isolates per-board shell Suspense so one
           mat cannot blank the others, and card sheets never remount limestone boards. */}
-      <CharacterMats sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard}/>
+      <CharacterMats inventory={inventory} sheets={sheets} miniatures={miniatures} onCards={onBoardCards} onInspect={onInspectCard} resourceState={boardResourceState ?? state}/>
       <Suspense fallback={null}><CombatTurnCards/></Suspense>
       {(!automated || state.phase === 'chooseTactic') && !state.playtest.freeMovement && (
         <Suspense fallback={null}>
@@ -558,18 +580,24 @@ export function ArenaScene({
           />
         </Suspense>
       )}
-      {attackTray && (
+      {attackTray && !combatTrayState.pendingAttack?.exchange && (
         <AttackFloatingTray
+          pool={state.pendingAttack?.pool}
           key={attackTray.id}
           fromAttack={attackTrayAttackerId != null}
           returning={attackTrayReturning}
           onReturned={onAttackTrayReturned}
+          onRollState={onAttackTrayRollState}
           team={attackTray.team}
           gladiatorX={attackTray.x}
           gladiatorZ={attackTray.z}
         />
       )}
-      <PlayerTableTrays awayTeam={attackTrayAttackerId != null ? attackTray?.team ?? null : null} />
+      {combatTrayState.pendingAttack?.exchange && onCombatCommand && <ConnectedCombatTrays state={combatTrayState}
+        slam={previewingTrays ? previewSlam : null}
+        canControl={previewingTrays || !combatActor || state.gladiators.find(g => g.id === (state.pendingAttack!.exchange!.stage === 'attack' ? state.pendingAttack!.attackerId : state.pendingAttack!.defenderId))?.team === combatActor}
+        onCommand={previewingTrays ? onTrayPreviewCommand! : onCombatCommand}/>}
+      <PlayerTableTrays awayTeams={combatTrayState.pendingAttack?.exchange ? combatTrayState.gladiators.filter(g => [combatTrayState.pendingAttack!.attackerId, combatTrayState.pendingAttack!.defenderId].includes(g.id)).map(g => g.team) : []} awayTeam={attackTrayAttackerId != null ? attackTray?.team ?? null : null} />
       <Suspense fallback={null}>{automated && diceStation && <TableDiceStation station={diceStation} />}</Suspense>
       <DiceSizeReference/>
       {/*

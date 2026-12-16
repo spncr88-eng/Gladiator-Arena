@@ -10,6 +10,7 @@ import {
 import { CHARACTER_MAT, CHARACTER_MAT_PLACEMENTS } from './characterMatLayout'
 import type { Player } from './tabletopEquipment'
 import { TACTICS } from './playerBoardLab/tacticsCards'
+import { TABLE } from './TableSurface'
 
 describe('initiative hands', () => {
   it('only collects the current player cards and prevents duplicates', () => {
@@ -36,10 +37,10 @@ describe('initiative hands', () => {
           for (const dz of [-0.6, 0.6]) {
             expect(
               Math.abs(p.x + Math.cos(p.yaw) * (x + dx) + Math.sin(p.yaw) * (z + dz)),
-            ).toBeLessThan(13)
+            ).toBeLessThan(TABLE.width / 2)
             expect(
               Math.abs(p.z - Math.sin(p.yaw) * (x + dx) + Math.cos(p.yaw) * (z + dz)),
-            ).toBeLessThan(13)
+            ).toBeLessThan(TABLE.depth / 2)
           }
       }
   })
@@ -54,8 +55,8 @@ describe('initiative hands', () => {
       expect(Math.abs(z - bounds.z)).toBeLessThan(0.2)
       for (const [player, p] of Object.entries(CHARACTER_MAT_PLACEMENTS)) {
         void player
-        expect(Math.abs(p.x + Math.cos(p.yaw) * x + Math.sin(p.yaw) * z)).toBeLessThan(13)
-        expect(Math.abs(p.z - Math.sin(p.yaw) * x + Math.cos(p.yaw) * z)).toBeLessThan(13)
+        expect(Math.abs(p.x + Math.cos(p.yaw) * x + Math.sin(p.yaw) * z)).toBeLessThan(TABLE.width / 2)
+        expect(Math.abs(p.z - Math.sin(p.yaw) * x + Math.cos(p.yaw) * z)).toBeLessThan(TABLE.depth / 2)
       }
     }
   })

@@ -22,7 +22,7 @@ export function returnTactics(hands: TacticsHands, player: Player): TacticsHands
 
 /** Fan layout (legacy / tests) — cards sit just right of the board. */
 export function tacticsCardPosition(index: number, player?: Player): [number, number] {
-  return [(player === 'A' ? 8.5 : 3.25) + (index % 3) * 0.95, -1.25 + Math.floor(index / 3) * 1.25]
+  return [(player === 'A' ? 8.5 : CHARACTER_MAT.width / 2 + .604) + (index % 3) * 0.95, -1.25 + Math.floor(index / 3) * 1.25]
 }
 
 /** Face-down initiation stack, local to each character mat (right of board). */

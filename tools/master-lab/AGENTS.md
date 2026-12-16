@@ -1,5 +1,7 @@
 # Master Design Lab — shared project destination
 
+All card categories and both faces follow the permanent [digital card rendering standard](../../docs/card-rendering.md). Use the shared card renderer and original artwork; keep the physical body separately lit. Review the universal renderer at :5200 before promoting to the separate daily game at :5174. Asset Studio owns authoring and v2 exports. This current workflow supersedes older role/port guidance.
+
 Spencer designated one Master Design Lab on December 5, 2026. This is the destination for approved visual assets across ALL chats and agents (Cursor and Codex) working on the lab.
 
 **Daily play tip is separate:** `local/play` at http://127.0.0.1:5174 — see root [`AGENTS.md`](../../AGENTS.md). Do not treat Master Design Lab as the everyday game unless Spencer is reviewing here.

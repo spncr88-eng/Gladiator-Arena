@@ -1,0 +1,34 @@
+.hammer-impact-panel {
+  position: absolute;
+  left: 12px;
+  bottom: 60px;
+  z-index: 121;
+  max-height: calc(100% - 120px);
+  overflow: auto;
+  padding: 10px 12px;
+  background: #241b13f5;
+  border: 1px solid #8a6430;
+  border-radius: 6px;
+  color: #f3e6c4;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.hammer-impact-panel summary { cursor: pointer; color: #efc777; font-weight: 700; }
+.hammer-impact-panel label {
+  display: grid;
+  grid-template-columns: 76px 106px 54px;
+  align-items: center;
+  margin-top: 6px;
+}
+.hammer-impact-panel input { width: 100%; margin: 0; accent-color: #efc777; }
+.hammer-impact-panel span { text-align: right; }
+.hammer-impact-panel button {
+  margin: 10px 8px 0 0;
+  border: 1px solid #8a6430;
+  border-radius: 4px;
+  color: inherit;
+  background: #3c2c1c;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.hammer-impact-panel button:disabled { opacity: .55; cursor: default; }

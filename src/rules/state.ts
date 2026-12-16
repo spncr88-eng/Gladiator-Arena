@@ -7,6 +7,7 @@ import {
   type TeamId,
 } from '../data'
 import { legalDeploymentHexes } from './deployment'
+import { FOCUS_CONFIG } from '../data/focus'
 import { applyIntent } from './intents'
 import { createRng, type Rng } from './rng'
 import type { GameState, GladiatorId, GladiatorState } from './types'
@@ -58,6 +59,8 @@ export function createInitialState(
       health: HEALTH_DEFAULTS.start,
       healthMax: HEALTH_DEFAULTS.max,
       weaponId: def.weaponId,
+      focus: FOCUS_CONFIG.matchStart,
+      focusMax: FOCUS_CONFIG.maximum,
       tacticId: null,
       tacticRevealed: false,
       defeated: false,

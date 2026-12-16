@@ -51,6 +51,7 @@ export function connectEquipment(table:EquipmentTable){
       const key='equipment:'+card.key,local=JSON.stringify(card),previous=known.get(key),remote=readShared<CardPlacement>(key)
       if(pending.has(key))continue
       if(previous===undefined&&remote){table.restore(remote);known.set(key,JSON.stringify(remote))}
+      else if(previous===undefined&&!remote){pending.add(key);void writeShared(key,current=>current,card)?.finally(()=>pending.delete(key));known.set(key,local)}
       else if(previous!==undefined&&local!==previous){pending.add(key);void writeShared(key,card,card)?.finally(()=>pending.delete(key));known.set(key,local)}
       else if(remote&&JSON.stringify(remote)!==local){table.restore(remote);known.set(key,JSON.stringify(remote))}
       else known.set(key,local)

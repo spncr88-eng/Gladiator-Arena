@@ -108,7 +108,7 @@ describe('deployment phase intents', () => {
       }
       state = must(applyIntent(state, { type: 'confirmDeployment', team: fighter.team }, rng))
     }
-    expect(state.phase).toBe('chooseTactic')
+    expect(state.phase).toBe('deployed')
     expect(state.deploymentConfirmed).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'])
     expect(deploymentHighlights(state)).toEqual([])
   })

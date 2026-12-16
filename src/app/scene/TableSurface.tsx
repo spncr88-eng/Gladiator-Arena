@@ -4,19 +4,20 @@
  * The top is one flat plane with a matte face, so the edge does not sheen into a bow.
  */
 
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { getTableFinishId, subscribeTableFinish } from './tableFinishChoice'
 import { loadTableMaps } from './tableFinishMaps'
 import { tableFinishById } from './tableFinishes'
 import { createTableSlabGeometry, createWoodBoxGeometry } from './tableSlab'
+import { TABLE_WIDTH, TABLE_DEPTH } from '../../data/tabletopDimensions'
 
 export const TABLE = {
   /** World Y of the tabletop upper face. Arena floor sits just above this. */
   topY: -0.02,
-  width: 26,
-  depth: 26,
+  // Room for the 130% player boards without moving their inner edges into the arena.
+  width: TABLE_WIDTH,
+  depth: TABLE_DEPTH,
   thickness: 0.55,
   color: '#6b4e32',
   edgeColor: '#4a3422',
@@ -26,8 +27,7 @@ const LEG_INSET = 0.42
 
 export function TableSurface() {
   const { gl } = useThree()
-  const finishId = useSyncExternalStore(subscribeTableFinish, getTableFinishId)
-  const finish = tableFinishById(finishId)
+  const finish = tableFinishById('espresso')
   const slab = useMemo(() => createTableSlabGeometry(TABLE), [])
   const fitted = useMemo(() => {
     slab.computeBoundingBox()

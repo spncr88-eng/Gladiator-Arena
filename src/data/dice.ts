@@ -3,7 +3,7 @@
  * Geometry / materials / animation live under app/dice; this module is pure data.
  */
 
-export type OffensiveDieColor = 'red' | 'black' | 'blue' | 'green'
+export type OffensiveDieColor = 'red' | 'black' | 'white' | 'blue' | 'green'
 /** Tray still uses silver/gold ids for Iron/Steel rolls; wood is first-class. */
 export type ArmorDieColor = 'wood' | 'bronze' | 'silver' | 'gold'
 export type DieColor = OffensiveDieColor | ArmorDieColor
@@ -207,12 +207,12 @@ function defenseTable(
 
 /**
  * Rulebook page 12 — Defense Dice. Eight faces: blank / shield / double shield.
- * Wood 4/4/0 · Bronze 3/5/0 · Iron 2/6/0 · Steel 1/6/1.
+ * Wood 4/4/0 · Bronze 3/5/0 · Iron 2/6/0 · Steel 2/4/2 (approved December 12).
  */
 export const WOOD_DEFENSE_DISTRIBUTION = defenseTable(4, 4, 0)
 export const BRONZE_DEFENSE_DISTRIBUTION = defenseTable(3, 5, 0)
 export const IRON_DEFENSE_DISTRIBUTION = defenseTable(2, 6, 0)
-export const STEEL_DEFENSE_DISTRIBUTION = defenseTable(1, 6, 1)
+export const STEEL_DEFENSE_DISTRIBUTION = defenseTable(2, 4, 2)
 
 export const DEFENSE_DISTRIBUTIONS: Record<
   DefenseDieId,
@@ -249,6 +249,7 @@ export const GOLD_DISTRIBUTIONS: Record<
 }
 
 export const DIE_COLOR_LABELS: Record<DieColor, string> = {
+  white: 'Dagger',
   red: 'Power',
   blue: 'Finesse',
   black: 'Martial',
@@ -330,6 +331,6 @@ export const COMMIT_COLOR_CHOICES: readonly OffensiveDieColor[] = [
 ] as const
 
 export const GOLD_DISTRIBUTION_LABELS: Record<GoldDistributionId, string> = {
-  doubleHeavy: 'Steel: 1 blank · 6 shield · 1 double (avg 1.0)',
-  singleHeavy: 'Steel: 1 blank · 6 shield · 1 double (avg 1.0)',
+  doubleHeavy: 'Steel: 2 blank · 4 shield · 2 double (avg 1.0)',
+  singleHeavy: 'Steel: 2 blank · 4 shield · 2 double (avg 1.0)',
 }

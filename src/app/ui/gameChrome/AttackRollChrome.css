@@ -1,0 +1,9 @@
+.attack-roll__inner { gap: 14px; }
+.attack-roll__pool { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; color: #f3e6c4; }
+.attack-roll__button { flex: 0 0 auto; justify-content: center; }
+.attack-roll__pool .die-face.white { background: linear-gradient(145deg, #fff8e7, #d5c8ae); border: 1px solid #aa9877; color: #302a24; }
+.attack-roll__count { font-size: .65rem; letter-spacing: .06em; }
+.attack-roll__end { flex: 0 0 auto; padding: 12px; color: #f3e6c4; border: 1px solid #8a713c; border-radius: 4px; background: #272119; cursor: pointer; }
+.attack-roll__button:disabled, .attack-roll__end:disabled { cursor: default; opacity: .65; filter: none; transform: none; }
+.attack-roll__button:focus-visible, .attack-roll__end:focus-visible { outline: 2px solid #fff0b8; outline-offset: -4px; }
+.attack-roll__waiting { flex: 1; margin: 8px 0; color: #f3e6c4; font-family: 'Cinzel', Georgia, serif; }

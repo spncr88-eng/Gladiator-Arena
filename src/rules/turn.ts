@@ -1,7 +1,9 @@
 import { STAMINA_CONFIG } from '../data'
 import { teamsInOrder } from './initiative'
 import { legalMoves } from './movement'
-import { allActivated, attackTargets, checkWinner, eligibleActivators } from './queries'
+import { allActivated, checkWinner, eligibleActivators } from './queries'
+import { weaponTargets as attackTargets } from './weaponTargeting'
+import { availableWeaponAttacks, weaponAttackUnavailable } from './weaponAttacks'
 import type { GameState, LogEntry } from './types'
 
 export function appendLog(state: GameState, text: string): GameState {
@@ -32,7 +34,10 @@ export function applyWinnerIfAny(state: GameState): GameState {
 function hasRemainingAction(state: GameState): boolean {
   const id = state.activeGladiatorId
   if (!id) return false
-  return legalMoves(state, id).length > 0 || attackTargets(state, id).length > 0
+  if (legalMoves(state, id).length > 0) return true
+  const active = state.gladiators.find(g => g.id === id)
+  return !!active && attackTargets(state, id).some(target => availableWeaponAttacks(active)
+    .some(attack => !weaponAttackUnavailable(state, id, target.id, attack.id, true)))
 }
 
 function finishActive(state: GameState): GameState {
@@ -122,6 +127,8 @@ export function beginNextRound(state: GameState): GameState {
       ? g
       : {
           ...g,
+          tacticId: null,
+          tacticRevealed: false,
           stamina: Math.min(
             g.staminaMax,
             g.stamina + STAMINA_CONFIG.regenPerRound,
@@ -133,7 +140,7 @@ export function beginNextRound(state: GameState): GameState {
     {
       ...state,
       gladiators,
-      phase: 'table',
+      phase: 'chooseTactic',
       round: nextRound,
       initiativeRolls: null,
       initiativeWinner: null,
@@ -147,6 +154,6 @@ export function beginNextRound(state: GameState): GameState {
       diceEvent: null,
       selectedId: null,
     },
-    `Round ${nextRound} — free tabletop placement.`,
+    `Round ${nextRound} — choose new initiation cards.`,
   )
 }

@@ -17,9 +17,7 @@ for(let round=1;round<=6;round++){
 }
 assert.equal(s.complete,true);assert.deepEqual(s.kept.map(p=>p.length),[6,6]);assert.deepEqual(s.discarded.map(p=>p.length),[2,2]);assert.deepEqual(s.packs,[[],[]]);assert.equal(new Set([...s.kept.flat(),...s.discarded.flat()]).size,16);
 console.log('Draft verified: six rounds, left passing, duplicate/stale actions blocked, 12 kept and 4 discarded.');
-s=draftReducer(s,{type:'discard',player:0,index:1});assert.equal(s.kept[0].length,6);assert.deepEqual(s.discardChoices[0],[1]);
-s=draftReducer(s,{type:'discard',player:0,index:1});assert.deepEqual(s.discardChoices[0],[]);
-for(const player of [0,1]){const original=[...s.kept[player]];s=draftReducer(s,{type:'discard',player,index:0});s=draftReducer(s,{type:'discard',player,index:5});assert.deepEqual(s.kept[player],original.slice(1,5));assert.equal(s.finalized[player],true);assert.equal(draftReducer(s,{type:'discard',player,index:0}),s)}
-assert.equal(new Set([...s.kept.flat(),...s.discarded.flat()]).size,16);console.log('Discard verified: toggle selection, remove exactly two, keep four per player, preserve all cards.');
-
+for(const player of [0,1]){const original=[...s.kept[player]];s=draftReducer(s,{type:'discard',player,index:0});assert.deepEqual(s.kept[player],original.slice(1));assert.equal(s.finalized[player],true);assert.equal(draftReducer(s,{type:'discard',player,index:0}),s)}
+assert.equal(new Set([...s.kept.flat(),...s.discarded.flat()]).size,16);
+assert.deepEqual(s.kept.map(cards=>cards.length),[5,5]);
 })

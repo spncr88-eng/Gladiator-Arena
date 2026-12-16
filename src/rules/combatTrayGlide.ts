@@ -2,7 +2,7 @@ import { trayGlidePoint, type TrayGlidePlan } from '../data/trayGlideMotion'
 import { LINKED_TRAY_POSITION_LIMIT as limit } from '../data/tabletopDimensions'
 
 export type CombatTrayPose = { x: number; z: number; yaw: number }
-export type LinkedTrayPlace = CombatTrayPose & { lowered?: boolean }
+export type LinkedTrayPlace = CombatTrayPose & { lowered?: boolean; approachDelayMs?: number }
 
 export function linkedTrayPlace(pose: CombatTrayPose, lowered: boolean): LinkedTrayPlace {
   return { ...clampCombatTrayPose(pose), ...(lowered ? { lowered: true } : {}) }

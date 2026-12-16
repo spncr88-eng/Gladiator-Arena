@@ -1,0 +1,72 @@
+.combatant-panels { position:absolute; inset:32px 42px auto; display:flex; justify-content:space-between; align-items:flex-start; gap:14px; z-index:15; pointer-events:none; }
+/* Previous rendered size was 70%; explicit dimensions now use 84% (a 20% increase). */
+.combatant-panel { position:relative; box-sizing:border-box; width:clamp(235.2px,21.84vw,369.6px); border:0.84px solid #af8c52; border-radius:6.72px; background:linear-gradient(125deg,rgb(33 26 19 / .91),rgb(16 14 12 / .92)); color:#f6e8ce; font-family:Georgia,serif; box-shadow:0 4.2px 13.44px #0006; pointer-events:auto; }
+.combatant-panel__body { display:flex; align-items:stretch; gap:10.08px; padding:10.08px; }
+.combatant-panel__portrait { display:block; width:28%; aspect-ratio: .77; flex-shrink:0; align-self:stretch; border:0.84px solid #9a783f; border-radius:3.36px; overflow:hidden; background:#17120e; }
+.combatant-panel__details { flex:1; min-width:0; }
+.combatant-panel h2 { margin:0; font:700 clamp(16.8px,1.512vw,23.52px)/1.05 Georgia,serif; text-transform:uppercase; color:#f8cf74; overflow-wrap:anywhere; }
+.combatant-panel__role { margin:3.36px 0 7.56px; font:11.76px/1.1 Georgia,serif; color:#87b1d1; }
+.combatant-panel--defender .combatant-panel__body { flex-direction:row-reverse; }
+.combatant-panel--defender h2, .combatant-panel--defender .combatant-panel__role { text-align:right; }
+.combatant-panel--defender .combatant-panel__role { color:#db8878; }
+.combatant-panel__resource { display:flex; align-items:center; gap:5.88px; margin-top:4.2px; --resource-color:#b63029; }
+.combatant-panel__resource--stamina { --resource-color:#bd8c22; }
+.combatant-panel__resource--focus { --resource-color:#813cb0; }
+.combatant-panel__resource .weapon-ability__resource-icon { width:20.16px; height:20.16px; }
+.combatant-panel__bar { position:relative; flex:1; height:18.48px; border:0.84px solid #8c6a3e; border-radius:3.36px; overflow:hidden; background:#0b0908; }
+.combatant-panel__fill { position:absolute; inset:0 auto 0 0; background:linear-gradient(to bottom,color-mix(in srgb,var(--resource-color),white 10%),var(--resource-color)); transition:width 420ms ease-out; }
+.combatant-panel__value { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; white-space:pre; color:#fff4df; text-shadow:0 0.84px 2.52px #000; font:700 13.44px/1 Georgia,serif; font-variant-numeric:tabular-nums; }
+.combatant-panel__value > span { opacity:.7; font-weight:400; }
+.combatant-panel__ratings { display:grid; grid-template-columns:1fr 1fr; border-top:0.84px solid #af8c5266; margin:0 10.08px; padding:5.04px 0; }
+.combatant-panel__rating + .combatant-panel__rating { border-left:0.84px solid #af8c524d; }
+.combatant-panel button { cursor:help; font-family:Georgia,serif; color:#edc879; border:0; background:none; box-shadow:none; }
+.combatant-panel__rating > button { display:flex; flex-direction:column; align-items:center; gap:2.52px; width:100%; padding:0 5.04px; }
+.combatant-panel button:hover { background:#d4af5a0c; color:#ffe1a3; }
+.combatant-panel button:focus-visible { outline:0.84px solid #efd295; outline-offset:1.68px; }
+.combatant-panel__rating-total { display:flex; align-items:center; gap:7.56px; }
+.combatant-panel__rating-total strong { font:700 21.84px/1 Georgia,serif; }
+.combatant-panel__rating-icon { width:21px; height:21px; }
+.combatant-panel__rating-label { font-size:9.24px; text-transform:uppercase; letter-spacing:.09em; }
+.combatant-panel__tooltip { position:absolute; top:calc(100% + 6.72px); left:-0.84px; right:-0.84px; z-index:2; box-sizing:border-box; padding:9.24px 10.92px; border:0.84px solid #b99565; border-radius:5.88px; background:rgb(23 18 14 / .97); box-shadow:0 6.72px 16.8px #0008; color:#f6e8ce; font:11.76px/1.4 Georgia,serif; text-align:left; max-height:37.8dvh; overflow:auto; }
+.combatant-panel__tooltip strong { color:#f8cf74; font-size:14.28px; }
+.combatant-panel__tooltip p { margin:5.88px 0; }
+.combatant-panel__tooltip small { color:#c6b799; }
+.combatant-panel__dice-preview { width:100%; pointer-events:none; }
+.combatant-panel__statuses { display:flex; flex-wrap:wrap; gap:4.2px; margin:0 10.08px 6.72px; }
+.combatant-panel__statuses button { border:0.84px solid #a58b5555; border-radius:2.52px; padding:2.52px 5.04px; font-size:9.24px; }
+@media (max-width:680px) {
+  .combatant-panels { inset:24px 20px auto; gap:10px; }
+  .combatant-panel { width:calc(42% - 4.2px); min-width:0; }
+  .combatant-panel__body { gap:5.88px; padding:6.72px; }
+  .combatant-panel h2 { font-size:15.12px; }
+  .combatant-panel__role { font-size:9.24px; margin-bottom:5.04px; }
+  .combatant-panel__resource { gap:2.52px; margin-top:3.36px; }
+  .combatant-panel__resource .weapon-ability__resource-icon { width:15.12px; height:15.12px; }
+  .combatant-panel__bar { height:15.12px; }
+  .combatant-panel__value { font-size:10.08px; }
+  .combatant-panel__ratings { margin-inline:6.72px; }
+  .combatant-panel__rating-total strong { font-size:17.64px; }
+  .combatant-panel__rating-icon { width:16.8px; height:16.8px; }
+  .combatant-panel__rating-label { font-size:8.4px; }
+  .combatant-panel__tooltip { font-size:10.08px; padding:6.72px; }
+}
+@media (max-width:420px) { .combatant-panel__body { gap:4.2px; padding:5.04px; } .combatant-panel h2 { font-size:12.6px; } .combatant-panel__portrait { width:25%; } .combatant-panel__rating-total { gap:4.2px; } }
+@media (max-height:600px) and (min-width:681px) { .combatant-panel { width:252px; } .combatant-panel__body { padding:6.72px; } .combatant-panel__role { margin-bottom:4.2px; } .combatant-panel__bar { height:15.12px; } .combatant-panel__resource { margin-top:1.68px; } .combatant-panel h2 { font-size:17.64px; } }
+@media (prefers-reduced-motion:reduce) { .combatant-panel__fill { transition:none; } }
+@media (max-height:450px) {
+  .combatant-panels { top:42px; }
+  .combatant-panel { width:33.6%; max-width:252px; }
+  .combatant-panel__body { padding:5.04px; gap:5.04px; }
+  .combatant-panel__portrait { width:45.36px; height:62.16px; align-self:center; }
+  .combatant-panel h2 { font-size:13.44px; }
+  .combatant-panel__role { font-size:8.4px; margin:1.68px 0 2.52px; }
+  .combatant-panel__resource { margin-top:1.68px; gap:2.52px; }
+  .combatant-panel__resource .weapon-ability__resource-icon { width:12.6px; height:12.6px; }
+  .combatant-panel__bar { height:10.92px; }
+  .combatant-panel__value { font-size:9.24px; }
+  .combatant-panel__ratings { padding:3.36px 0; }
+  .combatant-panel__rating > button { flex-direction:row; justify-content:center; gap:4.2px; }
+  .combatant-panel__rating-total strong { font-size:15.12px; }
+  .combatant-panel__rating-icon { width:14.28px; height:14.28px; }
+  .combatant-panel__rating-label { font-size:8.4px; }
+}

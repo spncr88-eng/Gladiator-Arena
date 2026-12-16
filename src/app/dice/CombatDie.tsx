@@ -1,7 +1,9 @@
+import { useApprovedDie } from './approved/ApprovedDie'
+import { approvedDieId, approvedFaceIndex, type ApprovedDieId } from './approved/approvedDice'
 import { TabletopPiece } from '../scene/TabletopPieces'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { RigidBody, type RapierRigidBody } from '@react-three/rapier'
+import { ConvexHullCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 import {
   facesForColor,
@@ -82,7 +84,20 @@ function orientFaceUp(
   return out.copy(delta).multiply(current).normalize()
 }
 
-export function CombatDie({
+type ApprovedArt = ReturnType<typeof useApprovedDie> & { faceNormals: THREE.Vector3[] }
+export function CombatDie(props: Props) {
+  const assetId = approvedDieId(props.result.color)
+  return assetId ? <Suspense fallback={null}><ApprovedCombatDie {...props} assetId={assetId} /></Suspense> : <AnimatedCombatDie {...props} />
+}
+function ApprovedCombatDie({ assetId, ...props }: Props & { assetId: ApprovedDieId }) {
+  const asset = useApprovedDie(assetId)
+  const art = useMemo(() => ({ ...asset, faceNormals: facesForColor(props.result.color, props.redDistribution, props.goldDistribution)
+    .map((face, i) => asset.normals[approvedFaceIndex(assetId, face.symbol, i)]!) }),
+    [asset, assetId, props.result.color, props.redDistribution, props.goldDistribution])
+  return <AnimatedCombatDie {...props} art={art} />
+}
+
+function AnimatedCombatDie({
   id,
   result,
   redDistribution,
@@ -90,7 +105,8 @@ export function CombatDie({
   tossNonce,
   onSettled,
   trayFrame = IDENTITY_TRAY_FRAME,
-}: Props) {
+  art,
+}: Props & { art?: ApprovedArt }) {
   const [restPose, setRestPose] = useState<{position:[number,number,number];q:THREE.Quaternion;bottom:number}|null>(null)
   const bodyRef = useRef<RapierRigidBody>(null)
   const meshRef = useRef<THREE.Mesh>(null)
@@ -117,11 +133,12 @@ export function CombatDie({
 
   const { geometry, faceNormals } = useMemo(
     // Slightly less bevel → larger triangular faces for glyphs
-    () => createBeveledOctahedron(0.42, 0.05),
-    [],
+    () => art ?? createBeveledOctahedron(0.42, 0.05),
+    [art],
   )
 
   const materials = useMemo(() => {
+    if (art) return [art.material]
     const table = facesForColor(
       result.color,
       redDistribution,
@@ -137,13 +154,13 @@ export function CombatDie({
     })
     return [...faceMats, edgeMaterial(result.color)]
     // glyphGen rematerializes Precision faces once reference bitmaps load
-  }, [result.color, redDistribution, goldDistribution, glyphGen])
+  }, [result.color, redDistribution, goldDistribution, glyphGen, art])
 
   useEffect(() => {
     return () => {
-      materials.forEach((m) => m.dispose())
+      if (!art) materials.forEach((m) => m.dispose())
     }
-  }, [materials])
+  }, [materials, art])
 
   const lockToResult = (body: RapierRigidBody) => {
     const targetNormal = faceNormals[result.faceIndex]
@@ -292,13 +309,15 @@ export function CombatDie({
   })
 
   if (restPose) return <TabletopPiece position={restPose.position}>
-    <mesh userData={{rollNormals:faceNormals}} geometry={geometry} material={materials} quaternion={restPose.q} position={[0,-restPose.bottom,0]} castShadow receiveShadow />
+    <mesh userData={{rollNormals:faceNormals}} geometry={geometry} material={materials} quaternion={restPose.q} position={[0,-restPose.bottom,0]} castShadow receiveShadow dispose={art ? null : undefined}>
+      {art && <primitive object={art.model} dispose={null} />}
+    </mesh>
   </TabletopPiece>
 
   return (
     <RigidBody
       ref={bodyRef}
-      colliders="hull"
+      colliders={art ? false : "hull"}
       restitution={0.22}
       friction={0.8}
       linearDamping={0.6}
@@ -315,13 +334,17 @@ export function CombatDie({
         )
       }}
     >
+      {art && <ConvexHullCollider args={[geometry.getAttribute("position").array as Float32Array]} />}
       <mesh
         ref={meshRef}
         castShadow
         receiveShadow
         geometry={geometry}
         material={materials}
-      />
+        dispose={art ? null : undefined}
+      >
+        {art && <primitive object={art.model} dispose={null} />}
+      </mesh>
     </RigidBody>
   )
 }

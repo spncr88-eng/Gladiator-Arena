@@ -1,3 +1,5 @@
+import { CardVisual } from '../cardRendering/cardRendering'
+import { CARD_BACK_URL } from './cardBacks'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls, useTexture } from '@react-three/drei'
@@ -44,6 +46,7 @@ function CameraRig({ settings: s, onCamera, comparison }: Pick<Props, 'settings'
 }
 
 function CardTile({ slot, map, populated, theme, onInspect }: { slot: Slot; map: THREE.Texture; populated: boolean; theme: Settings['theme']; onInspect: Props['onInspect'] }) {
+  const back = useTexture(CARD_BACK_URL)
   const { x, z, width, depth, id, label } = slot
   const source = map.image as HTMLImageElement | HTMLCanvasElement
   const fit = Math.min((width - 0.035) / source.width, (depth - 0.035) / source.height)
@@ -56,8 +59,7 @@ function CardTile({ slot, map, populated, theme, onInspect }: { slot: Slot; map:
       onPointerOver={event => { event.stopPropagation(); document.body.style.cursor = 'zoom-in' }}
       onPointerOut={() => { document.body.style.cursor = '' }}>
       <mesh position={[x, SURFACE + 0.057, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[source.width * fit, source.height * fit]} />
-        <meshStandardMaterial map={map} transparent alphaTest={0.1} roughness={0.78} metalness={0} />
+        <CardVisual width={source.width * fit} height={source.height * fit} thickness={.001} front={map} back={back} />
       </mesh>
     </group>}
   </group>
@@ -90,8 +92,8 @@ function Contents({ layout: id, settings: s, onInspect, onCards }: Omit<Props, '
   useEffect(() => {
     onCards(Object.entries(maps).map(([key, map]) => ({ id: key as CardId,
       title: key === 'weapon' ? s.weapon === 'gladius' ? 'Gladius' : 'Battle Axe' : CARD_NAMES[key as CardId],
-      url: (map.image as HTMLCanvasElement).toDataURL(), sample: key !== 'weapon' })))
-    return () => Object.values(maps).forEach(map => map.dispose())
+      url: map.image instanceof HTMLCanvasElement ? map.image.toDataURL() : (map.image as HTMLImageElement).src, sample: key !== 'weapon' })))
+    return () => Object.entries(maps).forEach(([id,map]) => { if (id !== 'weapon') map.dispose() })
   }, [maps, onCards, s.weapon])
   const layout = createLayout(id, s)
   const diceColors: Record<string, DieColor[]> = { attack: ['black', 'black', 'red'], power: ['red', 'red', 'red'], mastery: ['green', 'green', 'green'], gladiator: ['blue', 'blue', 'blue'], defense: ['bronze', 'silver', 'gold'] }

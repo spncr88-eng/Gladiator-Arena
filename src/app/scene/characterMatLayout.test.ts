@@ -6,7 +6,7 @@ import { TRAY } from '../dice/trayFrame'
 import { ARENA_CONFIG } from '../../data'
 
 describe('character mat placement contract', () => {
-  it('provides the wells shown on the approved ripple board for future separate pieces', () => {
+  it('preserves all inventory positions on the black board and legacy resource helpers', () => {
     const counts = { attack: 10, power: 10, mastery: 10, gladiator: 10, defense: 10,
       reactions: 4, stamina: 10, focus: 10 } as const
     for (const key of Object.keys(counts) as (keyof typeof counts)[]) {

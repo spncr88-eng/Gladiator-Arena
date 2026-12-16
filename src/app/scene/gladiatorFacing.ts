@@ -40,7 +40,9 @@ export function stepFacingYaw(from: HexCoord, to: HexCoord): number {
 /**
  * The adjacent hex the walk entered `to` from.
  * A one-hex step is `from` itself. A longer move uses the last step of the
- * shortest walk, not the straight line from the start.
+ * shortest walk, not the straight line from the start. Two shortest walks
+ * can enter through different neighbors; the path the player followed is
+ * passed in separately and wins over this tie.
  */
 export function previousAdjacentHex(
   from: HexCoord,
@@ -140,6 +142,11 @@ export function facingForHexChange(args: {
   to: HexCoord
   /** Other pieces. A longer walk steps around them, so the last hex can bend. */
   occupied?: readonly HexCoord[]
+  /**
+   * The hex the shown path stepped in from. Facing uses this neighbor so a
+   * tie between shortest walks does not turn him toward the other route.
+   */
+  enteredFrom?: HexCoord | null
 }): number | null {
   const { phase, previousPhase, team, seated, from, to } = args
   if (from && hexEquals(from, to)) return null
@@ -155,7 +162,18 @@ export function facingForHexChange(args: {
         !wasOnGate))
   if (deployingOnGate) return deploymentFacingYaw(side)
   if (!from || phase === 'deployment') return null
+  const entered = args.enteredFrom
+  if (entered && hexDistance(entered, to) === 1 && !hexEquals(entered, to)) {
+    return stepFacingYaw(entered, to)
+  }
   return forwardFromPreviousHex(from, to, args.occupied)
+}
+
+/** The step a path click committed, consumed once the miniature lands. */
+export type EnteredFromStep = {
+  id: string
+  to: HexCoord
+  from: HexCoord
 }
 
 /** Both fighters look at each other. Neither yaw moves the other piece. */
@@ -202,6 +220,7 @@ export function useBoardGladiatorFacing(
   enabled: boolean,
   yawOffsets: Record<string, number>,
   setYawOffsets: (update: (current: Record<string, number>) => Record<string, number>) => void,
+  enteredFromRef?: { current: EnteredFromStep | null },
 ): void {
   const seen = useRef<{ phase: Phase; positions: Record<string, string> } | null>(null)
   const yawRef = useRef(yawOffsets)
@@ -215,12 +234,24 @@ export function useBoardGladiatorFacing(
     const previous = seen.current
     const positions: Record<string, string> = {}
     const applied: Record<string, number> = {}
+    const pending = enteredFromRef?.current ?? null
+    if (
+      pending &&
+      enteredFromRef &&
+      previous?.positions[pending.id] === hexKey(pending.to)
+    ) {
+      enteredFromRef.current = null
+    }
     for (const g of state.gladiators) {
       const key = hexKey(g.position)
       positions[g.id] = key
       if (!enabled || g.defeated) continue
       const oldKey = previous?.positions[g.id]
       if (previous && oldKey === key) continue
+      const enteredFrom =
+        pending && pending.id === g.id && hexEquals(pending.to, g.position)
+          ? pending.from
+          : null
       const yaw = facingForHexChange({
         phase: state.phase,
         previousPhase: previous?.phase ?? null,
@@ -229,6 +260,7 @@ export function useBoardGladiatorFacing(
         from: oldKey ? hexFromKey(oldKey) : null,
         to: g.position,
         occupied: state.gladiators.filter((other) => other.id !== g.id).map((other) => other.position),
+        enteredFrom,
       })
       if (yaw == null) continue
       if (!previous && yawRef.current[g.id] != null) continue

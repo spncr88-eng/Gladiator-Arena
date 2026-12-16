@@ -50,18 +50,27 @@ export function useSmoothYaw(
   group: RefObject<Group | null>,
   yaw: number,
   arrival: VisualYawArrival | null,
+  movement?: RefObject<{ yaw: number } | null>,
 ): void {
   const shown = useRef(yaw)
   const lastYaw = useRef(yaw)
   const committed = useRef(yaw)
   const played = useRef<number | null>(null)
   const spin = useRef<{ from: number; to: number; elapsed: number } | null>(null)
+  const wasMoving = useRef(false)
   const arrivalLand = arrival?.land
   const arrivalSettle = arrival?.settle
   const arrivalToken = arrival?.token
 
   useLayoutEffect(() => {
     const node = group.current
+    if (movement?.current) {
+      shown.current = movement.current.yaw
+      spin.current = null
+      wasMoving.current = true
+      if (node) node.rotation.y = shown.current
+      return
+    }
     if (
       arrivalToken != null &&
       arrivalLand != null &&
@@ -92,11 +101,27 @@ export function useSmoothYaw(
     }
     lastYaw.current = yaw
     if (node) node.rotation.y = shown.current
-  }, [arrivalLand, arrivalSettle, arrivalToken, group, yaw])
+  }, [arrivalLand, arrivalSettle, arrivalToken, group, yaw, movement])
 
   useFrame((_, delta) => {
     const node = group.current
     if (!node) return
+    if (movement?.current) {
+      shown.current = movement.current.yaw
+      spin.current = null
+      wasMoving.current = true
+      node.rotation.y = shown.current
+      return
+    }
+    if (wasMoving.current) {
+      wasMoving.current = false
+      played.current = arrivalToken ?? played.current
+      committed.current = yaw
+      lastYaw.current = yaw
+      // The slide has already finished on this facing. Do not start a second
+      // held turn after the miniature has stopped translating.
+      spin.current = null
+    }
     const spinState = spin.current
     if (spinState) {
       spinState.elapsed += Math.min(delta, 0.05)

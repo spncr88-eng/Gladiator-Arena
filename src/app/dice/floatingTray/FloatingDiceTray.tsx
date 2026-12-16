@@ -1,4 +1,8 @@
-import { useEffect, useMemo, type Ref } from 'react'
+import { Suspense, useEffect, useMemo, type Ref } from 'react'
+import { TripoTrayFallback, TripoTrayShell } from './TripoTrayShell'
+import type { FloatingTrayVisual } from './tripoTrayVisual'
+import { useTraySelection } from './traySelection'
+import { WoodenTrayShell } from './WoodenTrayShell'
 import * as THREE from 'three'
 import { createFloatingTrayGeometry } from './createFloatingTrayGeometry'
 import {
@@ -8,6 +12,8 @@ import {
 } from './floatingTrayTypes'
 
 export type FloatingDiceTrayProps = {
+  /** Experimental visual shell; does not supply collision or animation. */
+  visual?: FloatingTrayVisual
   /** Partial overrides; merges with DEFAULT_FLOATING_TRAY. */
   params?: Partial<FloatingTrayParams>
   /** Optional world position (local origin at tray center on the ground plane). */
@@ -49,10 +55,13 @@ function softGlowTexture(): THREE.CanvasTexture {
  */
 export function FloatingDiceTray({
   params: overrides,
+  visual: overrideVisual,
   position = [0, 0, 0],
   showGroundCatch = true,
   bodyRef,
 }: FloatingDiceTrayProps) {
+  const selectedVisual = useTraySelection()
+  const visual = overrideVisual ?? selectedVisual
   const params = useMemo(
     () => ({ ...DEFAULT_FLOATING_TRAY, ...overrides }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- stable by field values
@@ -159,9 +168,7 @@ export function FloatingDiceTray({
   const trayY = params.floatHeight
   const softScale = Math.max(params.width, params.depth) * 1.15
 
-  return (
-    <group position={position}>
-      <group ref={bodyRef} position={[0, trayY, 0]}>
+  const originalBody = (<>
         <mesh
           geometry={geometry.walls}
           material={bodyMat}
@@ -175,13 +182,32 @@ export function FloatingDiceTray({
           castShadow
           receiveShadow
         />
+  </>)
 
-        <mesh geometry={geometry.upperRim} material={rimMat} />
-        <mesh
-          geometry={geometry.upperRim}
-          material={softRimMat}
-          scale={[1.04, 1.04, 1.04]}
-        />
+  return (
+    <group position={position}>
+      <group ref={bodyRef} position={[0, trayY, 0]}>
+        {visual !== 'original' ? (
+          <>
+            <TripoTrayFallback key={visual} fallback={originalBody}>
+              <Suspense fallback={originalBody}>
+                {visual === 'wooden' ? <WoodenTrayShell params={params} /> : <TripoTrayShell params={params} />}
+              </Suspense>
+            </TripoTrayFallback>
+            {/* Keep the exact original pointer/drag surface; imported topology is visual only. */}
+            <mesh geometry={geometry.walls} userData={{ floatingTrayInterior: interior }}>
+              <meshBasicMaterial transparent opacity={0} colorWrite={false} depthWrite={false} />
+            </mesh>
+            <mesh geometry={geometry.floor}>
+              <meshBasicMaterial transparent opacity={0} colorWrite={false} depthWrite={false} />
+            </mesh>
+          </>
+        ) : originalBody}
+
+        {visual !== 'wooden' && <>
+          <mesh geometry={geometry.upperRim} material={rimMat} />
+          <mesh geometry={geometry.upperRim} material={softRimMat} scale={[1.04, 1.04, 1.04]} />
+        </>}
         <mesh geometry={geometry.lowerRim} material={rimMat} />
         <mesh
           geometry={geometry.lowerRim}

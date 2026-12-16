@@ -1,3 +1,4 @@
+import { loadCombatService } from './combatBridge.ts'
 import { randomBytes } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { draftReducer, type DraftState, type DraftAction } from '../../src/app/openingDraft/draftState.ts'
@@ -7,7 +8,7 @@ type Cell = { revision: number; value: unknown }
 type Member = { token: string; seen: number }
 type Room = { members: Member[]; cells: Record<string, Cell>; draft?: DraftState<unknown>; touched: number }
 const token = () => randomBytes(24).toString('hex')
-export function createRoomHandler() {
+export function createRoomHandler(getCombatService = loadCombatService) {
   const rooms = new Map<string, Room>()
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     // Cloudflare quick tunnels sometimes probe with req.url === '//' which throws
@@ -58,9 +59,28 @@ export function createRoomHandler() {
         }
         return {cells:room.cells,draft,seat,players:room.members.map(m=>Date.now()-m.seen<15000)}
       }
+      const write = (key: string, value: unknown) => { room.cells[key] = { revision: (room.cells[key]?.revision ?? 0) + 1, value } }
+      const game = room.cells.game?.value as any
+      const exchange = game?.pendingAttack?.exchange
+      if (game && exchange && ['preparing', 'returning'].includes(exchange.stage) && Date.now() >= exchange.busyUntil) {
+        const service = await getCombatService()
+        const advanced = service.advance(room.cells.game.value, Date.now())
+        if (advanced.ok) write('game', advanced.state)
+      }
       if(req.method==='GET') return send(200,snapshot())
       if(req.method!=='POST') return send(405,{error:'Method not allowed'})
-      if(action==='poses') {
+      if(action==='combat') {
+        const service = await getCombatService()
+        const state = room.cells.game?.value as any
+        const sheets = room.cells.sheets?.value as any
+        if (!state || !sheets) return send(400, { error: 'The shared table is not ready.' })
+        const cards = Object.entries(room.cells).filter(([key]) => key.startsWith('equipment:')).map(([, cell]) => cell.value)
+        const result = service.command(state, sheets, cards, room.cells.miniatures?.value, body.command, seat, Date.now())
+        if (!result.ok) return send(400, { error: result.error })
+        write('game', result.state)
+        write('sheets', result.sheets)
+      } else if(action==='poses') {
+        if ((room.cells.game?.value as any)?.pendingAttack?.exchange) return send(200, { ok: true })
         const entries=Object.entries(body.poses??{})
         if(entries.length>500||entries.some(([key])=>!/^piece:[-\w:.]{1,174}$/.test(key)))return send(400,{error:'Invalid pieces'})
         if(Object.keys(room.cells).length+entries.filter(([key])=>!room.cells[key]).length>5000)return send(413,{error:'Table capacity reached'})
@@ -71,6 +91,9 @@ export function createRoomHandler() {
       } else if(action==='state') {
         const {key,revision,value}=body
         if(typeof key!=='string'||!/^[-\w:.]{1,180}$/.test(key)) return send(400,{error:'Invalid state key'})
+        if ((room.cells.game?.value as any)?.pendingAttack?.exchange &&
+          (key === 'game' || key === 'sheets' || key === 'miniatures' || key.startsWith('equipment:'))) return send(403, { error: 'Finish the shared combat exchange first.' })
+        if (key === 'game' && value?.pendingAttack) return send(403, { error: 'Use a combat command.' })
         const current=room.cells[key]
         if((current?.revision??0)!==revision) return send(409,snapshot())
         if(!current && Object.keys(room.cells).length>=5000) return send(413,{error:'Table capacity reached'})

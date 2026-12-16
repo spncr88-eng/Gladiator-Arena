@@ -1,0 +1,900 @@
+{
+  "measured": true,
+  "model": {
+    "scale": 18.0,
+    "rotation": [
+      -1.4343494585119587,
+      0,
+      0
+    ],
+    "position": [
+      0,
+      0.025520145408809185,
+      4.425702542066574
+    ]
+  },
+  "gladiator": {
+    "position": [
+      -6.777,
+      0.30773063032033576,
+      -1.6584589710629416
+    ],
+    "rotationY": 0
+  },
+  "equipment": {
+    "position": [
+      -4.527,
+      0.26524942786546923,
+      0.0980886988093328
+    ],
+    "rotationY": 0
+  },
+  "die": {
+    "position": [
+      2.4912,
+      0.6811109629777796,
+      -2.802201743706693
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "screen": {
+    "position": [
+      -6.79,
+      0.729,
+      1.90
+    ],
+    "width": 2.38,
+    "depth": 3.36,
+    "rotation": [
+      0.006637980373026692,
+      0,
+      -0.005982580340993149
+    ]
+  },
+  "sockets": [
+    {
+      "id": "1-1",
+      "row": 0,
+      "column": 0,
+      "position": [
+        2.4912,
+        0.5385525764933345,
+        -2.802201743706693
+      ],
+      "floorPosition": [
+        2.4912,
+        0.27455760315677424,
+        -2.802201743706693
+      ],
+      "depthMm": 8.746494922332477,
+      "halfDepthWidth": 0.6210000000000006,
+      "supportedDieCenterY": 0.6811109629777796,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "1-2",
+      "row": 0,
+      "column": 1,
+      "position": [
+        3.3048,
+        0.5343344719547345,
+        -2.8022246990140216
+      ],
+      "floorPosition": [
+        3.3048,
+        0.27439041228037675,
+        -2.8022246990140216
+      ],
+      "depthMm": 8.608088705540556,
+      "halfDepthWidth": 0.6075000000000006,
+      "supportedDieCenterY": 0.6809437721013821,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "1-3",
+      "row": 0,
+      "column": 2,
+      "position": [
+        4.1076,
+        0.5398492728087497,
+        -2.8021455943000877
+      ],
+      "floorPosition": [
+        4.1076,
+        0.27496655731995867,
+        -2.8021455943000877
+      ],
+      "depthMm": 8.776826112533694,
+      "halfDepthWidth": 0.6210000000000006,
+      "supportedDieCenterY": 0.681519917140964,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "1-4",
+      "row": 0,
+      "column": 3,
+      "position": [
+        4.9212,
+        0.5396549949187149,
+        -2.8022171825233153
+      ],
+      "floorPosition": [
+        4.9212,
+        0.27444515729644076,
+        -2.8022171825233153
+      ],
+      "depthMm": 8.788002785427702,
+      "halfDepthWidth": 0.6075000000000006,
+      "supportedDieCenterY": 0.6809985171174461,
+      "tipGapMm": 0.034166666666664805,
+      "usable": true
+    },
+    {
+      "id": "1-5",
+      "row": 0,
+      "column": 4,
+      "position": [
+        5.724,
+        0.5400364576353632,
+        -2.8021909522914044
+      ],
+      "floorPosition": [
+        5.724,
+        0.27463620050046167,
+        -2.8021909522914044
+      ],
+      "depthMm": 8.79450878544247,
+      "halfDepthWidth": 0.6075000000000006,
+      "supportedDieCenterY": 0.681189560321467,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "1-6",
+      "row": 0,
+      "column": 5,
+      "position": [
+        6.5394000000000005,
+        0.5405891118712236,
+        -2.802209261580086
+      ],
+      "floorPosition": [
+        6.5394000000000005,
+        0.27450284807014347,
+        -2.802209261580086
+      ],
+      "depthMm": 8.817947346536904,
+      "halfDepthWidth": 0.6075000000000006,
+      "supportedDieCenterY": 0.6810562078911488,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "1-7",
+      "row": 0,
+      "column": 6,
+      "position": [
+        7.3458000000000006,
+        0.5402804054822294,
+        -2.802036460745839
+      ],
+      "floorPosition": [
+        7.3458000000000006,
+        0.2757614120486433,
+        -2.802036460745839
+      ],
+      "depthMm": 8.764398942314193,
+      "halfDepthWidth": 0.5940000000000005,
+      "supportedDieCenterY": 0.6823147718696486,
+      "tipGapMm": 0.034166666666664805,
+      "usable": true
+    },
+    {
+      "id": "2-1",
+      "row": 1,
+      "column": 0,
+      "position": [
+        2.4912,
+        0.5204577675794008,
+        -1.6519145088999734
+      ],
+      "floorPosition": [
+        2.4912,
+        0.2627652518150972,
+        -1.6519145088999734
+      ],
+      "depthMm": 8.531160955280372,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6693186116361026,
+      "tipGapMm": 0.034166666666668594,
+      "usable": true
+    },
+    {
+      "id": "2-2",
+      "row": 1,
+      "column": 1,
+      "position": [
+        3.3048,
+        0.534651234443412,
+        -1.6518363370749123
+      ],
+      "floorPosition": [
+        3.3048,
+        0.2633346023253726,
+        -1.6518363370749123
+      ],
+      "depthMm": 8.996651597366347,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6698879621463779,
+      "tipGapMm": 0.034166666666664805,
+      "usable": true
+    },
+    {
+      "id": "2-3",
+      "row": 1,
+      "column": 2,
+      "position": [
+        4.1076,
+        0.5309450314237915,
+        -1.651796794425131
+      ],
+      "floorPosition": [
+        4.1076,
+        0.26362260414460525,
+        -1.651796794425131
+      ],
+      "depthMm": 8.860182932038862,
+      "halfDepthWidth": 0.6615000000000006,
+      "supportedDieCenterY": 0.6701759639656106,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "2-4",
+      "row": 1,
+      "column": 3,
+      "position": [
+        4.9212,
+        0.5359151599398086,
+        -1.6518445465166423
+      ],
+      "floorPosition": [
+        4.9212,
+        0.2632748103244252,
+        -1.6518445465166423
+      ],
+      "depthMm": 9.041878611858936,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6698281701454306,
+      "tipGapMm": 0.034166666666668594,
+      "usable": true
+    },
+    {
+      "id": "2-5",
+      "row": 1,
+      "column": 4,
+      "position": [
+        5.724,
+        0.5327396334426332,
+        -1.6517989612092405
+      ],
+      "floorPosition": [
+        5.724,
+        0.26360682275998215,
+        -1.6517989612092405
+      ],
+      "depthMm": 8.92203769832391,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6701601825809875,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "2-6",
+      "row": 1,
+      "column": 5,
+      "position": [
+        6.5394000000000005,
+        0.5351953868817826,
+        -1.6517592739570546
+      ],
+      "floorPosition": [
+        6.5394000000000005,
+        0.2638958777649752,
+        -1.6517592739570546
+      ],
+      "depthMm": 8.99606656149092,
+      "halfDepthWidth": 0.6345000000000005,
+      "supportedDieCenterY": 0.6704492375859806,
+      "tipGapMm": 0.034166666666668594,
+      "usable": true
+    },
+    {
+      "id": "2-7",
+      "row": 1,
+      "column": 6,
+      "position": [
+        7.3458000000000006,
+        0.532366332127231,
+        -1.6517209906263632
+      ],
+      "floorPosition": [
+        7.3458000000000006,
+        0.2641747075587957,
+        -1.6517209906263632
+      ],
+      "depthMm": 8.889880506088206,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6707280673798011,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "3-1",
+      "row": 2,
+      "column": 0,
+      "position": [
+        2.4912,
+        0.508953030781968,
+        -0.5341813316557751
+      ],
+      "floorPosition": [
+        2.4912,
+        0.26529769608819964,
+        -0.5341813316557751
+      ],
+      "depthMm": 8.051557268703752,
+      "halfDepthWidth": 0.6345000000000005,
+      "supportedDieCenterY": 0.671851055909205,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "3-2",
+      "row": 2,
+      "column": 1,
+      "position": [
+        3.3048,
+        0.526399418407167,
+        -0.5334845806602218
+      ],
+      "floorPosition": [
+        3.3048,
+        0.27037235738137577,
+        -0.5334845806602218
+      ],
+      "depthMm": 8.4742579183812,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6769257172023811,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "3-3",
+      "row": 2,
+      "column": 2,
+      "position": [
+        4.1076,
+        0.5290036731616152,
+        -0.5333732768822834
+      ],
+      "floorPosition": [
+        4.1076,
+        0.2711830185462572,
+        -0.5333732768822834
+      ],
+      "depthMm": 8.5355390326914,
+      "halfDepthWidth": 0.6750000000000006,
+      "supportedDieCenterY": 0.6777363783672626,
+      "tipGapMm": 0.034166666666668594,
+      "usable": true
+    },
+    {
+      "id": "3-4",
+      "row": 2,
+      "column": 3,
+      "position": [
+        4.9212,
+        0.5286351598846987,
+        -0.5349004288006052
+      ],
+      "floorPosition": [
+        4.9212,
+        0.26006028061237546,
+        -0.5349004288006052
+      ],
+      "depthMm": 8.902975041804376,
+      "halfDepthWidth": 0.6615000000000006,
+      "supportedDieCenterY": 0.6666136404333808,
+      "tipGapMm": 0.034166666666664805,
+      "usable": true
+    },
+    {
+      "id": "3-5",
+      "row": 2,
+      "column": 4,
+      "position": [
+        5.724,
+        0.5296970017320763,
+        -0.5348068422297914
+      ],
+      "floorPosition": [
+        5.724,
+        0.26074190166710437,
+        -0.5348068422297914
+      ],
+      "depthMm": 8.915965918886542,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6672952614881097,
+      "tipGapMm": 0.034166666666664805,
+      "usable": true
+    },
+    {
+      "id": "3-6",
+      "row": 2,
+      "column": 5,
+      "position": [
+        6.5394000000000005,
+        0.5290141176834342,
+        -0.5348224416789167
+      ],
+      "floorPosition": [
+        6.5394000000000005,
+        0.26062828586866504,
+        -0.5348224416789167
+      ],
+      "depthMm": 8.896515920337947,
+      "halfDepthWidth": 0.6615000000000006,
+      "supportedDieCenterY": 0.6671816456896704,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "3-7",
+      "row": 2,
+      "column": 6,
+      "position": [
+        7.3458000000000006,
+        0.527933842493842,
+        -0.5347556898953831
+      ],
+      "floorPosition": [
+        7.3458000000000006,
+        0.26111446054844845,
+        -0.5347556898953831
+      ],
+      "depthMm": 8.842995549800946,
+      "halfDepthWidth": 0.6750000000000006,
+      "supportedDieCenterY": 0.6676678203694538,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "4-1",
+      "row": 3,
+      "column": 0,
+      "position": [
+        2.4912,
+        0.5056813476379606,
+        0.5911798295462312
+      ],
+      "floorPosition": [
+        2.4912,
+        0.24398937032096427,
+        0.5911798295462312
+      ],
+      "depthMm": 8.667809224997375,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6505427301419696,
+      "tipGapMm": 0.03416666666666575,
+      "usable": true
+    },
+    {
+      "id": "4-2",
+      "row": 3,
+      "column": 1,
+      "position": [
+        3.3048,
+        0.5146833228192805,
+        0.5913222789330428
+      ],
+      "floorPosition": [
+        3.3048,
+        0.2450268749590708,
+        0.5913222789330428
+      ],
+      "depthMm": 8.939928635223831,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6515802347800762,
+      "tipGapMm": 0.03416666666666765,
+      "usable": true
+    },
+    {
+      "id": "4-3",
+      "row": 3,
+      "column": 2,
+      "position": [
+        4.1076,
+        0.5159322209447673,
+        0.5913039521266796
+      ],
+      "floorPosition": [
+        4.1076,
+        0.2448933949418603,
+        0.5913039521266796
+      ],
+      "depthMm": 8.987159888432657,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6514467547628656,
+      "tipGapMm": 0.034166666666664805,
+      "usable": true
+    },
+    {
+      "id": "4-4",
+      "row": 3,
+      "column": 3,
+      "position": [
+        4.9212,
+        0.5160096699447935,
+        0.5913550544945756
+      ],
+      "floorPosition": [
+        4.9212,
+        0.24526558990104164,
+        0.5913550544945756
+      ],
+      "depthMm": 8.977089401494855,
+      "halfDepthWidth": 0.6345000000000005,
+      "supportedDieCenterY": 0.651818949722047,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "4-5",
+      "row": 3,
+      "column": 4,
+      "position": [
+        5.724,
+        0.516972518288274,
+        0.5913530731729097
+      ],
+      "floorPosition": [
+        5.724,
+        0.2452511592989596,
+        0.5913530731729097
+      ],
+      "depthMm": 9.010479765468242,
+      "halfDepthWidth": 0.6345000000000005,
+      "supportedDieCenterY": 0.651804519119965,
+      "tipGapMm": 0.03416666666666575,
+      "usable": true
+    },
+    {
+      "id": "4-6",
+      "row": 3,
+      "column": 5,
+      "position": [
+        6.5394000000000005,
+        0.5158629855619661,
+        0.5913623619347219
+      ],
+      "floorPosition": [
+        6.5394000000000005,
+        0.24531881233473846,
+        0.5913623619347219
+      ],
+      "depthMm": 8.970259251930278,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6518721721557438,
+      "tipGapMm": 0.034166666666664805,
+      "usable": true
+    },
+    {
+      "id": "4-7",
+      "row": 3,
+      "column": 6,
+      "position": [
+        7.3458000000000006,
+        0.516131889026445,
+        0.5913073180881279
+      ],
+      "floorPosition": [
+        7.3458000000000006,
+        0.244917910320214,
+        0.5913073180881279
+      ],
+      "depthMm": 8.993144272462892,
+      "halfDepthWidth": 0.6750000000000006,
+      "supportedDieCenterY": 0.6514712701412194,
+      "tipGapMm": 0.03416666666666765,
+      "usable": true
+    },
+    {
+      "id": "5-1",
+      "row": 4,
+      "column": 0,
+      "position": [
+        2.4912,
+        0.49922357082279223,
+        1.705573636231449
+      ],
+      "floorPosition": [
+        2.4912,
+        0.23543307743755326,
+        1.705573636231449
+      ],
+      "depthMm": 8.739508523995665,
+      "halfDepthWidth": 0.6615000000000006,
+      "supportedDieCenterY": 0.6419864372585586,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "5-2",
+      "row": 4,
+      "column": 1,
+      "position": [
+        3.3048,
+        0.5124913792215069,
+        1.7055855638824018
+      ],
+      "floorPosition": [
+        3.3048,
+        0.23551995035053994,
+        1.7055855638824018
+      ],
+      "depthMm": 9.18985715309137,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6420733101715453,
+      "tipGapMm": 0.03416666666666765,
+      "usable": true
+    },
+    {
+      "id": "5-3",
+      "row": 4,
+      "column": 2,
+      "position": [
+        4.1076,
+        0.513106062742403,
+        1.705964104280873
+      ],
+      "floorPosition": [
+        4.1076,
+        0.2382769816576883,
+        1.705964104280873
+      ],
+      "depthMm": 9.11666027039442,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6448303414786937,
+      "tipGapMm": 0.0341666666666667,
+      "usable": true
+    },
+    {
+      "id": "5-4",
+      "row": 4,
+      "column": 3,
+      "position": [
+        4.9212,
+        0.5131493734235894,
+        1.7059066131228677
+      ],
+      "floorPosition": [
+        4.9212,
+        0.23785825508809447,
+        1.7059066131228677
+      ],
+      "depthMm": 9.13244654312941,
+      "halfDepthWidth": 0.6345000000000005,
+      "supportedDieCenterY": 0.6444116149090998,
+      "tipGapMm": 0.03416666666666575,
+      "usable": true
+    },
+    {
+      "id": "5-5",
+      "row": 4,
+      "column": 4,
+      "position": [
+        5.724,
+        0.5142890780274635,
+        1.7058474088583337
+      ],
+      "floorPosition": [
+        5.724,
+        0.2374270514134085,
+        1.7058474088583337
+      ],
+      "depthMm": 9.18611924264688,
+      "halfDepthWidth": 0.6480000000000006,
+      "supportedDieCenterY": 0.6439804112344139,
+      "tipGapMm": 0.03416666666666575,
+      "usable": true
+    },
+    {
+      "id": "5-6",
+      "row": 4,
+      "column": 5,
+      "position": [
+        6.5394000000000005,
+        0.5073425977576633,
+        1.7060856964324058
+      ],
+      "floorPosition": [
+        6.5394000000000005,
+        0.23916257635202318,
+        1.7060856964324058
+      ],
+      "depthMm": 8.889484064692704,
+      "halfDepthWidth": 0.6345000000000005,
+      "supportedDieCenterY": 0.6457159361730286,
+      "tipGapMm": 0.03416666666666765,
+      "usable": true
+    },
+    {
+      "id": "5-7",
+      "row": 4,
+      "column": 6,
+      "position": [
+        7.3458000000000006,
+        0.51110269593682,
+        1.705750583974476
+      ],
+      "floorPosition": [
+        7.3458000000000006,
+        0.23672184468465368,
+        1.705750583974476
+      ],
+      "depthMm": 9.101345751115684,
+      "halfDepthWidth": 0.6615000000000006,
+      "supportedDieCenterY": 0.643275204505659,
+      "tipGapMm": 0.034166666666664805,
+      "usable": true
+    }
+  ],
+  "rows": [
+    {
+      "label": "Attack",
+      "actualCount": 7,
+      "requestedCount": 8,
+      "depthMmRange": [
+        8.608088705540556,
+        8.817947346536904
+      ],
+      "halfDepthSpanRange": [
+        0.5940000000000005,
+        0.6210000000000006
+      ],
+      "centerPitchRange": [
+        0.8027999999999995,
+        0.8154000000000003
+      ],
+      "usableCount": 7,
+      "tipGapMmRange": [
+        0.034166666666664805,
+        0.0341666666666667
+      ],
+      "adjacentEquatorClearanceRange": [
+        -0.00830671964201124,
+        0.004293280357989593
+      ]
+    },
+    {
+      "label": "Power",
+      "actualCount": 7,
+      "requestedCount": 8,
+      "depthMmRange": [
+        8.531160955280372,
+        9.041878611858936
+      ],
+      "halfDepthSpanRange": [
+        0.6345000000000005,
+        0.6615000000000006
+      ],
+      "centerPitchRange": [
+        0.8027999999999995,
+        0.8154000000000003
+      ],
+      "usableCount": 7,
+      "tipGapMmRange": [
+        0.034166666666664805,
+        0.034166666666668594
+      ],
+      "adjacentEquatorClearanceRange": [
+        -0.00830671964201124,
+        0.004293280357989593
+      ]
+    },
+    {
+      "label": "Mastery",
+      "actualCount": 7,
+      "requestedCount": 8,
+      "depthMmRange": [
+        8.051557268703752,
+        8.915965918886542
+      ],
+      "halfDepthSpanRange": [
+        0.6345000000000005,
+        0.6750000000000006
+      ],
+      "centerPitchRange": [
+        0.8027999999999995,
+        0.8154000000000003
+      ],
+      "usableCount": 7,
+      "tipGapMmRange": [
+        0.034166666666664805,
+        0.034166666666668594
+      ],
+      "adjacentEquatorClearanceRange": [
+        -0.00830671964201124,
+        0.004293280357989593
+      ]
+    },
+    {
+      "label": "Gladiator",
+      "actualCount": 7,
+      "requestedCount": 8,
+      "depthMmRange": [
+        8.667809224997375,
+        9.010479765468242
+      ],
+      "halfDepthSpanRange": [
+        0.6345000000000005,
+        0.6750000000000006
+      ],
+      "centerPitchRange": [
+        0.8027999999999995,
+        0.8154000000000003
+      ],
+      "usableCount": 7,
+      "tipGapMmRange": [
+        0.034166666666664805,
+        0.03416666666666765
+      ],
+      "adjacentEquatorClearanceRange": [
+        -0.00830671964201124,
+        0.004293280357989593
+      ]
+    },
+    {
+      "label": "Defense",
+      "actualCount": 7,
+      "requestedCount": 8,
+      "depthMmRange": [
+        8.739508523995665,
+        9.18985715309137
+      ],
+      "halfDepthSpanRange": [
+        0.6345000000000005,
+        0.6615000000000006
+      ],
+      "centerPitchRange": [
+        0.8027999999999995,
+        0.8154000000000003
+      ],
+      "usableCount": 7,
+      "tipGapMmRange": [
+        0.034166666666664805,
+        0.03416666666666765
+      ],
+      "adjacentEquatorClearanceRange": [
+        -0.00830671964201124,
+        0.004293280357989593
+      ]
+    }
+  ],
+  "notes": [
+    "All five rows contain seven geometric socket cavities, not eight.",
+    "The original material and full source geometry are retained; no miniature packer used.",
+    "Uniform scale 18 selected to fit the usable offhand pocket floor to the unchanged 41 mm equipment card.",
+    "Physical card pocket depth roughly 12 mm; unlike a thin card recess, cards sit notably below the rim.",
+    "Usable means individual D8 lower-pyramid contact sampling finds the tip within 0.015 world units of its floor; small game bevel and surface reconstruction mean this is a sampled fit test, not a watertight collision certification.",
+    "Neighboring die tips at the equator nearly touch: source rows were not rebuilt or regularized."
+  ]
+}

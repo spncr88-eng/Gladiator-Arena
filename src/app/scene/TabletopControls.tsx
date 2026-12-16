@@ -20,9 +20,11 @@ export function TabletopControls({ onFineRotate, onCancel }: { onFineRotate?: (a
     const down = (event: KeyboardEvent) => {
       if (typing(event.target) || event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === 'Escape') {
+        event.preventDefault()
         keys.current.clear()
-        window.dispatchEvent(new Event('pointercancel'))
         onCancel()
+        // Piece drags handle Escape themselves; leave the camera gesture alone.
+        return
       }
       if (!orbit.enabled) return
       if (event.code === 'Space' && !(event.target instanceof HTMLElement && event.target.closest('button, a, summary'))) {

@@ -15,7 +15,7 @@ export function staminaFromComponents(character: ComponentSpec, items: Component
 
 export function characterSheet(s: Settings) {
   const character = BY_ID[s.gladiator]
-  const equipment = ['helmet', 'cuirass', 'greaves', s.weapon, s.offhand].map(id => BY_ID[id])
+  const equipment = ['helmet', 'cuirass', 'greaves', s.weapon, s.offhand].filter(Boolean).map(id => BY_ID[id])
   const training = TRAINING_CHOICES.filter(c => s.training.includes(c.id))
   return { character, equipment, training, stamina: staminaFromComponents(character, equipment, training, s.staminaSpent) }
 }

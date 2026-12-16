@@ -9,15 +9,106 @@ import {
   combatTrayArrivalFrame,
   COMBAT_TRAY_LOCK_START,
   COMBAT_TRAY_LOCK_END,
+  trayApproachTiming,
   flightClearsWalls,
   homeTrayFlightPose,
 } from './attackTrayFlight'
 import { tileSurfaceY } from './beveledHexGeometry'
 import { ARENA_CONFIG } from '../../data'
+import { COMBAT_TRAY_STEER_START_SECONDS } from '../../data/combatTiming'
+import { COMBAT_TRAY_ARRIVAL_MS } from '../../rules/combatTrayLift'
+import { combatTrayHomeTiming, combatTrayReturnFrame } from './combatTrayReturn'
 
 const tileY = tileSurfaceY(ARENA_CONFIG.hexSize)
 
 describe('attack tray flight', () => {
+  it('keeps the two preview trays apart when fighters face across or back toward their own boards', () => {
+    const home = homeTrayFlightPose('A', tileY)!
+    for (const team of ['B', 'C', 'D']) {
+      const other = homeTrayFlightPose(team, tileY)!
+      const start = Math.atan2(home.x - other.x, home.z - other.z)
+      for (let direction = 0; direction < 24; direction++) {
+        const yaw = start + direction * Math.PI / 12, sin = Math.sin(yaw), cos = Math.cos(yaw)
+        const goal = (side: number) => attackArrivalPose({ x: 3 + side * sin * 1.28, z: 1 + side * cos * 1.28, yaw })
+        const a = goal(1), b = goal(-1)
+        for (let step = 36; step <= 100; step++) {
+          const left = combatTrayArrivalFrame(home, a, step / 100, tileY, 1, other)
+          const right = combatTrayArrivalFrame(other, b, step / 100, tileY, -1, home)
+          const dx = left.x - right.x, dz = left.z - right.z
+          if (step < 59) expect(Math.hypot(dx, dz)).toBeGreaterThan(Math.hypot(3.52, 2.56))
+          else {
+            const c = Math.cos(left.yaw), s = Math.sin(left.yaw)
+            expect(Math.abs(dx * s + dz * c) >= 2.56 - 1e-6 || Math.abs(dx * c - dz * s) >= 3.52).toBe(true)
+          }
+        }
+      }
+    }
+  })
+
+  it('passes on opposite arcs and locks in the final orientation when sides are reversed', () => {
+    const a = homeTrayFlightPose('A', tileY)!, b = homeTrayFlightPose('B', tileY)!
+    const axis = Math.atan2(a.x - b.x, a.z - b.z)
+    const yaw = axis + Math.PI
+    const { seconds, reverseSeconds } = trayApproachTiming(yaw, axis)
+    const { duration } = combatTrayHomeTiming(yaw, axis)
+    for (const side of [1, -1]) {
+      const home = side === 1 ? a : b, other = side === 1 ? b : a
+      const goal = attackArrivalPose({
+        x: 3 + side * Math.sin(yaw) * 1.28, z: -2 + side * Math.cos(yaw) * 1.28, yaw,
+      })
+      const frame = (t: number) => combatTrayArrivalFrame(home, goal, t, tileY, side, other)
+      const mid = frame((reverseSeconds - COMBAT_TRAY_STEER_START_SECONDS - duration / 2) / seconds)
+      const dx = mid.x - (home.x + goal.x) / 2, dz = mid.z - (home.z + goal.z) / 2
+      expect(dx * Math.cos(yaw) - dz * Math.sin(yaw)).toBeCloseTo(side * 4)
+      const ready = frame(1 - 0.128 / seconds)
+      expect(Math.cos(ready.yaw - yaw)).toBeCloseTo(1, 8)
+      expect(Math.hypot(ready.x - goal.x, ready.z - goal.z)).toBeCloseTo(0.18, 8)
+      expect(frame(1)).toEqual(goal)
+    }
+  })
+
+  it('mirrors the return path, rotation and whoosh in real time up to the final catch', () => {
+    const a = homeTrayFlightPose('A', tileY)!, b = homeTrayFlightPose('B', tileY)!
+    const axis = Math.atan2(a.x - b.x, a.z - b.z)
+    for (const degrees of [90, 120, -120, 150, 180]) for (const side of [1, -1]) {
+      const yaw = axis + degrees * Math.PI / 180
+      const home = side === 1 ? a : b, other = side === 1 ? b : a
+      const goal = attackArrivalPose({
+        x: 3 + side * Math.sin(yaw) * 1.28, z: -2 + side * Math.cos(yaw) * 1.28, yaw,
+      })
+      const incoming = trayApproachTiming(yaw, axis)
+      const back = combatTrayHomeTiming(yaw, axis)
+      expect(incoming.peak + back.peak).toBeCloseTo(incoming.reverseSeconds)
+      expect(COMBAT_TRAY_ARRIVAL_MS + incoming.approachDelayMs - Math.round((1.7 + incoming.lockAt) * 1000)).toBe(596)
+      for (let elapsed = 0; elapsed <= incoming.reverseSeconds - 0.33; elapsed += 1 / 60) {
+        const forward = combatTrayArrivalFrame(home, goal, elapsed / incoming.seconds, tileY, side, other)
+        const reverse = combatTrayReturnFrame(goal, home, side, axis, 3.52, 2.56, incoming.reverseSeconds - elapsed, tileY)
+        expect(forward.x).toBeCloseTo(reverse.x, 8)
+        expect(forward.z).toBeCloseTo(reverse.z, 8)
+        expect(forward.yaw).toBeCloseTo(reverse.yaw, 8)
+      }
+    }
+  })
+
+  it('preserves the same 64 ms catch and 128 ms draw on straight and curved routes', () => {
+    const a = homeTrayFlightPose('A', tileY)!, b = homeTrayFlightPose('B', tileY)!
+    const axis = Math.atan2(a.x - b.x, a.z - b.z)
+    for (const degrees of [0, 90, -120, 180]) {
+      const yaw = axis + degrees * Math.PI / 180
+      const goal = attackArrivalPose({ x: 2, z: -1, yaw })
+      const { seconds, lockAt } = trayApproachTiming(yaw, axis)
+      for (let ms = -192; ms <= 0; ms += 4) {
+        const t = (lockAt + ms / 1000) / seconds
+        const pose = combatTrayArrivalFrame(a, goal, t, tileY, 1, b)
+        const gap = 0.18 * (1 - Math.max(0, 1 + ms / 128) ** 2)
+        expect(pose.x).toBeCloseTo(goal.x + Math.sin(yaw) * gap, 8)
+        expect(pose.z).toBeCloseTo(goal.z + Math.cos(yaw) * gap, 8)
+        expect(pose.bodyY).toBe(goal.bodyY)
+        expect(Math.cos(pose.yaw - yaw)).toBeCloseTo(1, 8)
+      }
+    }
+  })
+
   it('catches before joining, then locks level without crossing the shared seam', () => {
     for (const yaw of [0, Math.PI / 4, Math.PI / 2, Math.PI]) for (const side of [1, -1]) {
       const home = homeTrayFlightPose(side === 1 ? 'A' : 'B', tileY)!

@@ -35,6 +35,7 @@ export {
   allDeploymentsConfirmed,
 } from './deployment'
 export { legalMoves, movePath, movePreviewPath, movementAllowance, isLegalMove } from './movement'
+export { traceMovePreviewPath, validatedMoveTrail } from './tracedMovement'
 export { applyIntent, type Intent, type IntentResult } from './intents'
 export {
   hexKey,

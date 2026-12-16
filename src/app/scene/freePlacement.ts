@@ -6,6 +6,14 @@ import { hexToWorld, worldToHex } from './hexMath'
 /** Staging hex when a miniature sits on the table but off the arena disk. */
 const OFF_BOARD_HEX = { q: 0, r: 0 }
 
+/** Free lifting ends when a team locks deployment, and stays off through the match. */
+export function canLiftGladiator(state: GameState, id: string): boolean {
+  const gladiator = state.gladiators.find((g) => g.id === id)
+  return Boolean(gladiator && !gladiator.defeated
+    && (state.phase === 'table' || state.phase === 'equipment' || state.phase === 'deployment')
+    && !state.deploymentConfirmed.includes(gladiator.team))
+}
+
 /**
  * A deployment-zone drop sits on the hex center. Anywhere else keeps the exact
  * table coordinates so a piece can rest between hexes or off the arena.
@@ -40,6 +48,7 @@ function centeredDeploymentDrop(
  * A drop whose nearest hex is a deployment hex snaps to that hex's center.
  */
 export function placeMiniature(state: GameState, id: string, position: { x: number; z: number }, resolved?: TablePositions): GameState {
+  if (!canLiftGladiator(state, id)) return state
   if (!Number.isFinite(position.x) || !Number.isFinite(position.z)) return state
   if (!state.gladiators.some(g => g.id === id && !g.defeated)) return state
   if (!onTable(position, BASE_DIAMETER / 2)) return state
@@ -61,6 +70,8 @@ export function placeMiniature(state: GameState, id: string, position: { x: numb
         tabletopPosition: { ...dropPoint },
       }
     }
+    // A still-deploying piece must not push an already locked fighter out of place.
+    if (!canLiftGladiator(state, g.id)) return g
     const point = positions[g.id]
     if (!point) return g
     const dropHex = worldToHex(point.x, point.z, ARENA_CONFIG.hexSize)

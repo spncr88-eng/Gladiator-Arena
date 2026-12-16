@@ -19,12 +19,18 @@ import {
 } from './deploymentDragHover'
 import { playMiniatureSetDownSound, prepareTabletopAudio } from '../dice/diceSound'
 import type { TabletopMotion, TablePositions } from './tabletopMotion'
-import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureId, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
+import { GLADIATOR_MODELS, gladiatorModelUrl, miniatureBaseRadius, miniatureId, usesLegacyGrounding, type MiniatureId } from './gladiatorModels'
+import type { HammerImpact } from './hammerImpact'
 import { yawToward, type YawArrival } from './gladiatorFacing'
 import { useSmoothYaw } from './smoothYaw'
 import { modelFrontYaw } from './modelFrontYaw'
+import type { GladiatorSlide } from './gladiatorSlide'
+import { useMiniatureSlide } from './useMiniatureSlide'
+import { prepareMiniatureSlideSound } from './miniatureSlideSound'
 
 type Props = {
+  slide?: GladiatorSlide
+  hammerImpact?: HammerImpact
   allowDrag?: boolean
   gladiator: GladiatorState
   selected: boolean
@@ -132,11 +138,12 @@ type OrbitLike = { enabled: boolean }
 const typing = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || !!target.closest('input, textarea, select, [role="textbox"], [role="dialog"]'))
 
 export function GladiatorMesh({
-  gladiator, allowDrag = true, selected, onSelect, onHover, onPlace,
-  worldPosition, motion, faceWorld, yawOffset, yawArrival = null, miniature, emblem,
+  gladiator, allowDrag = true, selected, onSelect, onHover, onPlace, hammerImpact,
+  worldPosition, motion, faceWorld, yawOffset, yawArrival = null, miniature, emblem, slide,
 }: Props) {
   const group = useRef<THREE.Group>(null)
   const facing = useRef<THREE.Group>(null)
+  const rock = useRef<THREE.Group>(null)
   const shadow = useRef<THREE.Group>(null)
   const { camera, gl, controls, scene, invalidate } = useThree()
   const playDropRef = useRef(playMiniatureSetDownSound)
@@ -156,6 +163,7 @@ export function GladiatorMesh({
   const [hexX, , hexZ] = hexToWorld(gladiator.position, ARENA_CONFIG.hexSize)
   const opacity = gladiator.defeated ? 0.35 : 1
   const modelUrl = miniature ? GLADIATOR_MODELS[miniature] : gladiatorModelUrl(gladiator)
+  const baseRadius = miniatureBaseRadius(modelUrl)
   const groundY = STONE_TILE_TOP_Y + (usesLegacyGrounding(modelUrl) ? 0.05 : 0)
   const x = worldPosition?.x ?? hexX, z = worldPosition?.z ?? hexZ
   const rest = useRef({ x, z, groundY })
@@ -164,6 +172,7 @@ export function GladiatorMesh({
   const frontId = miniature ?? miniatureId(gladiator.name)
   const frontYaw = modelFrontYaw(frontId)
   const yaw = baseYaw + frontYaw + yawOffset
+  const slidePose = useMiniatureSlide(slide, x, z, frontYaw, yaw, facing)
   useSmoothYaw(
     facing,
     yaw,
@@ -174,6 +183,7 @@ export function GladiatorMesh({
           token: yawArrival.token,
         }
       : null,
+    slidePose,
   )
 
   const pointerRay = (clientX: number, clientY: number) => {
@@ -192,7 +202,7 @@ export function GladiatorMesh({
   // Keep transform ownership here. React selection/height renders must never replay old XZ props.
   const applyPose = () => {
     const session = drag.current
-    const point = (session?.motion ?? motionRef.current)?.positions[gladiatorIdRef.current] ?? rest.current
+    const point = slidePose.current ?? (session?.motion ?? motionRef.current)?.positions[gladiatorIdRef.current] ?? rest.current
     const height = session?.height ?? 0
     group.current?.position.set(point.x, rest.current.groundY + height, point.z)
     if (shadow.current) shadow.current.visible = height === 0
@@ -200,7 +210,7 @@ export function GladiatorMesh({
   }
   const poseRef = useRef(applyPose)
   poseRef.current = applyPose
-  useLayoutEffect(() => { applyPose() }, [x, z, groundY, selected])
+  useLayoutEffect(() => { applyPose() }, [x, z, groundY, selected, slide])
   const publishDragHover = () => {
     const session = drag.current
     if (!session) return
@@ -212,13 +222,14 @@ export function GladiatorMesh({
     updateDeploymentDragHover(hexKey(worldToHex(point.x, point.z, ARENA_CONFIG.hexSize)))
   }
 
-  useFrame(() => {
+  useFrame(({ clock }) => {
     if (drag.current && pointer.current.dirty) {
       pointer.current.dirty = false
       drag.current.update(rayRef.current(pointer.current.x, pointer.current.y), pointer.current)
       publishDragHover()
     }
     applyPose()
+    if (rock.current) hammerImpact?.pose(rock.current, gladiator.id, baseRadius, clock.elapsedTime)
   })
 
   useEffect(() => {
@@ -318,6 +329,7 @@ export function GladiatorMesh({
     if (gladiator.defeated || event.button !== 0 || drag.current) return
     event.stopPropagation()
     event.nativeEvent.preventDefault()
+    void prepareMiniatureSlideSound()
     if (!allowDrag || !motionRef.current) { onSelect(gladiator.id); return }
     prepareTabletopAudio()
     pointerId.current = event.pointerId
@@ -344,11 +356,13 @@ export function GladiatorMesh({
         onHover?.(null)
         if (!drag.current) document.body.style.cursor = 'auto'
       }}>
-      <group ref={facing}>
-        {/* Per-miniature Suspense: one slow hero.glb must not blank the whole arena. */}
-        <Suspense fallback={<GladiatorPlaceholder opacity={opacity} />}>
-          <GladiatorModel url={modelUrl} opacity={opacity} />
-        </Suspense>
+      <group ref={rock}>
+        <group ref={facing}>
+          {/* Per-miniature Suspense: one slow hero.glb must not blank the whole arena. */}
+          <Suspense fallback={<GladiatorPlaceholder opacity={opacity} />}>
+            <GladiatorModel url={modelUrl} opacity={opacity} />
+          </Suspense>
+        </group>
       </group>
       {emblem}
       {!gladiator.defeated && <>

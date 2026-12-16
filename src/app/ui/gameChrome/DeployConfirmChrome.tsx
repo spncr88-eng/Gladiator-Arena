@@ -11,6 +11,7 @@ import { placeMiniature } from '../../scene/freePlacement'
 import { GameActionPanel } from './GameActionPanel'
 
 type Props = {
+  player?: TeamId
   state: GameState
   onIntent: (intent: Intent) => void
   onState: (next: GameState) => void
@@ -34,8 +35,9 @@ function pendingTeam(state: GameState): TeamId | null {
  * Bottom-center deploy confirmation chrome.
  * Visible when a gladiator sits on a legal deployment hex and the team is unlocked.
  */
-export function DeployConfirmChrome({ state, onIntent, onState }: Props) {
-  const team = pendingTeam(state)
+export function DeployConfirmChrome({ state, onIntent, onState, player }: Props) {
+  const team = player ?? pendingTeam(state)
+  if (state.phase !== 'deployment') return null
   if (!team) return null
   if (isTeamDeploymentConfirmed(state, team)) return null
   if (!teamGladiatorsInZone(state, team)) return null

@@ -3,6 +3,10 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Plane, Raycaster, Vector2, Vector3, type Group, type Object3D } from 'three'
 import type { TeamId } from '../../data'
 import { FloatingDiceTray } from '../dice/floatingTray'
+import { DEFAULT_FLOATING_TRAY, floatingTrayInterior } from '../dice/floatingTray/floatingTrayTypes'
+import { AttackDiceLoading, attackDiceSources } from './attackDiceLoading'
+import { playAttackDiceLoadingSound } from './attackDiceLoadingSound'
+import type { AttackTrayRollState } from './attackTrayRoll'
 import {
   ATTACK_TRAY_BOB,
   ATTACK_TRAY_FLOAT_HEIGHT,
@@ -51,6 +55,7 @@ import {
 const ignoreRaycast = () => {}
 
 type Props = {
+  pool?: readonly { color: string; count: number }[]
   team: TeamId
   /** Attacking miniature, world XZ. The first attack of a match starts beside this point. */
   gladiatorX: number
@@ -60,6 +65,7 @@ type Props = {
   /** End attack: fly back to the board, then tell the table the trip is over. */
   returning?: boolean
   onReturned?: () => void
+  onRollState?: (state: AttackTrayRollState | null) => void
 }
 
 /**
@@ -68,12 +74,14 @@ type Props = {
  * to the last place and facing the player left it in.
  */
 export function AttackFloatingTray({
+  pool,
   team,
   gladiatorX,
   gladiatorZ,
   fromAttack = false,
   returning = false,
   onReturned,
+  onRollState,
 }: Props) {
   const anchor = attackTrayAnchor(team, gladiatorX, gladiatorZ)
   const anchorRef = useRef(anchor)
@@ -120,6 +128,25 @@ export function AttackFloatingTray({
     started: number
   } | null>(null)
   const flying = useRef(false)
+  const loading = useRef(false)
+  const unloading = useRef(false)
+  const loadedDice = useRef<AttackDiceLoading | null>(null)
+  const rollPhase = useRef<AttackTrayRollState['phase']>('loading')
+  const onRollStateRef = useRef(onRollState)
+  onRollStateRef.current = onRollState
+  const returningRef = useRef(returning)
+  returningRef.current = returning
+  const publishRollState = (phase: AttackTrayRollState['phase']) => {
+    rollPhase.current = phase
+    onRollStateRef.current?.({ phase, colors: loadedDice.current?.colors ?? [], roll: (results) => {
+      if (rollPhase.current !== 'ready' || flying.current || returningRef.current || drag.current) return false
+      if (!loadedDice.current?.roll(performance.now() / 1000, Math.random, results)) return false
+      publishRollState('rolling')
+      return true
+    } })
+  }
+  const publishRollRef = useRef(publishRollState)
+  publishRollRef.current = publishRollState
   const returningFlight = useRef(false)
   /** This return left the stone. The crossing whoosh and the landing still match a return from the air. */
   const returnFromGround = useRef(false)
@@ -132,7 +159,7 @@ export function AttackFloatingTray({
   const returnParked = useRef<{ x: number; z: number; yaw: number; index: number } | null>(null)
   const onReturnedRef = useRef(onReturned)
   onReturnedRef.current = onReturned
-  const { camera, gl } = useThree()
+  const { camera, gl, scene } = useThree()
   const raycaster = useMemo(() => new Raycaster(), [])
   const ndc = useMemo(() => new Vector2(), [])
   const hit = useMemo(() => new Vector3(), [])
@@ -141,6 +168,7 @@ export function AttackFloatingTray({
 
   useLayoutEffect(() => {
     if (!fromAttack) return
+    publishRollRef.current('loading')
     const spot = anchorRef.current
     const next = trayPlaceForSeat(team, readAttackTrayPlace(), spot, defaultTrayYaw())
     const home = homeTrayFlightPose(team, spot.y)
@@ -148,6 +176,7 @@ export function AttackFloatingTray({
     if (home) {
       flight.current = { from: home, to: goal, index: next.index, started: performance.now() / 1000 }
       flying.current = true
+      loading.current = true
       liftSoundPending.current = true
       flySoundPending.current = true
       landSoundPending.current = false
@@ -169,6 +198,11 @@ export function AttackFloatingTray({
       adoptTrayFacing(next.yaw, next.index)
     }
     return () => {
+      onRollStateRef.current?.(null)
+      loading.current = false
+      unloading.current = false
+      loadedDice.current?.dispose()
+      loadedDice.current = null
       if (returnParked.current) {
         rememberAttackTrayPlace(trayPlaceToRemember(team, returnParked.current))
         returnParked.current = null
@@ -203,6 +237,19 @@ export function AttackFloatingTray({
   }, [fromAttack, team])
 
   const beginReturnFlight = (fromGround = false) => {
+    // End Attack during loading sends dice back from their current pose; during departure it returns
+    // from the actual displayed pose, without jumping to the hover height.
+    if (loading.current) {
+      loading.current = false
+      if (loadedDice.current) {
+        loadedDice.current.beginReturn(performance.now() / 1000)
+        unloading.current = true
+      } else {
+        flying.current = false
+        onReturnedRef.current?.()
+      }
+      return
+    }
     const home = homeTrayFlightPose(teamRef.current, anchorRef.current.y)
     if (!home) {
       onReturnedRef.current?.()
@@ -221,7 +268,7 @@ export function AttackFloatingTray({
       from: {
         x: place.current.x,
         z: place.current.z,
-        bodyY: fromGround ? (body.current?.position.y ?? ATTACK_TRAY_REST) : ATTACK_TRAY_FLOAT_HEIGHT,
+        bodyY: body.current?.position.y ?? (fromGround ? ATTACK_TRAY_REST : ATTACK_TRAY_FLOAT_HEIGHT),
         yaw: yaw.current,
       },
       to: home,
@@ -357,8 +404,39 @@ export function AttackFloatingTray({
   }, [camera, gl, groundY, hit, ndc, raycaster])
 
   useFrame(({ clock }, delta) => {
+    const now = performance.now() / 1000
+    if (unloading.current) {
+      // Keep the home pose fixed, with tray controls locked, until sockets are full.
+      if (loadedDice.current?.advanceReturn(now)) {
+        loadedDice.current.dispose()
+        loadedDice.current = null
+        unloading.current = false
+        flying.current = false
+        onReturnedRef.current?.()
+      }
+      return
+    }
+    if (loading.current && flight.current && body.current) {
+      if (!loadedDice.current) {
+          const sources = attackDiceSources(scene, teamRef.current, pool)
+          if (pool && sources.length !== pool.reduce((total, entry) => total + entry.count, 0)) return
+          loadedDice.current = new AttackDiceLoading(sources, body.current,
+          floatingTrayInterior({ ...DEFAULT_FLOATING_TRAY, ...attackTrayParams(anchorRef.current.glowColor) }), now,
+          playAttackDiceLoadingSound)
+      }
+    }
+    // Dice finish rolling inside the moving body after first contact releases it.
+    const diceSettled = loadedDice.current?.advance(now) ?? false
+    if (fromAttackRef.current && !returningRef.current && !flying.current && !loading.current && diceSettled) {
+      if (rollPhase.current === 'loading') publishRollRef.current('ready')
+      else if (rollPhase.current === 'rolling') publishRollRef.current('rolled')
+    }
+    if (loading.current && flight.current) {
+      if (!loadedDice.current?.readyToDepart(now)) return
+      loading.current = false
+      flight.current.started = now
+    }
     if (flying.current && flight.current) {
-      const now = performance.now() / 1000
       const t = (now - flight.current.started) / ATTACK_TRAY_FLIGHT_SECONDS
       const frame = attackTrayFlightFrame(
         flight.current.from,
@@ -391,12 +469,18 @@ export function AttackFloatingTray({
       if (spin.current) spin.current.rotation.y = frame.yaw
       plane.current.constant = -(groundY + frame.bodyY)
       if (t >= 1) {
-        flying.current = false
         if (returningFlight.current) {
           returningFlight.current = false
-          onReturnedRef.current?.()
+          if (loadedDice.current) {
+            loadedDice.current.beginReturn(now)
+            unloading.current = true
+          } else {
+            flying.current = false
+            onReturnedRef.current?.()
+          }
           return
         }
+        flying.current = false
         lift.current = 1
         liftTarget.current = 1
         adoptTrayFacing(flight.current.to.yaw, flight.current.index)
