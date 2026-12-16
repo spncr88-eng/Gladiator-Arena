@@ -17,7 +17,10 @@ function SoundTestDialog({ onClose }: { onClose: () => void }) {
   }, [preview])
   useEffect(() => { preview.prepare(clip) }, [clip, preview])
   return createPortal(<dialog ref={dialog} className="attack-sound-tester"
-    aria-labelledby="attack-sound-title" onClose={onClose}
+    aria-labelledby="attack-sound-title" onClose={event => {
+      // StrictMode reopens the modal before the cleanup's queued close event arrives.
+      if (!event.currentTarget.open) onClose()
+    }}
     onCancel={onClose} onKeyDown={event => event.stopPropagation()} onKeyUp={event => event.stopPropagation()}>
     <div className="attack-sound-tester__header">
       <div><h2 id="attack-sound-title">Attack sound test</h2><p>Choose a sound, then play the attack. Drag to look around.</p></div>

@@ -15,7 +15,7 @@ Continue in `C:/GameDevelopment/Gladiator-Arena`, branch `local/play`. Daily pre
 ## Known follow-up
 
 - Mastery design and legacy runtime still differ: current component design is 4 Reroll, 2 Focus +1, 1 Lock, 1 Wild; legacy green dice use 2 Reroll, 2 Lock, 2 Commit, 1 Special, 1 Wild. Regular weapon combat does not yet include mastery dice. The user was informed; no request to implement that integration yet.
-- Sound preview controls, audio contact timing, and animation are covered by tests. The latest attempt at browser visual verification was blocked by Windows sandbox process startup error 32; visually check the tester when browser tooling is available.
+- Fixed the sound tester immediately closing under React StrictMode: ignore stale close events after the modal reopens. Added a regression test for that lifecycle. Browser verification now confirms opening, visible adjacent gladiators, sound selection, Play attack interaction, closing and reopening. Audio contact timing and animation are covered by tests; system audio recording was unavailable for listening verification.
 - Logs for the handoff validation are in ignored `.local-dev/handoff-{tests,build,lint}.log`. Existing lint and bundle-size warnings remain.
 
 Backup destination is `origin/backup/local-play` via `tools/local/push-backup-local-play.ps1`. Remote playtest publishing is separate and was not requested.
